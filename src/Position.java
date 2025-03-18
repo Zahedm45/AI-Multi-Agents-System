@@ -3,7 +3,6 @@ package src;
 public class Position {
     private byte x;
     private byte y;
-
     public Position(byte x, byte y) {
         this.x = x;
         this.y = y;
