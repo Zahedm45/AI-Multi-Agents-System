@@ -1,23 +1,26 @@
 package src;
 
 public class Position {
-    private byte x;
-    private byte y;
-    public Position(byte x, byte y) {
-        this.x = x;
-        this.y = y;
+    private int row;
+    private int col;
+    public Position(int row, int col) {
+        this.col = col;
+        this.row = row;
     }
 
-    public void updatePos(byte x, byte y) {
-        this.x = x;
-        this.y = y;
+    public void updatePos(int row, int col) {
+        this.row = row;
+        this.col = col;
     }
 
-    public byte getX() {
-        return x;
+    public int getCol() {
+        return col;
     }
-    public byte getY() {
-        return y;
+    public int getRow() {
+        return row;
     }
 
+    public String toString2() {
+        return row + "-" + col;
+    }
 }

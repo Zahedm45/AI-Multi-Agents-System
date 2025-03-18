@@ -2,8 +2,7 @@ package src;
 
 import java.util.Locale;
 
-public enum Color
-{
+public enum Color {
     Blue,
     Red,
     Cyan,
@@ -15,10 +14,8 @@ public enum Color
     Lightblue,
     Brown;
 
-    public static Color fromString(String s)
-    {
-        switch (s.toLowerCase(Locale.ROOT))
-        {
+    public static Color fromString(String s) {
+        switch (s.toLowerCase(Locale.ROOT)) {
             case "blue":
                 return Blue;
             case "red":
@@ -43,5 +40,24 @@ public enum Color
                 return null;
         }
     }
+
+    public static char toChar(Color c) {
+        switch (c) {
+            case Blue: return '1';
+            case Red: return '2';
+            case Cyan: return '3';
+            case Purple: return '4';
+            case Green: return '5';
+            case Orange: return '6';
+            case Pink: return '7';
+            case Grey: return '8';
+            case Lightblue: return '9';
+            case Brown: return '0';
+            default:
+                throw new IllegalArgumentException("Unknown color: " + c);
+        }
+    }
+
+
 }
 

@@ -6,11 +6,12 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
 
 
-public class Main {
 
+public class Main {
 
     public static State parseLevel(BufferedReader serverMessages)
             throws IOException  {
@@ -25,8 +26,94 @@ public class Main {
         // Read colors
         serverMessages.readLine(); // #colors
 
-        ArrayList<Agent> agents = new ArrayList<>();
-        ArrayList<Box> boxes = new ArrayList<>();
+        Color[] agentColors = new Color[10];
+        Color[] boxColors = new Color[26];
+        String line = serverMessages.readLine();
+        while (!line.startsWith("#")) {
+            String[] split = line.split(":");
+            Color color = Color.fromString(split[0].strip());
+            String[] entities = split[1].split(",");
+            for (String entity : entities) {
+                char c = entity.strip().charAt(0);
+                if ('0' <= c && c <= '9') {
+                    agentColors[c - '0'] = color;
+                } else if ('A' <= c && c <= 'Z') {
+                    boxColors[c - 'A'] = color;
+                }
+            }
+            line = serverMessages.readLine();
+        }
+
+
+        // Read initial state
+        // line is currently "#initial"
+        int numRows = 0;
+        int numCols = 0;
+        ArrayList<String> levelLines = new ArrayList<>(Utils.MAX_NUM_ROWS);
+        line = serverMessages.readLine();
+        // Reads number of columns ans rows
+        while (!line.startsWith("#")) {
+            levelLines.add(line);
+            numCols = Math.max(numCols, line.length());
+            ++numRows;
+            line = serverMessages.readLine();
+        }
+
+
+        State state = new State(new Cell[numRows][numCols]);
+
+/*        HashMap<Character, Agent> agents = new HashMap<>(Utils.MAX_NUM_AGENTS);
+        HashMap<String, Box> boxes = new HashMap<>(Utils.MAX_NUM_BOXES);
+        HashMap<String, ArrayList<Box>> boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
+        */
+
+
+
+        for (int row = 0; row < numRows; ++row) {
+            line = levelLines.get(row);
+            for (int col = 0; col < line.length(); ++col) {
+
+                char c = line.charAt(col);
+                Position newPos = new Position(row, col);
+                //Cell newCell = new Cell();
+                if ('0' <= c && c <= '9') {
+                    // Agent on cell
+                    state.addAgent(new Agent(newPos, c, agentColors[c - '0']));
+
+                } else if ('A' <= c && c <= 'Z') {
+                    // Box on cell
+                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], newPos.toString2()));
+
+                } else if (c == '+') {
+                    // Wall on cell
+                    state.addWall(row, col);
+
+                }
+            }
+
+        }
+        //State state = new State(cells, agents, boxes);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+        ArrayList<Agent> agents = new ArrayList<>(10);
+        ArrayList<Box> boxes = new ArrayList<>(26);
 
         String line = serverMessages.readLine();
         while (!line.startsWith("#")) {
@@ -43,10 +130,23 @@ public class Main {
             }
             line = serverMessages.readLine();
         }
+*/
+
+/*        for (Box box: boxes) {
+            for (Box box2: boxes) {
+                if (box.getName() == box2.getName()) {
+                    System.err.println("\n\n\n");
+                    System.err.println("Multiple boxes found: " + box.getName());
+                }
+            }
+        }*/
 
 
-        return new State();
+
+        return state;
     }
+
+
 
 
     public static void main(String[] args) throws IOException {
