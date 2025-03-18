@@ -12,7 +12,7 @@ import java.util.Locale;
 public class Main {
 
 
-    public static void parseLevel(BufferedReader serverMessages)
+    public static State parseLevel(BufferedReader serverMessages)
             throws IOException  {
 
         serverMessages.readLine(); // #domain
@@ -43,9 +43,9 @@ public class Main {
             }
             line = serverMessages.readLine();
         }
-        System.out.println("Here");
 
-        //return new State();
+
+        return new State();
     }
 
 
@@ -60,7 +60,9 @@ public class Main {
         System.out.println("#This is a comment.");
 
         // Parse the level.
-        BufferedReader serverMessages = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.US_ASCII));
+        BufferedReader serverMessages = new BufferedReader(
+                new InputStreamReader(System.in, StandardCharsets.US_ASCII)
+        );
         Main.parseLevel(serverMessages);
         System.out.println("#This is a comment.");
     }
