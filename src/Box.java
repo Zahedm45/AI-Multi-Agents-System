@@ -29,4 +29,17 @@ public class Box {
     public void setColor(Color color) {
         this.color = color;
     }
+
+
+    public Position getPos() {
+        return pos;
+    }
+
+    public char getName() {
+        return name;
+    }
+
+    public Color getColor() {
+        return color;
+    }
 }
