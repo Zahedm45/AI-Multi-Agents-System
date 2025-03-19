@@ -8,16 +8,12 @@ import java.util.ArrayList;
 
 public class Main {
 
-    public static State parseLevel(BufferedReader serverMessages)
-            throws IOException  {
-
+    public static State parseLevel(BufferedReader serverMessages) throws IOException  {
         serverMessages.readLine(); // #domain
         serverMessages.readLine(); // hospital
-
         // Read Level name
         serverMessages.readLine(); // #levelname
         serverMessages.readLine(); // <name>
-
         // Read colors
         serverMessages.readLine(); // #colors
 
@@ -101,7 +97,7 @@ public class Main {
         BufferedReader serverMessages = new BufferedReader(
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
-        Main.parseLevel(serverMessages);
+        State init_state = Main.parseLevel(serverMessages);
         System.out.println("#This is a comment.");
     }
 }
