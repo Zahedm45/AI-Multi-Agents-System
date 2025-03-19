@@ -1,4 +1,4 @@
-package src.main.java;
+package app;
 public class Wall {
     private Position pos;
 

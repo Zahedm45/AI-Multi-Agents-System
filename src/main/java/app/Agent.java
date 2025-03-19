@@ -1,5 +1,4 @@
-package src.main.java;
-
+package app;
 
 public class Agent {
     private Position pos;

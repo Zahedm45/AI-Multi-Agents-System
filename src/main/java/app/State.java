@@ -1,6 +1,8 @@
-package src.main.java;
+package app;
+
 import java.util.ArrayList;
 import java.util.HashMap;
+
 
 public class State {
     private Cell[][] cells;
@@ -10,7 +12,7 @@ public class State {
     //private Wall[] walls;
 
 
-/*    public State(Cell[][] cells, HashMap<Character, Agent> agents, HashMap<String, Box> boxes) {
+/*    public app.State(Cell[][] cells, HashMap<Character, app.Agent> agents, HashMap<String, Box> boxes) {
         this.cells = cells;
         this.agents = agents;
         //this.boxesById = boxes;

@@ -1,4 +1,4 @@
-package src.main.java;
+package app;
 
 public class Box {
     private Position pos;

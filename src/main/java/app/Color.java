@@ -1,4 +1,4 @@
-package src.main.java;
+package app;
 import java.util.Locale;
 
 public enum Color {
