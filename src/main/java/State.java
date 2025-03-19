@@ -1,7 +1,4 @@
-package src;
-
-import src.utils.Utils;
-
+package src.main.java;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -23,9 +20,9 @@ public class State {
 
     public State(Cell[][] cells) {
         this.cells = cells;
-        this.agents = new HashMap<>(Utils.MAX_NUM_AGENTS);
-        this.boxesById = new HashMap<>(Utils.MAX_NUM_ROWS / 5);
-        this.boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
+        this.agents = new HashMap<>(Util.MAX_NUM_AGENTS);
+        this.boxesById = new HashMap<>(Util.MAX_NUM_ROWS / 5);
+        this.boxesByColor = new HashMap<>(Util.MAX_NUM_COLOR);
     }
 
 

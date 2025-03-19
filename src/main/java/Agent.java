@@ -1,6 +1,5 @@
-package src;
+package src.main.java;
 
-import src.utils.Utils;
 
 public class Agent {
     private Position pos;
@@ -18,7 +17,7 @@ public class Agent {
 
     // Constructor for a dummy position
     public Agent(char name, Color color) {
-        this.pos = Utils.DUMMY_POS;
+        this.pos = Util.DUMMY_POS;
         this.name = name;
         this.color = color;
     }
