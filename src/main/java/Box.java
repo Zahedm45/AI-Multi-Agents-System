@@ -2,9 +2,9 @@ public class Box {
     private Position pos;
     private char name;
     private Color color;
-    /* ID is the starting position of the box, which retruned by Position.toString2() method.
+    /* ID is the starting position of the box in the init state, which is retruned by Position.toStr() method.
     */
-    private String id;
+    private final String id;
 
     public Box(Position pos, char name, Color color, String id) {
         this.pos = pos;
@@ -14,10 +14,10 @@ public class Box {
     }
 
     // Constructor for a dummy position
-    public Box(char name, Color color) {
+/*    public Box(char name, Color color) {
         this.name = name;
         this.color = color;
-    }
+    }*/
 
     public void setPos(Position pos) {
         this.pos = pos;

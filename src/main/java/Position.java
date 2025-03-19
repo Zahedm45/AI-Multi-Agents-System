@@ -18,7 +18,16 @@ public class Position {
         return row;
     }
 
-    public String toString2() {
+    // This just return the position in string form.
+/*    public String toStr() {
+        return row + "-" + col;
+    }*/
+
+    public static String toStr(Position pos) {
+        return pos.getRow() + "-" + pos.getCol();
+    }
+
+    public static String toStr(int row, int col) {
         return row + "-" + col;
     }
 }

@@ -6,8 +6,9 @@ public class State {
     private Cell[][] cells;
     private HashMap<Character, Agent> agents;
     private HashMap<String, Box> boxesById;
-    HashMap<Character, ArrayList<Box>> boxesByColor;
-    //private Wall[] walls;
+    private HashMap<Character, ArrayList<Box>> boxesByColor;
+    private HashMap<String, AgentGoal> agentGoalsById;
+
 
 
 /*    public State(Cell[][] cells, HashMap<Character, Agent> agents, HashMap<String, Box> boxes) {
@@ -40,11 +41,64 @@ public class State {
     }
 
     public void addWall(int row, int col) {
-        System.out.println(row + "," + col);
+        //System.out.println(row + "," + col);
         this.cells[row][col].setWall(true);
     }
 
+
+    public void addAgentGoal(AgentGoal val) {
+        if (this.agentGoalsById == null) {
+            this.agentGoalsById = new HashMap<>();
+        }
+        this.agentGoalsById.put(val.getId(), val);
+        // Marks the cell as agent-goal cell
+        this.cells[val.getPos().getRow()][val.getPos().getCol()].setAgentGoal();
+    }
+
+
+
+
+
+    /*----------------------- Getter methods ----------------------------*/
     public Cell[][] getCells() {
         return cells;
+    }
+
+
+
+    public void printState() {
+        StringBuilder str = new StringBuilder();
+        str.append("\n\n");
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell cell = cells[row][col];
+
+                if (cell.isFree()) {
+                    if (cell.isGoalCell()) {
+                        if (cell.isAgentGoalCell()) {
+                            AgentGoal agentGoal = agentGoalsById.get(Position.toStr(row, col));
+                            str.append("\033[33m" + agentGoal.getColor() + "\033[0m");
+                        }
+                    }
+                    else str.append(" ");
+
+
+                } else if (cell.getAgent() != null) {
+                    str.append(cell.getAgent().getName());
+
+                } else if (cell.getBox() != null) {
+                    str.append(cell.getBox().getName());
+
+                } else if (cell.isWall()) {
+                    str.append("+");
+                } else {
+                    throw new RuntimeException("Cell is not free, but one of the mentioned object either");
+                }
+
+            }
+            str.append("\n");
+        }
+        str.append("\n");
+        System.err.format(str.toString());
     }
 }
