@@ -14,7 +14,7 @@ public class Cell {
     }
 
     public Cell() {
-        this.isFree = false;
+        this.isFree = true;
     }
 
     public void setBox(Box box) {
@@ -34,5 +34,18 @@ public class Cell {
 
     public boolean isFree() {
         return isFree;
+    }
+
+
+    public boolean isWall() {
+        return wall;
+    }
+
+    public Box getBox() {
+        return box;
+    }
+
+    public Agent getAgent() {
+        return agent;
     }
 }

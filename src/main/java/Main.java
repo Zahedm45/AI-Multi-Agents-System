@@ -88,8 +88,8 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
 
-        System.err.println("SearchClient initializing. I am sending this using the error output stream.");
 
+        System.err.println("SearchClient initializing. I am sending this using the error output stream.");
         // Send client name to server.
         System.out.println("SearchClient");
 
@@ -101,7 +101,8 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State init_state = Main.parseLevel(serverMessages);
-        System.out.println("#This is a comment.");
+        init_state.printState();
+        System.out.println("Here");
     }
 }
 

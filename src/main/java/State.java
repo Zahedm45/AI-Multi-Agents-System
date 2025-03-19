@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 
@@ -40,11 +41,42 @@ public class State {
     }
 
     public void addWall(int row, int col) {
-        System.out.println(row + "," + col);
+        //System.out.println(row + "," + col);
         this.cells[row][col].setWall(true);
     }
 
     public Cell[][] getCells() {
         return cells;
+    }
+
+
+
+    public void printState() {
+        StringBuilder str = new StringBuilder();
+        str.append("\n\n");
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell curr = cells[row][col];
+
+                if (curr.isFree()) {
+                    str.append(" ");
+
+                } else if (curr.getAgent() != null) {
+                    str.append(curr.getAgent().getName());
+
+                } else if (curr.getBox() != null) {
+                    str.append(curr.getBox().getName());
+
+                } else if (curr.isWall()) {
+                    str.append("+");
+                } else {
+                    throw new RuntimeException("Cell is not free, but one of the mentioned object either");
+                }
+
+            }
+            str.append("\n");
+        }
+        str.append("\n");
+        System.err.format(str.toString());
     }
 }
