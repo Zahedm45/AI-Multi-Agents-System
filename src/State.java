@@ -33,23 +33,20 @@ public class State {
         this.boxesById.put(box.getId(), box);
         // add to boxesByColor
         char colChar = Color.toChar(box.getColor());
-        boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
-
-
-
-/*        if (boxesByColor.containsKey(colChar)) {
-            ArrayList<Box> boxes = boxesByColor.get(colChar);
-            boxes.add(box);
-
-        } else {
-            ArrayList<Box> boxesToAdd = new ArrayList<>();
-            boxesToAdd.add(box);
-            boxesByColor.put(colChar, boxesToAdd);
-        }*/
+        this.boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
+        cells[box.getPos().getRow()][box.getPos().getCol()].setBox(box);
     }
 
     public void addAgent(Agent newAgent) {
         this.agents.put(newAgent.getName(), newAgent);
+        this.cells[newAgent.getPos().getRow()][newAgent.getPos().getCol()].setAgent(newAgent);
     }
 
+    public void addWall(int row, int col) {
+        this.cells[row][col].setWall(true);
+    }
+
+    public Cell[][] getCells() {
+        return cells;
+    }
 }

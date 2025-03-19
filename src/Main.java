@@ -59,11 +59,13 @@ public class Main {
             line = serverMessages.readLine();
         }
 
-        Cell[][] cells = new Cell[numRows][numCols];
-        HashMap<Character, Agent> agents = new HashMap<>(Utils.MAX_NUM_AGENTS);
+
+        State state = new State(new Cell[numRows][numCols]);
+
+/*        HashMap<Character, Agent> agents = new HashMap<>(Utils.MAX_NUM_AGENTS);
         HashMap<String, Box> boxes = new HashMap<>(Utils.MAX_NUM_BOXES);
         HashMap<String, ArrayList<Box>> boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
-
+        */
 
 
 
@@ -73,28 +75,24 @@ public class Main {
 
                 char c = line.charAt(col);
                 Position newPos = new Position(row, col);
-                Cell newCell = new Cell();
+                //Cell newCell = new Cell();
                 if ('0' <= c && c <= '9') {
                     // Agent on cell
-                    Agent newAgent = new Agent(newPos, c, agentColors[c - '0']);
-                    agents.put(c, newAgent);
+                    state.addAgent(new Agent(newPos, c, agentColors[c - '0']));
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    Box newBox = new Box(newPos, c, boxColors[c - 'A'], newPos.toString2());
-                    boxes.put(newBox.getId(), newBox);
+                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], newPos.toString2()));
 
                 } else if (c == '+') {
                     // Wall on cell
-                    newCell.setWall(true);
+                    state.addWall(row, col);
 
                 }
-
-                cells[row][col] = newCell;
             }
 
         }
-        State state = new State(cells, agents, boxes);
+        //State state = new State(cells, agents, boxes);
 
 
 
