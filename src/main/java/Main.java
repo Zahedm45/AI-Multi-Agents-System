@@ -92,7 +92,6 @@ public class Main {
         System.err.println("SearchClient initializing. I am sending this using the error output stream.");
         // Send client name to server.
         System.out.println("SearchClient");
-
         // We can also print comments to stdout by prefixing with a #.
         System.out.println("#This is a comment.");
 
@@ -102,7 +101,8 @@ public class Main {
         );
         State init_state = Main.parseLevel(serverMessages);
         init_state.printState();
-        System.out.println("Here");
+        InitState test = new InitState();
+        test.initStateTest(init_state);
     }
 }
 
