@@ -1,5 +1,3 @@
-package app;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -50,8 +48,14 @@ public class Main {
             line = serverMessages.readLine();
         }
 
+        Cell[][] cellsToAdd = new Cell[numRows][numCols];
+        for (int i = 0; i < cellsToAdd.length; i++) {
+            for (int j = 0; j < cellsToAdd[i].length; j++) {
+                cellsToAdd[i][j] = new Cell();
+            }
+        }
 
-        State state = new State(new Cell[numRows][numCols]);
+        State state = new State(cellsToAdd);
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
@@ -60,7 +64,7 @@ public class Main {
                 Position newPos = new Position(row, col);
                 //Cell newCell = new Cell();
                 if ('0' <= c && c <= '9') {
-                    // app.Agent on cell
+                    // Agent on cell
                     state.addAgent(new Agent(newPos, c, agentColors[c - '0']));
 
                 } else if ('A' <= c && c <= 'Z') {
@@ -75,7 +79,6 @@ public class Main {
             }
 
         }
-
 
         return state;
     }
