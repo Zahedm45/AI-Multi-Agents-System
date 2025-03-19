@@ -1,11 +1,10 @@
-package src.main.java;
+package app;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-
 
 public class Main {
 
@@ -65,7 +64,7 @@ public class Main {
                 Position newPos = new Position(row, col);
                 //Cell newCell = new Cell();
                 if ('0' <= c && c <= '9') {
-                    // Agent on cell
+                    // app.Agent on cell
                     state.addAgent(new Agent(newPos, c, agentColors[c - '0']));
 
                 } else if ('A' <= c && c <= 'Z') {
@@ -99,7 +98,7 @@ public class Main {
 
 
 /*
-        ArrayList<Agent> agents = new ArrayList<>(10);
+        ArrayList<app.Agent> agents = new ArrayList<>(10);
         ArrayList<Box> boxes = new ArrayList<>(26);
 
         String line = serverMessages.readLine();
@@ -110,7 +109,7 @@ public class Main {
             for (String entity : entities) {
                 char c = entity.strip().charAt(0);
                 if ('0' <= c && c <= '9') {
-                    agents.add(new Agent(c, color));
+                    agents.add(new app.Agent(c, color));
                 } else if ('A' <= c && c <= 'Z') {
                     boxes.add(new Box(c, color));
                 }
