@@ -69,7 +69,7 @@ public class Main {
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], newPos.toString2()));
+                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], newPos.toStr()));
 
                 } else if (c == '+') {
                     // Wall on cell
@@ -77,8 +77,27 @@ public class Main {
 
                 }
             }
-
         }
+
+
+        line = serverMessages.readLine();
+        int row = 0;
+        while (!line.startsWith("#")) {
+            for (int col = 0; col < line.length(); ++col) {
+                char c = line.charAt(col);
+
+                if (('0' <= c && c <= '9')) {
+
+
+                } else if('A' <= c && c <= 'Z') {
+
+                }
+            }
+
+            ++row;
+            line = serverMessages.readLine();
+        }
+
 
         return state;
     }
@@ -100,9 +119,9 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State init_state = Main.parseLevel(serverMessages);
-        init_state.printState();
+/*        init_state.printState();
         Test test = new Test();
-        test.initStateTest(init_state);
+        test.initStateTest(init_state);*/
     }
 }
 

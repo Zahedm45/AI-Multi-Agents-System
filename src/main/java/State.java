@@ -7,8 +7,9 @@ public class State {
     private Cell[][] cells;
     private HashMap<Character, Agent> agents;
     private HashMap<String, Box> boxesById;
-    HashMap<Character, ArrayList<Box>> boxesByColor;
-    //private Wall[] walls;
+    private HashMap<Character, ArrayList<Box>> boxesByColor;
+    private HashMap<String, Agent> agentGoalsById;
+
 
 
 /*    public State(Cell[][] cells, HashMap<Character, Agent> agents, HashMap<String, Box> boxes) {
