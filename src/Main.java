@@ -61,14 +61,6 @@ public class Main {
 
 
         State state = new State(new Cell[numRows][numCols]);
-
-/*        HashMap<Character, Agent> agents = new HashMap<>(Utils.MAX_NUM_AGENTS);
-        HashMap<String, Box> boxes = new HashMap<>(Utils.MAX_NUM_BOXES);
-        HashMap<String, ArrayList<Box>> boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
-        */
-
-
-
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
@@ -92,7 +84,6 @@ public class Main {
             }
 
         }
-        //State state = new State(cells, agents, boxes);
 
 
 
