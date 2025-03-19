@@ -1,4 +1,3 @@
-package app;
 public class Wall {
     private Position pos;
 

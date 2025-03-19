@@ -1,6 +1,3 @@
-package app;
-
-
 public class Util {
     public static Position DUMMY_POS = new Position((byte) -1, (byte) -1);
 

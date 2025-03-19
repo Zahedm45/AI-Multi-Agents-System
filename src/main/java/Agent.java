@@ -1,5 +1,3 @@
-package app;
-
 public class Agent {
     private Position pos;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name

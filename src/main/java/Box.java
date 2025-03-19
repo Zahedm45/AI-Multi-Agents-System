@@ -1,5 +1,3 @@
-package app;
-
 public class Box {
     private Position pos;
     private char name;

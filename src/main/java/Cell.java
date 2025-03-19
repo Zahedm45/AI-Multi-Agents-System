@@ -1,5 +1,3 @@
-package app;
-
 public class Cell {
     //private Position pos;
     private boolean wall;
