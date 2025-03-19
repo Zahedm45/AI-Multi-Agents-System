@@ -8,16 +8,12 @@ import java.util.ArrayList;
 
 public class Main {
 
-    public static State parseLevel(BufferedReader serverMessages)
-            throws IOException  {
-
+    public static State parseLevel(BufferedReader serverMessages) throws IOException  {
         serverMessages.readLine(); // #domain
         serverMessages.readLine(); // hospital
-
         // Read Level name
         serverMessages.readLine(); // #levelname
         serverMessages.readLine(); // <name>
-
         // Read colors
         serverMessages.readLine(); // #colors
 
@@ -81,54 +77,6 @@ public class Main {
         }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-        ArrayList<app.Agent> agents = new ArrayList<>(10);
-        ArrayList<Box> boxes = new ArrayList<>(26);
-
-        String line = serverMessages.readLine();
-        while (!line.startsWith("#")) {
-            String[] split = line.split(":");
-            Color color = Color.fromString(split[0].strip());
-            String[] entities = split[1].split(",");
-            for (String entity : entities) {
-                char c = entity.strip().charAt(0);
-                if ('0' <= c && c <= '9') {
-                    agents.add(new app.Agent(c, color));
-                } else if ('A' <= c && c <= 'Z') {
-                    boxes.add(new Box(c, color));
-                }
-            }
-            line = serverMessages.readLine();
-        }
-*/
-
-/*        for (Box box: boxes) {
-            for (Box box2: boxes) {
-                if (box.getName() == box2.getName()) {
-                    System.err.println("\n\n\n");
-                    System.err.println("Multiple boxes found: " + box.getName());
-                }
-            }
-        }*/
-
-
-
         return state;
     }
 
@@ -149,7 +97,7 @@ public class Main {
         BufferedReader serverMessages = new BufferedReader(
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
-        Main.parseLevel(serverMessages);
+        State init_state = Main.parseLevel(serverMessages);
         System.out.println("#This is a comment.");
     }
 }
