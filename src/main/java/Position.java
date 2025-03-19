@@ -1,5 +1,4 @@
-package src;
-
+package src.main.java;
 public class Position {
     private int row;
     private int col;

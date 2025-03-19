@@ -1,14 +1,10 @@
-package src;
-import src.utils.Utils;
+package src.main.java;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Locale;
-
 
 
 public class Main {
@@ -49,7 +45,7 @@ public class Main {
         // line is currently "#initial"
         int numRows = 0;
         int numCols = 0;
-        ArrayList<String> levelLines = new ArrayList<>(Utils.MAX_NUM_ROWS);
+        ArrayList<String> levelLines = new ArrayList<>(Util.MAX_NUM_ROWS);
         line = serverMessages.readLine();
         // Reads number of columns ans rows
         while (!line.startsWith("#")) {
