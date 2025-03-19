@@ -4,6 +4,9 @@ import src.utils.Utils;
 
 public class Agent {
     private Position pos;
+    /* We can assume that there are no multiple agents with the same name (0-9), hence name
+       can be used as an ID.
+    */
     private char name;
     private Color color;
 

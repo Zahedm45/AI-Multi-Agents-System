@@ -20,7 +20,7 @@ public class Position {
         return row;
     }
 
-    public String toStringForHashMap() {
+    public String toString2() {
         return row + "-" + col;
     }
 }

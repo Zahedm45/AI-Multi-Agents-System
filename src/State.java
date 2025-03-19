@@ -1,25 +1,55 @@
 package src;
 
+import src.utils.Utils;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 
 public class State {
     private Cell[][] cells;
     private HashMap<Character, Agent> agents;
-    private HashMap<String, Box> boxes;
+    private HashMap<String, Box> boxesById;
+    HashMap<Character, ArrayList<Box>> boxesByColor;
     //private Wall[] walls;
 
 
-    public State(Cell[][] cells, HashMap<Character, Agent> agents, HashMap<String, Box> boxes) {
+/*    public State(Cell[][] cells, HashMap<Character, Agent> agents, HashMap<String, Box> boxes) {
         this.cells = cells;
         this.agents = agents;
-        this.boxes = boxes;
-    }
+        //this.boxesById = boxes;
+        // TODO add boxes to both hashmap
+        this.boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
+    }*/
 
     public State(Cell[][] cells) {
         this.cells = cells;
+        this.agents = new HashMap<>(Utils.MAX_NUM_AGENTS);
+        this.boxesById = new HashMap<>(Utils.MAX_NUM_ROWS / 5);
+        this.boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
     }
 
 
+    public void addBox(Box box) {
+        this.boxesById.put(box.getId(), box);
+        // add to boxesByColor
+        char colChar = Color.toChar(box.getColor());
+        boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
+
+
+
+/*        if (boxesByColor.containsKey(colChar)) {
+            ArrayList<Box> boxes = boxesByColor.get(colChar);
+            boxes.add(box);
+
+        } else {
+            ArrayList<Box> boxesToAdd = new ArrayList<>();
+            boxesToAdd.add(box);
+            boxesByColor.put(colChar, boxesToAdd);
+        }*/
+    }
+
+    public void addAgent(Agent newAgent) {
+        this.agents.put(newAgent.getName(), newAgent);
+    }
 
 }

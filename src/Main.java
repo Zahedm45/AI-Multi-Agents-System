@@ -10,10 +10,8 @@ import java.util.HashMap;
 import java.util.Locale;
 
 
-public class Main {
-    final static int MAX_NUM_AGENTS = 10;
-    final static int MAX_NUM_BOXES = 26;
 
+public class Main {
 
     public static State parseLevel(BufferedReader serverMessages)
             throws IOException  {
@@ -51,7 +49,7 @@ public class Main {
         // line is currently "#initial"
         int numRows = 0;
         int numCols = 0;
-        ArrayList<String> levelLines = new ArrayList<>(64);
+        ArrayList<String> levelLines = new ArrayList<>(Utils.MAX_NUM_ROWS);
         line = serverMessages.readLine();
         // Reads number of columns ans rows
         while (!line.startsWith("#")) {
@@ -62,8 +60,11 @@ public class Main {
         }
 
         Cell[][] cells = new Cell[numRows][numCols];
-        HashMap<Character, Agent> agents = new HashMap<>(MAX_NUM_AGENTS);
-        HashMap<String, Box> boxes = new HashMap<>(MAX_NUM_BOXES);
+        HashMap<Character, Agent> agents = new HashMap<>(Utils.MAX_NUM_AGENTS);
+        HashMap<String, Box> boxes = new HashMap<>(Utils.MAX_NUM_BOXES);
+        HashMap<String, ArrayList<Box>> boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
+
+
 
 
         for (int row = 0; row < numRows; ++row) {
@@ -80,8 +81,8 @@ public class Main {
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    Box newBox = new Box(newPos, c, boxColors[c - 'A']);
-                    boxes.put(newPos.toStringForHashMap(), newBox);
+                    Box newBox = new Box(newPos, c, boxColors[c - 'A'], newPos.toString2());
+                    boxes.put(newBox.getId(), newBox);
 
                 } else if (c == '+') {
                     // Wall on cell
