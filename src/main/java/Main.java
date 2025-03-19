@@ -101,7 +101,7 @@ public class Main {
         );
         State init_state = Main.parseLevel(serverMessages);
         init_state.printState();
-        InitState test = new InitState();
+        Test test = new Test();
         test.initStateTest(init_state);
     }
 }
