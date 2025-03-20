@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 
 
@@ -46,6 +45,21 @@ public class State {
         this.cells[row][col].setWall(true);
     }
 
+
+    public void addAgentGoal(AgentGoal val) {
+        if (this.agentGoalsById == null) {
+            this.agentGoalsById = new HashMap<>();
+        }
+        this.agentGoalsById.put(val.getId(), val);
+        //
+        this.cells[val.getPos().getRow()][val.getPos().getCol()].setAgentGoal();
+    }
+
+
+
+
+
+    /*----------------------- Getter methods ----------------------------*/
     public Cell[][] getCells() {
         return cells;
     }

@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Main {
 
@@ -80,6 +81,7 @@ public class Main {
         }
 
 
+
         line = serverMessages.readLine();
         int row = 0;
         while (!line.startsWith("#")) {
@@ -87,7 +89,7 @@ public class Main {
                 char c = line.charAt(col);
 
                 if (('0' <= c && c <= '9')) {
-
+                    A
 
                 } else if('A' <= c && c <= 'Z') {
 
