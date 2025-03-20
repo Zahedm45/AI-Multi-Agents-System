@@ -73,18 +73,19 @@ public class State {
             for (int col = 0; col < cells[row].length; col++) {
                 Cell cell = cells[row][col];
 
-                if (cell.isFree()) {
-                    if (cell.isGoalCell()) {
-                        if (cell.isAgentGoalCell()) {
-                            AgentGoal agentGoal = agentGoalsById.get(Position.toStr(row, col));
-                            str.append("\033[33m" + agentGoal.getName() + "\033[0m");
-                        }
-                        else if (cell.isBoxGoalCell()) {
-                            // TODO
-                        }
+                if (cell.isGoalCell() && cell.isFree()) {
+                    if (cell.isAgentGoalCell()) {
+                        AgentGoal agentGoal = agentGoalsById.get(Position.toStr(row, col));
+                        str.append("\033[33m" + agentGoal.getName() + "\033[0m");
                     }
-                    else str.append(" ");
+                    else if (cell.isBoxGoalCell()) {
+                        // TODO
+                    }
+                }
 
+
+                if (cell.isFree() && !cell.isGoalCell()) {
+                    str.append(" ");
 
                 } else if (cell.getAgent() != null) {
                     str.append(cell.getAgent().getName());
@@ -95,9 +96,10 @@ public class State {
                 } else if (cell.isWall()) {
                     str.append("+");
                 } else {
-                    throw new RuntimeException("Cell is not free, but one of the mentioned object either");
+                    if (!cell.isGoalCell()) {
+                        throw new RuntimeException("Cell is not free, but one of the mentioned object either");
+                    }
                 }
-
             }
             str.append("\n");
         }
