@@ -15,7 +15,6 @@ public class Main {
         serverMessages.readLine(); // <name>
         // Read colors
         serverMessages.readLine(); // #colors
-
         Color[] agentColors = new Color[10];
         Color[] boxColors = new Color[26];
         String line = serverMessages.readLine();
@@ -63,7 +62,6 @@ public class Main {
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
-
                 char c = line.charAt(col);
                 Position newPos = new Position(row, col);
                 //Cell newCell = new Cell();
@@ -84,7 +82,7 @@ public class Main {
         }
 
 
-        /* ------------------------ Reads th goal objects ----------------------------- */
+        /* ------------------------ Reads the goal cells ----------------------------- */
         line = serverMessages.readLine();
         int row = 0;
         while (!line.startsWith("#")) {
@@ -94,16 +92,13 @@ public class Main {
                     AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
                     state.addAgentGoal(agentGoal);
                 } else if('A' <= c && c <= 'Z') {
-                    // TODO
                     BoxGoal boxGoal = new BoxGoal(new Position(row, col), c);
                     state.addBoxGoal(boxGoal);
                 }
             }
-
             ++row;
             line = serverMessages.readLine();
         }
-
 
 
         return state;
