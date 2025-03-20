@@ -94,7 +94,6 @@ public class State {
                     else throw new RuntimeException("It should not execute");
                 }
 
-
                 if (cell.isFree() && !cell.isGoalCell()) {
                     str.append(" ");
 
