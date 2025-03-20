@@ -49,6 +49,9 @@ public class Main {
             line = serverMessages.readLine();
         }
 
+
+        /* ------------------------ Initialize an object of State ----------------------------- */
+
         Cell[][] cellsToAdd = new Cell[numRows][numCols];
         for (int i = 0; i < cellsToAdd.length; i++) {
             for (int j = 0; j < cellsToAdd[i].length; j++) {
@@ -70,7 +73,7 @@ public class Main {
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], newPos.toStr()));
+                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], Position.toStr(newPos)));
 
                 } else if (c == '+') {
                     // Wall on cell
@@ -81,7 +84,7 @@ public class Main {
         }
 
 
-
+        /* ------------------------ Reads th goal objects ----------------------------- */
         line = serverMessages.readLine();
         int row = 0;
         while (!line.startsWith("#")) {
@@ -89,16 +92,17 @@ public class Main {
                 char c = line.charAt(col);
 
                 if (('0' <= c && c <= '9')) {
-                    A
-
+                    AgentGoal agentGoal = new AgentGoal(new Position(row, col), c, agentColors[c - '0']);
+                    state.addAgentGoal(agentGoal);
                 } else if('A' <= c && c <= 'Z') {
-
+                    // TODO
                 }
             }
 
             ++row;
             line = serverMessages.readLine();
         }
+
 
 
         return state;
@@ -121,7 +125,8 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State init_state = Main.parseLevel(serverMessages);
-/*        init_state.printState();
+        init_state.printState();
+/*
         Test test = new Test();
         test.initStateTest(init_state);*/
     }

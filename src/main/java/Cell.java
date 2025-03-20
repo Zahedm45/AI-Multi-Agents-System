@@ -5,7 +5,7 @@ public class Cell {
     private Agent agent;
     private boolean isFree;
     // 0 = it is not a goal cell, 1 = goal is an agent, and 2 = goal cell is a box.
-    private short goalObj = 0;
+    private short goalCell = 0;
 
     public Cell(boolean wall, Box box, Agent agent) {
         //this.pos = pos;
@@ -39,14 +39,14 @@ public class Cell {
      * It marks the corresponding cell as a goal cell of an agent.
      */
     public void setAgentGoal() {
-        this.goalObj = 1;
+        this.goalCell = 1;
     }
 
     /***
      * It marks the corresponding cell as a goal cell of a box.
      */
-    public void addBoxGoal() {
-        this.goalObj = 2;
+    public void setBoxGoal() {
+        this.goalCell = 2;
     }
 
 
@@ -65,5 +65,18 @@ public class Cell {
 
     public Agent getAgent() {
         return agent;
+    }
+
+    public boolean isGoalCell() {
+        return goalCell != 0;
+    }
+
+    public boolean isAgentGoalCell() {
+        return goalCell == 1;
+
+    }
+
+    public boolean isBoxGoalCell() {
+        return goalCell == 2;
     }
 }

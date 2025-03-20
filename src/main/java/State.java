@@ -7,7 +7,7 @@ public class State {
     private HashMap<Character, Agent> agents;
     private HashMap<String, Box> boxesById;
     private HashMap<Character, ArrayList<Box>> boxesByColor;
-    private HashMap<String, Agent> agentGoalsById;
+    private HashMap<String, AgentGoal> agentGoalsById;
 
 
 
@@ -51,7 +51,7 @@ public class State {
             this.agentGoalsById = new HashMap<>();
         }
         this.agentGoalsById.put(val.getId(), val);
-        //
+        // Marks the cell as agent-goal cell
         this.cells[val.getPos().getRow()][val.getPos().getCol()].setAgentGoal();
     }
 
@@ -71,18 +71,25 @@ public class State {
         str.append("\n\n");
         for (int row = 0; row < cells.length; row++) {
             for (int col = 0; col < cells[row].length; col++) {
-                Cell curr = cells[row][col];
+                Cell cell = cells[row][col];
 
-                if (curr.isFree()) {
-                    str.append(" ");
+                if (cell.isFree()) {
+                    if (cell.isGoalCell()) {
+                        if (cell.isAgentGoalCell()) {
+                            AgentGoal agentGoal = agentGoalsById.get(Position.toStr(row, col));
+                            str.append("\033[33m" + agentGoal.getColor() + "\033[0m");
+                        }
+                    }
+                    else str.append(" ");
 
-                } else if (curr.getAgent() != null) {
-                    str.append(curr.getAgent().getName());
 
-                } else if (curr.getBox() != null) {
-                    str.append(curr.getBox().getName());
+                } else if (cell.getAgent() != null) {
+                    str.append(cell.getAgent().getName());
 
-                } else if (curr.isWall()) {
+                } else if (cell.getBox() != null) {
+                    str.append(cell.getBox().getName());
+
+                } else if (cell.isWall()) {
                     str.append("+");
                 } else {
                     throw new RuntimeException("Cell is not free, but one of the mentioned object either");

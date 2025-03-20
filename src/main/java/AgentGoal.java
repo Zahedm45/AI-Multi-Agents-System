@@ -6,7 +6,7 @@ public class AgentGoal extends Agent {
 
     public AgentGoal(Position pos, char name, Color color) {
         super(pos, name, color);
-        this.id = pos.toStr();
+        this.id = Position.toStr(pos);
     }
 
 /*    public AgentGoal(char name, Color color) {
