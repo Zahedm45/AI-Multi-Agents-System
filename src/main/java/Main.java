@@ -90,12 +90,13 @@ public class Main {
         while (!line.startsWith("#")) {
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
-
                 if (('0' <= c && c <= '9')) {
                     AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
                     state.addAgentGoal(agentGoal);
                 } else if('A' <= c && c <= 'Z') {
                     // TODO
+                    BoxGoal boxGoal = new BoxGoal(new Position(row, col), c);
+                    state.addBoxGoal(boxGoal);
                 }
             }
 
