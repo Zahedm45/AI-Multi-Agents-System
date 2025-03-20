@@ -92,7 +92,7 @@ public class Main {
                 char c = line.charAt(col);
 
                 if (('0' <= c && c <= '9')) {
-                    AgentGoal agentGoal = new AgentGoal(new Position(row, col), c, agentColors[c - '0']);
+                    AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
                     state.addAgentGoal(agentGoal);
                 } else if('A' <= c && c <= 'Z') {
                     // TODO

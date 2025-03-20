@@ -77,7 +77,10 @@ public class State {
                     if (cell.isGoalCell()) {
                         if (cell.isAgentGoalCell()) {
                             AgentGoal agentGoal = agentGoalsById.get(Position.toStr(row, col));
-                            str.append("\033[33m" + agentGoal.getColor() + "\033[0m");
+                            str.append("\033[33m" + agentGoal.getName() + "\033[0m");
+                        }
+                        else if (cell.isBoxGoalCell()) {
+                            // TODO
                         }
                     }
                     else str.append(" ");
