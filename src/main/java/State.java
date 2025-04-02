@@ -22,9 +22,9 @@ public class State {
 
     public State(Cell[][] cells) {
         this.cells = cells;
-        this.agents = new HashMap<>(Util.MAX_NUM_AGENTS);
-        this.boxesById = new HashMap<>(Util.MAX_NUM_ROWS / 5);
-        this.boxesByColor = new HashMap<>(Util.MAX_NUM_COLOR);
+        this.agents = new HashMap<>(Main.MAX_NUM_AGENTS);
+        this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
+        this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR);
     }
 
 
@@ -84,11 +84,11 @@ public class State {
 
                 if (cell.isGoalCell() && cell.isFree()) {
                     if (cell.isAgentGoalCell()) {
-                        AgentGoal agentGoal = agentGoalsById.get(Position.toStr(row, col));
+                        AgentGoal agentGoal = agentGoalsById.get(Position.posAsStr(row, col));
                         str.append("\033[33m" + agentGoal.getName() + "\033[0m");
                     }
                     else if (cell.isBoxGoalCell()) {
-                        BoxGoal boxGoal = boxGoalsById.get(Position.toStr(row, col));
+                        BoxGoal boxGoal = boxGoalsById.get(Position.posAsStr(row, col));
                         str.append("\033[33m" + boxGoal.getName() + "\033[0m");
                     }
                     else throw new RuntimeException("It should not execute");
