@@ -4,10 +4,17 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
 
 public class Main {
+    public static int NUM_CELLS;
+    public static HashMap<Position, HashMap<Position, Integer>> DISTANCES;
+    public final static int MAX_NUM_AGENTS = 10;
+    public final static int MAX_NUM_BOXES = 26;
+    public final static int MAX_NUM_COLOR = 10;
+    public final static int MAX_NUM_ROWS = 64;
 
-    public static State parseLevel(BufferedReader serverMessages) throws IOException  {
+    public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
         serverMessages.readLine(); // hospital
         // Read Level name
@@ -38,7 +45,7 @@ public class Main {
         // line is currently "#initial"
         int numRows = 0;
         int numCols = 0;
-        ArrayList<String> levelLines = new ArrayList<>(Util.MAX_NUM_ROWS);
+        ArrayList<String> levelLines = new ArrayList<>(Main.MAX_NUM_ROWS);
         line = serverMessages.readLine();
         // Reads number of columns ans rows
         while (!line.startsWith("#")) {
@@ -48,13 +55,13 @@ public class Main {
             line = serverMessages.readLine();
         }
 
-
+        NUM_CELLS = numRows * numCols;
         /* ------------------------ Initialize an object of State ----------------------------- */
 
         Cell[][] cellsToAdd = new Cell[numRows][numCols];
         for (int i = 0; i < cellsToAdd.length; i++) {
             for (int j = 0; j < cellsToAdd[i].length; j++) {
-                cellsToAdd[i][j] = new Cell();
+                cellsToAdd[i][j] = new Cell(new Position(i, j));
             }
         }
 
@@ -71,7 +78,7 @@ public class Main {
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], Position.toStr(newPos)));
+                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], Position.posAsStr(newPos)));
 
                 } else if (c == '+') {
                     // Wall on cell
@@ -91,7 +98,7 @@ public class Main {
                 if (('0' <= c && c <= '9')) {
                     AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
                     state.addAgentGoal(agentGoal);
-                } else if('A' <= c && c <= 'Z') {
+                } else if ('A' <= c && c <= 'Z') {
                     BoxGoal boxGoal = new BoxGoal(new Position(row, col), c);
                     state.addBoxGoal(boxGoal);
                 }
@@ -105,10 +112,15 @@ public class Main {
     }
 
 
-
-
     public static void main(String[] args) throws IOException {
+        boolean isTest = false;
 
+        if (args.length > 0) {
+            String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
+            if (lastArg.equals("test")) {
+                isTest = true;
+            }
+        }
 
         System.err.println("SearchClient initializing. I am sending this using the error output stream.");
         // Send client name to server.
@@ -122,6 +134,28 @@ public class Main {
         );
         State init_state = Main.parseLevel(serverMessages);
         init_state.printState();
+        Main.DISTANCES = Util.computeShortestPath(init_state.getCells());
+
+        if (isTest) {
+            Cell[][] cells = init_state.getCells();
+            Util.printShortestPath(cells[1][1], cells, Main.DISTANCES);
+            Util.printShortestPath(cells[4][17], cells, Main.DISTANCES);
+            Util.printShortestPath(cells[3][8], cells, Main.DISTANCES);
+        }
+
+
+
+
+
+/*        System.out.println("hELLO");
+        HashMap<Position, Integer> dis1 = distances.get(cells[1][1].getPos());
+        Cell c = cells[4][17];
+        Integer dis2 = dis1.get(c.getPos());
+        System.out.println(dis2);*/
+
+
+
+
 /*
         Test test = new Test();
         test.initStateTest(init_state);*/

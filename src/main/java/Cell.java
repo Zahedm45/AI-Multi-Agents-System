@@ -1,5 +1,5 @@
 public class Cell {
-    //private Position pos;
+    private final Position pos;
     private boolean wall;
     private Box box;
     private Agent agent;
@@ -7,15 +7,19 @@ public class Cell {
     // 0 = it is not a goal cell, 1 = goal is an agent, and 2 = goal cell is a box.
     private short goalCell = 0;
 
-    public Cell(boolean wall, Box box, Agent agent) {
-        //this.pos = pos;
+
+
+    public Cell(boolean wall, Box box, Agent agent, Position pos) {
+        this.pos = pos;
         this.wall = wall;
         this.box = box;
         this.agent = agent;
         this.isFree = false;
+
     }
 
-    public Cell() {
+    public Cell(Position pos) {
+        this.pos = pos;
         this.isFree = true;
     }
 
@@ -67,6 +71,10 @@ public class Cell {
         return agent;
     }
 
+    public Position getPos() {
+        return pos;
+    }
+
     public boolean isGoalCell() {
         return goalCell != 0;
     }
@@ -79,4 +87,6 @@ public class Cell {
     public boolean isBoxGoalCell() {
         return goalCell == 2;
     }
+
+
 }

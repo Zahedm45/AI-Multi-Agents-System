@@ -1,14 +1,11 @@
 public class Position {
-    private int row;
-    private int col;
+    private final int row;
+    private final int col;
+    private final int hash;
     public Position(int row, int col) {
         this.col = col;
         this.row = row;
-    }
-
-    public void updatePos(int row, int col) {
-        this.row = row;
-        this.col = col;
+        this.hash = Main.NUM_CELLS * row + col;
     }
 
     public int getCol() {
@@ -23,11 +20,28 @@ public class Position {
         return row + "-" + col;
     }*/
 
-    public static String toStr(Position pos) {
+    public static String posAsStr(Position pos) {
         return pos.getRow() + "-" + pos.getCol();
     }
 
-    public static String toStr(int row, int col) {
+    public static String posAsStr(int row, int col) {
         return row + "-" + col;
     }
+
+    @Override
+    public int hashCode() {
+        return this.hash;
+    }
+
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
+        Position other = (Position) obj;
+        return row == other.row && col == other.col;
+    }
+
 }

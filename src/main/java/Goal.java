@@ -8,7 +8,7 @@ public abstract class Goal {
     private boolean isCompleted = false;
 
     public Goal(Position pos, char name) {
-        this.id = Position.toStr(pos);
+        this.id = Position.posAsStr(pos);
         this.pos = pos;
         this.name = name;
     }
