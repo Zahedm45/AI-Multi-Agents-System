@@ -1,6 +1,6 @@
 import java.util.*;
 
-public class Util {
+public class Dist {
     public static HashMap<Position, HashMap<Position, Integer>> computeShortestPath(Cell[][] cells) {
         int rowLen = cells.length;
         int colLen = cells[0].length;
@@ -100,7 +100,7 @@ public class Util {
             Cell sourceCell, Cell destCell,
             HashMap<Position, HashMap<Position, Integer>> distances
     ) {
-        return Util.shortestPath(sourceCell.getPos(), destCell.getPos(), distances);
+        return Dist.shortestPath(sourceCell.getPos(), destCell.getPos(), distances);
     }
 
 
