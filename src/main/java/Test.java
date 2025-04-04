@@ -1,3 +1,4 @@
+import java.util.HashMap;
 
 public class Test {
 /*
@@ -14,21 +15,57 @@ blue: 0, A
 */
 
     public void initStateTest(State state) {
-        assert state.getCells().length == 7: "Num of col should be 6";
-        assert state.getCells()[0].length == 19: "Num of col should be 6";
+        assert state.getCells().length == 7 : "Num of col should be 6";
+        assert state.getCells()[0].length == 19 : "Num of col should be 6";
 
 
-        assert !state.getCells()[0][0].isFree(): "There should be a wall";
-        assert !state.getCells()[0][3].isFree(): "There should be a wall";
-        assert !state.getCells()[0][18].isFree(): "There should be a wall";
+        assert !state.getCells()[0][0].isFree() : "There should be a wall";
+        assert !state.getCells()[0][3].isFree() : "There should be a wall";
+        assert !state.getCells()[0][18].isFree() : "There should be a wall";
 
-        assert !state.getCells()[1][1].isFree(): "There is an agent";
+        assert !state.getCells()[1][1].isFree() : "There is an agent";
         assert state.getCells()[1][1].getAgent().getName() == '0';
         assert state.getCells()[1][1].getAgent().getColor() == Color.Blue;
 
-        assert state.getCells()[2][4].isFree(): "It must be free";
+        assert state.getCells()[2][4].isFree() : "It must be free";
 
 
     }
 
+
+
+    public void testShortestPathCalculation(
+            HashMap<Position, HashMap<Position, Integer>> distances,
+            State init_state
+    ) {
+
+        Cell[][] cells = init_state.getCells();
+
+        Position sourcePos = cells[0][0].getPos();
+        HashMap<Position, Integer> innerHashMap = distances.get(sourcePos);
+        String wallMsg = "It has a wall, so it must be null";
+        Assert.equal(innerHashMap, null, wallMsg);
+
+        sourcePos = cells[4][15].getPos();
+        innerHashMap = distances.get(sourcePos);
+        Assert.equal(innerHashMap, null, wallMsg);
+
+        sourcePos = cells[6][18].getPos();
+        innerHashMap = distances.get(sourcePos);
+        Assert.equal(innerHashMap, null, wallMsg);
+
+        sourcePos = cells[5][17].getPos();
+        Position destPos = cells[1][1].getPos();
+        Integer dis = Util.shortestPath(sourcePos, destPos, distances);
+        Assert.equal(dis, 20, "Shortest path must be 20");
+
+
+        dis = Util.shortestPath(cells[3][7], cells[1][1], distances);
+        Assert.equal(dis, 8, "Shortest path must be 8");
+
+        dis = Util.shortestPath(cells[3][7], cells[5][17], distances);
+        Assert.equal(dis, 12, "Shortest path must be 12");
+
+        System.err.println("\033[32m Test testShortestPathCalculation passed \033[0m");
+    }
 }

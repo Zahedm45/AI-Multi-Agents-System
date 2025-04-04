@@ -13,11 +13,13 @@ public class Agent {
     }
 
     // Constructor for a dummy position
+/*
     public Agent(char name, Color color) {
         this.pos = Util.DUMMY_POS;
         this.name = name;
         this.color = color;
     }
+*/
 
 
 

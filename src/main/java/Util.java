@@ -1,9 +1,6 @@
 import java.util.*;
 
 public class Util {
-    public static Position DUMMY_POS = new Position((byte) -1, (byte) -1);
-
-
     public static HashMap<Position, HashMap<Position, Integer>> computeShortestPath(Cell[][] cells) {
         int rowLen = cells.length;
         int colLen = cells[0].length;
@@ -97,4 +94,27 @@ public class Util {
         str.append("\n");
         System.err.format(str.toString());
     }
+
+
+    public static Integer shortestPath(
+            Cell sourceCell, Cell destCell,
+            HashMap<Position, HashMap<Position, Integer>> distances
+    ) {
+        return Util.shortestPath(sourceCell.getPos(), destCell.getPos(), distances);
+    }
+
+
+    public static Integer shortestPath(
+            Position sourcePos, Position destPos,
+            HashMap<Position, HashMap<Position, Integer>> distances
+    ) {
+        HashMap<Position, Integer> innerHashMap = distances.get(sourcePos);
+        if (innerHashMap != null) {
+            return innerHashMap.get(destPos);
+        }
+        return null;
+    }
 }
+
+
+
