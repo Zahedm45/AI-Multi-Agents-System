@@ -114,11 +114,12 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         boolean isTest = false;
-
+        Test test = null;
         if (args.length > 0) {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
             if (lastArg.equals("test")) {
                 isTest = true;
+                test = new Test();
             }
         }
 
@@ -134,37 +135,21 @@ public class Main {
         );
         State init_state = Main.parseLevel(serverMessages);
         init_state.printState();
+        if (isTest) {
+            test.initStateTest(init_state);
+        }
+
+
         Main.DISTANCES = Dist.computeShortestPath(init_state.getCells());
-
-
-        Test test;
         if (isTest) {
             Cell[][] cells = init_state.getCells();
             Dist.printShortestPath(cells[1][1], cells, Main.DISTANCES);
             Dist.printShortestPath(cells[4][17], cells, Main.DISTANCES);
             Dist.printShortestPath(cells[3][8], cells, Main.DISTANCES);
 
-            test = new Test();
             test.testShortestPathCalculation(Main.DISTANCES, init_state);
-
         }
 
-
-
-
-
-/*        System.out.println("hELLO");
-        HashMap<Position, Integer> dis1 = distances.get(cells[1][1].getPos());
-        Cell c = cells[4][17];
-        Integer dis2 = dis1.get(c.getPos());
-        System.out.println(dis2);*/
-
-
-
-
-/*
-        Test test = new Test();
-        test.initStateTest(init_state);*/
     }
 }
 

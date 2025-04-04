@@ -29,7 +29,7 @@ blue: 0, A
 
         assert state.getCells()[2][4].isFree() : "It must be free";
 
-
+        System.err.println("\033[32m Initialization of state test passed \033[0m");
     }
 
 
@@ -66,6 +66,6 @@ blue: 0, A
         dis = Dist.shortestPath(cells[3][7], cells[5][17], distances);
         Assert.equal(dis, 12, "Shortest path must be 12");
 
-        System.err.println("\033[32m Test testShortestPathCalculation passed \033[0m");
+        System.err.println("\033[32m Calculation of shortest path test passed \033[0m");
     }
 }
