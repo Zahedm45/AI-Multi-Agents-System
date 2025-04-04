@@ -134,15 +134,15 @@ public class Main {
         );
         State init_state = Main.parseLevel(serverMessages);
         init_state.printState();
-        Main.DISTANCES = Util.computeShortestPath(init_state.getCells());
+        Main.DISTANCES = Dist.computeShortestPath(init_state.getCells());
 
 
         Test test;
         if (isTest) {
             Cell[][] cells = init_state.getCells();
-            Util.printShortestPath(cells[1][1], cells, Main.DISTANCES);
-            Util.printShortestPath(cells[4][17], cells, Main.DISTANCES);
-            Util.printShortestPath(cells[3][8], cells, Main.DISTANCES);
+            Dist.printShortestPath(cells[1][1], cells, Main.DISTANCES);
+            Dist.printShortestPath(cells[4][17], cells, Main.DISTANCES);
+            Dist.printShortestPath(cells[3][8], cells, Main.DISTANCES);
 
             test = new Test();
             test.testShortestPathCalculation(Main.DISTANCES, init_state);

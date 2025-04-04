@@ -56,14 +56,14 @@ blue: 0, A
 
         sourcePos = cells[5][17].getPos();
         Position destPos = cells[1][1].getPos();
-        Integer dis = Util.shortestPath(sourcePos, destPos, distances);
+        Integer dis = Dist.shortestPath(sourcePos, destPos, distances);
         Assert.equal(dis, 20, "Shortest path must be 20");
 
 
-        dis = Util.shortestPath(cells[3][7], cells[1][1], distances);
+        dis = Dist.shortestPath(cells[3][7], cells[1][1], distances);
         Assert.equal(dis, 8, "Shortest path must be 8");
 
-        dis = Util.shortestPath(cells[3][7], cells[5][17], distances);
+        dis = Dist.shortestPath(cells[3][7], cells[5][17], distances);
         Assert.equal(dis, 12, "Shortest path must be 12");
 
         System.err.println("\033[32m Test testShortestPathCalculation passed \033[0m");
