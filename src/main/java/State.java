@@ -25,8 +25,32 @@ public class State {
         this.parent = null;
         this.g = 0;
         this.jointAction = null;
+    }
 
 
+
+    private boolean isApplicable(Agent agent, Action action) {
+        int agentRow = agent.row();
+        int agentCol = agent.col();
+        Color agentColor = agent.color();
+        int boxRow;
+        int boxCol;
+        char box;
+        int destinationRow;
+        int destinationCol;
+
+        switch (action.type) {
+            case NoOp:
+                return true;
+
+            case Move:
+                destinationRow = agentRow + action.agentRowDelta;
+                destinationCol = agentCol + action.agentColDelta;
+                return  cells[destinationCol][destinationRow].isFree();
+        }
+
+        // Unreachable:
+        return false;
     }
 
 
