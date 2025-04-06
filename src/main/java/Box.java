@@ -3,13 +3,6 @@ public class Box {
     private final char name;
     private final Color color;
     private final int hash;
-/*
-    */
-/* ID is the starting position of the box in the init state, which is retruned by Position.toStr() method.
-    *//*
-
-    private final String id;
-*/
 
     public Box(Coordinate coords, char name, Color color) {
         this.coordinate = coords;
