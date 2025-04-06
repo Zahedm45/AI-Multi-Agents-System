@@ -12,16 +12,6 @@ public class Agent {
         this.color = color;
     }
 
-    // Constructor for a dummy position
-/*
-    public Agent(char name, Color color) {
-        this.pos = Util.DUMMY_POS;
-        this.name = name;
-        this.color = color;
-    }
-*/
-
-
 
     public void setCoords(Coordinate coordinate) {
         this.coordinate = coordinate;
