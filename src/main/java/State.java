@@ -33,12 +33,12 @@ public class State {
         // add to boxesByColor
         char colChar = Color.toChar(box.getColor());
         this.boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
-        cells[box.getPos().getRow()][box.getPos().getCol()].setBox(box);
+        cells[box.getPos().row()][box.getPos().col()].setBox(box);
     }
 
     public void addAgent(Agent newAgent) {
         this.agents.put(newAgent.getName(), newAgent);
-        this.cells[newAgent.getPos().getRow()][newAgent.getPos().getCol()].setAgent(newAgent);
+        this.cells[newAgent.getPos().row()][newAgent.getPos().col()].setAgent(newAgent);
     }
 
     public void addWall(int row, int col) {
@@ -53,7 +53,7 @@ public class State {
         }
         agentGoalsById.put(val.getId(), val);
         // Marks the cell as an agent-goal cell
-        cells[val.getPos().getRow()][val.getPos().getCol()].setAgentGoal();
+        cells[val.getPos().row()][val.getPos().col()].setAgentGoal();
     }
 
     public void addBoxGoal(BoxGoal val) {
@@ -62,7 +62,7 @@ public class State {
         }
         boxGoalsById.put(val.getId(), val);
         // Marks the cell as a box-goal cell
-        cells[val.getPos().getRow()][val.getPos().getCol()].setBoxGoal();
+        cells[val.getPos().row()][val.getPos().col()].setBoxGoal();
     }
 
 
