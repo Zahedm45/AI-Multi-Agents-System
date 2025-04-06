@@ -68,4 +68,22 @@ blue: 0, A
 
         System.err.println("\033[32m Calculation of shortest path test passed \033[0m");
     }
+
+
+    public void isApplicableMethodTest(State state) {
+
+        Agent agent = state.getAgentsByName().get('0');
+        Assert.equal(state.isApplicable(agent, Action.MoveW), false);
+        Assert.equal(state.isApplicable(agent, Action.MoveN), false);
+
+        Assert.equal(state.isApplicable(agent, Action.MoveE), true);
+        Assert.equal(state.isApplicable(agent, Action.MoveS), true);
+
+        state.moveAgent(agent, state.getCells()[3][17]);
+        state.printState();
+        Assert.equal(state.isApplicable(agent, Action.MoveS), false);
+        Assert.equal(state.isApplicable(agent, Action.MoveN), false);
+
+
+    }
 }

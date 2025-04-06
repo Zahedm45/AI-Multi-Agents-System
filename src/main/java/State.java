@@ -29,7 +29,7 @@ public class State {
 
 
 
-    private boolean isApplicable(Agent agent, Action action) {
+    public boolean isApplicable(Agent agent, Action action) {
         int agentRow = agent.row();
         int agentCol = agent.col();
         Color agentColor = agent.color();
@@ -46,13 +46,19 @@ public class State {
             case Move:
                 destinationRow = agentRow + action.agentRowDelta;
                 destinationCol = agentCol + action.agentColDelta;
-                return  cells[destinationCol][destinationRow].isFree();
+                return  cells[destinationRow][destinationCol].isFree();
         }
 
         // Unreachable:
         return false;
     }
 
+
+    public void moveAgent(Agent agent, Cell cell) {
+
+        cells[agent.row()][agent.col()].setFree();
+        cell.setAgent(agent);
+    }
 
     public void addBox(Box box) {
         // add to boxesByColor
@@ -89,6 +95,10 @@ public class State {
     /*----------------------- Getter methods ----------------------------*/
     public Cell[][] getCells() {
         return cells;
+    }
+
+    public HashMap<Character, Agent> getAgentsByName() {
+        return agentsByName;
     }
 
     public Action[][] extractPlan() {
