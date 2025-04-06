@@ -4,12 +4,6 @@ enum OccupierType {
     box,
     agent
 }
-enum GoalType {
-    non,   // non means the cell is not a goal cell
-    agent,
-    box,
-    completed
-}
 
 public class Cell {
     private final Coordinate coordinate;

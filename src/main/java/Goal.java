@@ -1,3 +1,10 @@
+
+enum GoalType {
+    non,   // non means the cell is not a goal cell
+    agent,
+    box,
+}
+
 public class Goal {
 
     private final Coordinate coordinate;
