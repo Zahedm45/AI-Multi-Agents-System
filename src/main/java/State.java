@@ -4,8 +4,8 @@ import java.util.HashMap;
 
 public class State {
     private Cell[][] cells;
-    private HashMap<Character, Agent> agents;
-    private HashMap<String, Box> boxesById;
+    private HashMap<Character, Agent> agentsByName;
+    //private HashMap<String, Box> boxesById;
     private HashMap<Character, ArrayList<Box>> boxesByColor;
 
     private HashMap<Coordinate, Goal> goalsByCoordinate;
@@ -14,23 +14,24 @@ public class State {
 
     public State(Cell[][] cells) {
         this.cells = cells;
-        this.agents = new HashMap<>(Main.MAX_NUM_AGENTS);
-        this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
+        this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS);
+        //this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
         this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR);
     }
 
 
     public void addBox(Box box) {
-        this.boxesById.put(box.getId(), box);
         // add to boxesByColor
         char colChar = Color.toChar(box.getColor());
         this.boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
-        cells[box.getCoords().row()][box.getCoords().col()].setBox(box);
+
+        // add box to corresponding cell
+        cells[box.row()][box.col()].setBox(box);
     }
 
-    public void addAgent(Agent newAgent) {
-        this.agents.put(newAgent.getName(), newAgent);
-        this.cells[newAgent.getCoords().row()][newAgent.getCoords().col()].setAgent(newAgent);
+    public void addAgent(Agent agent) {
+        this.agentsByName.put(agent.getNameId(), agent);
+        this.cells[agent.row()][agent.col()].setAgent(agent);
     }
 
     public void addWall(int row, int col) {
@@ -74,7 +75,7 @@ public class State {
                     str.append(" ");
 
                 } else if (cell.getAgent() != null) {
-                    str.append(cell.getAgent().getName());
+                    str.append(cell.getAgent().getNameId());
 
                 } else if (cell.getBox() != null) {
                     str.append(cell.getBox().getName());

@@ -70,15 +70,17 @@ public class Main {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
-                Coordinate newPos = new Coordinate(row, col);
-                //Cell newCell = new Cell();
+                //Coordinate newPos = new Coordinate(row, col);
+                Coordinate coords = cells[row][col].coords();
+
+
                 if ('0' <= c && c <= '9') {
                     // Agent on cell
-                    state.addAgent(new Agent(newPos, c, agentColors[c - '0']));
+                    state.addAgent(new Agent(coords, c, agentColors[c - '0']));
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], Coordinate.posAsStr(newPos)));
+                    state.addBox(new Box(coords, c, boxColors[c - 'A']));
 
                 } else if (c == '+') {
                     // Wall on cell

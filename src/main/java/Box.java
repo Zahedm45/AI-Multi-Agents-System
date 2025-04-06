@@ -1,38 +1,29 @@
 public class Box {
     private Coordinate coordinate;
-    private char name;
-    private Color color;
-    /* ID is the starting position of the box in the init state, which is retruned by Position.toStr() method.
+    private final char name;
+    private final Color color;
+    private final int hash;
+/*
     */
-    private final String id;
+/* ID is the starting position of the box in the init state, which is retruned by Position.toStr() method.
+    *//*
 
-    public Box(Coordinate coords, char name, Color color, String id) {
+    private final String id;
+*/
+
+    public Box(Coordinate coords, char name, Color color) {
         this.coordinate = coords;
         this.name = name;
         this.color = color;
-        this.id = id;
+        this.hash = 31 * coords.hashCode() + 31 * name + color.hashCode();
     }
-
-    // Constructor for a dummy position
-/*    public Box(char name, Color color) {
-        this.name = name;
-        this.color = color;
-    }*/
 
     public void setCoords(Coordinate coordinate) {
         this.coordinate = coordinate;
     }
 
-    public void setName(char name) {
-        this.name = name;
-    }
 
-    public void setColor(Color color) {
-        this.color = color;
-    }
-
-
-    public Coordinate getCoords() {
+    public Coordinate coords() {
         return coordinate;
     }
 
@@ -44,7 +35,31 @@ public class Box {
         return color;
     }
 
-    public String getId() {
-        return id;
+    public int row() {
+        return coordinate.row();
     }
+
+    public int col() {
+        return coordinate.col();
+    }
+
+
+    @Override
+    public int hashCode() {
+        return this.hash;
+    }
+
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        Box box = (Box) obj;
+        return name == box.name &&
+                color == box.color &&
+                coordinate.equals(box.coordinate);
+    }
+
+
 }
