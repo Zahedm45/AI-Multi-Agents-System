@@ -27,9 +27,9 @@ public class Cell {
     }
 
 
-    public void setWall(boolean val) {
+    public void setWall() {
         occupierType = OccupierType.wall;
-        occupierObj = val;
+        occupierObj = true;
     }
 
 

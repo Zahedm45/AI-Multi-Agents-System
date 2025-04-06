@@ -36,7 +36,7 @@ public class State {
 
     public void addWall(int row, int col) {
         //System.out.println(row + "," + col);
-        this.cells[row][col].setWall(true);
+        this.cells[row][col].setWall();
     }
 
 
