@@ -1,91 +1,103 @@
+enum OccupierType {
+    free,
+    wall,
+    box,
+    agent
+}
+enum GoalType {
+    non,   // non means the cell is not a goal cell
+    agent,
+    box,
+    completed
+}
+
 public class Cell {
     private final Position pos;
-    private boolean wall;
-    private Box box;
-    private Agent agent;
-    private boolean isFree;
-    // 0 = it is not a goal cell, 1 = goal is an agent, and 2 = goal cell is a box.
-    private short goalCell = 0;
+    private OccupierType occupierType = OccupierType.free;
+    private Object occupierObj;
+    private GoalType goalCell = GoalType.non;
 
-
-
-    public Cell(boolean wall, Box box, Agent agent, Position pos) {
-        this.pos = pos;
-        this.wall = wall;
-        this.box = box;
-        this.agent = agent;
-        this.isFree = false;
-
-    }
 
     public Cell(Position pos) {
         this.pos = pos;
-        this.isFree = true;
     }
 
     public void setBox(Box box) {
-        this.box = box;
-        this.isFree = false;
+        occupierType = OccupierType.box;
+        occupierObj = box;
     }
 
     public void setAgent(Agent agent) {
-        this.agent = agent;
-        this.isFree = false;
+        occupierType = OccupierType.agent;
+        occupierObj = agent;
     }
 
 
     public void setWall(boolean val) {
-        this.wall = val;
-        this.isFree = false;
+        occupierType = OccupierType.wall;
+        occupierObj = val;
     }
 
-    /***
-     * It marks the corresponding cell as a goal cell of an agent.
-     */
-    public void setAgentGoal() {
-        this.goalCell = 1;
-    }
 
     /***
-     * It marks the corresponding cell as a goal cell of a box.
+     * It marks the corresponding cell as a goal cell.
      */
-    public void setBoxGoal() {
-        this.goalCell = 2;
+    public void setAgentGoal(Goal goal) {
+        goalCell = GoalType.agent;
     }
+
+    public void setBoxGoal(Goal goal) {
+        goalCell = GoalType.box;
+    }
+
 
 
     public boolean isFree() {
-        return isFree;
+        return occupierType == OccupierType.free;
     }
 
 
     public boolean isWall() {
-        return wall;
+        return occupierType == OccupierType.wall;
     }
 
     public Box getBox() {
-        return box;
+        if (occupierType == OccupierType.box) {
+            return (Box) occupierObj;
+        }
+        return null;
     }
 
     public Agent getAgent() {
-        return agent;
+        if (occupierType == OccupierType.agent) {
+            return (Agent) occupierObj;
+        }
+        return null;
     }
 
     public Position getPos() {
         return pos;
     }
 
+    public int row() {
+        return pos.row();
+    }
+
+    public int col() {
+        return getPos().col();
+    }
+
     public boolean isGoalCell() {
-        return goalCell != 0;
+        return goalCell != GoalType.non;
     }
 
     public boolean isAgentGoalCell() {
-        return goalCell == 1;
+        return goalCell == GoalType.agent;
 
     }
 
     public boolean isBoxGoalCell() {
-        return goalCell == 2;
+        return goalCell == GoalType.box;
     }
 
 
