@@ -40,7 +40,15 @@ public class Agent {
         return coordinate;
     }
 
-    public char getName() {
+    public int row() {
+        return coordinate.row();
+    }
+
+    public int col() {
+        return coordinate.col();
+    }
+
+    public char getNameId() {
         return name;
     }
 

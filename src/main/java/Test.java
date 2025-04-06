@@ -24,7 +24,7 @@ blue: 0, A
         assert !state.getCells()[0][18].isFree() : "There should be a wall";
 
         assert !state.getCells()[1][1].isFree() : "There is an agent";
-        assert state.getCells()[1][1].getAgent().getName() == '0';
+        assert state.getCells()[1][1].getAgent().getNameId() == '0';
         assert state.getCells()[1][1].getAgent().getColor() == Color.Blue;
 
         assert state.getCells()[2][4].isFree() : "It must be free";
