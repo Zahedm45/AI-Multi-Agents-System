@@ -1,15 +1,13 @@
 
 
-enum ActionType
-{
+enum ActionType {
     NoOp,
     Move,
+    Push,
     Pull,
-    Push
 }
 
-public enum Action
-{
+public enum Action {
     /*
         List of possible actions. Each action has the following parameters,
         taken in order from left to right:
@@ -29,7 +27,38 @@ public enum Action
     MoveN("Move(N)", ActionType.Move, -1, 0, 0, 0),
     MoveS("Move(S)", ActionType.Move, 1, 0, 0, 0),
     MoveE("Move(E)", ActionType.Move, 0, 1, 0, 0),
-    MoveW("Move(W)", ActionType.Move, 0, -1, 0, 0);
+    MoveW("Move(W)", ActionType.Move, 0, -1, 0, 0),
+
+    PushN("Push(N,N)", ActionType.Push, -1, 0, -1, 0),
+    PushS("Push(S,S)", ActionType.Push, 1, 0, 1, 0),
+    PushE("Push(E,E)", ActionType.Push, 0, 1, 0, 1),
+    PushW("Push(W,W)", ActionType.Push, 0, -1, 0, -1),
+
+    PushNE("Push(N,E)", ActionType.Push, -1, 0, 0, 1),
+    PushNW("Push(N,W)", ActionType.Push, -1, 0, 0, -1),
+    PushSE("Push(S,E)", ActionType.Push, 1, 0, 0, 1),
+    PushSW("Push(S,W)", ActionType.Push, 1, 0, 0, -1),
+
+    PushEN("Push(E,N)", ActionType.Push, 0, 1, -1, 0),
+    PushES("Push(E,S)", ActionType.Push, 0, 1, 1, 0),
+    PushWN("Push(W,N)", ActionType.Push, 0, -1, -1, 0),
+    PushWS("Push(W,S)", ActionType.Push, 0, -1, 1, 0),
+
+    PullN("Pull(N,N)", ActionType.Pull, -1, 0, -1, 0),
+    PullS("Pull(S,S)", ActionType.Pull, 1, 0, 1, 0),
+    PullE("Pull(E,E)", ActionType.Pull, 0, 1, 0, 1),
+    PullW("Pull(W,W)", ActionType.Pull, 0, -1, 0, -1),
+
+    PullNE("Pull(N,E)", ActionType.Pull, -1, 0, 0, 1),
+    PullNW("Pull(N,W)", ActionType.Pull, -1, 0, 0, -1),
+    PullSE("Pull(S,E)", ActionType.Pull, 1, 0, 0, 1),
+    PullSW("Pull(S,W)", ActionType.Pull, 1, 0, 0, -1),
+
+    PullEN("Pull(E,N)", ActionType.Pull, 0, 1, -1, 0),
+    PullES("Pull(E,S)", ActionType.Pull, 0, 1, 1, 0),
+    PullWN("Pull(W,N)", ActionType.Pull, 0, -1, -1, 0),
+    PullWS("Pull(W,S)", ActionType.Pull, 0, -1, 1, 0);
+
 
     public final String name;
     public final ActionType type;
@@ -38,8 +67,7 @@ public enum Action
     public final int boxRowDelta; // vertical diplacement of box (-1,0,+1)
     public final int boxColDelta; // horisontal displacement of box (-1,0,+1)
 
-    Action(String name, ActionType type, int ard, int acd, int brd, int bcd)
-    {
+    Action(String name, ActionType type, int ard, int acd, int brd, int bcd) {
         this.name = name;
         this.type = type;
         this.agentRowDelta = ard;

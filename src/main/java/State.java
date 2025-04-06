@@ -7,8 +7,13 @@ public class State {
     private HashMap<Character, Agent> agentsByName;
     //private HashMap<String, Box> boxesById;
     private HashMap<Character, ArrayList<Box>> boxesByColor;
-
     private HashMap<Coordinate, Goal> goalsByCoordinate;
+
+    public final State parent;
+    private final int g; // Depth/cost
+    public final Action[] jointAction;
+
+
 
 
 
@@ -17,6 +22,11 @@ public class State {
         this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS);
         //this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
         this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR);
+        this.parent = null;
+        this.g = 0;
+        this.jointAction = null;
+
+
     }
 
 
@@ -55,6 +65,16 @@ public class State {
     /*----------------------- Getter methods ----------------------------*/
     public Cell[][] getCells() {
         return cells;
+    }
+
+    public Action[][] extractPlan() {
+        Action[][] plan = new Action[this.g][];
+        State state = this;
+        while (state.jointAction != null) {
+            plan[state.g - 1] = state.jointAction;
+            state = state.parent;
+        }
+        return plan;
     }
 
 
