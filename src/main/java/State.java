@@ -53,7 +53,7 @@ public class State {
         }
         agentGoalsById.put(val.getId(), val);
         // Marks the cell as an agent-goal cell
-        cells[val.getPos().row()][val.getPos().col()].setAgentGoal();
+        cells[val.getPos().row()][val.getPos().col()].setAgentGoal(val);
     }
 
     public void addBoxGoal(BoxGoal val) {
@@ -62,7 +62,7 @@ public class State {
         }
         boxGoalsById.put(val.getId(), val);
         // Marks the cell as a box-goal cell
-        cells[val.getPos().row()][val.getPos().col()].setBoxGoal();
+        cells[val.getPos().row()][val.getPos().col()].setBoxGoal(val);
     }
 
 
