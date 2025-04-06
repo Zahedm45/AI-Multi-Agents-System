@@ -8,7 +8,7 @@ enum OccupierType {
 public class Cell {
     private final Coordinate coordinate;
     private OccupierType occupierType = OccupierType.free;
-    private Object occupierObj;
+    private Object occupierObj = null;
     private GoalType goalCell = GoalType.non;
 
 
@@ -18,18 +18,22 @@ public class Cell {
 
     public void setBox(Box box) {
         occupierType = OccupierType.box;
+        // updates box's coordinate
+        box.setCoords(this.coordinate);
         occupierObj = box;
     }
 
     public void setAgent(Agent agent) {
         occupierType = OccupierType.agent;
+        // updates agents coordinate
+        agent.setCoords(this.coordinate);
         occupierObj = agent;
     }
 
 
     public void setWall() {
         occupierType = OccupierType.wall;
-        occupierObj = true;
+        //occupierObj = true;
     }
 
 
@@ -48,6 +52,10 @@ public class Cell {
         goalCell = goal.type();
     }
 
+    public void setFree() {
+        this.occupierType = OccupierType.free;
+        occupierObj = null;
+    }
 
     public boolean isFree() {
         return occupierType == OccupierType.free;

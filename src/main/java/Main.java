@@ -156,6 +156,7 @@ public class Main {
             Dist.printShortestPath(cells[3][8], cells, Main.DISTANCES);
 
             test.testShortestPathCalculation(Main.DISTANCES, init_state);
+            test.isApplicableMethodTest(init_state);
         }
 
     }
