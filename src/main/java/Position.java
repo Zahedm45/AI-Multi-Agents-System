@@ -8,10 +8,10 @@ public class Position {
         this.hash = Main.NUM_CELLS * row + col;
     }
 
-    public int getCol() {
+    public int col() {
         return col;
     }
-    public int getRow() {
+    public int row() {
         return row;
     }
 
@@ -21,7 +21,7 @@ public class Position {
     }*/
 
     public static String posAsStr(Position pos) {
-        return pos.getRow() + "-" + pos.getCol();
+        return pos.row() + "-" + pos.col();
     }
 
     public static String posAsStr(int row, int col) {

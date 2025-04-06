@@ -40,8 +40,8 @@ public class Dist {
         while (!queue.isEmpty()) {
             Cell curCell = queue.poll();
             int curDist = distances.get(curCell.getPos());
-            int r = curCell.getPos().getRow();
-            int c = curCell.getPos().getCol();
+            int r = curCell.getPos().row();
+            int c = curCell.getPos().col();
 
             for (int[] curDir : directions) {
                 int nr = r + curDir[0];
@@ -68,7 +68,7 @@ public class Dist {
             HashMap<Position, HashMap<Position, Integer>> distances) {
 
         Position sourcePos = source.getPos();
-        System.err.format("\nSource cell: (" + sourcePos.getRow() + ", " + sourcePos.getCol() + ")\n");
+        System.err.format("\nSource cell: (" + sourcePos.row() + ", " + sourcePos.col() + ")\n");
         StringBuilder str = new StringBuilder();
         str.append("\n");
         HashMap<Position, Integer> distancesFromSource = distances.get(sourcePos);
@@ -79,7 +79,7 @@ public class Dist {
                     str.append("+  ");
                     continue;
                 }
-                if (row == sourcePos.getRow() && col == sourcePos.getCol()) {
+                if (row == sourcePos.row() && col == sourcePos.col()) {
 
                     String st = String.format("%02d", dis);
                     str.append("\033[33m" + st + "\033[0m").append(" ");
