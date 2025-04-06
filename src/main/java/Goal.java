@@ -1,6 +1,6 @@
 public class Goal {
 
-    private final Position pos;
+    private final Coordinate coordinate;
     private final char name;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
@@ -9,15 +9,15 @@ public class Goal {
 
     //private boolean isCompleted = false;
 
-    public Goal(Position pos, char name, GoalType type) {
-        this.pos = pos;
+    public Goal(Coordinate coordinate, char name, GoalType type) {
+        this.coordinate = coordinate;
         this.name = name;
         this.type = type;
     }
 
 
-    public Position pos() {
-        return pos;
+    public Coordinate coords() {
+        return coordinate;
     }
 
     public GoalType type() {

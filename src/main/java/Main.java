@@ -8,7 +8,7 @@ import java.util.Locale;
 
 public class Main {
     public static int NUM_CELLS;
-    public static HashMap<Position, HashMap<Position, Integer>> DISTANCES;
+    public static HashMap<Coordinate, HashMap<Coordinate, Integer>> DISTANCES;
     public final static int MAX_NUM_AGENTS = 10;
     public final static int MAX_NUM_BOXES = 26;
     public final static int MAX_NUM_COLOR = 10;
@@ -61,7 +61,7 @@ public class Main {
         Cell[][] cells = new Cell[numRows][numCols];
         for (int i = 0; i < cells.length; i++) {
             for (int j = 0; j < cells[i].length; j++) {
-                cells[i][j] = new Cell(new Position(i, j));
+                cells[i][j] = new Cell(new Coordinate(i, j));
             }
         }
 
@@ -70,7 +70,7 @@ public class Main {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
-                Position newPos = new Position(row, col);
+                Coordinate newPos = new Coordinate(row, col);
                 //Cell newCell = new Cell();
                 if ('0' <= c && c <= '9') {
                     // Agent on cell
@@ -78,7 +78,7 @@ public class Main {
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], Position.posAsStr(newPos)));
+                    state.addBox(new Box(newPos, c, boxColors[c - 'A'], Coordinate.posAsStr(newPos)));
 
                 } else if (c == '+') {
                     // Wall on cell
@@ -96,13 +96,13 @@ public class Main {
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
                 if (('0' <= c && c <= '9')) {
-                    Goal goal = new Goal(cells[row][col].pos(), c, GoalType.agent);
+                    Goal goal = new Goal(cells[row][col].coords(), c, GoalType.agent);
                     state.addGoal(goal);
 
 /*                    AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
                     state.addAgentGoal(agentGoal);*/
                 } else if ('A' <= c && c <= 'Z') {
-                    Goal goal = new Goal(cells[row][col].pos(), c, GoalType.box);
+                    Goal goal = new Goal(cells[row][col].coords(), c, GoalType.box);
                     state.addGoal(goal);
 
 /*                    BoxGoal boxGoal = new BoxGoal(new Position(row, col), c);

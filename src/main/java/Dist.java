@@ -1,17 +1,17 @@
 import java.util.*;
 
 public class Dist {
-    public static HashMap<Position, HashMap<Position, Integer>> computeShortestPath(Cell[][] cells) {
+    public static HashMap<Coordinate, HashMap<Coordinate, Integer>> computeShortestPath(Cell[][] cells) {
         int rowLen = cells.length;
         int colLen = cells[0].length;
 
-        HashMap<Position, HashMap<Position, Integer>> distances = new HashMap<>(Main.NUM_CELLS);
+        HashMap<Coordinate, HashMap<Coordinate, Integer>> distances = new HashMap<>(Main.NUM_CELLS);
         for (int row = 0; row < rowLen; row++) {
             for (int col = 0; col < colLen; col++) {
                 Cell startCell = cells[row][col];
                 if (!startCell.isWall()) {
-                    HashMap<Position, Integer> distancesFromStart = bfs(cells, startCell);
-                    distances.put(startCell.pos(), distancesFromStart);
+                    HashMap<Coordinate, Integer> distancesFromStart = bfs(cells, startCell);
+                    distances.put(startCell.coords(), distancesFromStart);
                 }
             }
         }
@@ -22,26 +22,26 @@ public class Dist {
 
 
 
-    private static HashMap<Position, Integer> bfs(Cell[][] cells, Cell start) {
+    private static HashMap<Coordinate, Integer> bfs(Cell[][] cells, Cell start) {
         int rows = cells.length;
         int cols = cells[0].length;
 
-        HashMap<Position, Integer> distances = new HashMap<>(Main.NUM_CELLS);
+        HashMap<Coordinate, Integer> distances = new HashMap<>(Main.NUM_CELLS);
         Queue<Cell> queue = new LinkedList<>();
-        Set<Position> visited = new HashSet<>();
+        Set<Coordinate> visited = new HashSet<>();
 
         queue.add(start);
 
-        visited.add(start.pos());
-        distances.put(start.pos(), 0);
+        visited.add(start.coords());
+        distances.put(start.coords(), 0);
 
         int[][] directions = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
 
         while (!queue.isEmpty()) {
             Cell curCell = queue.poll();
-            int curDist = distances.get(curCell.pos());
-            int r = curCell.pos().row();
-            int c = curCell.pos().col();
+            int curDist = distances.get(curCell.coords());
+            int r = curCell.coords().row();
+            int c = curCell.coords().col();
 
             for (int[] curDir : directions) {
                 int nr = r + curDir[0];
@@ -49,9 +49,9 @@ public class Dist {
 
                 if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
                     Cell neighbor = cells[nr][nc];
-                    if (!visited.contains(neighbor.pos()) && !neighbor.isWall()) {
-                        visited.add(neighbor.pos());
-                        distances.put(neighbor.pos(), curDist + 1);
+                    if (!visited.contains(neighbor.coords()) && !neighbor.isWall()) {
+                        visited.add(neighbor.coords());
+                        distances.put(neighbor.coords(), curDist + 1);
                         queue.offer(neighbor);
                     }
                 }
@@ -65,16 +65,16 @@ public class Dist {
     public static void printShortestPath(
             Cell source,
             Cell[][] cell,
-            HashMap<Position, HashMap<Position, Integer>> distances) {
+            HashMap<Coordinate, HashMap<Coordinate, Integer>> distances) {
 
-        Position sourcePos = source.pos();
+        Coordinate sourcePos = source.coords();
         System.err.format("\nSource cell: (" + sourcePos.row() + ", " + sourcePos.col() + ")\n");
         StringBuilder str = new StringBuilder();
         str.append("\n");
-        HashMap<Position, Integer> distancesFromSource = distances.get(sourcePos);
+        HashMap<Coordinate, Integer> distancesFromSource = distances.get(sourcePos);
         for (int row = 0; row < cell.length; row++) {
             for (int col = 0; col < cell[row].length; col++) {
-                Integer dis = distancesFromSource.get(cell[row][col].pos());
+                Integer dis = distancesFromSource.get(cell[row][col].coords());
                 if (dis == null) {
                     str.append("+  ");
                     continue;
@@ -98,17 +98,17 @@ public class Dist {
 
     public static Integer shortestPath(
             Cell sourceCell, Cell destCell,
-            HashMap<Position, HashMap<Position, Integer>> distances
+            HashMap<Coordinate, HashMap<Coordinate, Integer>> distances
     ) {
-        return Dist.shortestPath(sourceCell.pos(), destCell.pos(), distances);
+        return Dist.shortestPath(sourceCell.coords(), destCell.coords(), distances);
     }
 
 
     public static Integer shortestPath(
-            Position sourcePos, Position destPos,
-            HashMap<Position, HashMap<Position, Integer>> distances
+            Coordinate sourcePos, Coordinate destPos,
+            HashMap<Coordinate, HashMap<Coordinate, Integer>> distances
     ) {
-        HashMap<Position, Integer> innerHashMap = distances.get(sourcePos);
+        HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
         if (innerHashMap != null) {
             return innerHashMap.get(destPos);
         }
