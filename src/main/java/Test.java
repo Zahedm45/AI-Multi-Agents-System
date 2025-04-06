@@ -35,27 +35,27 @@ blue: 0, A
 
 
     public void testShortestPathCalculation(
-            HashMap<Position, HashMap<Position, Integer>> distances,
+            HashMap<Coordinate, HashMap<Coordinate, Integer>> distances,
             State init_state
     ) {
 
         Cell[][] cells = init_state.getCells();
 
-        Position sourcePos = cells[0][0].pos();
-        HashMap<Position, Integer> innerHashMap = distances.get(sourcePos);
+        Coordinate sourcePos = cells[0][0].coords();
+        HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
         String wallMsg = "It has a wall, so it must be null";
         Assert.equal(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[4][15].pos();
+        sourcePos = cells[4][15].coords();
         innerHashMap = distances.get(sourcePos);
         Assert.equal(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[6][18].pos();
+        sourcePos = cells[6][18].coords();
         innerHashMap = distances.get(sourcePos);
         Assert.equal(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[5][17].pos();
-        Position destPos = cells[1][1].pos();
+        sourcePos = cells[5][17].coords();
+        Coordinate destPos = cells[1][1].coords();
         Integer dis = Dist.shortestPath(sourcePos, destPos, distances);
         Assert.equal(dis, 20, "Shortest path must be 20");
 

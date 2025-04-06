@@ -12,14 +12,14 @@ enum GoalType {
 }
 
 public class Cell {
-    private final Position pos;
+    private final Coordinate coordinate;
     private OccupierType occupierType = OccupierType.free;
     private Object occupierObj;
     private GoalType goalCell = GoalType.non;
 
 
-    public Cell(Position pos) {
-        this.pos = pos;
+    public Cell(Coordinate coordinate) {
+        this.coordinate = coordinate;
     }
 
     public void setBox(Box box) {
@@ -78,16 +78,16 @@ public class Cell {
         return null;
     }
 
-    public Position pos() {
-        return pos;
+    public Coordinate coords() {
+        return coordinate;
     }
 
     public int row() {
-        return pos.row();
+        return coordinate.row();
     }
 
     public int col() {
-        return pos().col();
+        return coordinate.col();
     }
 
 

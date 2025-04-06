@@ -8,20 +8,9 @@ public class State {
     private HashMap<String, Box> boxesById;
     private HashMap<Character, ArrayList<Box>> boxesByColor;
 
-/*    private HashMap<String, AgentGoal> agentGoalsById;
-    private HashMap<String, BoxGoal> boxGoalsById;*/
-
-    private HashMap<Position, Goal> goalsByPosition;
+    private HashMap<Coordinate, Goal> goalsByCoordinate;
 
 
-
-/*    public State(Cell[][] cells, HashMap<Character, Agent> agents, HashMap<String, Box> boxes) {
-        this.cells = cells;
-        this.agents = agents;
-        //this.boxesById = boxes;
-        // TODO add boxes to both hashmap
-        this.boxesByColor = new HashMap<>(Utils.MAX_NUM_COLOR);
-    }*/
 
     public State(Cell[][] cells) {
         this.cells = cells;
@@ -36,12 +25,12 @@ public class State {
         // add to boxesByColor
         char colChar = Color.toChar(box.getColor());
         this.boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
-        cells[box.getPos().row()][box.getPos().col()].setBox(box);
+        cells[box.getCoords().row()][box.getCoords().col()].setBox(box);
     }
 
     public void addAgent(Agent newAgent) {
         this.agents.put(newAgent.getName(), newAgent);
-        this.cells[newAgent.getPos().row()][newAgent.getPos().col()].setAgent(newAgent);
+        this.cells[newAgent.getCoords().row()][newAgent.getCoords().col()].setAgent(newAgent);
     }
 
     public void addWall(int row, int col) {
@@ -52,34 +41,13 @@ public class State {
 
 
     public void addGoal(Goal goal) {
-        if (goalsByPosition == null) {
-            goalsByPosition = new HashMap<>();
+        if (goalsByCoordinate == null) {
+            goalsByCoordinate = new HashMap<>();
         }
-        goalsByPosition.put(goal.pos(), goal);
+        goalsByCoordinate.put(goal.coords(), goal);
         // Marks the cell as an agent-goal cell
-        cells[goal.pos().row()][goal.pos().col()].setGoal(goal);
+        cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
     }
-
-/*
-    public void addAgentGoal(AgentGoal val) {
-        if (agentGoalsById == null) {
-            agentGoalsById = new HashMap<>();
-        }
-        agentGoalsById.put(val.getId(), val);
-        // Marks the cell as an agent-goal cell
-        cells[val.getPos().row()][val.getPos().col()].setAgentGoal(val);
-    }
-
-    public void addBoxGoal(BoxGoal val) {
-        if (boxGoalsById == null) {
-            boxGoalsById = new HashMap<>();
-        }
-        boxGoalsById.put(val.getId(), val);
-        // Marks the cell as a box-goal cell
-        cells[val.getPos().row()][val.getPos().col()].setBoxGoal(val);
-    }
-*/
-
 
 
 
@@ -98,18 +66,8 @@ public class State {
                 Cell cell = cells[row][col];
 
                 if (cell.isGoalCell() && cell.isFree()) {
-                    Goal goal = goalsByPosition.get(cell.pos());
+                    Goal goal = goalsByCoordinate.get(cell.coords());
                     str.append("\033[33m" + goal.name() + "\033[0m");
-
-/*                    if (cell.isAgentGoal()) {
-                        AgentGoal agentGoal = agentGoalsById.get(Position.posAsStr(row, col));
-                        str.append("\033[33m" + agentGoal.getName() + "\033[0m");
-                    }
-                    else if (cell.isBoxGoal()) {
-                        BoxGoal boxGoal = boxGoalsById.get(Position.posAsStr(row, col));
-                        str.append("\033[33m" + boxGoal.getName() + "\033[0m");
-                    }
-                    else throw new RuntimeException("It should not execute");*/
                 }
 
                 if (cell.isFree() && !cell.isGoalCell()) {

@@ -1,11 +1,11 @@
 public class Wall {
-    private Position pos;
+    private Coordinate coordinate;
 
-    public Wall(Position pos) {
-        this.pos = pos;
+    public Wall(Coordinate coordinate) {
+        this.coordinate = coordinate;
     }
 
-    public Position getPos() {
-        return pos;
+    public Coordinate getCoordinate() {
+        return coordinate;
     }
 }

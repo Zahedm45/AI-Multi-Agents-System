@@ -1,13 +1,13 @@
 public class Box {
-    private Position pos;
+    private Coordinate coordinate;
     private char name;
     private Color color;
     /* ID is the starting position of the box in the init state, which is retruned by Position.toStr() method.
     */
     private final String id;
 
-    public Box(Position pos, char name, Color color, String id) {
-        this.pos = pos;
+    public Box(Coordinate coords, char name, Color color, String id) {
+        this.coordinate = coords;
         this.name = name;
         this.color = color;
         this.id = id;
@@ -19,8 +19,8 @@ public class Box {
         this.color = color;
     }*/
 
-    public void setPos(Position pos) {
-        this.pos = pos;
+    public void setCoords(Coordinate coordinate) {
+        this.coordinate = coordinate;
     }
 
     public void setName(char name) {
@@ -32,8 +32,8 @@ public class Box {
     }
 
 
-    public Position getPos() {
-        return pos;
+    public Coordinate getCoords() {
+        return coordinate;
     }
 
     public char getName() {

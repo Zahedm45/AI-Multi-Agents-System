@@ -1,13 +1,13 @@
 public class Agent {
-    private Position pos;
+    private Coordinate coordinate;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
     */
     private char name;
     private Color color;
 
-    public Agent(Position pos, char name, Color color) {
-        this.pos = pos;
+    public Agent(Coordinate coords, char name, Color color) {
+        this.coordinate = coords;
         this.name = name;
         this.color = color;
     }
@@ -23,8 +23,8 @@ public class Agent {
 
 
 
-    public void setPos(Position pos) {
-        this.pos = pos;
+    public void setCoords(Coordinate coordinate) {
+        this.coordinate = coordinate;
     }
 
     public void setName(char name) {
@@ -36,8 +36,8 @@ public class Agent {
     }
 
 
-    public Position getPos() {
-        return pos;
+    public Coordinate getCoords() {
+        return coordinate;
     }
 
     public char getName() {

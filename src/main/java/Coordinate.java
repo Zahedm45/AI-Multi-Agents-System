@@ -1,8 +1,8 @@
-public class Position {
+public class Coordinate {
     private final int row;
     private final int col;
     private final int hash;
-    public Position(int row, int col) {
+    public Coordinate(int row, int col) {
         this.col = col;
         this.row = row;
         this.hash = Main.NUM_CELLS * row + col;
@@ -20,8 +20,8 @@ public class Position {
         return row + "-" + col;
     }*/
 
-    public static String posAsStr(Position pos) {
-        return pos.row() + "-" + pos.col();
+    public static String posAsStr(Coordinate coords) {
+        return coords.row() + "-" + coords.col();
     }
 
     public static String posAsStr(int row, int col) {
@@ -40,7 +40,7 @@ public class Position {
             return true;
         if (obj == null || getClass() != obj.getClass())
             return false;
-        Position other = (Position) obj;
+        Coordinate other = (Coordinate) obj;
         return row == other.row && col == other.col;
     }
 
