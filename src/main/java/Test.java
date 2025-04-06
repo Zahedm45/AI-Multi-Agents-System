@@ -41,21 +41,21 @@ blue: 0, A
 
         Cell[][] cells = init_state.getCells();
 
-        Position sourcePos = cells[0][0].getPos();
+        Position sourcePos = cells[0][0].pos();
         HashMap<Position, Integer> innerHashMap = distances.get(sourcePos);
         String wallMsg = "It has a wall, so it must be null";
         Assert.equal(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[4][15].getPos();
+        sourcePos = cells[4][15].pos();
         innerHashMap = distances.get(sourcePos);
         Assert.equal(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[6][18].getPos();
+        sourcePos = cells[6][18].pos();
         innerHashMap = distances.get(sourcePos);
         Assert.equal(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[5][17].getPos();
-        Position destPos = cells[1][1].getPos();
+        sourcePos = cells[5][17].pos();
+        Position destPos = cells[1][1].pos();
         Integer dis = Dist.shortestPath(sourcePos, destPos, distances);
         Assert.equal(dis, 20, "Shortest path must be 20");
 

@@ -11,7 +11,7 @@ public class Dist {
                 Cell startCell = cells[row][col];
                 if (!startCell.isWall()) {
                     HashMap<Position, Integer> distancesFromStart = bfs(cells, startCell);
-                    distances.put(startCell.getPos(), distancesFromStart);
+                    distances.put(startCell.pos(), distancesFromStart);
                 }
             }
         }
@@ -32,16 +32,16 @@ public class Dist {
 
         queue.add(start);
 
-        visited.add(start.getPos());
-        distances.put(start.getPos(), 0);
+        visited.add(start.pos());
+        distances.put(start.pos(), 0);
 
         int[][] directions = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
 
         while (!queue.isEmpty()) {
             Cell curCell = queue.poll();
-            int curDist = distances.get(curCell.getPos());
-            int r = curCell.getPos().row();
-            int c = curCell.getPos().col();
+            int curDist = distances.get(curCell.pos());
+            int r = curCell.pos().row();
+            int c = curCell.pos().col();
 
             for (int[] curDir : directions) {
                 int nr = r + curDir[0];
@@ -49,9 +49,9 @@ public class Dist {
 
                 if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
                     Cell neighbor = cells[nr][nc];
-                    if (!visited.contains(neighbor.getPos()) && !neighbor.isWall()) {
-                        visited.add(neighbor.getPos());
-                        distances.put(neighbor.getPos(), curDist + 1);
+                    if (!visited.contains(neighbor.pos()) && !neighbor.isWall()) {
+                        visited.add(neighbor.pos());
+                        distances.put(neighbor.pos(), curDist + 1);
                         queue.offer(neighbor);
                     }
                 }
@@ -67,14 +67,14 @@ public class Dist {
             Cell[][] cell,
             HashMap<Position, HashMap<Position, Integer>> distances) {
 
-        Position sourcePos = source.getPos();
+        Position sourcePos = source.pos();
         System.err.format("\nSource cell: (" + sourcePos.row() + ", " + sourcePos.col() + ")\n");
         StringBuilder str = new StringBuilder();
         str.append("\n");
         HashMap<Position, Integer> distancesFromSource = distances.get(sourcePos);
         for (int row = 0; row < cell.length; row++) {
             for (int col = 0; col < cell[row].length; col++) {
-                Integer dis = distancesFromSource.get(cell[row][col].getPos());
+                Integer dis = distancesFromSource.get(cell[row][col].pos());
                 if (dis == null) {
                     str.append("+  ");
                     continue;
@@ -100,7 +100,7 @@ public class Dist {
             Cell sourceCell, Cell destCell,
             HashMap<Position, HashMap<Position, Integer>> distances
     ) {
-        return Dist.shortestPath(sourceCell.getPos(), destCell.getPos(), distances);
+        return Dist.shortestPath(sourceCell.pos(), destCell.pos(), distances);
     }
 
 

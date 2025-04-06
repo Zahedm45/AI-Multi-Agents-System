@@ -50,6 +50,9 @@ public class Cell {
         goalCell = GoalType.box;
     }
 
+    public void setGoal(Goal goal) {
+        goalCell = goal.type();
+    }
 
 
     public boolean isFree() {
@@ -75,7 +78,7 @@ public class Cell {
         return null;
     }
 
-    public Position getPos() {
+    public Position pos() {
         return pos;
     }
 
@@ -84,19 +87,24 @@ public class Cell {
     }
 
     public int col() {
-        return getPos().col();
+        return pos().col();
+    }
+
+
+    public GoalType goal() {
+        return goalCell;
     }
 
     public boolean isGoalCell() {
         return goalCell != GoalType.non;
     }
 
-    public boolean isAgentGoalCell() {
+    public boolean isAgentGoal() {
         return goalCell == GoalType.agent;
 
     }
 
-    public boolean isBoxGoalCell() {
+    public boolean isBoxGoal() {
         return goalCell == GoalType.box;
     }
 

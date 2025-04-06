@@ -58,14 +58,14 @@ public class Main {
         NUM_CELLS = numRows * numCols;
         /* ------------------------ Initialize an object of State ----------------------------- */
 
-        Cell[][] cellsToAdd = new Cell[numRows][numCols];
-        for (int i = 0; i < cellsToAdd.length; i++) {
-            for (int j = 0; j < cellsToAdd[i].length; j++) {
-                cellsToAdd[i][j] = new Cell(new Position(i, j));
+        Cell[][] cells = new Cell[numRows][numCols];
+        for (int i = 0; i < cells.length; i++) {
+            for (int j = 0; j < cells[i].length; j++) {
+                cells[i][j] = new Cell(new Position(i, j));
             }
         }
 
-        State state = new State(cellsToAdd);
+        State state = new State(cells);
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
@@ -96,11 +96,17 @@ public class Main {
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
                 if (('0' <= c && c <= '9')) {
-                    AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
-                    state.addAgentGoal(agentGoal);
+                    Goal goal = new Goal(cells[row][col].pos(), c, GoalType.agent);
+                    state.addGoal(goal);
+
+/*                    AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
+                    state.addAgentGoal(agentGoal);*/
                 } else if ('A' <= c && c <= 'Z') {
-                    BoxGoal boxGoal = new BoxGoal(new Position(row, col), c);
-                    state.addBoxGoal(boxGoal);
+                    Goal goal = new Goal(cells[row][col].pos(), c, GoalType.box);
+                    state.addGoal(goal);
+
+/*                    BoxGoal boxGoal = new BoxGoal(new Position(row, col), c);
+                    state.addBoxGoal(boxGoal);*/
                 }
             }
             ++row;
