@@ -1,36 +1,31 @@
-public abstract class Goal {
-    private final String id;
+public class Goal {
+
     private final Position pos;
+    private final char name;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
     */
-    private final char name;
-    private boolean isCompleted = false;
+    private final GoalType type;
 
-    public Goal(Position pos, char name) {
-        this.id = Position.posAsStr(pos);
+    //private boolean isCompleted = false;
+
+    public Goal(Position pos, char name, GoalType type) {
         this.pos = pos;
         this.name = name;
+        this.type = type;
     }
 
 
-    public boolean isCompleted() {
-        return isCompleted;
-    }
-
-    public void setCompleted(boolean completed) {
-        isCompleted = completed;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public Position getPos() {
+    public Position pos() {
         return pos;
     }
 
-    public char getName() {
+    public GoalType type() {
+        return type;
+    }
+
+    public char name() {
         return name;
     }
+
 }
