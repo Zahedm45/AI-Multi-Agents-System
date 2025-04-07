@@ -7,7 +7,7 @@ public class State {
     private Cell[][] cells;
     private HashMap<Character, Agent> agentsByName;
     //private HashMap<String, Box> boxesById;
-    private HashMap<Character, ArrayList<Box>> boxesByColor;
+    private HashMap<Color, ArrayList<Box>> boxesByColor;
     private HashMap<Coordinate, Goal> goalsByCoordinate;
 
     public final State parent;
@@ -44,7 +44,7 @@ public class State {
         this.agentsByName = newAgentsByName;
 
 
-        HashMap<Character, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size());
+        HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size());
         s.boxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
             for (Box box: boxes) {
@@ -104,7 +104,6 @@ public class State {
                 boxDestRow = boxSourceRow + action.boxRowDelta;
                 boxDestCol = boxSourceCol + action.boxColDelta;
                 return cells[boxDestRow][boxDestCol].isFree();
-
         }
 
         // Unreachable:
@@ -130,8 +129,7 @@ public class State {
 
     public void addBox(Box box) {
         // add to boxesByColor
-        char colChar = Color.toChar(box.color());
-        this.boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
+        this.boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
 
         // add box to corresponding cell
         cells[box.row()][box.col()].setBox(box);
