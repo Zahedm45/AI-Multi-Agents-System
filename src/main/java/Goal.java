@@ -22,6 +22,12 @@ public class Goal {
         this.type = type;
     }
 
+    public Goal(Goal goal) {
+        this.coordinate = goal.coordinate;
+        this.name = goal.name;
+        this.type = goal.type;
+    }
+
 
     public Coordinate coords() {
         return coordinate;

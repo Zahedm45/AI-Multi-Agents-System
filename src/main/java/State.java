@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 
@@ -14,9 +15,6 @@ public class State {
     public final Action[] jointAction;
 
 
-
-
-
     public State(Cell[][] cells) {
         this.cells = cells;
         this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS);
@@ -28,6 +26,52 @@ public class State {
     }
 
 
+    public State(State s) {
+        Cell[][] newCells = new Cell[s.cells.length][];
+
+        for (int i = 0; i < s.cells.length; i++) {
+            newCells[i] = new Cell[s.cells[i].length];
+            for (int j = 0; j < s.cells[i].length; j++) {
+                newCells[i][j] = new Cell(s.cells[i][j]);
+            }
+        }
+        this.cells = newCells;
+
+        HashMap<Character, Agent> newAgentsByName = new HashMap<>();
+        for (Agent agent : s.agentsByName.values()) {
+            newAgentsByName.put(agent.getNameId(), new Agent(agent));
+        }
+        this.agentsByName = newAgentsByName;
+
+
+        HashMap<Character, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size());
+        s.boxesByColor.forEach((key, boxes) -> {
+            ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
+            for (Box box: boxes) {
+                newBoxes.add(new Box(box));
+            }
+            newBoxesByColor.put(key, newBoxes);
+        });
+        this.boxesByColor = newBoxesByColor;
+
+
+        HashMap<Coordinate, Goal> newGoalsByCoordinate = new HashMap<>(s.goalsByCoordinate.size());
+        s.goalsByCoordinate.forEach((key, goal) -> {
+            newGoalsByCoordinate.put(key, new Goal(goal));
+        });
+        this.goalsByCoordinate = newGoalsByCoordinate;
+
+        this.parent = s.parent;
+        this.g = s.g;
+
+        if (s.jointAction != null) {
+            this.jointAction = Arrays.copyOf(s.jointAction, s.jointAction.length);
+
+        } else {
+            this.jointAction = null;
+        }
+
+    }
 
     public boolean isApplicable(Agent agent, Action action) {
         int agentRow = agent.row();

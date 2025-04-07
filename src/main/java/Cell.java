@@ -16,6 +16,24 @@ public class Cell {
         this.coordinate = coordinate;
     }
 
+
+    public Cell(Cell cell) {
+        this.coordinate = cell.coordinate;
+        this.occupierType = cell.occupierType;
+
+        if (occupierType == OccupierType.agent) {
+            this.occupierObj = new Agent(cell.getAgent());
+
+        } else if (occupierType == OccupierType.box) {
+            this.occupierObj = new Box(cell.getBox());
+
+        } else if (occupierType == OccupierType.wall) {
+            this.occupierObj = null;
+        }
+
+        this.goalCell = cell.goalCell;
+    }
+
     public void setBox(Box box) {
         occupierType = OccupierType.box;
         // updates box's coordinate
@@ -33,6 +51,7 @@ public class Cell {
 
     public void setWall() {
         occupierType = OccupierType.wall;
+        this.occupierObj = null;
         //occupierObj = true;
     }
 
