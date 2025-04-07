@@ -74,39 +74,63 @@ public class State {
     }
 
     public boolean isApplicable(Agent agent, Action action) {
-        int agentRow = agent.row();
-        int agentCol = agent.col();
-        Color agentColor = agent.color();
-        int boxRow;
-        int boxCol;
-        char box;
-        int destinationRow;
-        int destinationCol;
+        int agentSourceRow = agent.row();
+        int agentSourceCol = agent.col();
+        int agentDestRow, agentDestCol;
 
+        int boxSourceRow, boxSourceCol;
+        int boxDestRow, boxDestCol;
+
+
+        if (action.type == ActionType.NoOp) return true;
+
+        agentDestRow = agentSourceRow + action.agentRowDelta;
+        agentDestCol = agentSourceCol + action.agentColDelta;
         switch (action.type) {
-            case NoOp:
-                return true;
 
             case Move:
-                destinationRow = agentRow + action.agentRowDelta;
-                destinationCol = agentCol + action.agentColDelta;
-                return cells[destinationRow][destinationCol].isFree();
+                return  cells[agentDestRow][agentDestCol].isFree();
+
+            case Push:
+                boxSourceRow = agentDestRow;
+                boxSourceCol = agentDestCol;
+/*          TODO
+            If all level are not bordered by walls, we need to check if the desired coordinate is valid
+            if (!isValidCoords(boxSourceRow, boxSourceCol)) return false;*/
+                Box box = cells[boxSourceRow][boxSourceCol].getBox();
+                if (box == null || box.color() != agent.color()) {
+                    return false;
+                }
+                boxDestRow = boxSourceRow + action.boxRowDelta;
+                boxDestCol = boxSourceCol + action.boxColDelta;
+                return cells[boxDestRow][boxDestCol].isFree();
+
         }
 
         // Unreachable:
         return false;
     }
 
+    boolean isValidCoords(int row, int col) {
+        if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
+            return true;
+        }
+        return false;
+    }
 
-    public void moveAgent(Agent agent, Cell cell) {
+    public void updateAgentCell(Agent agent, Cell destCell) {
+        cells[agent.row()][agent.col()].removeAgent();
+        destCell.setAgent(agent);
+    }
 
-        cells[agent.row()][agent.col()].setFree();
-        cell.setAgent(agent);
+    public void updateBoxCell(Box box, Cell destCell) {
+        cells[box.row()][box.col()].removeBox();
+        destCell.setBox(box);
     }
 
     public void addBox(Box box) {
         // add to boxesByColor
-        char colChar = Color.toChar(box.getColor());
+        char colChar = Color.toChar(box.color());
         this.boxesByColor.computeIfAbsent(colChar, k -> new ArrayList<>()).add(box);
 
         // add box to corresponding cell
@@ -124,6 +148,7 @@ public class State {
     }
 
 
+
     public void addGoal(Goal goal) {
         if (goalsByCoordinate == null) {
             goalsByCoordinate = new HashMap<>();
@@ -132,6 +157,7 @@ public class State {
         // Marks the cell as an agent-goal cell
         cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
     }
+
 
 
     /*----------------------- Getter methods ----------------------------*/
@@ -153,6 +179,9 @@ public class State {
         return plan;
     }
 
+    public ArrayList<Box> getBoxesByColor(Color color) {
+        return boxesByColor.get(color);
+    }
 
     public void printState() {
         StringBuilder str = new StringBuilder();

@@ -71,7 +71,19 @@ public class Cell {
         goalCell = goal.type();
     }
 
-    public void setFree() {
+    public void removeAgent(){
+        if (occupierType == OccupierType.agent) {
+            setFree();
+        }
+    }
+
+    public void removeBox(){
+        if (occupierType == OccupierType.box) {
+            setFree();
+        }
+    }
+
+    private void setFree() {
 /*
         TODO
         consider whehter it will makes sense to let not allow to make a cell

@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class Test {
@@ -92,12 +93,37 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.MoveN), false);
 
 
-/*        state.getCells()[3][18].setFree();
         state.printState();
-        Assert.equal(state.isApplicable(agent, Action.PushE), true);*/
+        Assert.equal(state.isApplicable(agent, Action.PushW), false);
+        Assert.equal(state.isApplicable(agent, Action.PushE), false);
+        Assert.equal(state.isApplicable(agent, Action.PushN), false);
+        Assert.equal(state.isApplicable(agent, Action.PushS), true);
 
+        Assert.equal(state.isApplicable(agent, Action.PushEN), false);
+        Assert.equal(state.isApplicable(agent, Action.PushES), false);
+
+        Assert.equal(state.isApplicable(agent, Action.PushWN), false);
+        Assert.equal(state.isApplicable(agent, Action.PushWS), false);
+
+        Assert.equal(state.isApplicable(agent, Action.PushNE), false);
+        Assert.equal(state.isApplicable(agent, Action.PushNW), false);
+
+        Assert.equal(state.isApplicable(agent, Action.PushSE), false);
+        Assert.equal(state.isApplicable(agent, Action.PushSW), false);
+
+        // Changes box and agent positions
+        Cell[][] cells = state.getCells();
+        state.updateAgentCell(agent, cells[3][8]);
+        ArrayList<Box> blueColorBoxes = state.getBoxesByColor(Color.Blue);
+        Assert.equal(blueColorBoxes.size(), 1);
+
+        Box boxA = blueColorBoxes.get(0);
+        state.updateBoxCell(boxA, cells[3][9]);
+        state.printState();
         numPassedTests++;
     }
+
+
 
     public void cellTest(State state) {
         Cell[][] cells = state.getCells();
@@ -156,7 +182,7 @@ blue: 0, A
         Box copiedBox = copy.getCells()[1][1].getBox();
         Assert.equal(originalBox != copiedBox, true);
         Assert.equal(originalBox.getName(), copiedBox.getName());
-        Assert.equal(originalBox.getColor(), copiedBox.getColor());
+        Assert.equal(originalBox.color(), copiedBox.color());
         Assert.equal(originalBox.coords() == copiedBox.coords(), true); // Coordinate shadow copy
 
         // 4. Check wall (cell type) copied

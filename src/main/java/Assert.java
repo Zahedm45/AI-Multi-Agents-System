@@ -12,4 +12,7 @@ public class Assert {
     public static void equal(Object actual, Object expected) {
         Assert.equal(actual, expected, "");
     }
+    public static void fail(String message) {
+        throw new RuntimeException("\n" + message);
+    }
 }
