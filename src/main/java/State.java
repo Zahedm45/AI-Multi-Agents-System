@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 
@@ -14,9 +15,6 @@ public class State {
     public final Action[] jointAction;
 
 
-
-
-
     public State(Cell[][] cells) {
         this.cells = cells;
         this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS);
@@ -28,6 +26,46 @@ public class State {
     }
 
 
+    public State(State s) {
+        Cell[][] newCells = new Cell[s.cells.length][];
+
+        for (int i = 0; i < s.cells.length; i++) {
+            newCells[i] = new Cell[s.cells[i].length];
+            for (int j = 0; j < s.cells[i].length; j++) {
+                newCells[i][j] = new Cell(s.cells[i][j]);
+            }
+        }
+        this.cells = newCells;
+
+        HashMap<Character, Agent> newAgentsByName = new HashMap<>();
+        for (Agent agent : s.agentsByName.values()) {
+            newAgentsByName.put(agent.getNameId(), new Agent(agent));
+        }
+        this.agentsByName = newAgentsByName;
+
+
+        HashMap<Character, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size());
+        s.boxesByColor.forEach((key, boxes) -> {
+            ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
+            for (Box box: boxes) {
+                newBoxes.add(new Box(box));
+            }
+            newBoxesByColor.put(key, newBoxes);
+        });
+        this.boxesByColor = newBoxesByColor;
+
+
+        HashMap<Coordinate, Goal> newGoalsByCoordinate = new HashMap<>(s.goalsByCoordinate.size());
+        s.goalsByCoordinate.forEach((key, goal) -> {
+            newGoalsByCoordinate.put(key, new Goal(goal));
+        });
+        this.goalsByCoordinate = newGoalsByCoordinate;
+
+        this.parent = s.parent;
+        this.g = s.g;
+
+        this.jointAction = Arrays.copyOf(s.jointAction, s.jointAction.length);
+    }
 
     public boolean isApplicable(Agent agent, Action action) {
         int agentRow = agent.row();
@@ -39,43 +77,22 @@ public class State {
         int destinationRow;
         int destinationCol;
 
-        if (action.type == ActionType.NoOp) return true;
-
-        destinationRow = agentRow + action.agentRowDelta;
-        destinationCol = agentCol + action.agentColDelta;
         switch (action.type) {
-
-            case Move:
-                return  cells[destinationRow][destinationCol].isFree();
-
-            case Push:
-                boxRow = destinationRow;
-                boxCol = destinationCol;
-
-/*          TODO
-            If all level are not bordered by walls, we need to check if the desired coordinate is valid
-            if (!isValidCoords(boxRow, boxCol)) return false;*/
-                if (cells[boxRow][boxCol].getBox() == null) {
-                    return false;
-                }
-
-
+            case NoOp:
                 return true;
 
+            case Move:
+                destinationRow = agentRow + action.agentRowDelta;
+                destinationCol = agentCol + action.agentColDelta;
+                return cells[destinationRow][destinationCol].isFree();
         }
 
         // Unreachable:
         return false;
     }
 
-    boolean isValidCoords(int row, int col) {
-        if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
-            return true;
-        }
-        return false;
-    }
 
-    public void updateAgentCell(Agent agent, Cell cell) {
+    public void moveAgent(Agent agent, Cell cell) {
 
         cells[agent.row()][agent.col()].setFree();
         cell.setAgent(agent);
@@ -101,7 +118,6 @@ public class State {
     }
 
 
-
     public void addGoal(Goal goal) {
         if (goalsByCoordinate == null) {
             goalsByCoordinate = new HashMap<>();
@@ -110,7 +126,6 @@ public class State {
         // Marks the cell as an agent-goal cell
         cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
     }
-
 
 
     /*----------------------- Getter methods ----------------------------*/
@@ -131,7 +146,6 @@ public class State {
         }
         return plan;
     }
-
 
 
     public void printState() {

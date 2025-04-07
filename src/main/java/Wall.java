@@ -5,6 +5,12 @@ public class Wall {
         this.coordinate = coordinate;
     }
 
+    public Wall(Wall wall) {
+        //this.coordinate = new Coordinate(wall.coordinate);
+        this.coordinate = wall.coordinate;
+    }
+
+
     public Coordinate getCoordinate() {
         return coordinate;
     }
