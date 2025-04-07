@@ -14,7 +14,11 @@ blue: 0, A
 +++++++++++++++++++
 */
 
+    int numTests = 0;
+    int numPassedTests = 0;
+
     public void initStateTest(State state) {
+        numTests++;
         assert state.getCells().length == 7 : "Num of col should be 6";
         assert state.getCells()[0].length == 19 : "Num of col should be 6";
 
@@ -30,6 +34,7 @@ blue: 0, A
         assert state.getCells()[2][4].isFree() : "It must be free";
 
         System.err.println("\033[32m Initialization of state test passed \033[0m");
+        numPassedTests++;
     }
 
 
@@ -38,9 +43,9 @@ blue: 0, A
             HashMap<Coordinate, HashMap<Coordinate, Integer>> distances,
             State init_state
     ) {
+        numTests++;
 
         Cell[][] cells = init_state.getCells();
-
         Coordinate sourcePos = cells[0][0].coords();
         HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
         String wallMsg = "It has a wall, so it must be null";
@@ -67,11 +72,13 @@ blue: 0, A
         Assert.equal(dis, 12, "Shortest path must be 12");
 
         System.err.println("\033[32m Calculation of shortest path test passed \033[0m");
+        numPassedTests++;
     }
 
 
-    public void isApplicableMethodTest(State state) {
-
+    public void isApplicableMethodTest(State s) {
+        numTests++;
+        State state = new State(s);
         Agent agent = state.getAgentsByName().get('0');
         Assert.equal(state.isApplicable(agent, Action.MoveW), false);
         Assert.equal(state.isApplicable(agent, Action.MoveN), false);
@@ -88,6 +95,8 @@ blue: 0, A
 /*        state.getCells()[3][18].setFree();
         state.printState();
         Assert.equal(state.isApplicable(agent, Action.PushE), true);*/
+
+        numPassedTests++;
     }
 
     public void cellTest(State state) {
@@ -98,6 +107,8 @@ blue: 0, A
 
 
     public void testDeepCopyOfState() {
+        numTests++;
+
         // Setup original cells
         Cell[][] cells = new Cell[5][5];
         for (int i = 0; i < 5; i++) {
@@ -154,7 +165,16 @@ blue: 0, A
 
 
         System.err.println("\033[32m Creation of deep copy of State test passed \033[0m");
+        numPassedTests++;
     }
 
 
+    public void printTestResults() {
+        if (numTests == numPassedTests) {
+            System.err.println("\033[32m" + numPassedTests + " tests out of " + numTests + " passed\033[0m");
+        } else {
+            System.err.println("\033[31m" + numPassedTests + " tests out of " + numTests + " passed\033[0m");
+        }
+
+    }
 }

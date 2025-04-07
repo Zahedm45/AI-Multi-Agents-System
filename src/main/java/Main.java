@@ -162,7 +162,16 @@ public class Main {
             test.isApplicableMethodTest(init_state);
         }
 
+
+
+
+
+        if (isTest) {
+            test.printTestResults();
+        }
     }
+
+
 }
 
 
