@@ -11,6 +11,13 @@ public class Box {
         this.hash = 31 * coords.hashCode() + 31 * name + color.hashCode();
     }
 
+    public Box(Box box) {
+        this.coordinate = box.coordinate;
+        this.name = box.name;
+        this.color = box.color;
+        this.hash = box.hash;
+    }
+
     public void setCoords(Coordinate coordinate) {
         this.coordinate = coordinate;
     }

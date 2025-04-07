@@ -12,6 +12,14 @@ public class Agent {
         this.color = color;
     }
 
+    // This is for deep-copy
+    public Agent(Agent agent) {
+        this.coordinate = agent.coordinate;
+        this.name = agent.name;
+        this.color = agent.color;
+    }
+
+
 
     public void setCoords(Coordinate coordinate) {
         this.coordinate = coordinate;

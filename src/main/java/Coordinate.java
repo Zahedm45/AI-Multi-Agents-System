@@ -8,6 +8,13 @@ public class Coordinate {
         this.hash = Main.NUM_CELLS * row + col;
     }
 
+    // This constructor is main for deep-copy
+/*    public Coordinate(Coordinate coords) {
+        this.row = coords.row;
+        this.col = coords.col;
+        this.hash = coords.hash;
+    }*/
+
     public int col() {
         return col;
     }
