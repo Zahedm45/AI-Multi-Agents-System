@@ -74,36 +74,39 @@ public class State {
     }
 
     public boolean isApplicable(Agent agent, Action action) {
-        int agentSourceRow = agent.row();
-        int agentSourceCol = agent.col();
+        int agentCurrRow = agent.row();
+        int agentCurrCol = agent.col();
         int agentDestRow, agentDestCol;
 
-        int boxSourceRow, boxSourceCol;
+        int boxCurrRow, boxCurrCol;
         int boxDestRow, boxDestCol;
 
 
         if (action.type == ActionType.NoOp) return true;
 
-        agentDestRow = agentSourceRow + action.agentRowDelta;
-        agentDestCol = agentSourceCol + action.agentColDelta;
+        agentDestRow = agentCurrRow + action.agentRowDelta;
+        agentDestCol = agentCurrCol + action.agentColDelta;
         switch (action.type) {
 
             case Move:
                 return  cells[agentDestRow][agentDestCol].isFree();
 
             case Push:
-                boxSourceRow = agentDestRow;
-                boxSourceCol = agentDestCol;
+                boxCurrRow = agentDestRow;
+                boxCurrCol = agentDestCol;
 /*          TODO
             If all level are not bordered by walls, we need to check if the desired coordinate is valid
-            if (!isValidCoords(boxSourceRow, boxSourceCol)) return false;*/
-                Box box = cells[boxSourceRow][boxSourceCol].getBox();
+            if (!isValidCoords(boxCurrRow, boxCurrCol)) return false;*/
+                Box box = cells[boxCurrRow][boxCurrCol].getBox();
                 if (box == null || box.color() != agent.color()) {
                     return false;
                 }
-                boxDestRow = boxSourceRow + action.boxRowDelta;
-                boxDestCol = boxSourceCol + action.boxColDelta;
+                boxDestRow = boxCurrRow + action.boxRowDelta;
+                boxDestCol = boxCurrCol + action.boxColDelta;
                 return cells[boxDestRow][boxDestCol].isFree();
+
+            case Pull:
+
         }
 
         // Unreachable:
