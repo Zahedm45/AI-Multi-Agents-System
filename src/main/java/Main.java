@@ -146,6 +146,8 @@ public class Main {
         init_state.printState();
         if (isTest) {
             test.initStateTest(init_state);
+            test.testDeepCopyOfState();
+            //test.stateDeepCopyTest(init_state);
         }
 
 

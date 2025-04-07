@@ -64,7 +64,13 @@ public class State {
         this.parent = s.parent;
         this.g = s.g;
 
-        this.jointAction = Arrays.copyOf(s.jointAction, s.jointAction.length);
+        if (s.jointAction != null) {
+            this.jointAction = Arrays.copyOf(s.jointAction, s.jointAction.length);
+
+        } else {
+            this.jointAction = null;
+        }
+
     }
 
     public boolean isApplicable(Agent agent, Action action) {
