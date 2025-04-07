@@ -53,6 +53,11 @@ public class Cell {
     }
 
     public void setFree() {
+/*
+        TODO
+        consider whehter it will makes sense to let not allow to make a cell
+        free if it is occupied by a wall.
+*/
         this.occupierType = OccupierType.free;
         occupierObj = null;
     }

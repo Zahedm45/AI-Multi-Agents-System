@@ -13,6 +13,8 @@ public class Main {
     public final static int MAX_NUM_BOXES = 26;
     public final static int MAX_NUM_COLOR = 10;
     public final static int MAX_NUM_ROWS = 64;
+    public static int numRows = 0;
+    public static int numCols = 0;
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
@@ -43,8 +45,7 @@ public class Main {
 
         // Read initial state
         // line is currently "#initial"
-        int numRows = 0;
-        int numCols = 0;
+
         ArrayList<String> levelLines = new ArrayList<>(Main.MAX_NUM_ROWS);
         line = serverMessages.readLine();
         // Reads number of columns ans rows

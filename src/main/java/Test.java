@@ -79,11 +79,20 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.MoveE), true);
         Assert.equal(state.isApplicable(agent, Action.MoveS), true);
 
-        state.moveAgent(agent, state.getCells()[3][17]);
+        state.updateAgentCell(agent, state.getCells()[3][17]);
         state.printState();
         Assert.equal(state.isApplicable(agent, Action.MoveS), false);
         Assert.equal(state.isApplicable(agent, Action.MoveN), false);
 
 
+/*        state.getCells()[3][18].setFree();
+        state.printState();
+        Assert.equal(state.isApplicable(agent, Action.PushE), true);*/
+    }
+
+    public void cellTest(State state) {
+        Cell[][] cells = state.getCells();
+        Agent agent = state.getAgentsByName().get('0');
+        Assert.equal(cells[0][0].getAgent(), agent);
     }
 }

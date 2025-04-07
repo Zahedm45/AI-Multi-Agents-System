@@ -39,22 +39,43 @@ public class State {
         int destinationRow;
         int destinationCol;
 
+        if (action.type == ActionType.NoOp) return true;
+
+        destinationRow = agentRow + action.agentRowDelta;
+        destinationCol = agentCol + action.agentColDelta;
         switch (action.type) {
-            case NoOp:
-                return true;
 
             case Move:
-                destinationRow = agentRow + action.agentRowDelta;
-                destinationCol = agentCol + action.agentColDelta;
                 return  cells[destinationRow][destinationCol].isFree();
+
+            case Push:
+                boxRow = destinationRow;
+                boxCol = destinationCol;
+
+/*          TODO
+            If all level are not bordered by walls, we need to check if the desired coordinate is valid
+            if (!isValidCoords(boxRow, boxCol)) return false;*/
+                if (cells[boxRow][boxCol].getBox() == null) {
+                    return false;
+                }
+
+
+                return true;
+
         }
 
         // Unreachable:
         return false;
     }
 
+    boolean isValidCoords(int row, int col) {
+        if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
+            return true;
+        }
+        return false;
+    }
 
-    public void moveAgent(Agent agent, Cell cell) {
+    public void updateAgentCell(Agent agent, Cell cell) {
 
         cells[agent.row()][agent.col()].setFree();
         cell.setAgent(agent);
