@@ -31,7 +31,7 @@ public class Box {
         return name;
     }
 
-    public Color getColor() {
+    public Color color() {
         return color;
     }
 

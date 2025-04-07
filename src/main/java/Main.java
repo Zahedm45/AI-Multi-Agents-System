@@ -15,6 +15,7 @@ public class Main {
     public final static int MAX_NUM_ROWS = 64;
     public static int numRows = 0;
     public static int numCols = 0;
+    public static boolean isTest = false;
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
@@ -122,7 +123,7 @@ public class Main {
 
 
     public static void main(String[] args) throws IOException {
-        boolean isTest = false;
+
         Test test = null;
         if (args.length > 0) {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
