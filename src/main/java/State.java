@@ -51,8 +51,16 @@ public class State {
             case Push:
                 boxRow = destinationRow;
                 boxCol = destinationCol;
-                if (!isValidCoords(boxRow, boxCol)) return false;
 
+/*          TODO
+            If all level are not bordered by walls, we need to check if the desired coordinate is valid
+            if (!isValidCoords(boxRow, boxCol)) return false;*/
+                if (cells[boxRow][boxCol].getBox() == null) {
+                    return false;
+                }
+
+
+                return true;
 
         }
 
