@@ -86,4 +86,66 @@ blue: 0, A
 
 
     }
+
+
+    public void testDeepCopyOfState() {
+        // Setup original cells
+        Cell[][] cells = new Cell[5][5];
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
+                cells[i][j] = new Cell(new Coordinate(i, j));
+            }
+        }
+
+        State original = new State(cells);
+
+        // Add agent
+        Agent agent = new Agent(cells[2][2].coords(), '0', Color.Blue);
+        original.addAgent(agent);
+
+        // Add box
+        Box box = new Box(cells[1][1].coords(), 'A', Color.Blue);
+        original.addBox(box);
+
+        // Add wall
+        original.addWall(0, 0);
+
+        // Add goal
+        Goal goal = new Goal(cells[4][4].coords(), 'A', GoalType.box);
+        original.addGoal(goal);
+
+        // Perform deep copy
+        State copy = new State(original);
+
+        // === VERIFY DEEP COPY ===
+
+        // 1. Check that cells array is a new instance
+        Assert.equal(original.getCells() != copy.getCells(), true);
+        Assert.equal(original.getCells()[1][1] != copy.getCells()[1][1], true);
+
+        // 2. Check that agent is deep-copied
+        Agent originalAgent = original.getAgentsByName().get('0');
+        Agent copiedAgent = copy.getAgentsByName().get('0');
+        Assert.equal(originalAgent != copiedAgent, true);
+        Assert.equal(originalAgent.getNameId(), copiedAgent.getNameId());
+        Assert.equal(originalAgent.color(), copiedAgent.color());
+        Assert.equal(originalAgent.getCoords() == copiedAgent.getCoords(), true); // Coordinate shadow copy
+
+        // 3. Check that box is deep-copied
+        Box originalBox = original.getCells()[1][1].getBox();
+        Box copiedBox = copy.getCells()[1][1].getBox();
+        Assert.equal(originalBox != copiedBox, true);
+        Assert.equal(originalBox.getName(), copiedBox.getName());
+        Assert.equal(originalBox.getColor(), copiedBox.getColor());
+        Assert.equal(originalBox.coords() == copiedBox.coords(), true); // Coordinate shadow copy
+
+        // 4. Check wall (cell type) copied
+        Assert.equal(copy.getCells()[0][0].isWall(), true);
+        Assert.equal(original.getCells()[0][0].isWall(), true);
+
+
+        System.err.println("\033[32m Creation of deep copy of State test passed \033[0m");
+    }
+
+
 }
