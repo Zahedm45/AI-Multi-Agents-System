@@ -34,6 +34,7 @@ public class Cell {
         this.goalCell = cell.goalCell;
     }
 
+    /*---------------------------- Setter methods -------------------------------*/
     public void setBox(Box box) {
         occupierType = OccupierType.box;
         // updates box's coordinate
@@ -93,10 +94,12 @@ public class Cell {
         occupierObj = null;
     }
 
+
+
+    /*---------------------------- Getter methods -------------------------------*/
     public boolean isFree() {
         return occupierType == OccupierType.free;
     }
-
 
     public boolean isWall() {
         return occupierType == OccupierType.wall;
