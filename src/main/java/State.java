@@ -73,6 +73,75 @@ public class State {
 
     }
 
+    /*---------------------------- Setter methods -------------------------------*/
+
+    boolean isValidCoords(int row, int col) {
+        if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
+            return true;
+        }
+        return false;
+    }
+
+    public void updateAgentCell(Agent agent, Cell destCell) {
+        cells[agent.row()][agent.col()].removeAgent();
+        destCell.setAgent(agent);
+    }
+
+    public void updateBoxCell(Box box, Cell destCell) {
+        cells[box.row()][box.col()].removeBox();
+        destCell.setBox(box);
+    }
+
+    public void addBox(Box box) {
+        // add to boxesByColor
+        this.boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
+
+        // add box to corresponding cell
+        cells[box.row()][box.col()].setBox(box);
+    }
+
+    public void addAgent(Agent agent) {
+        this.agentsByName.put(agent.getNameId(), agent);
+        this.cells[agent.row()][agent.col()].setAgent(agent);
+    }
+
+    public void addWall(int row, int col) {
+        this.cells[row][col].setWall();
+    }
+
+
+
+    public void addGoal(Goal goal) {
+        if (goalsByCoordinate == null) {
+            goalsByCoordinate = new HashMap<>();
+        }
+        goalsByCoordinate.put(goal.coords(), goal);
+        // Marks the cell as an agent-goal cell
+        cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+    }
+
+
+
+    /*---------------------------- Getter methods ------------------------------*/
+    public Cell[][] getCells() {
+        return cells;
+    }
+
+    public HashMap<Character, Agent> getAgentsByName() {
+        return agentsByName;
+    }
+
+    public Action[][] extractPlan() {
+        Action[][] plan = new Action[this.g][];
+        State state = this;
+        while (state.jointAction != null) {
+            plan[state.g - 1] = state.jointAction;
+            state = state.parent;
+        }
+        return plan;
+    }
+
+
     public boolean isApplicable(Agent agent, Action action) {
         int agentCurrRow = agent.row();
         int agentCurrCol = agent.col();
@@ -80,7 +149,6 @@ public class State {
 
         int boxCurrRow, boxCurrCol;
         int boxDestRow, boxDestCol;
-
 
         if (action.type == ActionType.NoOp) return true;
 
@@ -126,95 +194,9 @@ public class State {
             return boxDestCell.getAgent() == agent;
         }
 
-/*        switch (action.type) {
-
-            case Move:
-                return  cells[agentDestRow][agentDestCol].isFree();
-
-            case Push:
-                boxCurrRow = agentDestRow;
-                boxCurrCol = agentDestCol;
-                Box box = cells[boxCurrRow][boxCurrCol].getBox();
-                if (box == null || box.color() != agent.color()) {
-                    return false;
-                }
-                boxDestRow = boxCurrRow + action.boxRowDelta;
-                boxDestCol = boxCurrCol + action.boxColDelta;
-                return cells[boxDestRow][boxDestCol].isFree();
-
-            case Pull:
-
-        }*/
 
         // Unreachable:
         return false;
-    }
-
-    boolean isValidCoords(int row, int col) {
-        if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
-            return true;
-        }
-        return false;
-    }
-
-    public void updateAgentCell(Agent agent, Cell destCell) {
-        cells[agent.row()][agent.col()].removeAgent();
-        destCell.setAgent(agent);
-    }
-
-    public void updateBoxCell(Box box, Cell destCell) {
-        cells[box.row()][box.col()].removeBox();
-        destCell.setBox(box);
-    }
-
-    public void addBox(Box box) {
-        // add to boxesByColor
-        this.boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
-
-        // add box to corresponding cell
-        cells[box.row()][box.col()].setBox(box);
-    }
-
-    public void addAgent(Agent agent) {
-        this.agentsByName.put(agent.getNameId(), agent);
-        this.cells[agent.row()][agent.col()].setAgent(agent);
-    }
-
-    public void addWall(int row, int col) {
-        //System.out.println(row + "," + col);
-        this.cells[row][col].setWall();
-    }
-
-
-
-    public void addGoal(Goal goal) {
-        if (goalsByCoordinate == null) {
-            goalsByCoordinate = new HashMap<>();
-        }
-        goalsByCoordinate.put(goal.coords(), goal);
-        // Marks the cell as an agent-goal cell
-        cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
-    }
-
-
-
-    /*----------------------- Getter methods ----------------------------*/
-    public Cell[][] getCells() {
-        return cells;
-    }
-
-    public HashMap<Character, Agent> getAgentsByName() {
-        return agentsByName;
-    }
-
-    public Action[][] extractPlan() {
-        Action[][] plan = new Action[this.g][];
-        State state = this;
-        while (state.jointAction != null) {
-            plan[state.g - 1] = state.jointAction;
-            state = state.parent;
-        }
-        return plan;
     }
 
     public ArrayList<Box> getBoxesByColor(Color color) {
