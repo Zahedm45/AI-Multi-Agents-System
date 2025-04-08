@@ -116,6 +116,10 @@ public class Cell {
         return null;
     }
 
+    public OccupierType getOccupierType() {
+        return occupierType;
+    }
+
     public Coordinate coords() {
         return coordinate;
     }

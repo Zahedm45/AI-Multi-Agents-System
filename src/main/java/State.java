@@ -86,7 +86,47 @@ public class State {
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
         agentDestCol = agentCurrCol + action.agentColDelta;
-        switch (action.type) {
+
+        if (action.type == ActionType.Move) {
+            return  cells[agentDestRow][agentDestCol].isFree();
+        }
+        if (action.type == ActionType.Push) {
+            boxCurrRow = agentDestRow;
+            boxCurrCol = agentDestCol;
+
+            /*          TODO
+            If all level are not bordered by walls, we need to check if the desired coordinate is valid
+            if (!isValidCoords(boxCurrRow, boxCurrCol)) return false;*/
+            Box box = cells[boxCurrRow][boxCurrCol].getBox();
+            if (box == null || box.color() != agent.color()) {
+                return false;
+            }
+            boxDestRow = boxCurrRow + action.boxRowDelta;
+            boxDestCol = boxCurrCol + action.boxColDelta;
+            return cells[boxDestRow][boxDestCol].isFree();
+        }
+        if (action.type == ActionType.Pull) {
+            boxCurrRow = agentCurrRow - action.boxRowDelta;
+            boxCurrCol = agentCurrCol - action.boxColDelta;
+            Box box = cells[boxCurrRow][boxCurrCol].getBox();
+            if (box == null || box.color() != agent.color()) {
+                return false;
+            }
+
+            boxDestRow = agentCurrRow;
+            boxDestCol = agentCurrCol;
+            Cell boxDestCell = cells[boxDestRow][boxDestCol];
+            OccupierType type = boxDestCell.getOccupierType();
+            if (type == OccupierType.box || type == OccupierType.wall) {
+                // This should not be true as box's destination cell is agent's current cell.
+                return false;
+            }
+            /* Reference equality check. This is just to that box's destination cell is currently occupied by
+            the given agent.,*/
+            return boxDestCell.getAgent() == agent;
+        }
+
+/*        switch (action.type) {
 
             case Move:
                 return  cells[agentDestRow][agentDestCol].isFree();
@@ -94,9 +134,6 @@ public class State {
             case Push:
                 boxCurrRow = agentDestRow;
                 boxCurrCol = agentDestCol;
-/*          TODO
-            If all level are not bordered by walls, we need to check if the desired coordinate is valid
-            if (!isValidCoords(boxCurrRow, boxCurrCol)) return false;*/
                 Box box = cells[boxCurrRow][boxCurrCol].getBox();
                 if (box == null || box.color() != agent.color()) {
                     return false;
@@ -107,7 +144,7 @@ public class State {
 
             case Pull:
 
-        }
+        }*/
 
         // Unreachable:
         return false;

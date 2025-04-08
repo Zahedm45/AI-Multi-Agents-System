@@ -79,8 +79,11 @@ blue: 0, A
 
     public void isApplicableMethodTest(State s) {
         numTests++;
+
         State state = new State(s);
         Agent agent = state.getAgentsByName().get('0');
+
+        // Move test
         Assert.equal(state.isApplicable(agent, Action.MoveW), false);
         Assert.equal(state.isApplicable(agent, Action.MoveN), false);
 
@@ -92,7 +95,7 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.MoveS), false);
         Assert.equal(state.isApplicable(agent, Action.MoveN), false);
 
-
+        // Push test
         state.printState();
         Assert.equal(state.isApplicable(agent, Action.PushW), false);
         Assert.equal(state.isApplicable(agent, Action.PushE), false);
@@ -150,7 +153,9 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.PushSW), false);
 
 
-
+        // Pull test
+        state.printState();
+        Assert.equal(state.isApplicable(agent, Action.PullW), true);
 
         numPassedTests++;
     }
