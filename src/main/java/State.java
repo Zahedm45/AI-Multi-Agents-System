@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Objects;
 
 
 public class State {
@@ -13,6 +14,7 @@ public class State {
     public final State parent;
     private final int g; // Depth/cost
     public final Action[] jointAction;
+    private int hash = -1;
 
 
     public State(Cell[][] cells) {
@@ -235,4 +237,95 @@ public class State {
         str.append("\n");
         System.err.format(str.toString());
     }
+
+
+    public int updateHash() {
+        final int prime = 31;
+        int result = 1;
+
+        // Unique values for cell types
+        final int wallHash = 131;
+        final int boxHash = 231;
+        final int agentHash = 331;
+        final int boxGoalHash = 431;
+        final int agentGoalHash = 531;
+
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[0].length; col++) {
+                Cell cell = cells[row][col];
+
+                if (cell.coords() == null) {
+                    Assert.fail("Cell has null coordinates");
+                }
+                result = prime * result + cell.coords().hashCode();
+
+                if (cell.isGoalCell()) {
+                    if (cell.isAgentGoal()) {
+                        result = prime * result + agentGoalHash;
+                    } else if (cell.isBoxGoal()) {
+                        result = prime * result + boxGoalHash;
+                    }
+                }
+
+                // Handles non-free cells (walls, boxes, agents)
+                if (!cell.isFree()) {
+                    if (cell.isWall()) {
+                        result = prime * result + wallHash;
+
+                    } else if (cell.getBox() != null) {
+                        result = prime * result + boxHash;
+                    }
+                    if (cell.getAgent() != null) {
+                        result = prime * result + agentHash;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public int hashCode() {
+        if (this.hash != -1) {
+            return this.hash;
+        }
+
+        this.hash = updateHash();
+        return this.hash;
+    }
+
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        State other = (State) obj;
+
+        if (this.cells.length != other.cells.length || this.cells[0].length != other.cells[0].length) {
+            return false;
+        }
+
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[0].length; col++) {
+                Cell c1 = this.cells[row][col];
+                Cell c2 = other.cells[row][col];
+
+                if (!Objects.equals(c1.coords(), c2.coords())) return false;
+                if (c1.isGoalCell() != c2.isGoalCell()) return false;
+                if (c1.isAgentGoal() != c2.isAgentGoal()) return false;
+                if (c1.isBoxGoal() != c2.isBoxGoal()) return false;
+                if (c1.isWall() != c2.isWall()) return false;
+                if (c1.isFree() != c2.isFree()) return false;
+                if (!Objects.equals(c1.getBox(), c2.getBox())) return false;
+                if (!Objects.equals(c1.getAgent(), c2.getAgent())) return false;
+            }
+        }
+
+        return true;
+    }
+
+
+
+
 }
