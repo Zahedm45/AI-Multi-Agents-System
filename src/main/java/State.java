@@ -4,11 +4,11 @@ import java.util.HashMap;
 
 
 public class State {
-    private Cell[][] cells;
-    private HashMap<Character, Agent> agentsByName;
+    private final Cell[][] cells;
+    private final HashMap<Character, Agent> agentsByName;
     //private HashMap<String, Box> boxesById;
-    private HashMap<Color, ArrayList<Box>> boxesByColor;
-    private HashMap<Coordinate, Goal> goalsByCoordinate;
+    private final HashMap<Color, ArrayList<Box>> boxesByColor;
+    private static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16);
 
     public final State parent;
     private final int g; // Depth/cost
@@ -20,6 +20,7 @@ public class State {
         this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS);
         //this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
         this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR);
+
         this.parent = null;
         this.g = 0;
         this.jointAction = null;
@@ -55,11 +56,11 @@ public class State {
         this.boxesByColor = newBoxesByColor;
 
 
-        HashMap<Coordinate, Goal> newGoalsByCoordinate = new HashMap<>(s.goalsByCoordinate.size());
+/*        HashMap<Coordinate, Goal> newGoalsByCoordinate = new HashMap<>(s.goalsByCoordinate.size());
         s.goalsByCoordinate.forEach((key, goal) -> {
             newGoalsByCoordinate.put(key, new Goal(goal));
         });
-        this.goalsByCoordinate = newGoalsByCoordinate;
+        this.goalsByCoordinate = newGoalsByCoordinate;*/
 
         this.parent = s.parent;
         this.g = s.g;
@@ -112,10 +113,7 @@ public class State {
 
 
     public void addGoal(Goal goal) {
-        if (goalsByCoordinate == null) {
-            goalsByCoordinate = new HashMap<>();
-        }
-        goalsByCoordinate.put(goal.coords(), goal);
+        State.goalsByCoordinate.put(goal.coords(), goal);
         // Marks the cell as an agent-goal cell
         cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
     }
@@ -211,7 +209,7 @@ public class State {
                 Cell cell = cells[row][col];
 
                 if (cell.isGoalCell() && cell.isFree()) {
-                    Goal goal = goalsByCoordinate.get(cell.coords());
+                    Goal goal = State.goalsByCoordinate.get(cell.coords());
                     str.append("\033[33m" + goal.name() + "\033[0m");
                 }
 
