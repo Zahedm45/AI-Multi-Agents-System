@@ -53,4 +53,24 @@ public class Agent {
     public Color color() {
         return color;
     }
+
+    @Override
+    public int hashCode() {
+        int prime = 11;
+        int result = prime * coordinate.hashCode();
+        result = prime * result + name;
+        result = prime * result + color.hashCode();
+        return  result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        Agent agent = (Agent) obj;
+        return name == agent.name &&
+                color == agent.color &&
+                coordinate.equals(agent.coordinate);
+    }
 }
