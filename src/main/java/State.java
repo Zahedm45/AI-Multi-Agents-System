@@ -58,12 +58,6 @@ public class State {
         this.boxesByColor = newBoxesByColor;
 
 
-/*        HashMap<Coordinate, Goal> newGoalsByCoordinate = new HashMap<>(s.goalsByCoordinate.size());
-        s.goalsByCoordinate.forEach((key, goal) -> {
-            newGoalsByCoordinate.put(key, new Goal(goal));
-        });
-        this.goalsByCoordinate = newGoalsByCoordinate;*/
-
         this.parent = s.parent;
         this.g = s.g;
 
@@ -77,13 +71,6 @@ public class State {
     }
 
     /*---------------------------- Setter methods -------------------------------*/
-
-    boolean isValidCoords(int row, int col) {
-        if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
-            return true;
-        }
-        return false;
-    }
 
     public void updateAgentCell(Agent agent, Cell destCell) {
         cells[agent.row()][agent.col()].removeAgent();
@@ -152,6 +139,12 @@ public class State {
         return plan;
     }
 
+    boolean isValidCoords(int row, int col) {
+        if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
+            return true;
+        }
+        return false;
+    }
 
     public boolean isApplicable(Agent agent, Action action) {
         int agentCurrRow = agent.row();
