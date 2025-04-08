@@ -166,6 +166,8 @@ public class Main {
 
             test.testShortestPathCalculation(Main.DISTANCES, initState);
             test.isApplicableMethodTest(initState);
+
+            test.stateSashMethodTest();
         }
 
         // Select search strategy.

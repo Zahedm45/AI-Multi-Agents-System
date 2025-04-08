@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class Test {
+public class Test extends TestHelper {
 /*
 SAD1
 7x19
@@ -245,6 +245,12 @@ blue: 0, A
         numPassedTests++;
     }
 
+
+    public void stateSashMethodTest() {
+        numTests++;
+        stateHashMethodTestHelper();
+        numPassedTests++;
+    }
 
     public void printTestResults() {
         if (numTests == numPassedTests) {

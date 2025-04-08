@@ -88,11 +88,13 @@ public class State {
     public void updateAgentCell(Agent agent, Cell destCell) {
         cells[agent.row()][agent.col()].removeAgent();
         destCell.setAgent(agent);
+        hashUpdateNeeded();
     }
 
     public void updateBoxCell(Box box, Cell destCell) {
         cells[box.row()][box.col()].removeBox();
         destCell.setBox(box);
+        hashUpdateNeeded();
     }
 
     public void addBox(Box box) {
@@ -101,23 +103,32 @@ public class State {
 
         // add box to corresponding cell
         cells[box.row()][box.col()].setBox(box);
+        hashUpdateNeeded();
     }
 
     public void addAgent(Agent agent) {
         this.agentsByName.put(agent.getNameId(), agent);
         this.cells[agent.row()][agent.col()].setAgent(agent);
+        hashUpdateNeeded();
     }
 
     public void addWall(int row, int col) {
         this.cells[row][col].setWall();
+        hashUpdateNeeded();
     }
 
+    private void hashUpdateNeeded() {
+        if (hash != -1) {
+            hash = -1;
+        }
+    }
 
 
     public void addGoal(Goal goal) {
         State.goalsByCoordinate.put(goal.coords(), goal);
         // Marks the cell as an agent-goal cell
         cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+        hashUpdateNeeded();
     }
 
 
@@ -311,14 +322,32 @@ public class State {
                 Cell c1 = this.cells[row][col];
                 Cell c2 = other.cells[row][col];
 
-                if (!Objects.equals(c1.coords(), c2.coords())) return false;
-                if (c1.isGoalCell() != c2.isGoalCell()) return false;
-                if (c1.isAgentGoal() != c2.isAgentGoal()) return false;
-                if (c1.isBoxGoal() != c2.isBoxGoal()) return false;
-                if (c1.isWall() != c2.isWall()) return false;
-                if (c1.isFree() != c2.isFree()) return false;
-                if (!Objects.equals(c1.getBox(), c2.getBox())) return false;
-                if (!Objects.equals(c1.getAgent(), c2.getAgent())) return false;
+                if (!Objects.equals(c1.coords(), c2.coords())) {
+                    return false ;
+                };
+                if (c1.isGoalCell() != c2.isGoalCell()) {
+                    return false;
+                };
+                if (c1.isAgentGoal() != c2.isAgentGoal()) {
+                    return false;
+                }
+                if (c1.isBoxGoal() != c2.isBoxGoal()) {
+                    return false;
+                }
+                if (c1.isWall() != c2.isWall()) {
+                    return false;
+                }
+                if (c1.isFree() != c2.isFree()) {
+                    return false;
+                }
+                if (!Objects.equals(c1.getBox(), c2.getBox())) {
+                    return false;
+                }
+                Agent agent1 = c1.getAgent();
+                Agent agent2 = c2.getAgent();
+                if (!Objects.equals(agent1, agent2)) {
+                    return false;
+                }
             }
         }
 
