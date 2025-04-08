@@ -8,7 +8,7 @@ public class State {
     private final HashMap<Character, Agent> agentsByName;
     //private HashMap<String, Box> boxesById;
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
-    private static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16);
+    private static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16, 1.0f);
 
     public final State parent;
     private final int g; // Depth/cost
@@ -17,9 +17,9 @@ public class State {
 
     public State(Cell[][] cells) {
         this.cells = cells;
-        this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS);
+        this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS, 1.0f);
         //this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
-        this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR);
+        this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR, 1.0f);
 
         this.parent = null;
         this.g = 0;
@@ -38,14 +38,14 @@ public class State {
         }
         this.cells = newCells;
 
-        HashMap<Character, Agent> newAgentsByName = new HashMap<>();
+        HashMap<Character, Agent> newAgentsByName = new HashMap<>(s.agentsByName.size(), 1.0f);
         for (Agent agent : s.agentsByName.values()) {
             newAgentsByName.put(agent.getNameId(), new Agent(agent));
         }
         this.agentsByName = newAgentsByName;
 
 
-        HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size());
+        HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size(), 1.0f);
         s.boxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
             for (Box box: boxes) {
