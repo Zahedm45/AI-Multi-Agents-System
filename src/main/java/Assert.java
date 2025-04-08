@@ -5,14 +5,24 @@ public class Assert {
         if (ENABLED && actual != expected) {
             throw new RuntimeException(
                     "\nEqual failed: Expected: " + expected + ", but got " + actual + ".\nMessage: " + message
-                    );
+            );
         }
     }
 
     public static void equal(Object actual, Object expected) {
         Assert.equal(actual, expected, "");
     }
+
     public static void fail(String message) {
         throw new RuntimeException("\n" + message);
     }
 }
+
+
+class NotImplementedException extends UnsupportedOperationException {
+
+}
+
+
+
+
