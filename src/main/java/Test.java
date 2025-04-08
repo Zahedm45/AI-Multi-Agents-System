@@ -156,6 +156,18 @@ blue: 0, A
         // Pull test
         state.printState();
         Assert.equal(state.isApplicable(agent, Action.PullW), true);
+        Assert.equal(state.isApplicable(agent, Action.PullSW), true);
+        Assert.equal(state.isApplicable(agent, Action.PullNW), true);
+
+        Assert.equal(state.isApplicable(agent, Action.PullE), false);
+        Assert.equal(state.isApplicable(agent, Action.PullN), false);
+        Assert.equal(state.isApplicable(agent, Action.PullS), false);
+        Assert.equal(state.isApplicable(agent, Action.PullEN), false);
+        Assert.equal(state.isApplicable(agent, Action.PullES), false);
+        Assert.equal(state.isApplicable(agent, Action.PullWN), false);
+        Assert.equal(state.isApplicable(agent, Action.PullWS), false);
+        Assert.equal(state.isApplicable(agent, Action.PullNE), false);
+        Assert.equal(state.isApplicable(agent, Action.PullSE), false);
 
         numPassedTests++;
     }
