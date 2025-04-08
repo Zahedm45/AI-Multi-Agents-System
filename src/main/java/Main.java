@@ -122,6 +122,11 @@ public class Main {
     }
 
 
+    public static Action[][] search(State initialState, Frontier frontier) {
+        System.err.format("Starting %s.\n", frontier.getName());
+        return GraphSearch.search(initialState, frontier);
+    }
+
     public static void main(String[] args) throws IOException {
 
         Test test = null;
@@ -143,27 +148,78 @@ public class Main {
         BufferedReader serverMessages = new BufferedReader(
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
-        State init_state = Main.parseLevel(serverMessages);
-        init_state.printState();
+        State initState = Main.parseLevel(serverMessages);
+        initState.printState();
         if (isTest) {
-            test.initStateTest(init_state);
+            test.initStateTest(initState);
             test.testDeepCopyOfState();
-            //test.stateDeepCopyTest(init_state);
+            //test.stateDeepCopyTest(initState);
         }
 
 
-        Main.DISTANCES = Dist.computeShortestPath(init_state.getCells());
+        Main.DISTANCES = Dist.computeShortestPath(initState.getCells());
         if (isTest) {
-            Cell[][] cells = init_state.getCells();
+            Cell[][] cells = initState.getCells();
             Dist.printShortestPath(cells[1][1], cells, Main.DISTANCES);
             Dist.printShortestPath(cells[4][17], cells, Main.DISTANCES);
             Dist.printShortestPath(cells[3][8], cells, Main.DISTANCES);
 
-            test.testShortestPathCalculation(Main.DISTANCES, init_state);
-            test.isApplicableMethodTest(init_state);
+            test.testShortestPathCalculation(Main.DISTANCES, initState);
+            test.isApplicableMethodTest(initState);
+        }
+
+        // Select search strategy.
+        Frontier frontier;
+        if (args.length > 0) {
+            switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "-bfs":
+                    frontier = new FrontierBFS();
+                    break;
+                case "-cbs":
+                    frontier = new FrontierCBS();
+                    break;
+                case "-pop":
+                    frontier = new FrontierPOP();
+                    break;
+                default:
+                    frontier = new FrontierBFS();
+                    System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
+                            "-greedy to set the search strategy.");
+            }
+        } else {
+            frontier = new FrontierBFS();
+            System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or -greedy to " +
+                    "set the search strategy.");
+        }
+
+        // Search for a plan.
+        Action[][] plan;
+        try {
+            plan = Main.search(initState, frontier);
+        } catch (OutOfMemoryError ex) {
+            System.err.println("Maximum memory usage exceeded.");
+            plan = null;
         }
 
 
+        // Print plan to server.
+        if (plan == null) {
+            System.err.println("Unable to solve level.");
+            System.exit(0);
+        } else {
+            System.err.format("Found solution of length %,d.\n", plan.length);
+
+            for (Action[] jointAction : plan) {
+                System.out.print(jointAction[0].name + "@" + jointAction[0].name);
+                for (int action = 1; action < jointAction.length; ++action) {
+                    System.out.print("|");
+                    System.out.print(jointAction[action].name);
+                }
+                System.out.println();
+                // We must read the server's response to not fill up the stdin buffer and block the server.
+                serverMessages.readLine();
+            }
+        }
 
 
 

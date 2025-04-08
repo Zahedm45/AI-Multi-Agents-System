@@ -18,8 +18,10 @@ blue: 0, A
     int numTests = 0;
     int numPassedTests = 0;
 
-    public void initStateTest(State state) {
+    public void initStateTest(State s) {
         numTests++;
+        State state = new State(s);
+
         assert state.getCells().length == 7 : "Num of col should be 6";
         assert state.getCells()[0].length == 19 : "Num of col should be 6";
 
