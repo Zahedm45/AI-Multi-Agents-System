@@ -178,14 +178,20 @@ public class State {
             return cells[boxDestRow][boxDestCol].isFree();
         }
         if (action.type == ActionType.Pull) {
+
+            // TODO
+            if (!cells[agentDestRow][agentDestCol].isFree()) {
+                return false;
+            }
             boxCurrRow = agentCurrRow - action.boxRowDelta;
             boxCurrCol = agentCurrCol - action.boxColDelta;
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
-            if (box == null || box.color() != agent.color()) {
-                return false;
+            // Checks if a box exists
+            if (box != null ) {
+                return box.color() == agent.color();
             }
 
-            boxDestRow = agentCurrRow;
+/*            boxDestRow = agentCurrRow;
             boxDestCol = agentCurrCol;
             Cell boxDestCell = cells[boxDestRow][boxDestCol];
             OccupierType type = boxDestCell.getOccupierType();
@@ -193,9 +199,9 @@ public class State {
                 // This should not be true as box's destination cell is agent's current cell.
                 return false;
             }
-            /* Reference equality check. This is just to that box's destination cell is currently occupied by
-            the given agent.,*/
-            return boxDestCell.getAgent() == agent;
+            *//* Reference equality check. This is just to that box's destination cell is currently occupied by
+            the given agent.,*//*
+            return boxDestCell.getAgent() == agent;*/
         }
 
 
