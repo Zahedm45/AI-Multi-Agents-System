@@ -18,13 +18,15 @@ blue: 0, A
     int numTests = 0;
     int numPassedTests = 0;
 
+    // Test on level SAD1
     public void initStateTest(State s) {
+
+        if (!Main.levelName.equals("SAD1")) return;
         numTests++;
         State state = new State(s);
 
         assert state.getCells().length == 7 : "Num of col should be 6";
-        assert state.getCells()[0].length == 19 : "Num of col should be 6";
-
+        assert state.getCells()[0].length == 19 : "Num of row should be 19";
 
         assert !state.getCells()[0][0].isFree() : "There should be a wall";
         assert !state.getCells()[0][3].isFree() : "There should be a wall";
@@ -41,11 +43,12 @@ blue: 0, A
     }
 
 
-
+    // Test on level SAD
     public void testShortestPathCalculation(
             HashMap<Coordinate, HashMap<Coordinate, Integer>> distances,
             State init_state
     ) {
+        if (!Util.haveSamePrefix(Main.levelName, "SAD", 3)) return;
         numTests++;
 
         Cell[][] cells = init_state.getCells();
@@ -79,7 +82,9 @@ blue: 0, A
     }
 
 
+    // Test on level SAD1
     public void isApplicableMethodTest(State s) {
+        if (!Main.levelName.equals("SAD1")) return;
         numTests++;
 
         State state = new State(s);
@@ -171,6 +176,7 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.PullNE), false);
         Assert.equal(state.isApplicable(agent, Action.PullSE), false);
 
+        System.err.println("\033[32m IsApplicable method test passed \033[0m");
         numPassedTests++;
     }
 
@@ -246,9 +252,10 @@ blue: 0, A
     }
 
 
-    public void stateSashMethodTest() {
+    public void stateHashMethodTest() {
         numTests++;
         stateHashMethodTestHelper();
+        System.err.println("\033[32m State hash method test passed \033[0m");
         numPassedTests++;
     }
 

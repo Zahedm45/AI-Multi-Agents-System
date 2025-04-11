@@ -16,13 +16,14 @@ public class Main {
     public static int numRows = 0;
     public static int numCols = 0;
     public static boolean isTest = false;
+    public static String levelName = "";
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
         serverMessages.readLine(); // hospital
         // Read Level name
         serverMessages.readLine(); // #levelname
-        serverMessages.readLine(); // <name>
+        levelName = serverMessages.readLine(); // <name>
         // Read colors
         serverMessages.readLine(); // #colors
         Color[] agentColors = new Color[10];
@@ -161,13 +162,13 @@ public class Main {
         if (isTest) {
             Cell[][] cells = initState.getCells();
             Dist.printShortestPath(cells[1][1], cells, Main.DISTANCES);
-            Dist.printShortestPath(cells[4][17], cells, Main.DISTANCES);
-            Dist.printShortestPath(cells[3][8], cells, Main.DISTANCES);
+            Dist.printShortestPath(cells[2][2], cells, Main.DISTANCES);
 
             test.testShortestPathCalculation(Main.DISTANCES, initState);
             test.isApplicableMethodTest(initState);
 
-            test.stateSashMethodTest();
+            test.stateHashMethodTest();
+            test.printTestResults();
         }
 
         // Select search strategy.
@@ -224,10 +225,6 @@ public class Main {
         }
 
 
-
-        if (isTest) {
-            test.printTestResults();
-        }
     }
 
 
