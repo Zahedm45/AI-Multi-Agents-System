@@ -17,6 +17,7 @@ public class Main {
     public static int numCols = 0;
     public static boolean isTest = false;
     public static String levelName = "";
+    public static String strategy = "";
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
@@ -125,7 +126,16 @@ public class Main {
 
     public static Action[][] search(State initialState, Frontier frontier) {
         System.err.format("Starting %s.\n", frontier.getName());
-        return GraphSearch.search(initialState, frontier);
+        switch (strategy) {
+            case "-bfs":
+                return GraphSearch.search(initialState, frontier);
+            case "-cbs":
+                return CBS.search(initialState, frontier);
+            case "-pop":
+                throw new NotImplementedException();
+            default:
+        }
+        return null;
     }
 
     public static void main(String[] args) throws IOException {
@@ -172,9 +182,11 @@ public class Main {
         }
 
         // Select search strategy.
+
         Frontier frontier;
         if (args.length > 0) {
-            switch (args[0].toLowerCase(Locale.ROOT)) {
+            strategy = args[0].toLowerCase(Locale.ROOT);
+            switch (strategy) {
                 case "-bfs":
                     frontier = new FrontierBFS();
                     break;
