@@ -1,5 +1,7 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 public class Test extends TestHelper {
 /*
@@ -33,7 +35,7 @@ blue: 0, A
         assert !state.getCells()[0][18].isFree() : "There should be a wall";
 
         assert !state.getCells()[1][1].isFree() : "There is an agent";
-        assert state.getCells()[1][1].getAgent().getNameId() == '0';
+        assert state.getCells()[1][1].getAgent().getNumber() == 0;
         assert state.getCells()[1][1].getAgent().color() == Color.Blue;
 
         assert state.getCells()[2][4].isFree() : "It must be free";
@@ -88,7 +90,7 @@ blue: 0, A
         numTests++;
 
         State state = new State(s);
-        Agent agent = state.getAgentsByName().get('0');
+        Agent agent = state.getAgent(0);
 
         // Move test
         Assert.equal(state.isApplicable(agent, Action.MoveW), false);
@@ -184,7 +186,7 @@ blue: 0, A
 
     public void cellTest(State state) {
         Cell[][] cells = state.getCells();
-        Agent agent = state.getAgentsByName().get('0');
+        Agent agent = state.getAgent(0);
         Assert.equal(cells[0][0].getAgent(), agent);
     }
 
@@ -203,8 +205,8 @@ blue: 0, A
         State original = new State(cells);
 
         // Add agent
-        Agent agent = new Agent(cells[2][2].coords(), '0', Color.Blue);
-        original.addAgent(agent);
+        Agent agent = new Agent(cells[2][2].coords(), 0, Color.Blue);
+        original.addAgents(new ArrayList<>(Collections.singletonList(agent)));
 
         // Add box
         Box box = new Box(cells[1][1].coords(), 'A', Color.Blue);
@@ -227,10 +229,10 @@ blue: 0, A
         Assert.equal(original.getCells()[1][1] != copy.getCells()[1][1], true);
 
         // 2. Check that agent is deep-copied
-        Agent originalAgent = original.getAgentsByName().get('0');
-        Agent copiedAgent = copy.getAgentsByName().get('0');
+        Agent originalAgent = original.getAgent(0);
+        Agent copiedAgent = copy.getAgent(0);
         Assert.equal(originalAgent != copiedAgent, true);
-        Assert.equal(originalAgent.getNameId(), copiedAgent.getNameId());
+        Assert.equal(originalAgent.getNumber(), copiedAgent.getNumber());
         Assert.equal(originalAgent.color(), copiedAgent.color());
         Assert.equal(originalAgent.getCoords() == copiedAgent.getCoords(), true); // Coordinate shadow copy
 

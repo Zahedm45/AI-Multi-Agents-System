@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.Collections;
+
 public class TestHelper {
 
     private State createSimpleState() {
@@ -10,8 +13,8 @@ public class TestHelper {
 
         State state = new State(grid);
 
-        Agent agent = new Agent(new Coordinate(0, 0), '0', Color.Red);
-        state.addAgent(agent);
+        Agent agent = new Agent(new Coordinate(0, 0), 0, Color.Red);
+        state.addAgents(new ArrayList<>(Collections.singletonList(agent)));
 
         Goal goal = new Goal(new Coordinate(1, 1), 'A', GoalType.agent);
         state.addGoal(goal);
@@ -27,7 +30,7 @@ public class TestHelper {
         State s2 = new State(s1);  // deep copy
 
         // Get original agent
-        Agent agent = s1.getAgentsByName().get('0');
+        Agent agent = s1.getAgent(0);
         // Check if agent is placed correctly
         Assert.equal(s1.getCells()[0][0].getAgent(), agent);
 
@@ -36,7 +39,7 @@ public class TestHelper {
         Assert.equal(s1.hashCode(), s2.hashCode());
 
         // Modify s2: move agent to (0, 1)
-        Agent copiedAgent = s2.getAgentsByName().get('0');
+        Agent copiedAgent = s2.getAgent(0);
         Cell newCell = s2.getCells()[0][1];
         s2.updateAgentCell(copiedAgent, newCell);
 

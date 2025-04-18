@@ -6,7 +6,8 @@ import java.util.Objects;
 
 public class State {
     private final Cell[][] cells;
-    private final HashMap<Character, Agent> agentsByName;
+    //private final HashMap<Character, Agent> agentsByName;
+    private Agent[] agents;
     //private HashMap<String, Box> boxesById;
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
     private static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16, 1.0f);
@@ -19,7 +20,8 @@ public class State {
 
     public State(Cell[][] cells) {
         this.cells = cells;
-        this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS, 1.0f);
+        //this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS, 1.0f);
+        //this.agents = null;
         //this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
         this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR, 1.0f);
 
@@ -28,7 +30,7 @@ public class State {
         this.jointAction = null;
     }
 
-
+    // This is for deep copy
     public State(State s) {
         Cell[][] newCells = new Cell[s.cells.length][];
 
@@ -40,12 +42,11 @@ public class State {
         }
         this.cells = newCells;
 
-        HashMap<Character, Agent> newAgentsByName = new HashMap<>(s.agentsByName.size(), 1.0f);
-        for (Agent agent : s.agentsByName.values()) {
-            newAgentsByName.put(agent.getNameId(), new Agent(agent));
+        Agent[] newAgents = new Agent[s.agents.length];
+        for (Agent agent: s.agents) {
+            newAgents[agent.getNumber()] = new Agent(agent);
         }
-        this.agentsByName = newAgentsByName;
-
+        this.agents = newAgents;
 
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size(), 1.0f);
         s.boxesByColor.forEach((key, boxes) -> {
@@ -93,11 +94,20 @@ public class State {
         hashUpdateNeeded();
     }
 
-    public void addAgent(Agent agent) {
+
+    public void addAgents(ArrayList<Agent> agents) {
+        this.agents = new Agent[agents.size()];
+        for (Agent agent: agents) {
+            this.agents[agent.getNumber()] = agent;
+            this.cells[agent.row()][agent.col()].setAgent(agent);
+        }
+    }
+
+/*    public void addAgent(Agent agent) {
         this.agentsByName.put(agent.getNameId(), agent);
         this.cells[agent.row()][agent.col()].setAgent(agent);
         hashUpdateNeeded();
-    }
+    }*/
 
     public void addWall(int row, int col) {
         this.cells[row][col].setWall();
@@ -125,8 +135,12 @@ public class State {
         return cells;
     }
 
-    public HashMap<Character, Agent> getAgentsByName() {
-        return agentsByName;
+    public Agent[] getAgents() {
+        return this.agents;
+    }
+
+    public Agent getAgent(int agentNum) {
+        return this.agents[agentNum];
     }
 
     public Action[][] extractPlan() {
@@ -229,7 +243,7 @@ public class State {
                     str.append(" ");
 
                 } else if (cell.getAgent() != null) {
-                    str.append(cell.getAgent().getNameId());
+                    str.append(cell.getAgent().getNumber());
 
                 } else if (cell.getBox() != null) {
                     str.append(cell.getBox().getName());
