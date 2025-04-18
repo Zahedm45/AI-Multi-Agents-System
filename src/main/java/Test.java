@@ -1,5 +1,7 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 public class Test extends TestHelper {
 /*
@@ -19,24 +21,32 @@ blue: 0, A
     int numPassedTests = 0;
 
     // Test on level SAD1
-    public void initStateTest(State s) {
+    public void initStateTest(State state) {
 
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
-        State state = new State(s);
 
-        assert state.getCells().length == 7 : "Num of col should be 6";
-        assert state.getCells()[0].length == 19 : "Num of row should be 19";
+        Cell[][] cells = state.getCells();
 
-        assert !state.getCells()[0][0].isFree() : "There should be a wall";
-        assert !state.getCells()[0][3].isFree() : "There should be a wall";
-        assert !state.getCells()[0][18].isFree() : "There should be a wall";
+        assert cells.length == 7 : "Num of col should be 6";
+        assert cells[0].length == 19 : "Num of row should be 19";
 
-        assert !state.getCells()[1][1].isFree() : "There is an agent";
-        assert state.getCells()[1][1].getAgent().getNameId() == '0';
-        assert state.getCells()[1][1].getAgent().color() == Color.Blue;
+        assert !cells[0][0].isFree() : "There should be a wall";
+        assert !cells[0][3].isFree() : "There should be a wall";
+        assert !cells[0][18].isFree() : "There should be a wall";
 
-        assert state.getCells()[2][4].isFree() : "It must be free";
+        assert !cells[1][1].isFree() : "There is an agent";
+        assert cells[1][1].getAgent().getNumber() == 0;
+        assert cells[1][1].getAgent().color() == Color.Blue;
+
+        assert cells[2][4].isFree() : "It must be free";
+
+
+        ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
+        agents.add(new Agent(cells[4][3].coords(), 1, Color.Red));
+        agents.add(new Agent(cells[3][3].coords(), 0, Color.Blue));
+        state.addAgents(agents);
+        state.printState();
 
         System.err.println("\033[32m Initialization of state test passed \033[0m");
         numPassedTests++;
@@ -88,7 +98,7 @@ blue: 0, A
         numTests++;
 
         State state = new State(s);
-        Agent agent = state.getAgentsByName().get('0');
+        Agent agent = state.getAgent(0);
 
         // Move test
         Assert.equal(state.isApplicable(agent, Action.MoveW), false);
@@ -184,7 +194,7 @@ blue: 0, A
 
     public void cellTest(State state) {
         Cell[][] cells = state.getCells();
-        Agent agent = state.getAgentsByName().get('0');
+        Agent agent = state.getAgent(0);
         Assert.equal(cells[0][0].getAgent(), agent);
     }
 
@@ -203,8 +213,8 @@ blue: 0, A
         State original = new State(cells);
 
         // Add agent
-        Agent agent = new Agent(cells[2][2].coords(), '0', Color.Blue);
-        original.addAgent(agent);
+        Agent agent = new Agent(cells[2][2].coords(), 0, Color.Blue);
+        original.addAgents(new ArrayList<>(Collections.singletonList(agent)));
 
         // Add box
         Box box = new Box(cells[1][1].coords(), 'A', Color.Blue);
@@ -227,10 +237,10 @@ blue: 0, A
         Assert.equal(original.getCells()[1][1] != copy.getCells()[1][1], true);
 
         // 2. Check that agent is deep-copied
-        Agent originalAgent = original.getAgentsByName().get('0');
-        Agent copiedAgent = copy.getAgentsByName().get('0');
+        Agent originalAgent = original.getAgent(0);
+        Agent copiedAgent = copy.getAgent(0);
         Assert.equal(originalAgent != copiedAgent, true);
-        Assert.equal(originalAgent.getNameId(), copiedAgent.getNameId());
+        Assert.equal(originalAgent.getNumber(), copiedAgent.getNumber());
         Assert.equal(originalAgent.color(), copiedAgent.color());
         Assert.equal(originalAgent.getCoords() == copiedAgent.getCoords(), true); // Coordinate shadow copy
 

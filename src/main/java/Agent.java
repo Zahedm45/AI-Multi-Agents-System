@@ -3,19 +3,19 @@ public class Agent {
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
     */
-    private char name;
+    private final int number;
     private Color color;
 
-    public Agent(Coordinate coords, char name, Color color) {
+    public Agent(Coordinate coords, int number, Color color) {
         this.coordinate = coords;
-        this.name = name;
+        this.number = number;
         this.color = color;
     }
 
     // This is for deep-copy
     public Agent(Agent agent) {
         this.coordinate = agent.coordinate;
-        this.name = agent.name;
+        this.number = agent.number;
         this.color = agent.color;
     }
 
@@ -25,8 +25,12 @@ public class Agent {
         this.coordinate = coordinate;
     }
 
-    public void setName(char name) {
-        this.name = name;
+/*    public void setNumber(char number) {
+        this.number = number;
+    }*/
+
+    public int getNumber() {
+        return number;
     }
 
     public void setColor(Color color) {
@@ -46,9 +50,9 @@ public class Agent {
         return coordinate.col();
     }
 
-    public char getNameId() {
-        return name;
-    }
+/*    public char getNameId() {
+        return number;
+    }*/
 
     public Color color() {
         return color;
@@ -58,7 +62,7 @@ public class Agent {
     public int hashCode() {
         int prime = 11;
         int result = prime * coordinate.hashCode();
-        result = prime * result + name;
+        result = prime * result + number;
         result = prime * result + color.hashCode();
         return  result;
     }
@@ -69,7 +73,7 @@ public class Agent {
         if (obj == null || getClass() != obj.getClass()) return false;
 
         Agent agent = (Agent) obj;
-        return name == agent.name &&
+        return number == agent.number &&
                 color == agent.color &&
                 coordinate.equals(agent.coordinate);
     }

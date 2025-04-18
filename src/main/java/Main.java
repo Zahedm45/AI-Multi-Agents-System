@@ -70,6 +70,8 @@ public class Main {
         }
 
         State state = new State(cells);
+        ArrayList<Agent> agents = new ArrayList<>(10);
+
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
@@ -80,7 +82,9 @@ public class Main {
 
                 if ('0' <= c && c <= '9') {
                     // Agent on cell
-                    state.addAgent(new Agent(coords, c, agentColors[c - '0']));
+                    //state.addAgent(new Agent(coords, c, agentColors[c - '0']));
+                    int intVal = c - '0';
+                    agents.add(new Agent(coords, intVal, agentColors[intVal]));
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
@@ -93,6 +97,7 @@ public class Main {
                 }
             }
         }
+        state.addAgents(agents);
 
 
         /* ------------------------ Reads the goal cells ----------------------------- */
@@ -162,7 +167,7 @@ public class Main {
         State initState = Main.parseLevel(serverMessages);
         initState.printState();
         if (isTest) {
-            test.initStateTest(initState);
+            test.initStateTest(new State(initState));
             test.testDeepCopyOfState();
             //test.stateDeepCopyTest(initState);
         }
