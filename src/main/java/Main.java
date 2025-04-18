@@ -69,8 +69,10 @@ public class Main {
             }
         }
 
-        State state = new State(cells);
-        ArrayList<Agent> agents = new ArrayList<>(10);
+
+        ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
+        ArrayList<Box> boxes = new ArrayList<>(Main.MAX_NUM_BOXES);
+        ArrayList<Coordinate> walls = new ArrayList<>(Main.NUM_CELLS);
 
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
@@ -88,19 +90,22 @@ public class Main {
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    state.addBox(new Box(coords, c, boxColors[c - 'A']));
+                    //state.addBox(new Box(coords, c, boxColors[c - 'A']));
+                    boxes.add(new Box(coords, c, boxColors[c - 'A']));
 
                 } else if (c == '+') {
                     // Wall on cell
-                    state.addWall(row, col);
+                    //state.addWall(row, col);
+                    walls.add(new Coordinate(row, col));
 
                 }
             }
         }
-        state.addAgents(agents);
+
 
 
         /* ------------------------ Reads the goal cells ----------------------------- */
+        ArrayList<Goal> goals = new ArrayList<>();
         line = serverMessages.readLine();
         int row = 0;
         while (!line.startsWith("#")) {
@@ -108,24 +113,20 @@ public class Main {
                 char c = line.charAt(col);
                 if (('0' <= c && c <= '9')) {
                     Goal goal = new Goal(cells[row][col].coords(), c, GoalType.agent);
-                    state.addGoal(goal);
+                    //state.addGoal(goal);
+                    goals.add(goal);
 
-/*                    AgentGoal agentGoal = new AgentGoal(new Position(row, col), c);
-                    state.addAgentGoal(agentGoal);*/
                 } else if ('A' <= c && c <= 'Z') {
                     Goal goal = new Goal(cells[row][col].coords(), c, GoalType.box);
-                    state.addGoal(goal);
-
-/*                    BoxGoal boxGoal = new BoxGoal(new Position(row, col), c);
-                    state.addBoxGoal(boxGoal);*/
+                    //state.addGoal(goal);
+                    goals.add(goal);
                 }
             }
             ++row;
             line = serverMessages.readLine();
         }
 
-
-        return state;
+        return new State(cells, agents, boxes, walls, goals);
     }
 
 

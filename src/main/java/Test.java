@@ -42,11 +42,11 @@ blue: 0, A
         assert cells[2][4].isFree() : "It must be free";
 
 
-        ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
+/*        ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
         agents.add(new Agent(cells[4][3].coords(), 1, Color.Red));
         agents.add(new Agent(cells[3][3].coords(), 0, Color.Blue));
         state.addAgents(agents);
-        state.printState();
+        state.printState();*/
 
         System.err.println("\033[32m Initialization of state test passed \033[0m");
         numPassedTests++;
@@ -210,23 +210,25 @@ blue: 0, A
             }
         }
 
-        State original = new State(cells);
+
 
         // Add agent
-        Agent agent = new Agent(cells[2][2].coords(), 0, Color.Blue);
-        original.addAgents(new ArrayList<>(Collections.singletonList(agent)));
+        ArrayList<Agent> agents = new ArrayList<>();
+        agents.add(new Agent(cells[2][2].coords(), 0, Color.Blue));
 
         // Add box
-        Box box = new Box(cells[1][1].coords(), 'A', Color.Blue);
-        original.addBox(box);
-
-        // Add wall
-        original.addWall(0, 0);
+        ArrayList<Box> boxes = new ArrayList<>();
+        boxes.add(new Box(cells[1][1].coords(), 'A', Color.Blue));
 
         // Add goal
-        Goal goal = new Goal(cells[4][4].coords(), 'A', GoalType.box);
-        original.addGoal(goal);
+        ArrayList<Goal> goals = new ArrayList<>();
+        goals.add(new Goal(cells[4][4].coords(), 'A', GoalType.box));
 
+        // Add wall
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        walls.add(new Coordinate(0, 0));
+
+        State original = new State(cells, agents, boxes, walls, goals);
         // Perform deep copy
         State copy = new State(original);
 
