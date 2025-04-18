@@ -167,7 +167,7 @@ public class Main {
         State initState = Main.parseLevel(serverMessages);
         initState.printState();
         if (isTest) {
-            test.initStateTest(initState);
+            test.initStateTest(new State(initState));
             test.testDeepCopyOfState();
             //test.stateDeepCopyTest(initState);
         }

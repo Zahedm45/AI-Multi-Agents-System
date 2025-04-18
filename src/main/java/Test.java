@@ -21,24 +21,32 @@ blue: 0, A
     int numPassedTests = 0;
 
     // Test on level SAD1
-    public void initStateTest(State s) {
+    public void initStateTest(State state) {
 
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
-        State state = new State(s);
 
-        assert state.getCells().length == 7 : "Num of col should be 6";
-        assert state.getCells()[0].length == 19 : "Num of row should be 19";
+        Cell[][] cells = state.getCells();
 
-        assert !state.getCells()[0][0].isFree() : "There should be a wall";
-        assert !state.getCells()[0][3].isFree() : "There should be a wall";
-        assert !state.getCells()[0][18].isFree() : "There should be a wall";
+        assert cells.length == 7 : "Num of col should be 6";
+        assert cells[0].length == 19 : "Num of row should be 19";
 
-        assert !state.getCells()[1][1].isFree() : "There is an agent";
-        assert state.getCells()[1][1].getAgent().getNumber() == 0;
-        assert state.getCells()[1][1].getAgent().color() == Color.Blue;
+        assert !cells[0][0].isFree() : "There should be a wall";
+        assert !cells[0][3].isFree() : "There should be a wall";
+        assert !cells[0][18].isFree() : "There should be a wall";
 
-        assert state.getCells()[2][4].isFree() : "It must be free";
+        assert !cells[1][1].isFree() : "There is an agent";
+        assert cells[1][1].getAgent().getNumber() == 0;
+        assert cells[1][1].getAgent().color() == Color.Blue;
+
+        assert cells[2][4].isFree() : "It must be free";
+
+
+        ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
+        agents.add(new Agent(cells[4][3].coords(), 1, Color.Red));
+        agents.add(new Agent(cells[3][3].coords(), 0, Color.Blue));
+        state.addAgents(agents);
+        state.printState();
 
         System.err.println("\033[32m Initialization of state test passed \033[0m");
         numPassedTests++;
