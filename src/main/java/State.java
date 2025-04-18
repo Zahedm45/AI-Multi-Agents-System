@@ -7,7 +7,7 @@ import java.util.Objects;
 public class State {
     private final Cell[][] cells;
     //private final HashMap<Character, Agent> agentsByName;
-    private Agent[] agents;
+    private final Agent[] agents;
     //private HashMap<String, Box> boxesById;
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
     private static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16, 1.0f);
@@ -18,12 +18,40 @@ public class State {
     private int hash = -1;
 
 
-    public State(Cell[][] cells) {
+
+
+    public State(Cell[][] cells, ArrayList<Agent> agents, ArrayList<Box> boxes,
+                 ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this.cells = cells;
-        //this.agentsByName = new HashMap<>(Main.MAX_NUM_AGENTS, 1.0f);
-        //this.agents = null;
-        //this.boxesById = new HashMap<>(Main.MAX_NUM_ROWS / 5);
+
+        // Adds agents
+        this.agents = new Agent[agents.size()];
+        for (Agent agent: agents) {
+            this.agents[agent.getNumber()] = agent;
+            this.cells[agent.row()][agent.col()].setAgent(agent);
+        }
+
+        // Adds boxes
         this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR, 1.0f);
+        for (Box box: boxes) {
+            // add to boxesByColor
+            this.boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
+
+            // add box to corresponding cell
+            cells[box.row()][box.col()].setBox(box);
+        }
+
+        // Walls
+        for (Coordinate cord: walls) {
+            cells[cord.row()][cord.col()].setWall();
+        }
+
+        // Goals
+        for (Goal goal: goals) {
+            State.goalsByCoordinate.put(goal.coords(), goal);
+            // Marks the cell as an agent-goal cell
+            cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+        }
 
         this.parent = null;
         this.g = 0;
@@ -85,34 +113,6 @@ public class State {
         hashUpdateNeeded();
     }
 
-    public void addBox(Box box) {
-        // add to boxesByColor
-        this.boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
-
-        // add box to corresponding cell
-        cells[box.row()][box.col()].setBox(box);
-        hashUpdateNeeded();
-    }
-
-
-    public void addAgents(ArrayList<Agent> agents) {
-        this.agents = new Agent[agents.size()];
-        for (Agent agent: agents) {
-            this.agents[agent.getNumber()] = agent;
-            this.cells[agent.row()][agent.col()].setAgent(agent);
-        }
-    }
-
-/*    public void addAgent(Agent agent) {
-        this.agentsByName.put(agent.getNameId(), agent);
-        this.cells[agent.row()][agent.col()].setAgent(agent);
-        hashUpdateNeeded();
-    }*/
-
-    public void addWall(int row, int col) {
-        this.cells[row][col].setWall();
-        hashUpdateNeeded();
-    }
 
     private void hashUpdateNeeded() {
         if (hash != -1) {
@@ -121,12 +121,14 @@ public class State {
     }
 
 
+/*
     public void addGoal(Goal goal) {
         State.goalsByCoordinate.put(goal.coords(), goal);
         // Marks the cell as an agent-goal cell
         cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
         hashUpdateNeeded();
     }
+*/
 
 
 

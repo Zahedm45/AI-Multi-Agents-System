@@ -4,35 +4,55 @@ import java.util.Collections;
 public class TestHelper {
 
     private State createSimpleState() {
-        Cell[][] grid = new Cell[2][2];
-        for (int row = 0; row < 2; row++) {
-            for (int col = 0; col < 2; col++) {
-                grid[row][col] = new Cell(new Coordinate(row, col));
+        int rowSize = 4;
+        int colSize = 6;
+
+        Cell[][] cells = new Cell[rowSize][colSize];
+        for (int row = 0; row < rowSize; row++) {
+            for (int col = 0; col < colSize; col++) {
+                cells[row][col] = new Cell(new Coordinate(row, col));
             }
         }
 
-        State state = new State(grid);
+        // Add top and bottom borders
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        for (int col = 0; col < colSize; col++) {
+            walls.add(new Coordinate(0, col)); // Top row
+            walls.add(new Coordinate(rowSize - 1, col)); // Bottom row
+        }
 
-        Agent agent = new Agent(new Coordinate(0, 0), 0, Color.Red);
-        state.addAgents(new ArrayList<>(Collections.singletonList(agent)));
+        // Add left and right borders (excluding corners already added)
+        for (int row = 1; row < rowSize - 1; row++) {
+            walls.add(new Coordinate(row, 0)); // Left column
+            walls.add(new Coordinate(row, colSize - 1)); // Right column
+        }
 
-        Goal goal = new Goal(new Coordinate(1, 1), 'A', GoalType.agent);
-        state.addGoal(goal);
 
-        Box box = new Box(new Coordinate(1, 0), 'A', Color.Red);
-        state.addBox(box);
+        ArrayList<Agent> agents = new ArrayList<>();
+        agents.add(new Agent(new Coordinate(2, 3), 0, Color.Red));
 
-        return state;
+
+        ArrayList<Goal> goals = new ArrayList<>();
+        goals.add(new Goal(new Coordinate(1, 1), 'A', GoalType.agent));
+
+        ArrayList<Box> boxes = new ArrayList<>();
+        boxes.add(new Box(new Coordinate(1, 0), 'A', Color.Red));
+
+
+
+
+        return new State(cells, agents, boxes, walls, goals);
     }
 
     void stateHashMethodTestHelper() {
         State s1 = createSimpleState();
+        s1.printState();
         State s2 = new State(s1);  // deep copy
 
         // Get original agent
         Agent agent = s1.getAgent(0);
         // Check if agent is placed correctly
-        Assert.equal(s1.getCells()[0][0].getAgent(), agent);
+        Assert.equal(s1.getCells()[2][3].getAgent(), agent);
 
         // Check equality and hashCode between identical states
         Assert.equal(s1.equals(s2), true);
