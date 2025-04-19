@@ -15,7 +15,7 @@ run_test() {
 
 javac *.java
 
-levels=("SAD1" "SAD2" "AAA")
+levels=("SAD1" "SAD2" "AAA" "AAA2")
 
 for level in "${levels[@]}"; do
   echo

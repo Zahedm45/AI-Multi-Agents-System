@@ -235,6 +235,43 @@ blue: 0, A
         numPassedTests++;
     }
 
+    public void isApplicableMethodTest2() {
+        if (!Main.levelName.equals("AAA2")) return;
+        numTests++;
+
+        State state = Util.StateDeepCopy(this.s);
+
+        Cell[][] cells = state.getCells();
+
+        Agent agent0 = state.getAgent(0);
+
+        ApplicableAction apAction = state.isApplicable(agent0, Action.PullW);
+        Assert.equal(apAction != null, true);
+        Assert.equal(apAction.destCoords == cells[agent0.row()][agent0.col()-1].coords(), true);
+
+        apAction = state.isApplicable(agent0, Action.PullSW);
+        Assert.equal(apAction != null, true);
+        Assert.equal(apAction.destCoords == cells[agent0.row() +1][agent0.col()].coords(), true);
+
+
+        Assert.equal(state.isApplicable(agent0, Action.PullNW) != null, true);
+        Assert.equal(state.isApplicable(agent0, Action.PullWN), null);
+        Assert.equal(state.isApplicable(agent0, Action.PullS), null);
+        Assert.equal(state.isApplicable(agent0, Action.PullSE), null);
+
+        Agent agent1 = state.getAgent(1);
+        Assert.equal(state.isApplicable(agent1, Action.PullE) != null, true);
+        Assert.equal(state.isApplicable(agent1, Action.PullNE) != null, true);
+        Assert.equal(state.isApplicable(agent1, Action.PullSE) != null, true);
+
+        Assert.equal(state.isApplicable(agent1, Action.PullWN), null);
+        Assert.equal(state.isApplicable(agent1, Action.PullN), null);
+
+
+        System.err.println("\033[32m IsApplicable2 method test passed \033[0m");
+        numPassedTests++;
+    }
+
 
 
     public void cellTest() {
