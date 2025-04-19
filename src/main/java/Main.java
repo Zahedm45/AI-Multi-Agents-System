@@ -189,6 +189,7 @@ public class Main {
 
             test.testShortestPathCalculation(Main.DISTANCES);
             test.isApplicableMethodTest();
+            test.isApplicableMethodTest2();
 
             test.stateHashMethodTest();
             test.isConflictingTest();
