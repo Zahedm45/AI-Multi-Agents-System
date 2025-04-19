@@ -33,4 +33,5 @@ for level in "${levels[@]}"; do
   fi
 done
 
+echo "All tests passed"
 rm *.class
