@@ -147,14 +147,7 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
 
-        Test test = null;
-        if (args.length > 0) {
-            String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
-            if (lastArg.equals("test")) {
-                isTest = true;
-                test = new Test();
-            }
-        }
+
 
         System.err.println("SearchClient initializing. I am sending this using the error output stream.");
         // Send client name to server.
@@ -168,9 +161,21 @@ public class Main {
         );
         State initState = Main.parseLevel(serverMessages);
         initState.printState();
+
+
+        Test test = null;
+        if (args.length > 0) {
+            String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
+            if (lastArg.equals("test")) {
+                isTest = true;
+                test = new Test(Util.StateDeepCopy(initState));
+            }
+        }
+
+
         if (isTest) {
-            test.initStateTest(Util.StateDeepCopy(initState));
-            test.initStateTest2(Util.StateDeepCopy(initState));
+            test.initStateTest();
+            test.initStateTest2();
             test.testDeepCopyOfState();
             //test.stateDeepCopyTest(initState);
         }
@@ -182,8 +187,8 @@ public class Main {
             Dist.printShortestPath(cells[1][1], cells, Main.DISTANCES);
             Dist.printShortestPath(cells[2][2], cells, Main.DISTANCES);
 
-            test.testShortestPathCalculation(Main.DISTANCES, initState);
-            test.isApplicableMethodTest(initState);
+            test.testShortestPathCalculation(Main.DISTANCES);
+            test.isApplicableMethodTest();
 
             test.stateHashMethodTest();
             test.printTestResults();

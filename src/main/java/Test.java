@@ -17,13 +17,18 @@ blue: 0, A
 
     int numTests = 0;
     int numPassedTests = 0;
+    State s;
+
+    public Test(State s) {
+        this.s = s;
+    }
 
     // Test on level SAD1
-    public void initStateTest(State state) {
+    public void initStateTest() {
 
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
-
+        State state = Util.StateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
 
         assert cells.length == 7 : "Num of col should be 6";
@@ -43,10 +48,12 @@ blue: 0, A
         numPassedTests++;
     }
 
-    public void initStateTest2(State state) {
+    public void initStateTest2() {
 
         if (!Main.levelName.equals("AAA")) return;
         numTests++;
+
+        State state = Util.StateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
         Agent[] agents = state.getAgents();
         // Agent 0
@@ -89,13 +96,13 @@ blue: 0, A
 
     // Test on level SAD
     public void testShortestPathCalculation(
-            HashMap<Coordinate, HashMap<Coordinate, Integer>> distances,
-            State init_state
+            HashMap<Coordinate, HashMap<Coordinate, Integer>> distances
     ) {
         if (!Util.haveSamePrefix(Main.levelName, "SAD", 3)) return;
         numTests++;
 
-        Cell[][] cells = init_state.getCells();
+        State state = Util.StateDeepCopy(this.s);
+        Cell[][] cells = state.getCells();
         Coordinate sourcePos = cells[0][0].coords();
         HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
         String wallMsg = "It has a wall, so it must be null";
@@ -127,11 +134,11 @@ blue: 0, A
 
 
     // Test on level SAD1
-    public void isApplicableMethodTest(State s) {
+    public void isApplicableMethodTest() {
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
 
-        State state = Util.StateDeepCopy(s);
+        State state = Util.StateDeepCopy(this.s);
         Agent agent = state.getAgent(0);
         Cell[][] cells = state.getCells();
 
@@ -230,7 +237,8 @@ blue: 0, A
 
 
 
-    public void cellTest(State state) {
+    public void cellTest() {
+        State state = Util.StateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
         Agent agent = state.getAgent(0);
         Assert.equal(cells[0][0].getAgent(), agent);
