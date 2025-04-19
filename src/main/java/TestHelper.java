@@ -47,7 +47,7 @@ public class TestHelper {
     void stateHashMethodTestHelper() {
         State s1 = createSimpleState();
         s1.printState();
-        State s2 = new State(s1);  // deep copy
+        State s2 = Util.StateDeepCopy(s1);  // deep copy
 
         // Get original agent
         Agent agent = s1.getAgent(0);
@@ -72,7 +72,7 @@ public class TestHelper {
         stateSet.add(s1);
 
         Assert.equal(true, stateSet.contains(s1));
-        Assert.equal(true, stateSet.contains(new State(s1)));  // logically equal
+        Assert.equal(true, stateSet.contains(Util.StateDeepCopy(s1)));  // logically equal
         Assert.equal(false, stateSet.contains(s2));            // modified
 
     }
