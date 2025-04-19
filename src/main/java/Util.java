@@ -1,3 +1,7 @@
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -49,4 +53,54 @@ public class Util {
         return new State(newCells, newAgents, newBoxesByColor, s.parent, s.getG(), jointAction, -1);
 
     }
+
+    public static ArrayList<String[]> readCSV(String filePath) {
+        ArrayList<String[]> rows = new ArrayList<>();
+        String line;
+        String delimiter = ",";
+
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+            while ((line = br.readLine()) != null) {
+                String[] values = line.split(delimiter);
+                rows.add(values);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return rows;
+    }
+
+
+    public static ArrayList<Action[]> readJointActionsFromCSV(String filePath) {
+        ArrayList<Action[]> jointActions = new ArrayList<>();
+
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            boolean isFirstLine = true;
+
+            while ((line = br.readLine()) != null) {
+                if (isFirstLine) {
+                    isFirstLine = false; // skip header
+                    continue;
+                }
+
+                String[] parts = line.split(",");
+                Action[] actions = new Action[parts.length];
+
+                for (int i = 0; i < parts.length; i++) {
+                    String actionEnumName = parts[i].trim();
+                    actions[i] = Action.valueOf(actionEnumName);
+                }
+
+                jointActions.add(actions);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return jointActions;
+    }
+
+
 }

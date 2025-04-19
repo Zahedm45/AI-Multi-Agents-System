@@ -84,13 +84,13 @@ public class TestHelper {
     /*
 
 7x13 it is similar to level AAA.
-+++++++++++++
-+    0      +
-+    A1     +
-+     B     +
-+    C      +
-+    2      +
-+++++++++++++
+    +++++++++++++
+    +    0      +
+    +    A1     +
+    +     B     +
+    +    C      +
+    +    2      +
+    +++++++++++++
 
      */
     void isConflictingTestHelper() {
@@ -142,8 +142,35 @@ public class TestHelper {
         Assert.equal(applicableActionContain(allAppActions, a), true);
 
         Assert.equal(allAppActions[1].size(), 8);
+        Assert.equal(allAppActions[2].size(), 8);
+
+        ArrayList<State> states = state.getExtendedStates();
+        Assert.equal(states.size(), 388);
+
+        String filePath = "../resources/Conflict_Free_Joint_Actions_388_.csv";
+        ArrayList<Action[]> actionListFromFile = Util.readJointActionsFromCSV(filePath);
+        Assert.equal(actionListFromFile.size(), states.size());
+
+        Assert.equal(areSameJointActions(states, actionListFromFile), true);
 
     }
+
+    private boolean areSameJointActions(ArrayList<State> states, ArrayList<Action[]> actionListFromFile) {
+        int counter = 0;
+        for (Action[] jointAct1: actionListFromFile) {
+            for (State currState: states) {
+                ApplicableAction[] jointAct2 = currState.jointAction;
+                if (jointAct1[0] == jointAct2[0].action &&
+                        jointAct1[1] == jointAct2[1].action &&
+                        jointAct1[2] == jointAct2[2].action) {
+                    counter++;
+                }
+
+            }
+        }
+        return counter == states.size();
+    }
+
 
     private boolean applicableActionContain(
             ArrayList<ApplicableAction>[] allAppActions,

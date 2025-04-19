@@ -234,7 +234,7 @@ public class State {
             ApplicableAction action1 = jointAction[i];
             if (action1.action.type == ActionType.NoOp) continue;
 
-            for (int j = i; j < jointAction.length; j++) {
+            for (int j = i +1; j < jointAction.length; j++) {
                 ApplicableAction action2 = jointAction[j];
                 if (action2.action.type == ActionType.NoOp) continue;
 
