@@ -1,0 +1,36 @@
+#!/bin/bash
+
+cleanup() {
+  echo "Stopping server (PID: $pid)..."
+  kill $pid
+  wait $pid 2>/dev/null
+}
+
+run_test() {
+  level=$1
+  echo "Running test for level: $level"
+  java -jar ../../../server.jar -l ../../../levels/${level}.lvl -c "java Main -bfs test" -g &
+  pid=$!
+}
+
+javac *.java
+
+levels=("SAD1" "SAD2" "AAA")
+
+for level in "${levels[@]}"; do
+  echo
+  echo
+  echo "Starting test $level ..."
+  run_test "$level"
+  sleep 10
+
+  if ps -p $pid >/dev/null; then
+    cleanup
+  else
+    echo "Server closed on its own."
+    rm *.class
+    return
+  fi
+done
+
+rm *.class

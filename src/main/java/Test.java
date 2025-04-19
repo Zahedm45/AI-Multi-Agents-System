@@ -311,9 +311,9 @@ blue: 0, A
 
     public void printTestResults() {
         if (numTests == numPassedTests) {
-            System.err.println("\033[32m" + numPassedTests + " tests out of " + numTests + " passed\033[0m");
+            System.err.println("\033[32m " + numPassedTests + " tests out of " + numTests + " passed\033[0m");
         } else {
-            System.err.println("\033[31m" + numPassedTests + " tests out of " + numTests + " passed\033[0m");
+            System.err.println("\033[31m " + numPassedTests + " tests out of " + numTests + " passed\033[0m");
         }
 
     }
