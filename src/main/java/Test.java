@@ -1,7 +1,5 @@
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 
 public class Test extends TestHelper {
 /*
@@ -41,17 +39,53 @@ blue: 0, A
 
         assert cells[2][4].isFree() : "It must be free";
 
-
-/*        ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
-        agents.add(new Agent(cells[4][3].coords(), 1, Color.Red));
-        agents.add(new Agent(cells[3][3].coords(), 0, Color.Blue));
-        state.addAgents(agents);
-        state.printState();*/
-
         System.err.println("\033[32m Initialization of state test passed \033[0m");
         numPassedTests++;
     }
 
+    public void initStateTest2(State state) {
+
+        if (!Main.levelName.equals("AAA")) return;
+        numTests++;
+        Cell[][] cells = state.getCells();
+        Agent[] agents = state.getAgents();
+        // Agent 0
+        Assert.equal(agents.length, 3);
+        Assert.equal(agents[0].getNumber(), 0);
+        Assert.equal(agents[0].col(), 1);
+        Assert.equal(agents[0].row(), 1);
+        Assert.equal(agents[0].color(), Color.Blue);
+
+        // Agent 1
+        Assert.equal(agents[1].getNumber(), 1);
+        Assert.equal(agents[1].row(), 4);
+        Assert.equal(agents[1].col(), 2);
+        Assert.equal(agents[1].color(), Color.Red);
+
+        Assert.equal(agents[2].getNumber(), 2);
+
+        Assert.equal(state.getAllBoxesByColor().size(), 3);
+        Assert.equal(state.getBoxesByColor(Color.Red).size(), 1);
+        Assert.equal(state.getBoxesByColor(Color.Blue).size(), 1);
+        Assert.equal(state.getBoxesByColor(Color.Orange).size(), 2);
+
+        Box boxA = state.getBoxesByColor(Color.Blue).get(0);
+        Assert.equal(boxA.color(), Color.Blue);
+        Assert.equal(boxA.row(), 3);
+        Assert.equal(boxA.col(), 7);
+        Assert.equal(boxA.getName() == 'A', true);
+
+
+        Assert.equal(State.goalsByCoordinate.size(), 6);
+        Goal goalD = State.goalsByCoordinate.get(cells[1][3].coords());
+        Assert.equal(goalD.coords() == cells[1][3].coords(), true);
+        Assert.equal(goalD.name() == 'D', true);
+
+
+
+        numPassedTests++;
+        System.err.println("\033[32m Initialization of state test2 passed \033[0m");
+    }
 
     // Test on level SAD
     public void testShortestPathCalculation(

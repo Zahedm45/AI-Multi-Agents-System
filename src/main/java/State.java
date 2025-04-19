@@ -6,18 +6,14 @@ import java.util.Objects;
 
 public class State {
     private final Cell[][] cells;
-    //private final HashMap<Character, Agent> agentsByName;
     private final Agent[] agents;
-    //private HashMap<String, Box> boxesById;
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
-    private static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16, 1.0f);
+    static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16, 1.0f);
 
     public final State parent;
     private final int g; // Depth/cost
     public final Action[] jointAction;
     private int hash = -1;
-
-
 
 
     public State(Cell[][] cells, ArrayList<Agent> agents, ArrayList<Box> boxes,
@@ -26,28 +22,27 @@ public class State {
 
         // Adds agents
         this.agents = new Agent[agents.size()];
-        for (Agent agent: agents) {
+        for (Agent agent : agents) {
             this.agents[agent.getNumber()] = agent;
             this.cells[agent.row()][agent.col()].setAgent(agent);
         }
 
         // Adds boxes
         this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR, 1.0f);
-        for (Box box: boxes) {
+        for (Box box : boxes) {
             // add to boxesByColor
             this.boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
-
             // add box to corresponding cell
             cells[box.row()][box.col()].setBox(box);
         }
 
         // Walls
-        for (Coordinate cord: walls) {
+        for (Coordinate cord : walls) {
             cells[cord.row()][cord.col()].setWall();
         }
 
         // Goals
-        for (Goal goal: goals) {
+        for (Goal goal : goals) {
             State.goalsByCoordinate.put(goal.coords(), goal);
             // Marks the cell as an agent-goal cell
             cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
@@ -71,7 +66,7 @@ public class State {
         this.cells = newCells;
 
         Agent[] newAgents = new Agent[s.agents.length];
-        for (Agent agent: s.agents) {
+        for (Agent agent : s.agents) {
             newAgents[agent.getNumber()] = new Agent(agent);
         }
         this.agents = newAgents;
@@ -79,7 +74,7 @@ public class State {
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size(), 1.0f);
         s.boxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
-            for (Box box: boxes) {
+            for (Box box : boxes) {
                 newBoxes.add(new Box(box));
             }
             newBoxesByColor.put(key, newBoxes);
@@ -131,7 +126,6 @@ public class State {
 */
 
 
-
     /*---------------------------- Getter methods ------------------------------*/
     public Cell[][] getCells() {
         return cells;
@@ -176,7 +170,7 @@ public class State {
         agentDestCol = agentCurrCol + action.agentColDelta;
 
         if (action.type == ActionType.Move) {
-            return  cells[agentDestRow][agentDestCol].isFree();
+            return cells[agentDestRow][agentDestCol].isFree();
         }
         if (action.type == ActionType.Push) {
             boxCurrRow = agentDestRow;
@@ -203,7 +197,7 @@ public class State {
             boxCurrCol = agentCurrCol - action.boxColDelta;
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
             // Checks if a box exists
-            if (box != null ) {
+            if (box != null) {
                 return box.color() == agent.color();
             }
 
@@ -227,6 +221,10 @@ public class State {
 
     public ArrayList<Box> getBoxesByColor(Color color) {
         return boxesByColor.get(color);
+    }
+
+    public HashMap<Color, ArrayList<Box>> getAllBoxesByColor() {
+        return boxesByColor;
     }
 
     public void printState() {
@@ -275,6 +273,8 @@ public class State {
         final int agentHash = 331;
         final int boxGoalHash = 431;
         final int agentGoalHash = 531;
+
+        // TODO we need to also consider adding g value to hash.
 
         for (int row = 0; row < cells.length; row++) {
             for (int col = 0; col < cells[0].length; col++) {
@@ -338,11 +338,13 @@ public class State {
                 Cell c2 = other.cells[row][col];
 
                 if (!Objects.equals(c1.coords(), c2.coords())) {
-                    return false ;
-                };
+                    return false;
+                }
+                ;
                 if (c1.isGoalCell() != c2.isGoalCell()) {
                     return false;
-                };
+                }
+                ;
                 if (c1.isAgentGoal() != c2.isAgentGoal()) {
                     return false;
                 }
@@ -368,8 +370,6 @@ public class State {
 
         return true;
     }
-
-
 
 
 }
