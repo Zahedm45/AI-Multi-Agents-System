@@ -3,10 +3,7 @@ import java.util.Collections;
 
 public class TestHelper {
 
-    private State createSimpleState() {
-        int rowSize = 4;
-        int colSize = 6;
-
+    Cell[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
         Cell[][] cells = new Cell[rowSize][colSize];
         for (int row = 0; row < rowSize; row++) {
             for (int col = 0; col < colSize; col++) {
@@ -15,7 +12,6 @@ public class TestHelper {
         }
 
         // Add top and bottom borders
-        ArrayList<Coordinate> walls = new ArrayList<>();
         for (int col = 0; col < colSize; col++) {
             walls.add(new Coordinate(0, col)); // Top row
             walls.add(new Coordinate(rowSize - 1, col)); // Bottom row
@@ -27,6 +23,12 @@ public class TestHelper {
             walls.add(new Coordinate(row, colSize - 1)); // Right column
         }
 
+        return cells;
+    }
+
+    private State createSimpleState() {
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        Cell[][] cells = createCells(4, 6, walls);
 
         ArrayList<Agent> agents = new ArrayList<>();
         agents.add(new Agent(new Coordinate(2, 3), 0, Color.Red));
