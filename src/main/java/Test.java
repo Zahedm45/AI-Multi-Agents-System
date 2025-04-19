@@ -133,6 +133,7 @@ blue: 0, A
 
         State state = Util.StateDeepCopy(s);
         Agent agent = state.getAgent(0);
+        Cell[][] cells = state.getCells();
 
         // Move test
         Assert.equal(state.isApplicable(agent, Action.MoveW), null);
@@ -141,7 +142,7 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.MoveE) != null, true);
         Assert.equal(state.isApplicable(agent, Action.MoveS) != null, true);
 
-        state.updateAgentCell(agent, state.getCells()[3][17]);
+        state.updateAgentCell(agent, cells[3][17]);
         state.printState();
         Assert.equal(state.isApplicable(agent, Action.MoveS), null);
         Assert.equal(state.isApplicable(agent, Action.MoveN), null);
@@ -151,7 +152,10 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.PushW), null);
         Assert.equal(state.isApplicable(agent, Action.PushE), null);
         Assert.equal(state.isApplicable(agent, Action.PushN), null);
-        Assert.equal(state.isApplicable(agent, Action.PushS) != null, true);
+
+        ApplicableAction apAction = state.isApplicable(agent, Action.PushS);
+        Assert.equal(apAction != null, true);
+        Assert.equal(apAction.destCoords, cells[5][17].coords());
 
         Assert.equal(state.isApplicable(agent, Action.PushEN), null);
         Assert.equal(state.isApplicable(agent, Action.PushES), null);
@@ -166,7 +170,7 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.PushSW), null);
 
         // Changes agent's position
-        Cell[][] cells = state.getCells();
+        //Cell[][] cells = state.getCells();
         state.updateAgentCell(agent, cells[3][8]);
         state.printState();
         Assert.equal(state.isApplicable(agent, Action.PushW), null);
