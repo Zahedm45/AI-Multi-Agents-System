@@ -1,7 +1,4 @@
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Objects;
+import java.util.*;
 
 
 public class State {
@@ -14,6 +11,8 @@ public class State {
     private final int g; // Depth/cost
     public final Action[] jointAction;
     private int hash = -1;
+    private static final Random RNG = new Random(1);
+
 
 
     public State(Cell[][] cells, ArrayList<Agent> agents, ArrayList<Box> boxes,
@@ -53,26 +52,27 @@ public class State {
         this.jointAction = null;
     }
 
-    // This is for deep copy
-    public State(State s) {
-        Cell[][] newCells = new Cell[s.cells.length][];
+    public State(State parent, Action[] jointAction) {
+        Cell[][] pCells = parent.cells;
+        Cell[][] newCells = new Cell[pCells.length][];
 
-        for (int i = 0; i < s.cells.length; i++) {
-            newCells[i] = new Cell[s.cells[i].length];
-            for (int j = 0; j < s.cells[i].length; j++) {
-                newCells[i][j] = new Cell(s.cells[i][j]);
+        for (int i = 0; i < pCells.length; i++) {
+            newCells[i] = new Cell[pCells[i].length];
+            for (int j = 0; j < pCells[i].length; j++) {
+                newCells[i][j] = new Cell(pCells[i][j]);
             }
         }
         this.cells = newCells;
 
-        Agent[] newAgents = new Agent[s.agents.length];
-        for (Agent agent : s.agents) {
-            newAgents[agent.getNumber()] = new Agent(agent);
+        Agent[] pAgents = parent.agents;
+        Agent[] newAgents = new Agent[pAgents.length];
+        for (int i = 0; i < pAgents.length; i++) {
+            newAgents[i] = new Agent(pAgents[i]);
         }
         this.agents = newAgents;
 
-        HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(s.boxesByColor.size(), 1.0f);
-        s.boxesByColor.forEach((key, boxes) -> {
+        HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(parent.boxesByColor.size(), 1.0f);
+        parent.boxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
             for (Box box : boxes) {
                 newBoxes.add(new Box(box));
@@ -82,16 +82,35 @@ public class State {
         this.boxesByColor = newBoxesByColor;
 
 
-        this.parent = s.parent;
-        this.g = s.g;
+        // Set own parameters
+        this.parent = parent;
+        this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
+        this.g = parent.g + 1;
 
-        if (s.jointAction != null) {
-            this.jointAction = Arrays.copyOf(s.jointAction, s.jointAction.length);
+        // Apply each action
+        for (int i = 0; i < this.agents.length; ++i) {
+            Action action = jointAction[i];
 
-        } else {
-            this.jointAction = null;
+            switch (action.type) {
+                case NoOp:
+                    break;
+                case Move:
+
+            }
         }
 
+    }
+
+    public State(Cell[][] cells, Agent[] agents, HashMap<Color, ArrayList<Box>> boxesByColor,
+                 State parent, int g, Action[] jointAction, int hash)
+    {
+        this.cells = cells;
+        this.agents = agents;
+        this.boxesByColor = boxesByColor;
+        this.parent = parent;
+        this.g = g;
+        this.jointAction = jointAction;
+        this.hash = hash;
     }
 
     /*---------------------------- Modifier methods -------------------------------*/
@@ -147,6 +166,118 @@ public class State {
         return false;
     }
 
+    public ArrayList<State> getExtendedStates() {
+        int numOfAgents = this.agents.length;
+        Action[] allActions = Action.values();
+        int numActions = allActions.length;
+
+        // Determine list of applicable actions for each individual agent.
+        Action[][] applicableActions = new Action[numOfAgents][];
+
+        for (int i = 0; i < numOfAgents; i++) {
+            ArrayList<Action> agentActions = new ArrayList<>(numActions);
+            Agent agent = agents[i];
+            for (Action action: allActions) {
+                if (isApplicable(agent, action)) {
+                    agentActions.add(action);
+                }
+            }
+            applicableActions[i] = agentActions.toArray(new Action[0]);
+        }
+
+
+
+        // Iterate over joint actions, check conflict and generate child states.
+        Action[] jointAction = new Action[numOfAgents];
+        int[] actionsPermutation = new int[numOfAgents];
+        ArrayList<State> expandedStates = new ArrayList<>(16);
+        while (true) {
+            for (int agentNum = 0; agentNum < numOfAgents; ++agentNum) {
+                jointAction[agentNum] = applicableActions[agentNum][actionsPermutation[agentNum]];
+            }
+
+            if (!this.isConflicting(jointAction)) {
+                expandedStates.add(new State(this, jointAction));
+            }
+
+            // Advance permutation
+            boolean done = false;
+            for (int agent = 0; agent < numOfAgents; ++agent) {
+                if (actionsPermutation[agent] < applicableActions[agent].length - 1) {
+                    ++actionsPermutation[agent];
+                    break;
+                } else {
+                    actionsPermutation[agent] = 0;
+                    if (agent == numOfAgents - 1) {
+                        done = true;
+                    }
+                }
+            }
+
+            // Last permutation?
+            if (done) {
+                break;
+            }
+        }
+
+        // TODO consider avoiding the shuffle.
+        Collections.shuffle(expandedStates, State.RNG);
+        return expandedStates;
+    }
+
+    private boolean isConflicting(Action[] jointAction) {
+        int numAgents = agents.length;
+
+        int[] destinationRows = new int[numAgents]; // row of new cell to become occupied by action
+        int[] destinationCols = new int[numAgents]; // column of new cell to become occupied by action
+        int[] boxRows = new int[numAgents]; // current row of box moved by action
+        int[] boxCols = new int[numAgents]; // current column of box moved by action
+
+        // Collect cells to be occupied and boxes to be moved
+        for (int i = 0; i < numAgents; ++i) {
+            Action action = jointAction[i];
+            Agent agent = agents[i];
+            int agentRow = agent.row();
+            int agentCol = agent.col();
+            int boxRow;
+            int boxCol;
+
+            switch (action.type) {
+                case NoOp:
+                    break;
+
+                case Move:
+                    destinationRows[i] = agentRow + action.agentRowDelta;
+                    destinationCols[i] = agentCol + action.agentColDelta;
+                    boxRows[i] = agentRow; // Distinct dummy value
+                    boxCols[i] = agentCol; // Distinct dummy value
+                    break;
+            }
+        }
+
+
+        for (int a1 = 0; a1 < numAgents; ++a1) {
+            if (jointAction[a1] == Action.NoOp) {
+                continue;
+            }
+
+            for (int a2 = a1 + 1; a2 < numAgents; ++a2) {
+                if (jointAction[a2] == Action.NoOp) {
+                    continue;
+                }
+
+                // Moving into same cell?
+                if (destinationRows[a1] == destinationRows[a2] && destinationCols[a1] == destinationCols[a2]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+
+
+
     public boolean isApplicable(Agent agent, Action action) {
         int agentCurrRow = agent.row();
         int agentCurrCol = agent.col();
@@ -180,7 +311,7 @@ public class State {
         }
         if (action.type == ActionType.Pull) {
 
-            // TODO
+            // TODO all levels contain borders of walls?
             if (!cells[agentDestRow][agentDestCol].isFree()) {
                 return false;
             }
@@ -253,6 +384,9 @@ public class State {
         System.err.format(str.toString());
     }
 
+    public int getG() {
+        return g;
+    }
 
     public int updateHash() {
         final int prime = 31;

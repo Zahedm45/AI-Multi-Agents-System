@@ -131,7 +131,7 @@ blue: 0, A
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
 
-        State state = new State(s);
+        State state = Util.StateDeepCopy(s);
         Agent agent = state.getAgent(0);
 
         // Move test
@@ -264,7 +264,7 @@ blue: 0, A
 
         State original = new State(cells, agents, boxes, walls, goals);
         // Perform deep copy
-        State copy = new State(original);
+        State copy = Util.StateDeepCopy(original);
 
         // === VERIFY DEEP COPY ===
 
