@@ -79,8 +79,90 @@ public class TestHelper {
 
     }
 
-    void isConflictingTest() {
 
+
+    /*
+
+7x13 it is similar to level AAA.
++++++++++++++
++    0      +
++    A1     +
++     B     +
++    C      +
++    2      +
++++++++++++++
+
+     */
+    void isConflictingTestHelper() {
+
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        Cell[][] cells = createCells(7, 13, walls);
+        ArrayList<Agent> agentsToAdd = new ArrayList<>();
+        ArrayList<Box> boxes = new ArrayList<>();
+
+        agentsToAdd.add(new Agent(new Coordinate(1, 5), 0, Color.Red));
+        boxes.add(new Box(new Coordinate(2, 5), 'A', Color.Red));
+
+        //agents.add(new Agent(new Coordinate(2, 10), 2, Color.Blue));
+
+        agentsToAdd.add(new Agent(new Coordinate(5, 5), 2, Color.Brown));
+        boxes.add(new Box(new Coordinate(4, 5), 'C', Color.Brown));
+
+        agentsToAdd.add(new Agent(new Coordinate(2, 6), 1, Color.Cyan));
+        boxes.add(new Box(new Coordinate(3, 6), 'B', Color.Cyan));
+
+        ArrayList<Goal> goals = new ArrayList<>();
+
+        State state = new State(cells, agentsToAdd, boxes, walls, goals);
+        state.printState();
+
+        int numAgents = state.getAgents().length;
+        @SuppressWarnings("unchecked")
+        ArrayList<ApplicableAction>[] allAppActions = new ArrayList[numAgents];
+        Agent[] agents = state.getAgents();
+
+        for (int i = 0; i < numAgents; i++) {
+            ArrayList<ApplicableAction> agentAppActions = new ArrayList<>();
+            Agent agent = agents[i];
+            for (Action action: Action.values()) {
+                ApplicableAction appAction = state.isApplicable(agent, action);
+                if (appAction != null) {
+                    agentAppActions.add(appAction);
+                }
+            }
+            allAppActions[i] = agentAppActions;
+        }
+
+
+        Assert.equal(allAppActions[0].size(), 7);
+        Agent agent0 = agents[0];
+        Coordinate agent0DestPullWN = cells[agent0.row()][agent0.col()-1].coords();
+
+        ApplicableAction a = new ApplicableAction(Action.PullWN, agent0DestPullWN);
+        Assert.equal(applicableActionContain(allAppActions, a), true);
+
+        Assert.equal(allAppActions[1].size(), 8);
+
+    }
+
+    private boolean applicableActionContain(
+            ArrayList<ApplicableAction>[] allAppActions,
+            ApplicableAction a)
+    {
+        for (int i = 0; i < allAppActions.length; i++) {
+            for (ApplicableAction applicableAction: allAppActions[i]) {
+                if (sameApplicableActions(applicableAction, a)) return true;
+            }
+        }
+        return false;
+    }
+
+
+    private boolean sameApplicableActions(ApplicableAction appA1, ApplicableAction appA2) {
+        if (appA1.destCoords != appA2.destCoords) {
+            return false;
+        }
+        return appA1.action.type == appA2.action.type;
     }
 
 }
