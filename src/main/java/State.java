@@ -306,17 +306,6 @@ public class State {
                 }
             }
 
-/*            boxDestRow = agentCurrRow;
-            boxDestCol = agentCurrCol;
-            Cell boxDestCell = cells[boxDestRow][boxDestCol];
-            OccupierType type = boxDestCell.getOccupierType();
-            if (type == OccupierType.box || type == OccupierType.wall) {
-                // This should not be true as box's destination cell is agent's current cell.
-                return false;
-            }
-            *//* Reference equality check. This is just to that box's destination cell is currently occupied by
-            the given agent.,*//*
-            return boxDestCell.getAgent() == agent;*/
         }
 
 
