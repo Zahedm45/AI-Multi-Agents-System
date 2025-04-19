@@ -40,7 +40,7 @@ public class Util {
             newBoxesByColor.put(key, newBoxes);
         });
 
-        Action[] jointAction = null;
+        ApplicableAction[] jointAction = null;
         if (s.jointAction != null) {
             jointAction = Arrays.copyOf(s.jointAction, s.jointAction.length);
 

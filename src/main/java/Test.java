@@ -135,47 +135,47 @@ blue: 0, A
         Agent agent = state.getAgent(0);
 
         // Move test
-        Assert.equal(state.isApplicable(agent, Action.MoveW), false);
-        Assert.equal(state.isApplicable(agent, Action.MoveN), false);
+        Assert.equal(state.isApplicable(agent, Action.MoveW), null);
+        Assert.equal(state.isApplicable(agent, Action.MoveN), null);
 
-        Assert.equal(state.isApplicable(agent, Action.MoveE), true);
-        Assert.equal(state.isApplicable(agent, Action.MoveS), true);
+        Assert.equal(state.isApplicable(agent, Action.MoveE) != null, true);
+        Assert.equal(state.isApplicable(agent, Action.MoveS) != null, true);
 
         state.updateAgentCell(agent, state.getCells()[3][17]);
         state.printState();
-        Assert.equal(state.isApplicable(agent, Action.MoveS), false);
-        Assert.equal(state.isApplicable(agent, Action.MoveN), false);
+        Assert.equal(state.isApplicable(agent, Action.MoveS), null);
+        Assert.equal(state.isApplicable(agent, Action.MoveN), null);
 
         // Push test
         state.printState();
-        Assert.equal(state.isApplicable(agent, Action.PushW), false);
-        Assert.equal(state.isApplicable(agent, Action.PushE), false);
-        Assert.equal(state.isApplicable(agent, Action.PushN), false);
-        Assert.equal(state.isApplicable(agent, Action.PushS), true);
+        Assert.equal(state.isApplicable(agent, Action.PushW), null);
+        Assert.equal(state.isApplicable(agent, Action.PushE), null);
+        Assert.equal(state.isApplicable(agent, Action.PushN), null);
+        Assert.equal(state.isApplicable(agent, Action.PushS) != null, true);
 
-        Assert.equal(state.isApplicable(agent, Action.PushEN), false);
-        Assert.equal(state.isApplicable(agent, Action.PushES), false);
+        Assert.equal(state.isApplicable(agent, Action.PushEN), null);
+        Assert.equal(state.isApplicable(agent, Action.PushES), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushWN), false);
-        Assert.equal(state.isApplicable(agent, Action.PushWS), false);
+        Assert.equal(state.isApplicable(agent, Action.PushWN), null);
+        Assert.equal(state.isApplicable(agent, Action.PushWS), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushNE), false);
-        Assert.equal(state.isApplicable(agent, Action.PushNW), false);
+        Assert.equal(state.isApplicable(agent, Action.PushNE), null);
+        Assert.equal(state.isApplicable(agent, Action.PushNW), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushSE), false);
-        Assert.equal(state.isApplicable(agent, Action.PushSW), false);
+        Assert.equal(state.isApplicable(agent, Action.PushSE), null);
+        Assert.equal(state.isApplicable(agent, Action.PushSW), null);
 
         // Changes agent's position
         Cell[][] cells = state.getCells();
         state.updateAgentCell(agent, cells[3][8]);
         state.printState();
-        Assert.equal(state.isApplicable(agent, Action.PushW), false);
-        Assert.equal(state.isApplicable(agent, Action.PushE), false);
-        Assert.equal(state.isApplicable(agent, Action.PushN), false);
-        Assert.equal(state.isApplicable(agent, Action.PushS), false);
-        Assert.equal(state.isApplicable(agent, Action.PushNW), false);
-        Assert.equal(state.isApplicable(agent, Action.PushSW), false);
-        Assert.equal(state.isApplicable(agent, Action.PushEN), false);
+        Assert.equal(state.isApplicable(agent, Action.PushW), null);
+        Assert.equal(state.isApplicable(agent, Action.PushE), null);
+        Assert.equal(state.isApplicable(agent, Action.PushN), null);
+        Assert.equal(state.isApplicable(agent, Action.PushS), null);
+        Assert.equal(state.isApplicable(agent, Action.PushNW), null);
+        Assert.equal(state.isApplicable(agent, Action.PushSW), null);
+        Assert.equal(state.isApplicable(agent, Action.PushEN), null);
 
 
 
@@ -186,39 +186,39 @@ blue: 0, A
         state.updateBoxCell(boxA, cells[3][9]);
         state.printState();
 
-        Assert.equal(state.isApplicable(agent, Action.PushW), false);
-        Assert.equal(state.isApplicable(agent, Action.PushE), true);
-        Assert.equal(state.isApplicable(agent, Action.PushN), false);
-        Assert.equal(state.isApplicable(agent, Action.PushS), false);
+        Assert.equal(state.isApplicable(agent, Action.PushW), null);
+        Assert.equal(state.isApplicable(agent, Action.PushE) != null, true);
+        Assert.equal(state.isApplicable(agent, Action.PushN), null);
+        Assert.equal(state.isApplicable(agent, Action.PushS), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushEN), true);
-        Assert.equal(state.isApplicable(agent, Action.PushES), true);
+        Assert.equal(state.isApplicable(agent, Action.PushEN) != null, true);
+        Assert.equal(state.isApplicable(agent, Action.PushES) != null, true);
 
-        Assert.equal(state.isApplicable(agent, Action.PushWN), false);
-        Assert.equal(state.isApplicable(agent, Action.PushWS), false);
+        Assert.equal(state.isApplicable(agent, Action.PushWN), null);
+        Assert.equal(state.isApplicable(agent, Action.PushWS), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushNE), false);
-        Assert.equal(state.isApplicable(agent, Action.PushNW), false);
+        Assert.equal(state.isApplicable(agent, Action.PushNE), null);
+        Assert.equal(state.isApplicable(agent, Action.PushNW), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushSE), false);
-        Assert.equal(state.isApplicable(agent, Action.PushSW), false);
+        Assert.equal(state.isApplicable(agent, Action.PushSE), null);
+        Assert.equal(state.isApplicable(agent, Action.PushSW), null);
 
 
         // Pull test
         state.printState();
-        Assert.equal(state.isApplicable(agent, Action.PullW), true);
-        Assert.equal(state.isApplicable(agent, Action.PullSW), true);
-        Assert.equal(state.isApplicable(agent, Action.PullNW), true);
+        Assert.equal(state.isApplicable(agent, Action.PullW) != null, true);
+        Assert.equal(state.isApplicable(agent, Action.PullSW) != null, true);
+        Assert.equal(state.isApplicable(agent, Action.PullNW) != null, true);
 
-        Assert.equal(state.isApplicable(agent, Action.PullE), false);
-        Assert.equal(state.isApplicable(agent, Action.PullN), false);
-        Assert.equal(state.isApplicable(agent, Action.PullS), false);
-        Assert.equal(state.isApplicable(agent, Action.PullEN), false);
-        Assert.equal(state.isApplicable(agent, Action.PullES), false);
-        Assert.equal(state.isApplicable(agent, Action.PullWN), false);
-        Assert.equal(state.isApplicable(agent, Action.PullWS), false);
-        Assert.equal(state.isApplicable(agent, Action.PullNE), false);
-        Assert.equal(state.isApplicable(agent, Action.PullSE), false);
+        Assert.equal(state.isApplicable(agent, Action.PullE), null);
+        Assert.equal(state.isApplicable(agent, Action.PullN), null);
+        Assert.equal(state.isApplicable(agent, Action.PullS), null);
+        Assert.equal(state.isApplicable(agent, Action.PullEN), null);
+        Assert.equal(state.isApplicable(agent, Action.PullES), null);
+        Assert.equal(state.isApplicable(agent, Action.PullWN), null);
+        Assert.equal(state.isApplicable(agent, Action.PullWS), null);
+        Assert.equal(state.isApplicable(agent, Action.PullNE), null);
+        Assert.equal(state.isApplicable(agent, Action.PullSE), null);
 
         System.err.println("\033[32m IsApplicable method test passed \033[0m");
         numPassedTests++;

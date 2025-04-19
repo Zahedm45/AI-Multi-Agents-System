@@ -96,7 +96,8 @@ public class Main {
                 } else if (c == '+') {
                     // Wall on cell
                     //state.addWall(row, col);
-                    walls.add(new Coordinate(row, col));
+                    //walls.add(new Coordinate(row, col));
+                    walls.add(cells[row][col].coords());
 
                 }
             }
