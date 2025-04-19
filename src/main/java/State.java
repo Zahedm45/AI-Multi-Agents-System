@@ -94,7 +94,7 @@ public class State {
 
     }
 
-    /*---------------------------- Setter methods -------------------------------*/
+    /*---------------------------- Modifier methods -------------------------------*/
 
     public void updateAgentCell(Agent agent, Cell destCell) {
         cells[agent.row()][agent.col()].removeAgent();
@@ -115,15 +115,6 @@ public class State {
         }
     }
 
-
-/*
-    public void addGoal(Goal goal) {
-        State.goalsByCoordinate.put(goal.coords(), goal);
-        // Marks the cell as an agent-goal cell
-        cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
-        hashUpdateNeeded();
-    }
-*/
 
 
     /*---------------------------- Getter methods ------------------------------*/
