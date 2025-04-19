@@ -169,12 +169,11 @@ public class Main {
             if (lastArg.equals("test")) {
                 isTest = true;
                 test = new Test(Util.StateDeepCopy(initState));
-                test.isConflictingTest();
             }
         }
 
 
-/*        if (isTest) {
+        if (isTest) {
             test.initStateTest();
             test.initStateTest2();
             test.testDeepCopyOfState();
@@ -192,8 +191,10 @@ public class Main {
             test.isApplicableMethodTest();
 
             test.stateHashMethodTest();
+            test.isConflictingTest();
+
             test.printTestResults();
-        }*/
+        }
 
         // Select search strategy.
 
