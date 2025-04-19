@@ -150,12 +150,12 @@ blue: 0, A
         Assert.equal(state.isApplicable(agent, Action.MoveS) != null, true);
 
         state.updateAgentCell(agent, cells[3][17]);
-        state.printState();
+        //state.printState();
         Assert.equal(state.isApplicable(agent, Action.MoveS), null);
         Assert.equal(state.isApplicable(agent, Action.MoveN), null);
 
         // Push test
-        state.printState();
+        //state.printState();
         Assert.equal(state.isApplicable(agent, Action.PushW), null);
         Assert.equal(state.isApplicable(agent, Action.PushE), null);
         Assert.equal(state.isApplicable(agent, Action.PushN), null);
@@ -179,7 +179,7 @@ blue: 0, A
         // Changes agent's position
         //Cell[][] cells = state.getCells();
         state.updateAgentCell(agent, cells[3][8]);
-        state.printState();
+        //state.printState();
         Assert.equal(state.isApplicable(agent, Action.PushW), null);
         Assert.equal(state.isApplicable(agent, Action.PushE), null);
         Assert.equal(state.isApplicable(agent, Action.PushN), null);
@@ -195,7 +195,7 @@ blue: 0, A
         Assert.equal(blueColorBoxes.size(), 1);
         Box boxA = blueColorBoxes.get(0);
         state.updateBoxCell(boxA, cells[3][9]);
-        state.printState();
+        //state.printState();
 
         Assert.equal(state.isApplicable(agent, Action.PushW), null);
         Assert.equal(state.isApplicable(agent, Action.PushE) != null, true);
@@ -216,7 +216,7 @@ blue: 0, A
 
 
         // Pull test
-        state.printState();
+        //state.printState();
         Assert.equal(state.isApplicable(agent, Action.PullW) != null, true);
         Assert.equal(state.isApplicable(agent, Action.PullSW) != null, true);
         Assert.equal(state.isApplicable(agent, Action.PullNW) != null, true);
