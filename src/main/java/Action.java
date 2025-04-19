@@ -76,3 +76,14 @@ public enum Action {
         this.boxColDelta = bcd;
     }
 }
+
+
+class ApplicableAction {
+    final Action action;
+    final Coordinate destCoords;
+
+    public ApplicableAction(Action action, Coordinate destCoords) {
+        this.action = action;
+        this.destCoords = destCoords;
+    }
+}

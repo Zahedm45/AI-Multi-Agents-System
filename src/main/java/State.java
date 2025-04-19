@@ -9,7 +9,7 @@ public class State {
 
     public final State parent;
     private final int g; // Depth/cost
-    public final Action[] jointAction;
+    public final ApplicableAction[] jointAction;
     private int hash = -1;
     private static final Random RNG = new Random(1);
 
@@ -52,7 +52,7 @@ public class State {
         this.jointAction = null;
     }
 
-    public State(State parent, Action[] jointAction) {
+    public State(State parent, ApplicableAction[] jointAction) {
         Cell[][] pCells = parent.cells;
         Cell[][] newCells = new Cell[pCells.length][];
 
@@ -88,7 +88,7 @@ public class State {
         this.g = parent.g + 1;
 
         // Apply each action
-        for (int i = 0; i < this.agents.length; ++i) {
+/*        for (int i = 0; i < this.agents.length; ++i) {
             Action action = jointAction[i];
 
             // TODO
@@ -98,12 +98,12 @@ public class State {
                 case Move:
 
             }
-        }
+        }*/
 
     }
 
     public State(Cell[][] cells, Agent[] agents, HashMap<Color, ArrayList<Box>> boxesByColor,
-                 State parent, int g, Action[] jointAction, int hash)
+                 State parent, int g, ApplicableAction[] jointAction, int hash)
     {
         this.cells = cells;
         this.agents = agents;
@@ -150,8 +150,8 @@ public class State {
         return this.agents[agentNum];
     }
 
-    public Action[][] extractPlan() {
-        Action[][] plan = new Action[this.g][];
+    public ApplicableAction[][] extractPlan() {
+        ApplicableAction[][] plan = new ApplicableAction[this.g][];
         State state = this;
         while (state.jointAction != null) {
             plan[state.g - 1] = state.jointAction;
@@ -173,23 +173,25 @@ public class State {
         int numActions = allActions.length;
 
         // Determine list of applicable actions for each individual agent.
-        Action[][] applicableActions = new Action[numOfAgents][];
+        ApplicableAction[][] applicableActions = new ApplicableAction[numOfAgents][];
 
         for (int i = 0; i < numOfAgents; i++) {
-            ArrayList<Action> agentActions = new ArrayList<>(numActions);
+            ArrayList<ApplicableAction> agentActions = new ArrayList<>(numActions);
             Agent agent = agents[i];
             for (Action action: allActions) {
-                if (isApplicable(agent, action)) {
-                    agentActions.add(action);
+                ApplicableAction applicableAction = isApplicable(agent, action);
+                if (applicableAction != null) {
+                    agentActions.add(applicableAction);
                 }
             }
-            applicableActions[i] = agentActions.toArray(new Action[0]);
+
+            applicableActions[i] = agentActions.toArray(new ApplicableAction[0]);
         }
 
 
 
         // Iterate over joint actions, check conflict and generate child states.
-        Action[] jointAction = new Action[numOfAgents];
+        ApplicableAction[] jointAction = new ApplicableAction[numOfAgents];
         int[] actionsPermutation = new int[numOfAgents];
         ArrayList<State> expandedStates = new ArrayList<>(16);
         while (true) {
@@ -226,49 +228,17 @@ public class State {
         return expandedStates;
     }
 
-    private boolean isConflicting(Action[] jointAction) {
-        int numAgents = agents.length;
+    private boolean isConflicting(ApplicableAction[] jointAction) {
 
-        int[] destinationRows = new int[numAgents]; // row of new cell to become occupied by action
-        int[] destinationCols = new int[numAgents]; // column of new cell to become occupied by action
-        int[] boxRows = new int[numAgents]; // current row of box moved by action
-        int[] boxCols = new int[numAgents]; // current column of box moved by action
+        for (int i = 0; i < jointAction.length; i++) {
+            ApplicableAction action1 = jointAction[i];
+            if (action1.action.type == ActionType.NoOp) continue;
 
-        // Collect cells to be occupied and boxes to be moved
-        for (int i = 0; i < numAgents; ++i) {
-            Action action = jointAction[i];
-            Agent agent = agents[i];
-            int agentRow = agent.row();
-            int agentCol = agent.col();
-            int boxRow;
-            int boxCol;
+            for (int j = i; j < jointAction.length; j++) {
+                ApplicableAction action2 = jointAction[j];
+                if (action2.action.type == ActionType.NoOp) continue;
 
-            switch (action.type) {
-                case NoOp:
-                    break;
-
-                case Move:
-                    destinationRows[i] = agentRow + action.agentRowDelta;
-                    destinationCols[i] = agentCol + action.agentColDelta;
-                    boxRows[i] = agentRow; // Distinct dummy value
-                    boxCols[i] = agentCol; // Distinct dummy value
-                    break;
-            }
-        }
-
-
-        for (int a1 = 0; a1 < numAgents; ++a1) {
-            if (jointAction[a1] == Action.NoOp) {
-                continue;
-            }
-
-            for (int a2 = a1 + 1; a2 < numAgents; ++a2) {
-                if (jointAction[a2] == Action.NoOp) {
-                    continue;
-                }
-
-                // Moving into same cell?
-                if (destinationRows[a1] == destinationRows[a2] && destinationCols[a1] == destinationCols[a2]) {
+                if (action1.destCoords == action2.destCoords) {
                     return true;
                 }
             }
@@ -278,8 +248,7 @@ public class State {
 
 
 
-
-    public boolean isApplicable(Agent agent, Action action) {
+    public ApplicableAction isApplicable(Agent agent, Action action) {
         int agentCurrRow = agent.row();
         int agentCurrCol = agent.col();
         int agentDestRow, agentDestCol;
@@ -287,13 +256,18 @@ public class State {
         int boxCurrRow, boxCurrCol;
         int boxDestRow, boxDestCol;
 
-        if (action.type == ActionType.NoOp) return true;
+        if (action.type == ActionType.NoOp) {
+            return new ApplicableAction(action, agent.getCoords());
+        }
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
         agentDestCol = agentCurrCol + action.agentColDelta;
 
         if (action.type == ActionType.Move) {
-            return cells[agentDestRow][agentDestCol].isFree();
+            Cell destCell = cells[agentDestRow][agentDestCol];
+            if (destCell.isFree()) {
+                return new ApplicableAction(action, destCell.coords());
+            }
         }
         if (action.type == ActionType.Push) {
             boxCurrRow = agentDestRow;
@@ -304,24 +278,32 @@ public class State {
             if (!isValidCoords(boxCurrRow, boxCurrCol)) return false;*/
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
             if (box == null || box.color() != agent.color()) {
-                return false;
+                return null;
             }
             boxDestRow = boxCurrRow + action.boxRowDelta;
             boxDestCol = boxCurrCol + action.boxColDelta;
-            return cells[boxDestRow][boxDestCol].isFree();
+            Cell destCell = cells[boxDestRow][boxDestCol];
+            if (destCell.isFree()) {
+                return new ApplicableAction(action, destCell.coords());
+            }
+
         }
         if (action.type == ActionType.Pull) {
 
             // TODO all levels contain borders of walls?
-            if (!cells[agentDestRow][agentDestCol].isFree()) {
-                return false;
+
+            Cell destCell = cells[agentDestRow][agentDestCol];
+            if (!destCell.isFree()) {
+                return null;
             }
             boxCurrRow = agentCurrRow - action.boxRowDelta;
             boxCurrCol = agentCurrCol - action.boxColDelta;
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
             // Checks if a box exists
             if (box != null) {
-                return box.color() == agent.color();
+                if (box.color() == agent.color()) {
+                    return new ApplicableAction(action, destCell.coords());
+                }
             }
 
 /*            boxDestRow = agentCurrRow;
@@ -339,7 +321,7 @@ public class State {
 
 
         // Unreachable:
-        return false;
+        return null;
     }
 
     public ArrayList<Box> getBoxesByColor(Color color) {
