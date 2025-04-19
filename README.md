@@ -83,3 +83,11 @@ If it is run in debugging mode:
 ```bash
 $ java -jar ../../../server.jar -l ../../../levels/SAD1.lvl -c "java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005,quiet=y,suspend=y Main test" -g
 ```
+To run all the defined tests:
+```bash
+# Compile it once, no need for recompiling
+$ chmod +x tests.sh
+
+# Run the script
+$ ./tests.sh 
+```
