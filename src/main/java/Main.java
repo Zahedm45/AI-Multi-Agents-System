@@ -193,6 +193,7 @@ public class Main {
 
             test.stateHashMethodTest();
             test.getExtendedStateTest();
+            test.stateConstructorTest();
 
             test.printTestResults();
         }
