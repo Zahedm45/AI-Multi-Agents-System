@@ -55,27 +55,32 @@ public class State {
     public State(State parent, ApplicableAction[] jointAction) {
         Cell[][] pCells = parent.cells;
         Cell[][] newCells = new Cell[pCells.length][];
+        Agent[] newAgents = new Agent[parent.agents.length];
 
         for (int i = 0; i < pCells.length; i++) {
             newCells[i] = new Cell[pCells[i].length];
             for (int j = 0; j < pCells[i].length; j++) {
                 newCells[i][j] = new Cell(pCells[i][j]);
+                Cell newCell = newCells[i][j];
+                Agent agent = newCell.getAgent();
+                if (agent != null) {
+                    newAgents[agent.getNumber()] = agent;
+                }
             }
         }
         this.cells = newCells;
-
-        Agent[] pAgents = parent.agents;
-        Agent[] newAgents = new Agent[pAgents.length];
-        for (int i = 0; i < pAgents.length; i++) {
-            newAgents[i] = new Agent(pAgents[i]);
-        }
         this.agents = newAgents;
+
 
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(parent.boxesByColor.size(), 1.0f);
         parent.boxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
             for (Box box : boxes) {
-                newBoxes.add(new Box(box));
+                Box newBox = this.cells[box.row()][box.col()].getBox();
+                if (newBox == null) {
+                    Assert.fail("Cell does not have box");
+                }
+                newBoxes.add(newBox);
             }
             newBoxesByColor.put(key, newBoxes);
         });
@@ -86,6 +91,7 @@ public class State {
         this.parent = parent;
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.g = parent.g + 1;
+
 
         // Apply each action
         for (int i = 0; i < this.jointAction.length; i++) {
@@ -101,7 +107,6 @@ public class State {
                 continue;
             }
 
-
             if (action.type == ActionType.Push) {
                 int boxCurrRow = agent.row() + action.agentRowDelta;
                 int boxCurrCol = agent.col() + action.agentColDelta;
@@ -114,7 +119,7 @@ public class State {
             if (action.type == ActionType.Pull) {
                 int boxCurrRow = agent.row() - action.boxRowDelta;
                 int boxCurrCol = agent.col() - action.boxColDelta;
-                Box box = cells[boxCurrRow][boxCurrCol].getBox();
+                Box box = this.cells[boxCurrRow][boxCurrCol].getBox();
                 Cell agentCurrCell = this.cells[agent.row()][agent.col()];
                 pull(agent, destCell, box, agentCurrCell);
             }
@@ -149,18 +154,18 @@ public class State {
     }
 
     // Here duplicate code used for better performance
-    public void push(Agent agent, Cell AgentDestCell, Box box, Cell boxDestCell) {
+    public void push(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
         cells[box.row()][box.col()].removeBox();
         boxDestCell.setBox(box);
 
         cells[agent.row()][agent.col()].removeAgent();
-        AgentDestCell.setAgent(agent);
+        agentDestCell.setAgent(agent);
         hash = -1;
     }
 
-    public void pull(Agent agent, Cell AgentDestCell, Box box, Cell boxDestCell) {
+    public void pull(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
         cells[agent.row()][agent.col()].removeAgent();
-        AgentDestCell.setAgent(agent);
+        agentDestCell.setAgent(agent);
 
         cells[box.row()][box.col()].removeBox();
         boxDestCell.setBox(box);
@@ -226,8 +231,6 @@ public class State {
 
             applicableActions[i] = agentActions.toArray(new ApplicableAction[0]);
         }
-
-
 
         // Iterate over joint actions, check conflict and generate child states.
         ApplicableAction[] jointAction = new ApplicableAction[numOfAgents];
@@ -374,6 +377,7 @@ public class State {
         return boxesByColor;
     }
 
+
     public void printState() {
         StringBuilder str = new StringBuilder();
         str.append("\n\n  ");
@@ -402,14 +406,25 @@ public class State {
                     if (agent.getCoords() != cell.coords()) {
                         Assert.fail("Cell contains agent, but agent's coords doesn't refer to this cell.");
                     }
-                    str.append(cell.getAgent().getNumber());
+                    str.append(agent.getNumber());
 
                 } else if (cell.getBox() != null) {
                     Box box = cell.getBox();
                     if (box.coords() != cell.coords()) {
                         Assert.fail("Cell contains box, but box's coords doesn't refer to this cell.");
                     }
-                    str.append(cell.getBox().getName());
+
+                    boolean found = false;
+                    for (Box currBox: boxesByColor.get(box.color())) {
+                        if (currBox == box) {
+                            str.append(box.getName());
+                            found = true;
+                        }
+                    }
+                    if (!found) {
+                        Assert.fail("Box exits in cell, but doesn't in variable BoxesByColor.");
+                    }
+
 
                 } else if (cell.isWall()) {
                     str.append("+");

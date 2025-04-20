@@ -279,12 +279,22 @@ public class TestHelper {
         jointAction[2] = new ApplicableAction(Action.PullES, destCoords);
 
         state.printState();
-        State state_PullEN_PushSE_PullES = new State(state, jointAction);
-        state_PullEN_PushSE_PullES.printState();
+        State state2 = new State(state, jointAction);
+        state2.printState();
         //Cell[][] newCells = state_PullEN_PushSE_PullES.getCells();
 
-        Agent newAgent0 = state_PullEN_PushSE_PullES.getAgent(0);
-        Box newBox0 = state_PullEN_PushSE_PullES.getBox(box0.color(), box0.getName());
+        Agent newAgent0 = state2.getAgent(0);
+        Box newBox0 = state2.getBox(box0.color(), box0.getName());
+
+/*        if (box0 == newBox0) {
+            System.out.println("");
+        }
+        if (newBox0 == state2.getCells()[2][5].getBox()) {
+            System.out.println("d");
+        }*/
+
+        //state2.pull(newAgent0, state2.getCells()[1][6], state2.getCells()[2][5].getBox(), state2.getCells()[1][5]);
+        //state2.updateBoxCell(newBox0, state2.getCells()[3][3]);
 
         Assert.equal(newAgent0.getCoords(), cells[1][6].coords());
         Assert.equal(newBox0.coords(), cells[1][5].coords());

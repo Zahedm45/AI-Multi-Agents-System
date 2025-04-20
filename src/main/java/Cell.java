@@ -136,7 +136,7 @@ public class Cell {
     }
 
 
-    public GoalType goal() {
+    public GoalType goalType() {
         return goalCell;
     }
 
