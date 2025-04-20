@@ -88,17 +88,39 @@ public class State {
         this.g = parent.g + 1;
 
         // Apply each action
-/*        for (int i = 0; i < this.agents.length; ++i) {
-            Action action = jointAction[i];
+        for (int i = 0; i < this.jointAction.length; i++) {
+            ApplicableAction appAction = jointAction[i];
+            Action action = appAction.action;
 
-            // TODO
-            switch (action.type) {
-                case NoOp:
-                    break;
-                case Move:
+            if (action.type == ActionType.NoOp) continue;
 
+            Agent agent = this.agents[i];
+            Cell destCell = this.cells[appAction.destCoords.row()][appAction.destCoords.col()];
+            if (action.type == ActionType.Move) {
+                updateAgentCell(agent, destCell);
+                continue;
             }
-        }*/
+
+
+            if (action.type == ActionType.Push) {
+                int boxCurrRow = agent.row() + action.agentRowDelta;
+                int boxCurrCol = agent.col() + action.agentColDelta;
+                Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
+                Box box = boxCurrCell.getBox();
+                push(agent, boxCurrCell, box, destCell);
+                continue;
+            }
+
+            if (action.type == ActionType.Pull) {
+                int boxCurrRow = agent.row() - action.boxRowDelta;
+                int boxCurrCol = agent.col() - action.boxColDelta;
+                Box box = cells[boxCurrRow][boxCurrCol].getBox();
+
+                Cell agentCurrCell = this.cells[agent.row()][agent.col()];
+
+                pull(agent, destCell, box, agentCurrCell);
+            }
+        }
 
     }
 
@@ -119,13 +141,32 @@ public class State {
     public void updateAgentCell(Agent agent, Cell destCell) {
         cells[agent.row()][agent.col()].removeAgent();
         destCell.setAgent(agent);
-        hashUpdateNeeded();
+        hash = -1; // Hash update is needed
     }
 
     public void updateBoxCell(Box box, Cell destCell) {
         cells[box.row()][box.col()].removeBox();
         destCell.setBox(box);
-        hashUpdateNeeded();
+        hash = -1;
+    }
+
+    // Here duplicate code used for better performance
+    public void push(Agent agent, Cell AgentDestCell, Box box, Cell boxDestCell) {
+        cells[box.row()][box.col()].removeBox();
+        boxDestCell.setBox(box);
+
+        cells[agent.row()][agent.col()].removeAgent();
+        AgentDestCell.setAgent(agent);
+        hash = -1;
+    }
+
+    public void pull(Agent agent, Cell AgentDestCell, Box box, Cell boxDestCell) {
+        cells[agent.row()][agent.col()].removeAgent();
+        AgentDestCell.setAgent(agent);
+
+        cells[box.row()][box.col()].removeBox();
+        boxDestCell.setBox(box);
+        hash = -1;
     }
 
 

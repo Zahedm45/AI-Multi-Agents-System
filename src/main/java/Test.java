@@ -346,9 +346,9 @@ blue: 0, A
         numPassedTests++;
     }
 
-    public void isConflictingTest() {
+    public void getExtendedStateTest() {
         numTests++;
-        isConflictingTestHelper();
+        getExtendedStateTestHelper();
         System.err.println("\033[32m Method 'isConflicting' test passed \033[0m");
         numPassedTests++;
     }

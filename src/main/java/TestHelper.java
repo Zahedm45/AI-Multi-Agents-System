@@ -93,7 +93,7 @@ public class TestHelper {
     +++++++++++++
 
      */
-    void isConflictingTestHelper() {
+    void getExtendedStateTestHelper() {
 
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = createCells(7, 13, walls);
@@ -153,6 +153,8 @@ public class TestHelper {
 
         Assert.equal(areSameJointActions(states, actionListFromFile), true);
 
+
+
     }
 
     private boolean areSameJointActions(ArrayList<State> states, ArrayList<Action[]> actionListFromFile) {
@@ -192,4 +194,36 @@ public class TestHelper {
         return appA1.action.type == appA2.action.type;
     }
 
+
+        /*
+
+7x13 it is similar to level AAA.
+    +++++++++++++
+    +    0      +
+    +    A1     +
+    +     B     +
+    +           +
+    +           +
+    +++++++++++++
+
+     */
+
+    void getExtendedStateTestHelper2() {
+
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        Cell[][] cells = createCells(7, 13, walls);
+        ArrayList<Agent> agentsToAdd = new ArrayList<>();
+        ArrayList<Box> boxes = new ArrayList<>();
+
+        agentsToAdd.add(new Agent(new Coordinate(2, 6), 1, Color.Cyan));
+        boxes.add(new Box(new Coordinate(3, 6), 'B', Color.Cyan));
+
+        agentsToAdd.add(new Agent(new Coordinate(1, 5), 0, Color.Red));
+        boxes.add(new Box(new Coordinate(2, 5), 'A', Color.Red));
+
+        ArrayList<Goal> goals = new ArrayList<>();
+
+        State state = new State(cells, agentsToAdd, boxes, walls, goals);
+        state.printState();
+    }
 }
