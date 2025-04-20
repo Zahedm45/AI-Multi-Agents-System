@@ -115,9 +115,7 @@ public class State {
                 int boxCurrRow = agent.row() - action.boxRowDelta;
                 int boxCurrCol = agent.col() - action.boxColDelta;
                 Box box = cells[boxCurrRow][boxCurrCol].getBox();
-
                 Cell agentCurrCell = this.cells[agent.row()][agent.col()];
-
                 pull(agent, destCell, box, agentCurrCell);
             }
         }
@@ -365,6 +363,12 @@ public class State {
     public void printState() {
         StringBuilder str = new StringBuilder();
         str.append("\n\n");
+
+        for (int i = 0; i < cells[0].length; i++) {
+            str.append(i % 10); // gets only the last digit of i
+        }
+        str.append("\n");
+
         for (int row = 0; row < cells.length; row++) {
             for (int col = 0; col < cells[row].length; col++) {
                 Cell cell = cells[row][col];
