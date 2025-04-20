@@ -271,7 +271,7 @@ public class TestHelper {
         jointAction[0] = new ApplicableAction(Action.PullEN, destCoords);
 
         // agent 1: PushSE
-        destCoords = cells[box0.row()][box0.col() + 1].coords();
+        destCoords = cells[box1.row()][box1.col() + 1].coords();
         jointAction[1] = new ApplicableAction(Action.PushSE, destCoords);
 
         // agent 2: PullES
@@ -283,21 +283,23 @@ public class TestHelper {
         state2.printState();
         //Cell[][] newCells = state_PullEN_PushSE_PullES.getCells();
 
+        //agent 0: PullEN
         Agent newAgent0 = state2.getAgent(0);
         Box newBox0 = state2.getBox(box0.color(), box0.getName());
-
-/*        if (box0 == newBox0) {
-            System.out.println("");
-        }
-        if (newBox0 == state2.getCells()[2][5].getBox()) {
-            System.out.println("d");
-        }*/
-
-        //state2.pull(newAgent0, state2.getCells()[1][6], state2.getCells()[2][5].getBox(), state2.getCells()[1][5]);
-        //state2.updateBoxCell(newBox0, state2.getCells()[3][3]);
-
         Assert.equal(newAgent0.getCoords(), cells[1][6].coords());
         Assert.equal(newBox0.coords(), cells[1][5].coords());
+
+        // agent 1: PushSE
+        Agent newAgent1 = state2.getAgent(1);
+        Box newBox1 = state2.getBox(box1.color(), box1.getName());
+        Assert.equal(newAgent1.getCoords(), cells[3][6].coords());
+        Assert.equal(newBox1.coords(), cells[3][7].coords());
+
+        // agent 2: PullES
+        Agent newAgent2 = state2.getAgent(2);
+        Box newBox2 = state2.getBox(box2.color(), box2.getName());
+        Assert.equal(newAgent2.getCoords(), cells[5][6].coords());
+        Assert.equal(newBox2.coords(), cells[5][5].coords());
 
     }
 }
