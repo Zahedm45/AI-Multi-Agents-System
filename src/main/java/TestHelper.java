@@ -278,10 +278,16 @@ public class TestHelper {
         destCoords = cells[agent2.row()][agent2.col() + 1].coords();
         jointAction[2] = new ApplicableAction(Action.PullES, destCoords);
 
+        state.printState();
         State state_PullEN_PushSE_PullES = new State(state, jointAction);
         state_PullEN_PushSE_PullES.printState();
+        //Cell[][] newCells = state_PullEN_PushSE_PullES.getCells();
 
-        //Assert.equal(box0.coords(), jointAction[0].destCoords);
+        Agent newAgent0 = state_PullEN_PushSE_PullES.getAgent(0);
+        Box newBox0 = state_PullEN_PushSE_PullES.getBox(box0.color(), box0.getName());
+
+        Assert.equal(newAgent0.getCoords(), cells[1][6].coords());
+        Assert.equal(newBox0.coords(), cells[1][5].coords());
 
     }
 }

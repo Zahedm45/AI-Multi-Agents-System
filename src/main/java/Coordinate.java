@@ -51,4 +51,12 @@ public class Coordinate {
         return row == other.row && col == other.col;
     }
 
+    @Override
+    public String toString() {
+        return "Coordinate{" +
+                "row=" + row +
+                ", col=" + col +
+                ", hash=" + hash +
+                '}';
+    }
 }

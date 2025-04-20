@@ -89,7 +89,7 @@ public class State {
 
         // Apply each action
         for (int i = 0; i < this.jointAction.length; i++) {
-            ApplicableAction appAction = jointAction[i];
+            ApplicableAction appAction = this.jointAction[i];
             Action action = appAction.action;
 
             if (action.type == ActionType.NoOp) continue;
@@ -356,13 +356,27 @@ public class State {
         return boxesByColor.get(color);
     }
 
+    public Box getBox(Color color, char name) {
+        ArrayList<Box> boxes = boxesByColor.get(color);
+        if (boxes != null) {
+            for (Box box : boxes) {
+                if (box.getName() == name) {
+                    return box;
+                }
+            }
+        }
+        return null; // color not found or no box with matching name
+    }
+
+
+
     public HashMap<Color, ArrayList<Box>> getAllBoxesByColor() {
         return boxesByColor;
     }
 
     public void printState() {
         StringBuilder str = new StringBuilder();
-        str.append("\n\n");
+        str.append("\n\n  ");
 
         for (int i = 0; i < cells[0].length; i++) {
             str.append(i % 10); // gets only the last digit of i
@@ -370,6 +384,8 @@ public class State {
         str.append("\n");
 
         for (int row = 0; row < cells.length; row++) {
+            str.append(row % 10 + " ");
+
             for (int col = 0; col < cells[row].length; col++) {
                 Cell cell = cells[row][col];
 
@@ -382,9 +398,17 @@ public class State {
                     str.append(" ");
 
                 } else if (cell.getAgent() != null) {
+                    Agent agent = cell.getAgent();
+                    if (agent.getCoords() != cell.coords()) {
+                        Assert.fail("Cell contains agent, but agent's coords doesn't refer to this cell.");
+                    }
                     str.append(cell.getAgent().getNumber());
 
                 } else if (cell.getBox() != null) {
+                    Box box = cell.getBox();
+                    if (box.coords() != cell.coords()) {
+                        Assert.fail("Cell contains box, but box's coords doesn't refer to this cell.");
+                    }
                     str.append(cell.getBox().getName());
 
                 } else if (cell.isWall()) {
