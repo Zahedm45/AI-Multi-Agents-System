@@ -355,18 +355,32 @@ public class State {
         return null;
     }
 
-    public ArrayList<Box> getBoxesByColor(Color color) {
+    public ArrayList<Box> getBoxes(Color color) {
         return boxesByColor.get(color);
     }
 
-    public Box getBox(Color color, char name) {
-        ArrayList<Box> boxes = boxesByColor.get(color);
-        if (boxes != null) {
-            for (Box box : boxes) {
+/*    public ArrayList<Box> getBoxes(char name) {
+        ArrayList<Box> result = new ArrayList<>(Main.numOfTotalGoals);
+        for (ArrayList<Box> boxes: boxesByColor.values()) {
+            for (Box box: boxes) {
                 if (box.getName() == name) {
-                    return box;
+                    result.add(box);
                 }
             }
+        }
+        return result;
+    }*/
+
+    public ArrayList<Box> getBoxes(Color color, char name) {
+        ArrayList<Box> boxes = boxesByColor.get(color);
+        if (boxes != null) {
+            ArrayList<Box> results = new ArrayList<>();
+            for (Box box : boxes) {
+                if (box.getName() == name) {
+                    results.add(box);
+                }
+            }
+            return results;
         }
         return null; // color not found or no box with matching name
     }

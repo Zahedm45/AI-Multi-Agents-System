@@ -72,11 +72,11 @@ blue: 0, A
         Assert.equal(agents[2].getNumber(), 2);
 
         Assert.equal(state.getAllBoxesByColor().size(), 3);
-        Assert.equal(state.getBoxesByColor(Color.Red).size(), 1);
-        Assert.equal(state.getBoxesByColor(Color.Blue).size(), 1);
-        Assert.equal(state.getBoxesByColor(Color.Orange).size(), 2);
+        Assert.equal(state.getBoxes(Color.Red).size(), 1);
+        Assert.equal(state.getBoxes(Color.Blue).size(), 1);
+        Assert.equal(state.getBoxes(Color.Orange).size(), 2);
 
-        Box boxA = state.getBoxesByColor(Color.Blue).get(0);
+        Box boxA = state.getBoxes(Color.Blue).get(0);
         Assert.equal(boxA.color(), Color.Blue);
         Assert.equal(boxA.row(), 3);
         Assert.equal(boxA.col(), 7);
@@ -191,7 +191,7 @@ blue: 0, A
 
 
         // Changes box's position
-        ArrayList<Box> blueColorBoxes = state.getBoxesByColor(Color.Blue);
+        ArrayList<Box> blueColorBoxes = state.getBoxes(Color.Blue);
         Assert.equal(blueColorBoxes.size(), 1);
         Box boxA = blueColorBoxes.get(0);
         state.updateBoxCell(boxA, cells[3][9]);
