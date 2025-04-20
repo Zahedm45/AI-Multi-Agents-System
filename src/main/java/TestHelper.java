@@ -226,4 +226,68 @@ public class TestHelper {
         State state = new State(cells, agentsToAdd, boxes, walls, goals);
         state.printState();
     }
+
+
+    /*
+7x13 it is similar to level AAA.
++++++++++++++
++    0      +
++    A1     +
++     B     +
++    C      +
++    2      +
++++++++++++++
+ */
+    void stateConstructorTestHelper() {
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        Cell[][] cells = createCells(7, 13, walls);
+        ArrayList<Agent> agentsToAdd = new ArrayList<>();
+        ArrayList<Box> boxes = new ArrayList<>();
+
+        Agent agent1 = new Agent(cells[2][6].coords(), 1, Color.Cyan);
+        Box box1 = new Box(cells[3][6].coords(), 'B', Color.Cyan);
+        agentsToAdd.add(agent1);
+        boxes.add(box1);
+
+        Agent agent2 = new Agent(cells[5][5].coords(), 2, Color.Brown);
+        Box box2 = new Box(cells[4][5].coords(), 'C', Color.Brown);
+        agentsToAdd.add(agent2);
+        boxes.add(box2);
+
+        Agent agent0 = new Agent(cells[1][5].coords(), 0, Color.Red);
+        Box box0 = new Box(cells[2][5].coords(), 'A', Color.Red);
+        agentsToAdd.add(agent0);
+        boxes.add(box0);
+
+        ArrayList<Goal> goals = new ArrayList<>();
+        State state = new State(cells, agentsToAdd, boxes, walls, goals);
+        //ArrayList<State> states = state.getExtendedStates();
+
+        //PullEN,PushSE,PullES
+        ApplicableAction[] jointAction = new ApplicableAction[3];
+
+        //agent 0: PullEN
+        Coordinate destCoords = cells[agent0.row()][agent0.col() + 1].coords();
+        jointAction[0] = new ApplicableAction(Action.PullEN, destCoords);
+
+        // agent 1: PushSE
+        destCoords = cells[box0.row()][box0.col() + 1].coords();
+        jointAction[1] = new ApplicableAction(Action.PushSE, destCoords);
+
+        // agent 2: PullES
+        destCoords = cells[agent2.row()][agent2.col() + 1].coords();
+        jointAction[2] = new ApplicableAction(Action.PullES, destCoords);
+
+        state.printState();
+        State state_PullEN_PushSE_PullES = new State(state, jointAction);
+        state_PullEN_PushSE_PullES.printState();
+        //Cell[][] newCells = state_PullEN_PushSE_PullES.getCells();
+
+        Agent newAgent0 = state_PullEN_PushSE_PullES.getAgent(0);
+        Box newBox0 = state_PullEN_PushSE_PullES.getBox(box0.color(), box0.getName());
+
+        Assert.equal(newAgent0.getCoords(), cells[1][6].coords());
+        Assert.equal(newBox0.coords(), cells[1][5].coords());
+
+    }
 }

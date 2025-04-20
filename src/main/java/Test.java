@@ -360,6 +360,15 @@ blue: 0, A
         numPassedTests++;
     }
 
+    public void stateConstructorTest() {
+        numTests++;
+        stateConstructorTestHelper();
+        System.err.println("\033[32m State constructor test passed \033[0m");
+        numPassedTests++;
+    }
+
+
+
     public void printTestResults() {
         if (numTests == numPassedTests) {
             System.err.println("\033[32m " + numPassedTests + " tests out of " + numTests + " passed\033[0m");
