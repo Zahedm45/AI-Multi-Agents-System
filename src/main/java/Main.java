@@ -192,7 +192,7 @@ public class Main {
             test.isApplicableMethodTest2();
 
             test.stateHashMethodTest();
-            test.isConflictingTest();
+            test.getExtendedStateTest();
 
             test.printTestResults();
         }
