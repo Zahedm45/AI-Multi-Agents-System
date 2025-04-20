@@ -18,6 +18,7 @@ public class Main {
     public static boolean isTest = false;
     public static String levelName = "";
     public static String strategy = "";
+    public static int numOfTotalGoals;
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
@@ -126,7 +127,7 @@ public class Main {
             ++row;
             line = serverMessages.readLine();
         }
-
+        Main.numOfTotalGoals = goals.size();
         return new State(cells, agents, boxes, walls, goals);
     }
 
@@ -139,7 +140,7 @@ public class Main {
             case "-cbs":
                 return CBS.search(initialState, frontier);
             case "-pop":
-                throw new NotImplementedException();
+                return new SerialOrdering(initialState).search();
             default:
         }
         return null;

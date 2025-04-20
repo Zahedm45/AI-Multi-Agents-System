@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.Collections;
 
 public class TestHelper {
 
@@ -271,9 +270,9 @@ public class TestHelper {
         Agent agent0 = state.getAgent(0);
         Agent agent1 = state.getAgent(1);
         Agent agent2 = state.getAgent(2);
-        Box box0 = state.getBox(Color.Red, 'A');
-        Box box1 = state.getBox(Color.Cyan, 'B');
-        Box box2 = state.getBox(Color.Brown, 'C');
+        Box box0 = state.getBoxes(Color.Red, 'A').get(0);
+        Box box1 = state.getBoxes(Color.Cyan, 'B').get(0);
+        Box box2 = state.getBoxes(Color.Brown, 'C').get(0);
 
         //agent 0: PullEN
         Coordinate destCoords = cells[agent0.row()][agent0.col() + 1].coords();
@@ -294,19 +293,19 @@ public class TestHelper {
 
         //agent 0: PullEN
         Agent newAgent0 = state2.getAgent(0);
-        Box newBox0 = state2.getBox(box0.color(), box0.getName());
+        Box newBox0 = state2.getBoxes(box0.color(), box0.getName()).get(0);
         Assert.equal(newAgent0.getCoords(), cells[1][6].coords());
         Assert.equal(newBox0.coords(), cells[1][5].coords());
 
         // agent 1: PushSE
         Agent newAgent1 = state2.getAgent(1);
-        Box newBox1 = state2.getBox(box1.color(), box1.getName());
+        Box newBox1 = state2.getBoxes(box1.color(), box1.getName()).get(0);
         Assert.equal(newAgent1.getCoords(), cells[3][6].coords());
         Assert.equal(newBox1.coords(), cells[3][7].coords());
 
         // agent 2: PullES
         Agent newAgent2 = state2.getAgent(2);
-        Box newBox2 = state2.getBox(box2.color(), box2.getName());
+        Box newBox2 = state2.getBoxes(box2.color(), box2.getName()).get(0);
         Assert.equal(newAgent2.getCoords(), cells[5][6].coords());
         Assert.equal(newBox2.coords(), cells[5][5].coords());
 
@@ -318,9 +317,9 @@ public class TestHelper {
         Agent agent0 = state.getAgent(0);
         Agent agent1 = state.getAgent(1);
         Agent agent2 = state.getAgent(2);
-        Box box0 = state.getBox(Color.Red, 'A');
-        Box box1 = state.getBox(Color.Cyan, 'B');
-        Box box2 = state.getBox(Color.Brown, 'C');
+        Box box0 = state.getBoxes(Color.Red, 'A').get(0);
+        Box box1 = state.getBoxes(Color.Cyan, 'B').get(0);
+        Box box2 = state.getBoxes(Color.Brown, 'C').get(0);
 
 
         // agent 0 : PullEN  (dest = agent’s target square)
@@ -339,13 +338,13 @@ public class TestHelper {
 
         // ── asserts ────────────────────────────────────────────────
         Assert.equal(sPullPullPull.getAgent(0).getCoords(), cells[1][6].coords());
-        Assert.equal(sPullPullPull.getBox(box0.color(), 'A').coords(), cells[1][5].coords());
+        Assert.equal(sPullPullPull.getBoxes(box0.color(), 'A').get(0).coords(), cells[1][5].coords());
 
         Assert.equal(sPullPullPull.getAgent(1).getCoords(), cells[2][7].coords());
-        Assert.equal(sPullPullPull.getBox(box1.color(), 'B').coords(), cells[2][6].coords());
+        Assert.equal(sPullPullPull.getBoxes(box1.color(), 'B').get(0).coords(), cells[2][6].coords());
 
         Assert.equal(sPullPullPull.getAgent(2).getCoords(), cells[5][6].coords());
-        Assert.equal(sPullPullPull.getBox(box2.color(), 'C').coords(), cells[5][5].coords());
+        Assert.equal(sPullPullPull.getBoxes(box2.color(), 'C').get(0).coords(), cells[5][5].coords());
     }
 
 
@@ -353,9 +352,9 @@ public class TestHelper {
         ApplicableAction[] jointAction = new ApplicableAction[3];
         Cell[][] cells = state.getCells();
         Agent agent0 = state.getAgent(0);
-        Box box0 = state.getBox(Color.Red, 'A');
-        Box box1 = state.getBox(Color.Cyan, 'B');
-        Box box2 = state.getBox(Color.Brown, 'C');
+        Box box0 = state.getBoxes(Color.Red, 'A').get(0);
+        Box box1 = state.getBoxes(Color.Cyan, 'B').get(0);
+        Box box2 = state.getBoxes(Color.Brown, 'C').get(0);
 
         // agent0 : PullEN
         jointAction[0] = new ApplicableAction(Action.PullEN,
@@ -372,13 +371,13 @@ public class TestHelper {
         State sPullPushPush = new State(state, jointAction);
 
         Assert.equal(sPullPushPush.getAgent(0).getCoords(), cells[1][6].coords());
-        Assert.equal(sPullPushPush.getBox(box0.color(), 'A').coords(), cells[1][5].coords());
+        Assert.equal(sPullPushPush.getBoxes(box0.color(), 'A').get(0).coords(), cells[1][5].coords());
 
         Assert.equal(sPullPushPush.getAgent(1).getCoords(), cells[3][6].coords());
-        Assert.equal(sPullPushPush.getBox(box1.color(), 'B').coords(), cells[4][6].coords());
+        Assert.equal(sPullPushPush.getBoxes(box1.color(), 'B').get(0).coords(), cells[4][6].coords());
 
         Assert.equal(sPullPushPush.getAgent(2).getCoords(), cells[4][5].coords());
-        Assert.equal(sPullPushPush.getBox(box2.color(), 'C').coords(), cells[4][4].coords());
+        Assert.equal(sPullPushPush.getBoxes(box2.color(), 'C').get(0).coords(), cells[4][4].coords());
 
     }
 
@@ -389,9 +388,9 @@ public class TestHelper {
         Agent agent0 = state.getAgent(0);
         Agent agent1 = state.getAgent(1);
         Agent agent2 = state.getAgent(2);
-        Box box0 = state.getBox(Color.Red, 'A');
-        Box box1 = state.getBox(Color.Cyan, 'B');
-        Box box2 = state.getBox(Color.Brown, 'C');
+        Box box0 = state.getBoxes(Color.Red, 'A').get(0);
+        Box box1 = state.getBoxes(Color.Cyan, 'B').get(0);
+        Box box2 = state.getBoxes(Color.Brown, 'C').get(0);
 
         jointAction = new ApplicableAction[3];
 
@@ -410,12 +409,12 @@ public class TestHelper {
         State sPullNoOpPull = new State(state, jointAction);
 
         Assert.equal(sPullNoOpPull.getAgent(0).getCoords(), cells[1][6].coords());
-        Assert.equal(sPullNoOpPull.getBox(box0.color(),'A').coords(),        cells[1][5].coords());
+        Assert.equal(sPullNoOpPull.getBoxes(box0.color(),'A').get(0).coords(),        cells[1][5].coords());
 
         Assert.equal(sPullNoOpPull.getAgent(1).getCoords(), cells[2][6].coords()); // unchanged
-        Assert.equal(sPullNoOpPull.getBox(box1.color(),'B').coords(),        cells[3][6].coords()); // unchanged
+        Assert.equal(sPullNoOpPull.getBoxes(box1.color(),'B').get(0).coords(),        cells[3][6].coords()); // unchanged
 
         Assert.equal(sPullNoOpPull.getAgent(2).getCoords(), cells[5][6].coords());
-        Assert.equal(sPullNoOpPull.getBox(box2.color(), 'C').coords(),        cells[5][5].coords());
+        Assert.equal(sPullNoOpPull.getBoxes(box2.color(), 'C').get(0).coords(),        cells[5][5].coords());
     }
 }
