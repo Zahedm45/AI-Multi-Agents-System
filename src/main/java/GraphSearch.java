@@ -2,7 +2,7 @@ import java.util.HashSet;
 
 public class GraphSearch {
 
-    public static Action[][] search(State initialState, Frontier frontier) {
+    public static ApplicableAction[][] search(State initialState, Frontier frontier) {
 
         int iterations = 0;
         frontier.add(initialState);

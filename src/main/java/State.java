@@ -194,15 +194,6 @@ public class State {
         return this.agents[agentNum];
     }
 
-    public ApplicableAction[][] extractPlan() {
-        ApplicableAction[][] plan = new ApplicableAction[this.g][];
-        State state = this;
-        while (state.jointAction != null) {
-            plan[state.g - 1] = state.jointAction;
-            state = state.parent;
-        }
-        return plan;
-    }
 
     boolean isValidCoords(int row, int col) {
         if (row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols) {
@@ -385,6 +376,43 @@ public class State {
         return null; // color not found or no box with matching name
     }
 
+    public boolean isGoalState(){
+        // TODO Find a way to pre-compute the number of completed goal
+        // TODO Need to test this method
+        int counter = 0;
+        for (Goal goal: State.goalsByCoordinate.values()) {
+
+            if (goal.type() == GoalType.box) {
+                Box box = cells[goal.coords().row()][goal.coords().col()].getBox();
+                if (box == null) continue;
+
+                if (box.getName() == goal.name()) {
+                    counter++;
+                }
+
+            } else if (goal.type() == GoalType.box) {
+                Agent agent = cells[goal.coords().row()][goal.coords().col()].getAgent();
+                if (agent == null) continue;
+
+                if (agent.getNumberChar() == goal.name()) {
+                    counter++;
+                }
+            }
+        }
+
+        return counter == State.goalsByCoordinate.size();
+    }
+
+
+    public ApplicableAction[][] extractPlan() {
+        ApplicableAction[][] plan = new ApplicableAction[this.g][];
+        State state = this;
+        while (state.jointAction != null) {
+            plan[state.g - 1] = state.jointAction;
+            state = state.parent;
+        }
+        return plan;
+    }
 
 
     public HashMap<Color, ArrayList<Box>> getAllBoxesByColor() {
