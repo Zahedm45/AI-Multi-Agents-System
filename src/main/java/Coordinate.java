@@ -5,7 +5,7 @@ public class Coordinate {
     public Coordinate(int row, int col) {
         this.col = col;
         this.row = row;
-        this.hash = Main.NUM_CELLS * row + col;
+        this.hash = Main.numberOfCells * row + col;
     }
 
     // This constructor is main for deep-copy

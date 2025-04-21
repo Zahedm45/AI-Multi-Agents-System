@@ -5,7 +5,7 @@ public class Dist {
         int rowLen = cells.length;
         int colLen = cells[0].length;
 
-        HashMap<Coordinate, HashMap<Coordinate, Integer>> distances = new HashMap<>(Main.NUM_CELLS);
+        HashMap<Coordinate, HashMap<Coordinate, Integer>> distances = new HashMap<>(Main.numberOfCells);
         for (int row = 0; row < rowLen; row++) {
             for (int col = 0; col < colLen; col++) {
                 Cell startCell = cells[row][col];
@@ -26,7 +26,7 @@ public class Dist {
         int rows = cells.length;
         int cols = cells[0].length;
 
-        HashMap<Coordinate, Integer> distances = new HashMap<>(Main.NUM_CELLS);
+        HashMap<Coordinate, Integer> distances = new HashMap<>(Main.numberOfCells);
         Queue<Cell> queue = new LinkedList<>();
         Set<Coordinate> visited = new HashSet<>();
 

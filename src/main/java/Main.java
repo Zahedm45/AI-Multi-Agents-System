@@ -7,18 +7,20 @@ import java.util.HashMap;
 import java.util.Locale;
 
 public class Main {
-    public static int NUM_CELLS;
+
     public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
     public final static int MAX_NUM_AGENTS = 10;
     public final static int MAX_NUM_BOXES = 26;
     public final static int MAX_NUM_COLOR = 10;
     public final static int MAX_NUM_ROWS = 64;
-    public static int numRows = 0;
-    public static int numCols = 0;
+    public static int numRows;
+    public static int numCols;
+    public static int numberOfCells;
     public static boolean isTest = false;
     public static String levelName = "";
     public static String strategy = "";
     public static int numOfTotalGoals;
+    public static int numOfBoxes;
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
@@ -60,7 +62,7 @@ public class Main {
             line = serverMessages.readLine();
         }
 
-        NUM_CELLS = numRows * numCols;
+        numberOfCells = numRows * numCols;
         /* ------------------------ Initialize an object of State ----------------------------- */
 
         Cell[][] cells = new Cell[numRows][numCols];
@@ -73,7 +75,7 @@ public class Main {
 
         ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
         ArrayList<Box> boxes = new ArrayList<>(Main.MAX_NUM_BOXES);
-        ArrayList<Coordinate> walls = new ArrayList<>(Main.NUM_CELLS);
+        ArrayList<Coordinate> walls = new ArrayList<>(Main.numberOfCells);
 
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
@@ -93,6 +95,7 @@ public class Main {
                     // Box on cell
                     //state.addBox(new Box(coords, c, boxColors[c - 'A']));
                     boxes.add(new Box(coords, c, boxColors[c - 'A']));
+                    Main.numOfBoxes++;
 
                 } else if (c == '+') {
                     // Wall on cell
@@ -197,6 +200,7 @@ public class Main {
             test.stateConstructorTest();
 
             test.printTestResults();
+            return;
         }
 
         // Select search strategy.

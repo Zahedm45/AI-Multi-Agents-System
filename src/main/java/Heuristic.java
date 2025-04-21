@@ -1,4 +1,4 @@
-import java.util.Comparator;
+import java.util.*;
 
 public abstract class Heuristic implements Comparator<State> {
 
@@ -7,15 +7,31 @@ public abstract class Heuristic implements Comparator<State> {
     }
 
     public int h(State s) {
+        HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
+        int h = 0;
 
-        Cell[][] cells = s.getCells();
         for (Goal goal: State.goalsByCoordinate.values()) {
-            Cell goalCell = cells[goal.coords().row()][goal.coords().col()];
+            //Cell goalCell = cells[goal.coords().row()][goal.coords().col()];
+            ArrayList<Box> boxes = s.getBoxes(goal.name());
 
+            int dist = Main.numberOfCells;
+            Box box = null;
+            for (Box currBox : boxes) {
+                if (set.contains(currBox)) continue;
+                int val = Main.distances.get(goal.coords()).get(currBox.coords());
+                if (val < dist) {
+                    dist = val;
+                    box = currBox;
+                }
+            }
+            if (box == null) {
+                Assert.fail("box should never be null");
+            }
+            set.add(box);
+            h += dist;
         }
 
-
-        return 0;
+        return h;
     }
 
     public abstract int f(State s);
