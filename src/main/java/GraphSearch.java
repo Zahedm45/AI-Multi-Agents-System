@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.HashSet;
 
 public class GraphSearch {
@@ -6,13 +7,13 @@ public class GraphSearch {
 
         int iterations = 0;
         frontier.add(initialState);
-        HashSet<State> expanded = new HashSet<>();
+        HashSet<State> exploredStates = new HashSet<>();
 
         while (true) {
 
             //Print a status message every 10000 iteration
             if (++iterations % 10000 == 0) {
-                printSearchStatus(expanded, frontier);
+                printSearchStatus(exploredStates, frontier);
             }
 
             if (frontier.isEmpty()) {
@@ -21,8 +22,17 @@ public class GraphSearch {
 
             State currState = frontier.pop();
             if (currState.isGoalState()) {
-                printSearchStatus(expanded, frontier);
+                printSearchStatus(exploredStates, frontier);
                 return currState.extractPlan();
+            }
+            exploredStates.add(currState);
+
+            for (State expandedState : currState.getExpandedStates()) {
+                if (!exploredStates.contains(expandedState)) {
+                    if (!frontier.contains(expandedState)) {
+                        frontier.add(expandedState);
+                    }
+                }
             }
 
         }

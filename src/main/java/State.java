@@ -202,7 +202,7 @@ public class State {
         return false;
     }
 
-    public ArrayList<State> getExtendedStates() {
+    public ArrayList<State> getExpandedStates() {
         int numOfAgents = this.agents.length;
         Action[] allActions = Action.values();
         int numActions = allActions.length;
