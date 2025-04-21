@@ -69,7 +69,7 @@ class FrontierBestFirst implements Frontier {
         this.heuristic = heuristic;
 
         // Priority queue ordered by heuristic value (lower is better)
-        this.queue = new PriorityQueue<>(Comparator.comparingInt(heuristic::h));
+        this.queue = new PriorityQueue<>(Comparator.comparingInt(heuristic::f));
     }
 
     @Override
@@ -77,7 +77,11 @@ class FrontierBestFirst implements Frontier {
 
         if (set.add(state)) {  // Only add if it's not already present
             queue.add(state);
-            //int heuVal = heuristic.f(state); // this is for debugging
+/*            int heuVal = heuristic.f(state); // this is for debugging
+            System.err.format(heuVal + "");
+            state.printState();*/
+
+
         }
     }
 
