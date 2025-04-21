@@ -138,12 +138,12 @@ public class Main {
     public static ApplicableAction[][] search(State initialState, Frontier frontier) {
         //System.err.format("Starting %s.\n", frontier.getName());
         switch (strategy) {
-            case "-bfs":
+            case "-astar":
                 return GraphSearch.search(initialState, frontier);
-            case "-cbs":
+/*            case "-cbs":
                 return CBS.search(initialState, frontier);
             case "-pop":
-                return new SerialOrdering(initialState, frontier).search();
+                return new SerialOrdering(initialState, frontier).search();*/
             default:
         }
         return null;
@@ -217,6 +217,9 @@ public class Main {
                     break;
                 case "-pop":
                     frontier = new FrontierPOP();
+                    break;
+                case "-astar":
+                    frontier = new FrontierBestFirst(new HeuristicAStar(initState));
                     break;
                 default:
                     frontier = new FrontierBFS();
