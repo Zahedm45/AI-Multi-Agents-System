@@ -354,6 +354,22 @@ public class State {
         return boxesByColor.get(color);
     }
 
+    // TODO Probably add another hashmap to store boxes name wise.
+    public ArrayList<Box> getBoxes(char name) {
+       ArrayList<Box> boxes = new ArrayList<>();
+
+        for (ArrayList<Box> currBoxes: boxesByColor.values()) {
+            for (Box currBox : currBoxes) {
+                if (currBox.getName() == name) {
+                    boxes.add(currBox);
+                }
+            }
+        }
+        return boxes;
+    }
+
+
+
 /*    public ArrayList<Box> getBoxes(char name) {
         ArrayList<Box> result = new ArrayList<>(Main.numOfTotalGoals);
         for (ArrayList<Box> boxes: boxesByColor.values()) {
