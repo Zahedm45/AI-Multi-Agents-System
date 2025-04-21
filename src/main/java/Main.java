@@ -8,7 +8,7 @@ import java.util.Locale;
 
 public class Main {
     public static int NUM_CELLS;
-    public static HashMap<Coordinate, HashMap<Coordinate, Integer>> DISTANCES;
+    public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
     public final static int MAX_NUM_AGENTS = 10;
     public final static int MAX_NUM_BOXES = 26;
     public final static int MAX_NUM_COLOR = 10;
@@ -182,13 +182,13 @@ public class Main {
         }
 
 
-        Main.DISTANCES = Dist.computeShortestPath(initState.getCells());
+        Main.distances = Dist.computeShortestPath(initState.getCells());
         if (isTest) {
             Cell[][] cells = initState.getCells();
-            Dist.printShortestPath(cells[1][1], cells, Main.DISTANCES);
-            Dist.printShortestPath(cells[2][2], cells, Main.DISTANCES);
+            Dist.printShortestPath(cells[1][1], cells, Main.distances);
+            Dist.printShortestPath(cells[2][2], cells, Main.distances);
 
-            test.testShortestPathCalculation(Main.DISTANCES);
+            test.testShortestPathCalculation(Main.distances);
             test.isApplicableMethodTest();
             test.isApplicableMethodTest2();
 

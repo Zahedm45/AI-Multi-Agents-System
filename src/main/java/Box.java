@@ -3,6 +3,7 @@ public class Box {
     private final char name;
     private final Color color;
     private final int hash;
+    //private Coordinate goalCoords;
 
     public Box(Coordinate coords, char name, Color color) {
         this.coordinate = coords;
@@ -16,6 +17,7 @@ public class Box {
         this.name = box.name;
         this.color = box.color;
         this.hash = box.hash;
+        //this.goalCoords = box.goalCoords();
     }
 
     public void setCoords(Coordinate coordinate) {
@@ -43,6 +45,17 @@ public class Box {
         return coordinate.col();
     }
 
+
+/*    public void setGoalCoords(Coordinate goalCoords) {
+        if (this.goalCoords != null){
+            Assert.fail("Goal coordinates is not null");
+            return;
+        }
+        this.goalCoords = goalCoords
+    }
+    public Coordinate goalCoords() {
+        return goalCoords;
+    }*/
 
     @Override
     public int hashCode() {

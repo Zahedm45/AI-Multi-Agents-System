@@ -52,6 +52,7 @@ public class State {
         this.jointAction = null;
     }
 
+    // This is for generating a new state which is the result of applying the joint-actions.
     public State(State parent, ApplicableAction[] jointAction) {
         Cell[][] pCells = parent.cells;
         Cell[][] newCells = new Cell[pCells.length][];
@@ -127,6 +128,7 @@ public class State {
 
     }
 
+    // This is mainly for deep-copy
     public State(Cell[][] cells, Agent[] agents, HashMap<Color, ArrayList<Box>> boxesByColor,
                  State parent, int g, ApplicableAction[] jointAction, int hash)
     {
@@ -482,7 +484,7 @@ public class State {
         System.err.format(str.toString());
     }
 
-    public int getG() {
+    public int g() {
         return g;
     }
 

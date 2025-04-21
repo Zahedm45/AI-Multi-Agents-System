@@ -1,5 +1,4 @@
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -50,7 +49,7 @@ public class Util {
 
         }
 
-        return new State(newCells, newAgents, newBoxesByColor, s.parent, s.getG(), jointAction, -1);
+        return new State(newCells, newAgents, newBoxesByColor, s.parent, s.g(), jointAction, -1);
 
     }
 
