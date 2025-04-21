@@ -1,6 +1,4 @@
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -101,5 +99,30 @@ public class Util {
         return jointActions;
     }
 
+    public static String filePath() {
+        String filePath = "";
+        try {
+            ProcessBuilder builder = new ProcessBuilder("pwd");
+            builder.redirectErrorStream(true);
+            Process process = builder.start();
+
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream())
+            );
+            String currentDir = reader.readLine(); // gets output from `pwd`
+            reader.close();
+
+            if (currentDir != null && new File(currentDir).getName().equals("java")) {
+                filePath = "../resources/Conflict_Free_Joint_Actions_388_.csv";
+            } else {
+                filePath = "src/main/resources/Conflict_Free_Joint_Actions_388_.csv";
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return filePath;
+    }
 
 }

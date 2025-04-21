@@ -1,19 +1,30 @@
 #!/bin/bash
 
-cleanup() {
+src_path="src/main/java"
+build_path="build"
+
+stop_process() {
   echo "Stopping server (PID: $pid)..."
   kill $pid
   wait $pid 2>/dev/null
 }
 
+cleanup() {
+    rm -rf "$build_path"
+}
+
 run_test() {
   level=$1
   echo "Running test for level: $level"
-  java -jar ../../../server.jar -l ../../../levels/${level}.lvl -c "java Main -bfs test" -g &
+  java -jar server.jar -l levels/${level}.lvl -c "java -cp ${build_path} Main -bfs test" -g &
   pid=$!
 }
 
-javac *.java
+trap cleanup EXIT
+
+mkdir -p "$build_path"
+javac -d "$build_path" "$src_path"/*.java
+#javac *.java
 
 levels=("SAD1" "SAD2" "AAA" "AAA2")
 
@@ -25,13 +36,13 @@ for level in "${levels[@]}"; do
   sleep 10
 
   if ps -p $pid >/dev/null; then
-    cleanup
+    stop_process
   else
     echo "Server closed on its own."
-    rm *.class
+    #rm *.class
     return
   fi
 done
 
 echo $'\e[1;32mAll tests passed\e[0m'
-rm *.class
+#rm *.class
