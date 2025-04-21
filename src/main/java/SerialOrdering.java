@@ -4,17 +4,38 @@ import java.util.HashMap;
 public class SerialOrdering {
     State initS;
     public static ArrayList<Box> boxesWithoutGoalCell = new ArrayList<>(Main.MAX_NUM_BOXES);
+    ArrayList<ColorWisedGoals> colorWisedGoals;
+    Frontier frontier;
 
-    public SerialOrdering(State initialState) {
+    public SerialOrdering(State initialState, Frontier frontier) {
         this.initS = initialState;
+        this.frontier = frontier;
+        colorWisedGoals = new ArrayList<>(this.initS.getAllBoxesByColor().size());
     }
 
     public Action[][] search() {
-        Agent[] agents = initS.getAgents();
-        HashMap<Color, ArrayList<Box>> colorBoxes = initS.getAllBoxesByColor();
-        ArrayList<ColorWisedGoals> colorWisedGoals = new ArrayList<>(colorBoxes.size());
+        initS.printState();
+        initColorWisedBoxes();
 
-        colorBoxes.forEach((color, boxes) -> {
+        for (ColorWisedGoals currGoal: colorWisedGoals) {
+            for (Agent currAgent : currGoal.agents) {
+
+
+
+
+            }
+        }
+
+
+
+        return null;
+    }
+
+    void initColorWisedBoxes() {
+        Agent[] agents = initS.getAgents();
+        HashMap<Color, ArrayList<Box>> allBoxesByColor = initS.getAllBoxesByColor();
+
+        allBoxesByColor.forEach((color, boxes) -> {
             ArrayList<Agent> agentsToAdd = new ArrayList<>(8);
             for (int i = 0; i < agents.length; i++) {
                 if (agents[i].color() == color) {
@@ -22,6 +43,7 @@ public class SerialOrdering {
                 }
             }
 
+            // Find the boxes that have no goal cells
             for (Box box: boxes) {
                 Goal goal = State.getGoal(box.getName());
                 if (goal == null) {
@@ -30,9 +52,6 @@ public class SerialOrdering {
             }
             colorWisedGoals.add(new ColorWisedGoals(color, agentsToAdd, boxes));
         });
-
-
-        return null;
     }
 }
 

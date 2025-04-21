@@ -33,6 +33,10 @@ public class Agent {
         return number;
     }
 
+    public char getNumberChar() {
+        return (char) (number + '0');
+    }
+
     public void setColor(Color color) {
         this.color = color;
     }
@@ -76,5 +80,15 @@ public class Agent {
         return number == agent.number &&
                 color == agent.color &&
                 coordinate.equals(agent.coordinate);
+    }
+
+
+    @Override
+    public String toString() {
+        return "Agent{" +
+                "number=" + number +
+                ", color=" + color +
+                ", coordinate=" + coordinate +
+                '}';
     }
 }

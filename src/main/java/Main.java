@@ -140,7 +140,7 @@ public class Main {
             case "-cbs":
                 return CBS.search(initialState, frontier);
             case "-pop":
-                return new SerialOrdering(initialState).search();
+                return new SerialOrdering(initialState, frontier).search();
             default:
         }
         return null;
