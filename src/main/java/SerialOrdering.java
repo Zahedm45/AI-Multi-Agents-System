@@ -45,13 +45,13 @@ public class SerialOrdering {
 
             // Find the boxes that have no goal cells
             for (Box box: boxes) {
-                Goal goal = State.getGoal(box.getName());
-                if (goal == null) {
+                if (State.goalsByName.containsKey(box.getName())) {
                     SerialOrdering.boxesWithoutGoalCell.add(box);
                 }
             }
             colorWisedGoals.add(new ColorWisedGoals(color, agentsToAdd, boxes));
         });
+        System.out.println();
     }
 }
 
