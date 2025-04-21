@@ -7,6 +7,14 @@ public abstract class Heuristic implements Comparator<State> {
     }
 
     public int h(State s) {
+
+        Cell[][] cells = s.getCells();
+        for (Goal goal: State.goalsByCoordinate.values()) {
+            Cell goalCell = cells[goal.coords().row()][goal.coords().col()];
+
+        }
+
+
         return 0;
     }
 
@@ -16,9 +24,14 @@ public abstract class Heuristic implements Comparator<State> {
     public int compare(State s1, State s2) {
         return this.f(s1) - this.f(s2);
     }
+
+
+
+
 }
 
 class HeuristicAStar extends Heuristic {
+
     public HeuristicAStar(State initialState) {
         super(initialState);
     }
@@ -36,8 +49,7 @@ class HeuristicAStar extends Heuristic {
 
 
 
-class HeuristicWeightedAStar
-        extends Heuristic {
+class HeuristicWeightedAStar extends Heuristic {
     private int w;
 
     public HeuristicWeightedAStar(State initialState, int w) {
