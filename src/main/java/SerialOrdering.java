@@ -3,6 +3,7 @@ import java.util.HashMap;
 
 public class SerialOrdering {
     State initS;
+    public static ArrayList<Box> boxesWithoutGoalCell = new ArrayList<>(Main.MAX_NUM_BOXES);
 
     public SerialOrdering(State initialState) {
         this.initS = initialState;
@@ -18,6 +19,13 @@ public class SerialOrdering {
             for (int i = 0; i < agents.length; i++) {
                 if (agents[i].color() == color) {
                     agentsToAdd.add(agents[i]);
+                }
+            }
+
+            for (Box box: boxes) {
+                Goal goal = State.getGoal(box.getName());
+                if (goal == null) {
+                    SerialOrdering.boxesWithoutGoalCell.add(box);
                 }
             }
             colorWisedGoals.add(new ColorWisedGoals(color, agentsToAdd, boxes));
