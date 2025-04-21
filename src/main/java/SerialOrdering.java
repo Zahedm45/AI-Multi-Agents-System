@@ -13,7 +13,7 @@ public class SerialOrdering {
         colorWisedGoals = new ArrayList<>(this.initS.getAllBoxesByColor().size());
     }
 
-    public Action[][] search() {
+    public ApplicableAction[][] search() {
         initS.printState();
         initColorWisedBoxes();
 

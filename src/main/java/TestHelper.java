@@ -140,7 +140,7 @@ public class TestHelper {
         Assert.equal(allAppActions[1].size(), 8);
         Assert.equal(allAppActions[2].size(), 8);
 
-        ArrayList<State> states = state.getExtendedStates();
+        ArrayList<State> states = state.getExpandedStates();
         Assert.equal(states.size(), 388);
 
         String filePath = "../resources/Conflict_Free_Joint_Actions_388_.csv";

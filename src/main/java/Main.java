@@ -132,7 +132,7 @@ public class Main {
     }
 
 
-    public static Action[][] search(State initialState, Frontier frontier) {
+    public static ApplicableAction[][] search(State initialState, Frontier frontier) {
         //System.err.format("Starting %s.\n", frontier.getName());
         switch (strategy) {
             case "-bfs":
@@ -226,7 +226,7 @@ public class Main {
         }
 
         // Search for a plan.
-        Action[][] plan;
+        ApplicableAction[][] plan;
         try {
             plan = Main.search(initState, frontier);
         } catch (OutOfMemoryError ex) {
@@ -242,11 +242,11 @@ public class Main {
         } else {
             System.err.format("Found solution of length %,d.\n", plan.length);
 
-            for (Action[] jointAction : plan) {
-                System.out.print(jointAction[0].name + "@" + jointAction[0].name);
+            for (ApplicableAction[] jointAction : plan) {
+                System.out.print(jointAction[0].action.name + "@" + jointAction[0].action.name);
                 for (int action = 1; action < jointAction.length; ++action) {
                     System.out.print("|");
-                    System.out.print(jointAction[action].name);
+                    System.out.print(jointAction[action].action.name);
                 }
                 System.out.println();
                 // We must read the server's response to not fill up the stdin buffer and block the server.
