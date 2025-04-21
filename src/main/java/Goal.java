@@ -41,4 +41,12 @@ public class Goal {
         return name;
     }
 
+    @Override
+    public String toString() {
+        return "Goal{" +
+                "name=" + name +
+                ", type=" + type +
+                ", coordinate=" + coordinate +
+                '}';
+    }
 }

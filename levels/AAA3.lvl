@@ -1,0 +1,25 @@
+#domain
+hospital
+#levelname
+AAA3
+#colors
+blue: 0, A
+red: 1, B
+orange: 2, C, D
+#initial
++++++++++++++
++0    B    2+
++   B    ++++
++  C   A    +
++ 1  B   ++ +
++    D    + +
++++++++++++++
+#goal
++++++++++++++
++  D     C  +
++        ++++
++    B      +
++ 1      ++ +
++  A      +0+
++++++++++++++
+#end

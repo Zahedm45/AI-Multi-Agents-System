@@ -77,4 +77,14 @@ public class Agent {
                 color == agent.color &&
                 coordinate.equals(agent.coordinate);
     }
+
+
+    @Override
+    public String toString() {
+        return "Agent{" +
+                "number=" + number +
+                ", color=" + color +
+                ", coordinate=" + coordinate +
+                '}';
+    }
 }

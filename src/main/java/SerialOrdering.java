@@ -10,11 +10,13 @@ public class SerialOrdering {
     }
 
     public Action[][] search() {
-        Agent[] agents = initS.getAgents();
-        HashMap<Color, ArrayList<Box>> colorBoxes = initS.getAllBoxesByColor();
-        ArrayList<ColorWisedGoals> colorWisedGoals = new ArrayList<>(colorBoxes.size());
+        initS.printState();
 
-        colorBoxes.forEach((color, boxes) -> {
+        Agent[] agents = initS.getAgents();
+        HashMap<Color, ArrayList<Box>> allBoxesByColor = initS.getAllBoxesByColor();
+        ArrayList<ColorWisedGoals> colorWisedGoals = new ArrayList<>(allBoxesByColor.size());
+
+        allBoxesByColor.forEach((color, boxes) -> {
             ArrayList<Agent> agentsToAdd = new ArrayList<>(8);
             for (int i = 0; i < agents.length; i++) {
                 if (agents[i].color() == color) {
@@ -22,6 +24,7 @@ public class SerialOrdering {
                 }
             }
 
+            // Find the boxes that have no goal cells
             for (Box box: boxes) {
                 Goal goal = State.getGoal(box.getName());
                 if (goal == null) {

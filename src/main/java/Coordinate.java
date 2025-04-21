@@ -56,7 +56,6 @@ public class Coordinate {
         return "Coordinate{" +
                 "row=" + row +
                 ", col=" + col +
-                ", hash=" + hash +
                 '}';
     }
 }

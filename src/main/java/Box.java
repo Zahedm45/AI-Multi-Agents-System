@@ -61,5 +61,12 @@ public class Box {
                 coordinate.equals(box.coordinate);
     }
 
-
+    @Override
+    public String toString() {
+        return "Box{" +
+                "name=" + name +
+                ", color=" + color +
+                ", coordinate=" + coordinate +
+                '}';
+    }
 }

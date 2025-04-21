@@ -153,5 +153,12 @@ public class Cell {
         return goalCell == GoalType.box;
     }
 
-
+    @Override
+    public String toString() {
+        return "Cell{" +
+                "coordinate=" + coordinate +
+                ", occupierType=" + occupierType +
+                ", goalCell=" + goalCell +
+                '}';
+    }
 }
