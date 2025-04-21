@@ -9,14 +9,27 @@ public abstract class Heuristic implements Comparator<State> {
     public int h(State s) {
         HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
         int h = 0;
-
         for (Goal goal: State.goalsByCoordinate.values()) {
+            if (goal.type() == GoalType.agent) {
+                continue;
+            }
+
+
             //Cell goalCell = cells[goal.coords().row()][goal.coords().col()];
             ArrayList<Box> boxes = s.getBoxes(goal.name());
+            if (boxes == null) {
+                Assert.fail("It implies there is a goal cell without the corresponding object(agent/box) in the level.");
+            }
 
             int dist = Main.numberOfCells;
             Box box = null;
             for (Box currBox : boxes) {
+
+                // TODO If goal object already on the goal cell?
+/*                if (goal.coords() == box.coords()) {
+
+                }*/
+
                 if (set.contains(currBox)) continue;
                 int val = Main.distances.get(goal.coords()).get(currBox.coords());
                 if (val < dist) {
@@ -25,7 +38,7 @@ public abstract class Heuristic implements Comparator<State> {
                 }
             }
             if (box == null) {
-                Assert.fail("box should never be null");
+                Assert.fail("It should never be null");
             }
             set.add(box);
             h += dist;

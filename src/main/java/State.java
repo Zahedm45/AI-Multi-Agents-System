@@ -365,6 +365,7 @@ public class State {
                 }
             }
         }
+        if (boxes.size() == 0) return null;
         return boxes;
     }
 
