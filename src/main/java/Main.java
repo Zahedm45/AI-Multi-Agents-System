@@ -133,7 +133,7 @@ public class Main {
 
 
     public static Action[][] search(State initialState, Frontier frontier) {
-        System.err.format("Starting %s.\n", frontier.getName());
+        //System.err.format("Starting %s.\n", frontier.getName());
         switch (strategy) {
             case "-bfs":
                 return GraphSearch.search(initialState, frontier);

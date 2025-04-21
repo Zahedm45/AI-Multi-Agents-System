@@ -1,28 +1,54 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class SerialOrdering {
-    State initialState;
+    State initS;
 
     public SerialOrdering(State initialState) {
-        this.initialState = initialState;
+        this.initS = initialState;
     }
 
     public Action[][] search() {
-        Agent[] agents = initialState.getAgents();
-        ArrayList<Box> boxesWithGoal = new ArrayList<>(Main.numOfTotalGoals);
+        Agent[] agents = initS.getAgents();
+        HashMap<Color, ArrayList<Box>> colorBoxes = initS.getAllBoxesByColor();
+        ArrayList<ColorWisedGoals> colorWisedGoals = new ArrayList<>(colorBoxes.size());
 
-        for (Goal goal: State.goalsByCoordinate.values()) {
-            if (goal.type() == GoalType.box) {
-
-
-/*                ArrayList<Box> boxes = initialState.getBoxes(goal.);
-                for (Box box: boxes) {
-                    if (goal.name() != box.getName()) continue;
-                }*/
+        colorBoxes.forEach((color, boxes) -> {
+            ArrayList<Agent> agentsToAdd = new ArrayList<>(8);
+            for (int i = 0; i < agents.length; i++) {
+                if (agents[i].color() == color) {
+                    agentsToAdd.add(agents[i]);
+                }
             }
+            colorWisedGoals.add(new ColorWisedGoals(color, agentsToAdd, boxes));
+        });
 
-        }
 
         return null;
+    }
+}
+
+
+class ColorWisedGoals {
+    Color color;
+
+    ArrayList<Agent> agents;
+    ArrayList<Box> boxes;
+
+    public ColorWisedGoals(Color color) {
+        this.color = color;
+        // TODO give an initial size
+        agents = new ArrayList<>();
+        boxes = new ArrayList<>();
+    }
+
+    public ColorWisedGoals(Color color, ArrayList<Agent> agents, ArrayList<Box> boxes) {
+        this.color = color;
+        this.agents = agents;
+        this.boxes = boxes;
+    }
+
+    public void addAgent(Agent agent) {
+        this.agents.add(agent);
     }
 }
