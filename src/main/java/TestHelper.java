@@ -143,7 +143,8 @@ public class TestHelper {
         ArrayList<State> states = state.getExpandedStates();
         Assert.equal(states.size(), 388);
 
-        String filePath = "../resources/Conflict_Free_Joint_Actions_388_.csv";
+        //String filePath = "../resources/Conflict_Free_Joint_Actions_388_.csv";
+        String filePath = Util.filePath();
         ArrayList<Action[]> actionListFromFile = Util.readJointActionsFromCSV(filePath);
         Assert.equal(actionListFromFile.size(), states.size());
 
