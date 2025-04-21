@@ -6,6 +6,7 @@ public class State {
     private final Agent[] agents;
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
     static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16, 1.0f);
+    static final HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(16, 1.0f);
 
     public final State parent;
     private final int g; // Depth/cost
@@ -43,6 +44,7 @@ public class State {
         // Goals
         for (Goal goal : goals) {
             State.goalsByCoordinate.put(goal.coords(), goal);
+            goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
             // Marks the cell as an agent-goal cell
             cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
         }
@@ -597,12 +599,12 @@ public class State {
     }
 
     // TODO maybe add another hashmap to store goals letter/name wise
-    public static Goal getGoal(char letter) {
+/*    public static ArrayList<Goal> getGoal(char letter) {
         for (Goal goal: State.goalsByCoordinate.values()) {
             if (letter == goal.name()) {
                 return goal;
             }
         }
         return null;
-    }
+    }*/
 }
