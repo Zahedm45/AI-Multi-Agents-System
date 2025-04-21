@@ -482,7 +482,7 @@ public class State {
         System.err.format(str.toString());
     }
 
-    public int getG() {
+    public int g() {
         return g;
     }
 
