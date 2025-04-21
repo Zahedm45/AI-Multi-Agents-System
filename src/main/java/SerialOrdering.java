@@ -4,17 +4,36 @@ import java.util.HashMap;
 public class SerialOrdering {
     State initS;
     public static ArrayList<Box> boxesWithoutGoalCell = new ArrayList<>(Main.MAX_NUM_BOXES);
+    ArrayList<ColorWisedGoals> colorWisedGoals;
+    Frontier frontier;
 
-    public SerialOrdering(State initialState) {
+    public SerialOrdering(State initialState, Frontier frontier) {
         this.initS = initialState;
+        this.frontier = frontier;
+        colorWisedGoals = new ArrayList<>(this.initS.getAllBoxesByColor().size());
     }
 
     public Action[][] search() {
         initS.printState();
+        initColorWisedBoxes();
 
+        for (ColorWisedGoals currGoal: colorWisedGoals) {
+            for (Agent currAgent : currGoal.agents) {
+
+
+
+
+            }
+        }
+
+
+
+        return null;
+    }
+
+    void initColorWisedBoxes() {
         Agent[] agents = initS.getAgents();
         HashMap<Color, ArrayList<Box>> allBoxesByColor = initS.getAllBoxesByColor();
-        ArrayList<ColorWisedGoals> colorWisedGoals = new ArrayList<>(allBoxesByColor.size());
 
         allBoxesByColor.forEach((color, boxes) -> {
             ArrayList<Agent> agentsToAdd = new ArrayList<>(8);
@@ -33,9 +52,6 @@ public class SerialOrdering {
             }
             colorWisedGoals.add(new ColorWisedGoals(color, agentsToAdd, boxes));
         });
-
-
-        return null;
     }
 }
 

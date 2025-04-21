@@ -33,6 +33,10 @@ public class Agent {
         return number;
     }
 
+    public char getNumberChar() {
+        return (char) (number + '0');
+    }
+
     public void setColor(Color color) {
         this.color = color;
     }

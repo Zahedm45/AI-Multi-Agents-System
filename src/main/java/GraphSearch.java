@@ -3,48 +3,28 @@ import java.util.HashSet;
 public class GraphSearch {
 
     public static Action[][] search(State initialState, Frontier frontier) {
-        boolean outputFixedSolution = true;
 
-        if (outputFixedSolution) {
+        int iterations = 0;
+        frontier.add(initialState);
+        HashSet<State> expanded = new HashSet<>();
 
-            return new Action[][]{
-                    {Action.MoveS},
-                    {Action.MoveS},
+        while (true) {
 
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-                    {Action.MoveE},
-
-                    {Action.PushS},
-            };
-        } else {
-
-            int iterations = 0;
-
-            frontier.add(initialState);
-            HashSet<State> expanded = new HashSet<>();
-
-            while (true) {
-
-                //Print a status message every 10000 iteration
-                if (++iterations % 10000 == 0) {
-                    printSearchStatus(expanded, frontier);
-                }
-
+            //Print a status message every 10000 iteration
+            if (++iterations % 10000 == 0) {
+                printSearchStatus(expanded, frontier);
             }
+
+            if (frontier.isEmpty()) {
+                return null;
+            }
+
+            State currState = frontier.pop();
+            if (currState.isGoalState()) {
+                printSearchStatus(expanded, frontier);
+                return currState.extractPlan();
+            }
+
         }
     }
 

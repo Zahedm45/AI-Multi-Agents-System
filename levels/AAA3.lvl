@@ -6,13 +6,14 @@ AAA3
 blue: 0, A
 red: 1, B
 orange: 2, C, D
+purple: 3, 4, E
 #initial
 +++++++++++++
 +0    B    2+
 +   B    ++++
-+  C   A    +
++  C E A  3 +
 + 1  B   ++ +
-+    D    + +
++    D  4 + +
 +++++++++++++
 #goal
 +++++++++++++
