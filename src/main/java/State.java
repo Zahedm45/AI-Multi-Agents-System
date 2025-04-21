@@ -566,5 +566,13 @@ public class State {
         return true;
     }
 
-
+    // TODO maybe add another hashmap to store goals letter/name wise
+    public static Goal getGoal(char letter) {
+        for (Goal goal: State.goalsByCoordinate.values()) {
+            if (letter == goal.name()) {
+                return goal;
+            }
+        }
+        return null;
+    }
 }
