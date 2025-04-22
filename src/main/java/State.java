@@ -82,12 +82,12 @@ public class State {
 
         for (int i = 0; i < newAgents.length; i++) {
             if (newAgents[i] == null) {
-                Util.printStateToFile(parent.parent, Main.levelName + "PP");
+                //Util.printStateToFile(parent.parent, Main.levelName + "PP");
                 parent.parent.printState("Parent.parent");
                 System.err.format(Arrays.toString(parent.parent.jointAction));
                 parent.printState("Parent");
                 System.err.format(Arrays.toString(parent.jointAction));
-                Util.printStateToFile(parent, Main.levelName + "P");
+                //Util.printStateToFile(parent, Main.levelName + "P");
 
                 throw new IllegalStateException("Agent " + i + " is missing from new state.");
             }

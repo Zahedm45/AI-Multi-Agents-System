@@ -205,7 +205,8 @@ public class Main {
 
 
 
-            test.simpleHeuristicValueTest();
+            //test.simpleHeuristicValueTest();
+            test.dd();
             return;
         }
 

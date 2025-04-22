@@ -19,10 +19,12 @@ blue: 0, A
     int numPassedTests = 0;
     State s;
     TestHelper testHelper;
+    TestHelper2 testHelper2;
 
     public Test(State s) {
         this.s = s;
-        testHelper = new TestHelper(this.s);
+        this.testHelper = new TestHelper(this.s);
+        this.testHelper2 = new TestHelper2(this.s);
     }
 
     // Test on level SAD1
@@ -378,6 +380,10 @@ blue: 0, A
         numPassedTests++;
     }
 
+
+    public void dd() {
+        testHelper2.dd();
+    }
 
     public void printTestResults() {
         if (numTests == numPassedTests) {
