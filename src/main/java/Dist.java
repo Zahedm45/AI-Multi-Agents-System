@@ -114,7 +114,32 @@ public class Dist {
         }
         return null;
     }
+
+    public static int minDistAmongAgents(ArrayList<Agent> agents, Coordinate destCoords) {
+        if (agents.size() == 0) {
+            Assert.fail("No agents were given. Probably there exists a box(s) without a corresponding agent.");
+        }
+        int dist = Main.numberOfCells;
+        for (Agent agent: agents) {
+            int currDest = Main.distances.get(agent.getCoords()).get(destCoords);
+            if (currDest < dist) {
+                dist = currDest;
+            }
+        }
+
+        return dist - 1; // -1 because agent just has reach to one the neighbouring cells
+    }
 }
+
+
+
+
+
+
+
+
+
+
 
 
 

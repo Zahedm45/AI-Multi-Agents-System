@@ -23,6 +23,7 @@ public abstract class Heuristic implements Comparator<State> {
 
             int dist = Main.numberOfCells;
             Box box = null;
+
             for (Box currBox : boxes) {
 
                 // TODO If goal object already on the goal cell?
@@ -31,9 +32,13 @@ public abstract class Heuristic implements Comparator<State> {
                 }*/
 
                 if (set.contains(currBox)) continue;
-                int val = Main.distances.get(goal.coords()).get(currBox.coords());
-                if (val < dist) {
-                    dist = val;
+                int boxToGoalDist = Main.distances.get(goal.coords()).get(currBox.coords());
+                ArrayList<Agent> agents = s.getAgents(currBox.color());
+                int agentToBoxDist = Dist.minDistAmongAgents(agents, currBox.coords());
+                int totalDist = boxToGoalDist + agentToBoxDist;
+
+                if (totalDist < dist) {
+                    dist = totalDist;
                     box = currBox;
                 }
             }
