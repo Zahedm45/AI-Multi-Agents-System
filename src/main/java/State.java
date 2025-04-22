@@ -325,12 +325,12 @@ public class State {
         Collections.shuffle(expandedStates, State.RNG);
         return expandedStates;
     }
-
+/*
     private boolean isConflicting(ApplicableAction[] jointAction) {
         int agentLen = agents.length;
-/*        Set<Coordinate> boxSources = new HashSet<>(agentLen);
+*//*        Set<Coordinate> boxSources = new HashSet<>(agentLen);
         Set<Coordinate> boxDests   = new HashSet<>(agentLen);
-        Set<Coordinate> agentDests = new HashSet<>(agentLen);*/
+        Set<Coordinate> agentDests = new HashSet<>(agentLen);*//*
         Set<Coordinate> map = new HashSet<>(agentLen);
 
 
@@ -347,6 +347,24 @@ public class State {
             }
         }
 
+        return false;
+    }*/
+
+    private boolean isConflicting(ApplicableAction[] jointAction) {
+
+        for (int i = 0; i < jointAction.length; i++) {
+            ApplicableAction action1 = jointAction[i];
+            if (action1.action.type == ActionType.NoOp) continue;
+
+            for (int j = i +1; j < jointAction.length; j++) {
+                ApplicableAction action2 = jointAction[j];
+                if (action2.action.type == ActionType.NoOp) continue;
+
+                if (action1.destCoords == action2.destCoords) {
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
