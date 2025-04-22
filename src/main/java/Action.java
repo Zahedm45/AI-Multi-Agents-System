@@ -105,4 +105,41 @@ class ActionWrapper {
         this.boxSrc = null;
         this.boxDest = null;
     }
+
+
+    public static ActionWrapper getDestCoords(Agent agent, Action action, Cell[][] cells) {
+        int agentDestRow = agent.row() + action.agentRowDelta;
+        int agentDestCol = agent.col() + action.agentColDelta;
+        Cell agentDestCell = cells[agentDestRow][agentDestCol];
+
+        switch (action.type) {
+            case NoOp: {
+                return new ActionWrapper(agent.getCoords());
+            }
+
+            case Move: {
+                return new ActionWrapper(agentDestCell.coords());
+            }
+
+            case Push: {
+                Box box = cells[agentDestRow][agentDestCol].getBox();
+                if (box == null) {
+                    Assert.fail("There is no box at coords " + agentDestRow + "," + agentDestCol);
+                }
+                int boxDestRow = agentDestRow + action.boxRowDelta;
+                int boxDestCol = agentDestCol + action.boxColDelta;
+                Cell boxDestCell = cells[boxDestRow][boxDestCol];
+                return new ActionWrapper(box.coords(), boxDestCell.coords(), agentDestCell.coords());
+            }
+
+            case Pull: {
+                int boxCurrRow = agent.row() - action.boxRowDelta;
+                int boxCurrCol = agent.col() - action.boxColDelta;
+                Box box = cells[boxCurrRow][boxCurrCol].getBox();
+                return new ActionWrapper(box.coords(), agent.getCoords(), agentDestCell.coords());
+
+            }
+            default: return null;
+        }
+    }
 }

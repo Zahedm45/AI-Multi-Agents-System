@@ -325,10 +325,7 @@ public class State {
         if (action.type == ActionType.Push) {
             boxCurrRow = agentDestRow;
             boxCurrCol = agentDestCol;
-
-            /*          TODO
-            If all level are not bordered by walls, we need to check if the desired coordinate is valid
-            if (!isValidCoords(boxCurrRow, boxCurrCol)) return false;*/
+            // TODO If all level are not bordered by walls, we need to check for out of bound.
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
             if (box == null || box.color() != agent.color()) {
                 return null;
@@ -361,46 +358,12 @@ public class State {
 
         }
 
-
         // Unreachable:
         return null;
     }
 
 
-    public ActionWrapper getDestCoords(Agent agent, Action action) {
-        int agentDestRow = agent.row() + action.agentRowDelta;
-        int agentDestCol = agent.col() + action.agentColDelta;
-        Cell agentDestCell = cells[agentDestRow][agentDestCol];
 
-        switch (action.type) {
-            case NoOp: {
-                return new ActionWrapper(agent.getCoords());
-            }
-
-            case Move: {
-                return new ActionWrapper(agentDestCell.coords());
-            }
-
-
-            case Push: {
-                Box box = cells[agentDestRow][agentDestCol].getBox();
-                int boxDestRow = agentDestRow + action.boxRowDelta;
-                int boxDestCol = agentDestCol + action.boxColDelta;
-                Cell boxDestCell = cells[boxDestRow][boxDestCol];
-                return new ActionWrapper(box.coords(), boxDestCell.coords(), agentDestCell.coords());
-            }
-
-            case Pull: {
-                //Cell destCell = cells[agentDestRow][agentDestCol];
-                int boxCurrRow = agent.row() - action.boxRowDelta;
-                int boxCurrCol = agent.col() - action.boxColDelta;
-                Box box = cells[boxCurrRow][boxCurrCol].getBox();
-                return new ActionWrapper(box.coords(), agent.getCoords(), agentDestCell.coords());
-
-            }
-            default: return null;
-        }
-    }
 
     public ArrayList<Box> getBoxes(Color color) {
         return boxesByColor.get(color);
