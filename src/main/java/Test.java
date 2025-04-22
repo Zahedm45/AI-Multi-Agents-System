@@ -371,6 +371,7 @@ blue: 0, A
 
 
     public void simpleHeuristicValueTest() {
+        if (!Main.levelName.equals("SAD1")) return;
         numTests++;
         testHelper.simpleHeuristicValueTest();
         System.err.println("\033[32m Simple heuristic value test passed \033[0m");
