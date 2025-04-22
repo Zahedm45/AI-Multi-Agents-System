@@ -191,7 +191,7 @@ public class Util {
                     str.append(" ");
                 } else if (cell.getAgent() != null) {
                     Agent agent = cell.getAgent();
-                    if (!agent.getCoords().equals(cell.coords())) {
+                    if (!agent.coords().equals(cell.coords())) {
                         Assert.fail("Cell contains agent, but agent's coords doesn't match.");
                     }
                     str.append(agent.getNumber());

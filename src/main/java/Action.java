@@ -81,10 +81,12 @@ public enum Action {
 class ApplicableAction {
     final Action action;
     final Coordinate destCoords;
+    final Coordinate srcBoxCoords;
 
-    public ApplicableAction(Action action, Coordinate destCoords) {
+    public ApplicableAction(Action action, Coordinate destCoords, Coordinate srcBoxCoords) {
         this.action = action;
         this.destCoords = destCoords;
+        this.srcBoxCoords = srcBoxCoords;
     }
 
     @Override
@@ -123,7 +125,7 @@ class ActionWrapper {
 
         switch (action.type) {
             case NoOp -> {
-                return new ActionWrapper(agent.getCoords());
+                return new ActionWrapper(agent.coords());
             }
             case Move -> {
                 return new ActionWrapper(agentDestCell.coords());
@@ -142,7 +144,7 @@ class ActionWrapper {
                 int boxCurrRow = agent.row() - action.boxRowDelta;
                 int boxCurrCol = agent.col() - action.boxColDelta;
                 Box box = cells[boxCurrRow][boxCurrCol].getBox();
-                return new ActionWrapper(box.coords(), agent.getCoords(), agentDestCell.coords());
+                return new ActionWrapper(box.coords(), agent.coords(), agentDestCell.coords());
 
             }
             default -> {

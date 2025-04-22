@@ -56,7 +56,7 @@ public class Cell {
         }
 
         if (occupierType != OccupierType.free) {
-            throw new RuntimeException("Cell: " + row() + "," + col() + " not free.");
+            throw new RuntimeException("Cell: " + row() + "," + col() + " not free. " + occupierType);
         }
 
         occupierType = OccupierType.agent;

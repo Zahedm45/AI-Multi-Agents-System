@@ -5,9 +5,8 @@ public class State {
     private final Cell[][] cells;
     private final Agent[] agents;
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
-    static final HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(16, 1.0f);
-    static final HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(16, 1.0f);
-
+    static HashMap<Coordinate, Goal> goalsByCoordinate = null;
+    static HashMap<Character, ArrayList<Goal>> goalsByName = null;
     public final State parent;
     private final int g; // Depth/cost
     public final ApplicableAction[] jointAction;
@@ -42,6 +41,8 @@ public class State {
         }
 
         // Goals
+        goalsByCoordinate = new HashMap<>(16, 1.0f);
+        goalsByName = new HashMap<>(16, 1.0f);
         for (Goal goal : goals) {
             State.goalsByCoordinate.put(goal.coords(), goal);
             goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
@@ -379,7 +380,7 @@ public class State {
         int boxDestRow, boxDestCol;
 
         if (action.type == ActionType.NoOp) {
-            return new ApplicableAction(action, agent.getCoords());
+            return new ApplicableAction(action, agent.coords(), agent.coords());
         }
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
@@ -388,7 +389,7 @@ public class State {
         if (action.type == ActionType.Move) {
             Cell destCell = cells[agentDestRow][agentDestCol];
             if (destCell.isFree()) {
-                return new ApplicableAction(action, destCell.coords());
+                return new ApplicableAction(action, destCell.coords(), destCell.coords());
             }
         }
         if (action.type == ActionType.Push) {
@@ -403,7 +404,7 @@ public class State {
             boxDestCol = boxCurrCol + action.boxColDelta;
             Cell destCell = cells[boxDestRow][boxDestCol];
             if (destCell.isFree()) {
-                return new ApplicableAction(action, destCell.coords());
+                return new ApplicableAction(action, destCell.coords(), box.coords());
             }
 
         }
@@ -421,7 +422,7 @@ public class State {
             // Checks if a box exists
             if (box != null) {
                 if (box.color() == agent.color()) {
-                    return new ApplicableAction(action, destCell.coords());
+                    return new ApplicableAction(action, destCell.coords(), box.coords());
                 }
             }
 
@@ -551,7 +552,7 @@ public class State {
 
                 } else if (cell.getAgent() != null) {
                     Agent agent = cell.getAgent();
-                    if (agent.getCoords() != cell.coords()) {
+                    if (agent.coords() != cell.coords()) {
                         Assert.fail("Cell contains agent, but agent's coords doesn't refer to this cell.");
                     }
                     str.append(agent.getNumber());
