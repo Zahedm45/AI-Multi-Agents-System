@@ -82,7 +82,7 @@ public class State {
 
         for (int i = 0; i < newAgents.length; i++) {
             if (newAgents[i] == null) {
-                Util.printStateToFile(parent.parent, "PP");
+                //Util.printStateToFile(parent.parent, "PP");
                 parent.parent.printState("Parent.parent");
                 System.err.format(Arrays.toString(parent.parent.jointAction));
                 parent.printState("Parent");

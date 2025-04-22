@@ -248,20 +248,44 @@ public class Util {
         }
         str.append("#end\n");
 
-        str.append("Agents:\n");
 
+        StringBuilder str2 = new StringBuilder();
+        str2.append("Agents:\n");
         for (Agent agent : state.getAgents()) {
-            str.append(agent.toString());
-            str.append("\n");
+            str2.append(agent.toString());
+            str2.append("\n");
         }
 
         filename = "levels/" + filename + ".lvl";
-        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
-            writer.write(str.toString());
+        String fileName2 = filename + ".text";
+
+
+        try (
+                PrintWriter writer1 = new PrintWriter(new FileWriter(filename));
+                PrintWriter writer2 = new PrintWriter(new FileWriter(fileName2))
+        ) {
+            writer1.write(str.toString());   // original level output
+            writer2.write(str2.toString());  // agent info output
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+
+
+/*        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
+            writer.write(str.toString());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }*/
     }
 
 
 }
+
+
+/*        StringBuilder str2 = new StringBuilder();
+        str2.append("Agents:\n");
+        for (Agent agent : state.getAgents()) {
+            str2.append(agent.toString());
+            str2.append("\n");
+        }*/
