@@ -429,9 +429,9 @@ public class TestHelper {
 
 
     void simpleHeuristicValueTest() {
-        HashMap<Coordinate, Goal> dd1 = State.goalsByCoordinate;
+        HashMap<Coordinate, Goal> dd1 = State.getGoalsByCoords();
         State s1 = Util.StateDeepCopy(this.s);
-        HashMap<Coordinate, Goal> dd = State.goalsByCoordinate;
+        HashMap<Coordinate, Goal> dd = State.getGoalsByCoords();
 
         Heuristic hAstar = new HeuristicAStar(s1);
         Frontier frontier = new FrontierBestFirst(hAstar);

@@ -237,7 +237,7 @@ public class Util {
 
 
                 if (cell.isGoalCell()) {
-                    Goal goal = State.goalsByCoordinate.get(cell.coords());
+                    Goal goal = State.getGoal(cell.coords());
                     str.append(goal.name());
 
                 } else {

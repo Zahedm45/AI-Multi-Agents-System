@@ -87,8 +87,8 @@ blue: 0, A
         Assert.equal(boxA.getName() == 'A', true);
 
 
-        Assert.equal(State.goalsByCoordinate.size(), 6);
-        Goal goalD = State.goalsByCoordinate.get(cells[1][3].coords());
+        Assert.equal(State.getGoalsByCoords().size(), 6);
+        Goal goalD = State.getGoal(cells[1][3].coords());
         Assert.equal(goalD.coords() == cells[1][3].coords(), true);
         Assert.equal(goalD.name() == 'D', true);
 
