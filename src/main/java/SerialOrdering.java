@@ -14,7 +14,7 @@ public class SerialOrdering {
     }
 
     public ApplicableAction[][] search() {
-        initS.printState();
+        initS.printState("Serial Ordering");
         initColorWisedBoxes();
 
         for (ColorWisedGoals currGoal: colorWisedGoals) {

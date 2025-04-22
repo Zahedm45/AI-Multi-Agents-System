@@ -1,4 +1,4 @@
-
+import java.util.Objects;
 
 enum ActionType {
     NoOp,
@@ -86,4 +86,91 @@ class ApplicableAction {
         this.action = action;
         this.destCoords = destCoords;
     }
+
+    @Override
+    public String toString() {
+        return "ApplicableAction{" +
+                "action=" + action +
+                ", destCoords=" + destCoords +
+                '}';
+    }
+}
+
+
+class ActionWrapper {
+    final Coordinate boxSrc;
+    final Coordinate boxDest;
+    final Coordinate agentDest;
+
+    public ActionWrapper(Coordinate boxSrc, Coordinate boxDest, Coordinate agentDest) {
+        this.boxSrc = boxSrc;
+        this.boxDest = boxDest;
+        this.agentDest = agentDest;
+    }
+
+    public ActionWrapper(Coordinate agentDest) {
+        this.agentDest = agentDest;
+        this.boxSrc = null;
+        this.boxDest = null;
+    }
+
+
+
+    public static ActionWrapper getActionWrapper(Agent agent, Action action, Cell[][] cells) {
+        int agentDestRow = agent.row() + action.agentRowDelta;
+        int agentDestCol = agent.col() + action.agentColDelta;
+        Cell agentDestCell = cells[agentDestRow][agentDestCol];
+
+        switch (action.type) {
+            case NoOp -> {
+                return new ActionWrapper(agent.getCoords());
+            }
+            case Move -> {
+                return new ActionWrapper(agentDestCell.coords());
+            }
+            case Push -> {
+                Box box = cells[agentDestRow][agentDestCol].getBox();
+                if (box == null) {
+                    Assert.fail("There is no box at coords " + agentDestRow + "," + agentDestCol);
+                }
+                int boxDestRow = agentDestRow + action.boxRowDelta;
+                int boxDestCol = agentDestCol + action.boxColDelta;
+                Cell boxDestCell = cells[boxDestRow][boxDestCol];
+                return new ActionWrapper(box.coords(), boxDestCell.coords(), agentDestCell.coords());
+            }
+            case Pull -> {
+                int boxCurrRow = agent.row() - action.boxRowDelta;
+                int boxCurrCol = agent.col() - action.boxColDelta;
+                Box box = cells[boxCurrRow][boxCurrCol].getBox();
+                return new ActionWrapper(box.coords(), agent.getCoords(), agentDestCell.coords());
+
+            }
+            default -> {
+                throw new RuntimeException("Given action does match to any of the define action");
+            }
+        }
+    }
+
+
+    @Override
+    public int hashCode() {
+        int result = 17;
+        result = 31 * result + (boxSrc != null ? boxSrc.hashCode() : 0);
+        result = 31 * result + (boxDest != null ? boxDest.hashCode() : 0);
+        result = 31 * result + (agentDest != null ? agentDest.hashCode() : 0);
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        ActionWrapper that = (ActionWrapper) obj;
+
+        if (!Objects.equals(boxSrc, that.boxSrc)) return false;
+        if (!Objects.equals(boxDest, that.boxDest)) return false;
+        return Objects.equals(agentDest, that.agentDest);
+    }
+
 }

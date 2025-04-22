@@ -166,7 +166,7 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State initState = Main.parseLevel(serverMessages);
-        initState.printState();
+        //initState.printState();
 
 
         Test test = null;

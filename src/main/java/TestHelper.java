@@ -50,7 +50,7 @@ public class TestHelper {
 
     void stateHashMethodTest() {
         State s1 = createSimpleState();
-        s1.printState();
+        s1.printState("");
         State s2 = Util.StateDeepCopy(s1);  // deep copy
 
         // Get original agent
@@ -115,7 +115,7 @@ public class TestHelper {
         ArrayList<Goal> goals = new ArrayList<>();
 
         State state = new State(cells, agentsToAdd, boxes, walls, goals);
-        state.printState();
+        state.printState("");
 
         int numAgents = state.getAgents().length;
         @SuppressWarnings("unchecked")
@@ -224,7 +224,7 @@ public class TestHelper {
         ArrayList<Goal> goals = new ArrayList<>();
 
         State state = new State(cells, agentsToAdd, boxes, walls, goals);
-        state.printState();
+        state.printState("");
     }
 
 
@@ -292,9 +292,9 @@ public class TestHelper {
         destCoords = cells[agent2.row()][agent2.col() + 1].coords();
         jointAction[2] = new ApplicableAction(Action.PullES, destCoords);
 
-        state.printState();
+        state.printState("");
         State state2 = new State(state, jointAction);
-        state2.printState();
+        state2.printState("");
         //Cell[][] newCells = state_PullEN_PushSE_PullES.getCells();
 
         //agent 0: PullEN

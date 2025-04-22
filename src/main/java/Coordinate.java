@@ -2,6 +2,8 @@ public class Coordinate {
     private final int row;
     private final int col;
     private final int hash;
+
+    // TODO make sure Coordinates only created once
     public Coordinate(int row, int col) {
         this.col = col;
         this.row = row;

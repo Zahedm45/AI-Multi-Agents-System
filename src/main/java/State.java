@@ -60,6 +60,12 @@ public class State {
         Cell[][] newCells = new Cell[pCells.length][];
         Agent[] newAgents = new Agent[parent.agents.length];
 
+        for (int i = 0; i < parent.agents.length; i++) {
+            if (parent.agents[i] == null) {
+                throw new IllegalStateException("Agent " + i + " is missing from new state.");
+            }
+        }
+
         for (int i = 0; i < pCells.length; i++) {
             newCells[i] = new Cell[pCells[i].length];
             for (int j = 0; j < pCells[i].length; j++) {
@@ -73,6 +79,17 @@ public class State {
         }
         this.cells = newCells;
         this.agents = newAgents;
+
+        for (int i = 0; i < newAgents.length; i++) {
+            if (newAgents[i] == null) {
+                parent.parent.printState("Parent.parent");
+                System.err.format(Arrays.toString(parent.parent.jointAction));
+                parent.printState("Parent");
+                System.err.format(Arrays.toString(parent.jointAction));
+                throw new IllegalStateException("Agent " + i + " is missing from new state.");
+            }
+        }
+
 
 
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(parent.boxesByColor.size(), 1.0f);
@@ -95,6 +112,9 @@ public class State {
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.g = parent.g + 1;
 
+/*        if (this.jointAction.length != this.agents.length) {
+            System.out.println();
+        }*/
 
         // Apply each action
         for (int i = 0; i < this.jointAction.length; i++) {
@@ -106,6 +126,9 @@ public class State {
             Agent agent = this.agents[i];
             Cell destCell = this.cells[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
+                if (agent == null) {
+                    System.out.println();
+                }
                 updateAgentCell(agent, destCell);
                 continue;
             }
@@ -115,12 +138,12 @@ public class State {
                 int boxCurrCol = agent.col() + action.agentColDelta;
                 Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
-                if (box == null) {
+/*                if (box == null) {
                     System.err.format("Parent state: ");
-                    parent.printState();
+                    parent.printState("Pa");
                     System.err.format("This state: ");
                     this.printState();
-                }
+                }*/
                 push(agent, boxCurrCell, box, destCell);
                 continue;
             }
@@ -152,12 +175,19 @@ public class State {
     /*---------------------------- Modifier methods -------------------------------*/
 
     public void updateAgentCell(Agent agent, Cell destCell) {
+        if (destCell.getAgent() != null) {
+            Assert.fail("There is already an agent at " + destCell.coords());
+        }
+
         cells[agent.row()][agent.col()].removeAgent();
         destCell.setAgent(agent);
         hash = -1; // Hash update is needed
     }
 
     public void updateBoxCell(Box box, Cell destCell) {
+        if (destCell.getBox() != null) {
+            Assert.fail("There is already a box at " + destCell.coords());
+        }
         cells[box.row()][box.col()].removeBox();
         destCell.setBox(box);
         hash = -1;
@@ -165,21 +195,26 @@ public class State {
 
     // Here duplicate code used for better performance
     public void push(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
-        cells[box.row()][box.col()].removeBox();
+        updateBoxCell(box, boxDestCell);
+        updateAgentCell(agent, agentDestCell);
+/*        cells[box.row()][box.col()].removeBox();
         boxDestCell.setBox(box);
 
         cells[agent.row()][agent.col()].removeAgent();
         agentDestCell.setAgent(agent);
-        hash = -1;
+        hash = -1;*/
     }
 
     public void pull(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
-        cells[agent.row()][agent.col()].removeAgent();
+        updateAgentCell(agent, agentDestCell);
+        updateBoxCell(box, boxDestCell);
+
+/*        cells[agent.row()][agent.col()].removeAgent();
         agentDestCell.setAgent(agent);
 
         cells[box.row()][box.col()].removeBox();
         boxDestCell.setBox(box);
-        hash = -1;
+        hash = -1;*/
     }
 
 
@@ -282,20 +317,24 @@ public class State {
     }
 
     private boolean isConflicting(ApplicableAction[] jointAction) {
+        int agentLen = agents.length;
+        Set<Coordinate> boxSources = new HashSet<>(agentLen);
+        Set<Coordinate> boxDests   = new HashSet<>(agentLen);
+        Set<Coordinate> agentDests = new HashSet<>(agentLen);
 
-        for (int i = 0; i < jointAction.length; i++) {
-            ApplicableAction action1 = jointAction[i];
-            if (action1.action.type == ActionType.NoOp) continue;
+        for (int i = 0; i < agentLen; i++) {
+            Action action = jointAction[i].action;
+            if (action.type == ActionType.NoOp) continue;
 
-            for (int j = i +1; j < jointAction.length; j++) {
-                ApplicableAction action2 = jointAction[j];
-                if (action2.action.type == ActionType.NoOp) continue;
+            ActionWrapper actionWrapper = ActionWrapper.getActionWrapper(agents[i], action, cells);
+            if (!agentDests.add(actionWrapper.agentDest)) return true;
 
-                if (action1.destCoords == action2.destCoords) {
-                    return true;
-                }
+            if (action.type == ActionType.Push || action.type == ActionType.Pull) {
+                if (!boxSources.add(actionWrapper.boxSrc)) return true;
+                if (!boxDests.add(actionWrapper.boxDest)) return true;
             }
         }
+
         return false;
     }
 
@@ -325,10 +364,7 @@ public class State {
         if (action.type == ActionType.Push) {
             boxCurrRow = agentDestRow;
             boxCurrCol = agentDestCol;
-
-            /*          TODO
-            If all level are not bordered by walls, we need to check if the desired coordinate is valid
-            if (!isValidCoords(boxCurrRow, boxCurrCol)) return false;*/
+            // TODO If all level are not bordered by walls, we need to check for out of bound.
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
             if (box == null || box.color() != agent.color()) {
                 return null;
@@ -361,10 +397,12 @@ public class State {
 
         }
 
-
         // Unreachable:
         return null;
     }
+
+
+
 
     public ArrayList<Box> getBoxes(Color color) {
         return boxesByColor.get(color);
@@ -457,9 +495,10 @@ public class State {
     }
 
 
-    public void printState() {
+    public void printState(String msg) {
         StringBuilder str = new StringBuilder();
         str.append("\n\n  ");
+        str.append(msg + "\n");
 
         for (int i = 0; i < cells[0].length; i++) {
             str.append(i % 10); // gets only the last digit of i
