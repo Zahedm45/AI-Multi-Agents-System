@@ -1,6 +1,11 @@
 import java.util.ArrayList;
 
 public class TestHelper {
+    State s;
+
+    public TestHelper(State s) {
+        this.s = s;
+    }
 
     Cell[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
         Cell[][] cells = new Cell[rowSize][colSize];
@@ -422,7 +427,13 @@ public class TestHelper {
 
     void simpleHeuristicValueTest() {
 
+        State s1 = Util.StateDeepCopy(this.s);
+        Heuristic hAstar = new HeuristicAStar(s1);
+        Frontier frontier = new FrontierBestFirst(hAstar);
+        frontier.add(s1);
 
+        int h1 = hAstar.f(s1);
+        Assert.equal(h1, 19);
 
     }
 }

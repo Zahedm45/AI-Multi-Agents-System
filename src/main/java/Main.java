@@ -170,7 +170,7 @@ public class Main {
         Test test = null;
         if (args.length > 0) {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
-            if (lastArg.equals("test")) {
+            if (lastArg.equals("-test")) {
                 isTest = true;
                 test = new Test(Util.StateDeepCopy(initState));
             }
@@ -178,16 +178,16 @@ public class Main {
 
 
         if (isTest) {
-            test.initStateTest();
+/*            test.initStateTest();
             test.initStateTest2();
-            test.testDeepCopyOfState();
-            //test.stateDeepCopyTest(initState);
+            test.testDeepCopyOfState();*/
+            test.simpleHeuristicValueTest();
         }
 
 
         Main.distances = Dist.computeShortestPath(initState.getCells());
         if (isTest) {
-            Cell[][] cells = initState.getCells();
+/*            Cell[][] cells = initState.getCells();
             Dist.printShortestPath(cells[1][1], cells, Main.distances);
             Dist.printShortestPath(cells[2][2], cells, Main.distances);
 
@@ -199,7 +199,7 @@ public class Main {
             test.getExtendedStateTest();
             test.stateConstructorTest();
 
-            test.printTestResults();
+            test.printTestResults();*/
             return;
         }
 

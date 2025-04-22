@@ -16,7 +16,7 @@ cleanup() {
 run_test() {
   level=$1
   echo "Running test for level: $level"
-  java -jar server.jar -l levels/${level}.lvl -c "java -cp ${build_path} Main -bfs test" -g &
+  java -jar server.jar -l levels/${level}.lvl -c "java -cp ${build_path} Main -bfs -test" -g &
   pid=$!
 }
 
