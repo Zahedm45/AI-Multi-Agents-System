@@ -194,6 +194,16 @@ public class State {
         return this.agents;
     }
 
+    public ArrayList<Agent> getAgents(Color color) {
+        ArrayList<Agent> agentsToReturn = new ArrayList<>(agents.length);
+        for (int i = 0; i < agents.length; i++) {
+            if (agents[i].color() == color) {
+                agentsToReturn.add(agents[i]);
+            }
+        }
+        return agentsToReturn;
+    }
+
     public Agent getAgent(int agentNum) {
         return this.agents[agentNum];
     }

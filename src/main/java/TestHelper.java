@@ -435,5 +435,10 @@ public class TestHelper {
         int h1 = hAstar.f(s1);
         Assert.equal(h1, 19);
 
+        ArrayList<State> expanded1 = s1.getExpandedStates();
+        // It 19 because g=1 and h=18
+        Assert.equal(hAstar.f(expanded1.get(0)), 19);
+        Assert.equal(hAstar.f(expanded1.get(1)), 19);
+
     }
 }
