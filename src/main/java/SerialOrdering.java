@@ -45,7 +45,7 @@ public class SerialOrdering {
 
             // Find the boxes that have no goal cells
             for (Box box: boxes) {
-                if (State.goalsByName.containsKey(box.getName())) {
+                if (State.getGoals(box.getName()) == null) {
                     SerialOrdering.boxesWithoutGoalCell.add(box);
                 }
             }

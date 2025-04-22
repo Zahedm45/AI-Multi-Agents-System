@@ -13,7 +13,7 @@ public abstract class Heuristic implements Comparator<State> {
         ArrayList<Agent> agentsToMoveBox = new ArrayList<>(10);
 
         int h = 0;
-        for (Goal goal: State.goalsByCoordinate.values()) {
+        for (Goal goal: State.getGoalsByCoords().values()) {
             if (goal.type() == GoalType.agent) {
                 continue;
             }

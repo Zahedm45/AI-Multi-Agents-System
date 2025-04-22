@@ -5,8 +5,8 @@ public class State {
     private final Cell[][] cells;
     private final Agent[] agents;
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
-    static HashMap<Coordinate, Goal> goalsByCoordinate = null;
-    static HashMap<Character, ArrayList<Goal>> goalsByName = null;
+    private static HashMap<Coordinate, Goal> goalsByCoordinate = null;
+    private static HashMap<Character, ArrayList<Goal>> goalsByName = null;
     public final State parent;
     private final int g; // Depth/cost
     public final ApplicableAction[] jointAction;
@@ -44,10 +44,7 @@ public class State {
         goalsByCoordinate = new HashMap<>(16, 1.0f);
         goalsByName = new HashMap<>(16, 1.0f);
         for (Goal goal : goals) {
-            State.goalsByCoordinate.put(goal.coords(), goal);
-            goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
-            // Marks the cell as an agent-goal cell
-            cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+            State.addGoal(cells, goal);
         }
 
         this.parent = null;
@@ -710,4 +707,30 @@ public class State {
         }
         return null;
     }*/
+
+
+    public static void addGoal( Cell[][] cells, Goal goal) {
+        State.goalsByCoordinate.put(goal.coords(), goal);
+        goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
+        // Marks the cell as an agent-goal cell
+        cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+    }
+
+    public static HashMap<Coordinate, Goal> getGoalsByCoords() {
+        return State.goalsByCoordinate;
+    }
+
+    public static Goal getGoal(Coordinate coords) {
+        return State.goalsByCoordinate.get(coords);
+    }
+
+    public static HashMap<Character, ArrayList<Goal>> getGoalByName() {
+        return State.goalsByName;
+    }
+
+    public static ArrayList<Goal> getGoals(char name) {
+        return State.goalsByName.get(name);
+    }
+
+
 }
