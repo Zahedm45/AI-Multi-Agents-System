@@ -163,6 +163,9 @@ blue: 0, A
         numTests++;
 
         State state = Util.StateDeepCopy(this.s);
+        TestHelper2.checkDataSync(state);
+
+
         Agent agent = state.getAgent(0);
         Cell[][] cells = state.getCells();
 

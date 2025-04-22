@@ -14,7 +14,7 @@ public class State {
     private static final Random RNG = new Random(1);
 
 
-
+// Should only be used once.
     public State(Cell[][] cells, ArrayList<Agent> agents, ArrayList<Box> boxes,
                  ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this.cells = cells;
@@ -78,21 +78,6 @@ public class State {
         this.cells = newCells;
         this.agents = newAgents;
 
-        for (int i = 0; i < newAgents.length; i++) {
-            if (newAgents[i] == null) {
-                //Util.printStateToFile(parent.parent, Main.levelName + "PP");
-                parent.parent.printState("Parent.parent");
-                System.err.format(Arrays.toString(parent.parent.jointAction));
-                parent.printState("Parent");
-                System.err.format(Arrays.toString(parent.jointAction));
-                //Util.printStateToFile(parent, Main.levelName + "P");
-
-                throw new IllegalStateException("Agent " + i + " is missing from new state.");
-            }
-        }
-
-
-
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(parent.boxesByColor.size(), 1.0f);
         parent.boxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
@@ -107,23 +92,16 @@ public class State {
         });
         this.boxesByColor = newBoxesByColor;
 
-
         // Set own parameters
         this.parent = parent;
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.g = parent.g + 1;
 
-/*        if (this.jointAction.length != this.agents.length) {
-            System.out.println();
-        }*/
-
         // Apply each action
         for (int i = 0; i < this.jointAction.length; i++) {
             ApplicableAction appAction = this.jointAction[i];
             Action action = appAction.action;
-
             if (action.type == ActionType.NoOp) continue;
-
             Agent agent = this.agents[i];
             Cell destCell = this.cells[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
@@ -139,12 +117,7 @@ public class State {
                 int boxCurrCol = agent.col() + action.agentColDelta;
                 Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
-/*                if (box == null) {
-                    System.err.format("Parent state: ");
-                    parent.printState("Pa");
-                    System.err.format("This state: ");
-                    this.printState();
-                }*/
+                if (box == null && Main.PRINT) Assert.fail("Box is null");
                 push(agent, boxCurrCell, box, destCell);
                 continue;
             }
@@ -179,52 +152,34 @@ public class State {
         if (destCell.getAgent() != null) {
             Assert.fail("There is already an agent at " + destCell.coords());
         }
-
+        if (Main.PRINT) TestHelper2.checkDataSync(this);
         cells[agent.row()][agent.col()].removeAgent();
         destCell.setAgent(agent);
         hash = -1; // Hash update is needed
+        if (Main.PRINT) TestHelper2.checkDataSync(this);
     }
 
     public void updateBoxCell(Box box, Cell destCell) {
         if (destCell.getBox() != null) {
             Assert.fail("There is already a box at " + destCell.coords());
         }
+        if (Main.PRINT) TestHelper2.checkDataSync(this);
         cells[box.row()][box.col()].removeBox();
         destCell.setBox(box);
         hash = -1;
+        if (Main.PRINT) TestHelper2.checkDataSync(this);
     }
 
-    // Here duplicate code used for better performance
+
     public void push(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
-        TestHelper2.checkDataSync(this);
-        if (!boxDestCell.isFree()) {
-            System.out.println("Here");
-        }
         updateBoxCell(box, boxDestCell);
         updateAgentCell(agent, agentDestCell);
-/*        cells[box.row()][box.col()].removeBox();
-        boxDestCell.setBox(box);
-
-        cells[agent.row()][agent.col()].removeAgent();
-        agentDestCell.setAgent(agent);
-        hash = -1;*/
-        TestHelper2.checkDataSync(this);
     }
 
     public void pull(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
-        TestHelper2.checkDataSync(this);
         updateAgentCell(agent, agentDestCell);
         updateBoxCell(box, boxDestCell);
-        TestHelper2.checkDataSync(this);
-
-/*        cells[agent.row()][agent.col()].removeAgent();
-        agentDestCell.setAgent(agent);
-
-        cells[box.row()][box.col()].removeBox();
-        boxDestCell.setBox(box);
-        hash = -1;*/
     }
-
 
     private void hashUpdateNeeded() {
         if (hash != -1) {
@@ -282,7 +237,6 @@ public class State {
                     agentActions.add(applicableAction);
                 }
             }
-
             applicableActions[i] = agentActions.toArray(new ApplicableAction[0]);
         }
 
@@ -453,18 +407,6 @@ public class State {
 
 
 
-/*    public ArrayList<Box> getBoxes(char name) {
-        ArrayList<Box> result = new ArrayList<>(Main.numOfTotalGoals);
-        for (ArrayList<Box> boxes: boxesByColor.values()) {
-            for (Box box: boxes) {
-                if (box.getName() == name) {
-                    result.add(box);
-                }
-            }
-        }
-        return result;
-    }*/
-
     public ArrayList<Box> getBoxes(Color color, char name) {
         ArrayList<Box> boxes = boxesByColor.get(color);
         if (boxes != null) {
@@ -602,7 +544,6 @@ public class State {
         final int agentGoalHash = 531;
 
         // TODO we need to also consider adding g value to hash.
-
         for (int row = 0; row < cells.length; row++) {
             for (int col = 0; col < cells[0].length; col++) {
                 Cell cell = cells[row][col];
@@ -697,16 +638,6 @@ public class State {
 
         return true;
     }
-
-    // TODO maybe add another hashmap to store goals letter/name wise
-/*    public static ArrayList<Goal> getGoal(char letter) {
-        for (Goal goal: State.goalsByCoordinate.values()) {
-            if (letter == goal.name()) {
-                return goal;
-            }
-        }
-        return null;
-    }*/
 
 
     public static void addGoal( Cell[][] cells, Goal goal) {

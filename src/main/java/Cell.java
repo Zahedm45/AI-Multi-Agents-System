@@ -56,7 +56,7 @@ public class Cell {
         }
 
         if (occupierType != OccupierType.free) {
-            throw new RuntimeException("Cell: " + row() + "," + col() + " not free. " + occupierType);
+            throw new RuntimeException(coordsToString() + " not free. " + occupierType);
         }
 
         occupierType = OccupierType.agent;
@@ -91,12 +91,17 @@ public class Cell {
     public void removeAgent(){
         if (occupierType == OccupierType.agent) {
             setFree();
+        } else {
+            if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by agent.");
         }
+
     }
 
     public void removeBox(){
         if (occupierType == OccupierType.box) {
             setFree();
+        } else {
+            if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by box.");
         }
     }
 
@@ -179,5 +184,9 @@ public class Cell {
                 ", occupierType=" + occupierType +
                 ", goalCell=" + goalCell +
                 '}';
+    }
+
+    public String coordsToString() {
+        return "Cell (" + col() + ", " + row() + ") ";
     }
 }
