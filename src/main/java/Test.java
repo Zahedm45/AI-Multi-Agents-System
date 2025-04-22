@@ -18,10 +18,11 @@ blue: 0, A
     int numTests = 0;
     int numPassedTests = 0;
     State s;
-    TestHelper testHelper = new TestHelper();
+    TestHelper testHelper;
 
     public Test(State s) {
         this.s = s;
+        testHelper = new TestHelper(this.s);
     }
 
     // Test on level SAD1

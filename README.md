@@ -77,11 +77,11 @@ $ java -jar ../../../server.jar -l ../../../levels/SAD1.lvl -c "java -Xmx4g sear
 ## Running the tests
 Just add`test`keyword in the command:
 ```bash
-$ java -jar ../../../server.jar -l ../../../levels/SAD1.lvl -c "java Main -bfs test" -g
+$ java -jar ../../../server.jar -l ../../../levels/SAD1.lvl -c "java Main -bfs -test" -g
 ```
 If it is run in debugging mode:
 ```bash
-$ java -jar ../../../server.jar -l ../../../levels/SAD1.lvl -c "java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005,quiet=y,suspend=y Main test" -g
+$ java -jar ../../../server.jar -l ../../../levels/SAD1.lvl -c "java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005,quiet=y,suspend=y Main -test" -g
 ```
 To run all the defined tests:
 ```bash
