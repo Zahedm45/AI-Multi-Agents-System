@@ -63,7 +63,7 @@ public class TestHelper {
         Assert.equal(s1.equals(s2), true);
         Assert.equal(s1.hashCode(), s2.hashCode());
 
-        // Modify s2: move agent to (0, 1)
+        // Modify s2: move agent to (2, 2)
         Agent copiedAgent = s2.getAgent(0);
         Cell newCell = s2.getCells()[2][2];
         s2.updateAgentCell(copiedAgent, newCell);

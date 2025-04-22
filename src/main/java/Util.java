@@ -21,19 +21,21 @@ public class Util {
     public static State StateDeepCopy(State s) {
         Cell[][] oldCells = s.getCells();
         Cell[][] newCells = new Cell[s.getCells().length][];
+        Agent[] newAgents = new Agent[s.getAgents().length];
 
         for (int i = 0; i < oldCells.length; i++) {
             newCells[i] = new Cell[oldCells[i].length];
             for (int j = 0; j < oldCells[i].length; j++) {
-                newCells[i][j] = new Cell(oldCells[i][j]);
+                Cell newCell = new Cell(oldCells[i][j]);
+                newCells[i][j] = newCell;
+                // add agents
+                Agent agent = newCell.getAgent();
+                if (agent != null) {
+                    newAgents[agent.getNumber()] = agent;
+                }
             }
         }
 
-        Agent[] oldAgents = s.getAgents();
-        Agent[] newAgents = new Agent[oldAgents.length];
-        for (int i = 0; i < oldAgents.length; i++) {
-            newAgents[i] = new Agent(oldAgents[i]);
-        }
 
 
         HashMap<Color, ArrayList<Box>> oldBoxesByColor = s.getAllBoxesByColor();
@@ -41,7 +43,11 @@ public class Util {
         oldBoxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
             for (Box box : boxes) {
-                newBoxes.add(new Box(box));
+                Box newBox = newCells[box.row()][box.col()].getBox();
+                if (newBox == null) {
+                    Assert.fail("Cell does not have box");
+                }
+                newBoxes.add(newBox);
             }
             newBoxesByColor.put(key, newBoxes);
         });
