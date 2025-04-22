@@ -178,40 +178,15 @@ public class Main {
             }
         }
 
-
-        if (isTest) {
-            test.initStateTest();
-            test.initStateTest2();
-            test.testDeepCopyOfState();
-
-        }
-
-
         Main.distances = Dist.computeShortestPath(initState.getCells());
+
         if (isTest) {
-            Cell[][] cells = initState.getCells();
-            Dist.printShortestPath(cells[1][1], cells, Main.distances);
-            Dist.printShortestPath(cells[2][2], cells, Main.distances);
-
-            test.testShortestPathCalculation(Main.distances);
-            test.isApplicableMethodTest();
-            test.isApplicableMethodTest2();
-
-            test.stateHashMethodTest();
-            test.getExtendedStateTest();
-            test.stateConstructorTest();
-
-            test.printTestResults();
-
-
-
-            test.simpleHeuristicValueTest();
-            //test.dd();
+            test.run(Main.distances);
             return;
         }
 
-        // Select search strategy.
 
+        // Select search strategy.
         Frontier frontier;
         if (args.length > 0) {
             strategy = args[0].toLowerCase(Locale.ROOT);
