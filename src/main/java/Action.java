@@ -87,3 +87,22 @@ class ApplicableAction {
         this.destCoords = destCoords;
     }
 }
+
+
+class ActionWrapper {
+    final Coordinate boxSrc;
+    final Coordinate boxDest;
+    final Coordinate agentDest;
+
+    public ActionWrapper(Coordinate boxSrc, Coordinate boxDest, Coordinate agentDest) {
+        this.boxSrc = boxSrc;
+        this.boxDest = boxDest;
+        this.agentDest = agentDest;
+    }
+
+    public ActionWrapper(Coordinate agentDest) {
+        this.agentDest = agentDest;
+        this.boxSrc = null;
+        this.boxDest = null;
+    }
+}
