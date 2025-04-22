@@ -115,15 +115,16 @@ public class Dist {
         return null;
     }
 
-    public static int minDistAmongAgents(ArrayList<Agent> agents, Coordinate destCoords) {
+    public static int minDistAmongAgents(ArrayList<Agent> agents, Coordinate destCoords, Agent[] agentWrapper) {
         if (agents.size() == 0) {
             Assert.fail("No agents were given. Probably there exists a box(s) without a corresponding agent.");
         }
         int dist = Main.numberOfCells;
-        for (Agent agent: agents) {
-            int currDest = Main.distances.get(agent.getCoords()).get(destCoords);
+        for (Agent currAgent: agents) {
+            int currDest = Main.distances.get(currAgent.getCoords()).get(destCoords);
             if (currDest < dist) {
                 dist = currDest;
+                agentWrapper[0] = currAgent;
             }
         }
 
