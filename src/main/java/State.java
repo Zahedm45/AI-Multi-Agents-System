@@ -82,11 +82,13 @@ public class State {
 
         for (int i = 0; i < newAgents.length; i++) {
             if (newAgents[i] == null) {
-                //Util.printStateToFile(parent.parent, "PP");
+                Util.printStateToFile(parent.parent, Main.levelName + "PP");
                 parent.parent.printState("Parent.parent");
                 System.err.format(Arrays.toString(parent.parent.jointAction));
                 parent.printState("Parent");
                 System.err.format(Arrays.toString(parent.jointAction));
+                Util.printStateToFile(parent, Main.levelName + "P");
+
                 throw new IllegalStateException("Agent " + i + " is missing from new state.");
             }
         }
@@ -498,8 +500,8 @@ public class State {
 
     public void printState(String msg) {
         StringBuilder str = new StringBuilder();
-        str.append("\n\n  ");
-        str.append(msg + "\n");
+        str.append("\n\n");
+        str.append(msg + "\n  ");
 
         for (int i = 0; i < cells[0].length; i++) {
             str.append(i % 10); // gets only the last digit of i

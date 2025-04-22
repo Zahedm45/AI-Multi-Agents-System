@@ -256,9 +256,13 @@ public class Util {
             str2.append("\n");
         }
 
-        filename = "levels/" + filename + ".lvl";
-        String fileName2 = filename + ".text";
+        str2.append("\nJoint actions: \n");
+        for (ApplicableAction appAction : state.jointAction) {
+            str2.append(appAction.action.name + ", ");
+        }
 
+        String fileName2 = "levels/" + filename + ".text";
+        filename = "levels/" + filename + ".lvl";
 
         try (
                 PrintWriter writer1 = new PrintWriter(new FileWriter(filename));
