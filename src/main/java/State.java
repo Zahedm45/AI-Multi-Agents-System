@@ -82,10 +82,13 @@ public class State {
 
         for (int i = 0; i < newAgents.length; i++) {
             if (newAgents[i] == null) {
+                //Util.printStateToFile(parent.parent, Main.levelName + "PP");
                 parent.parent.printState("Parent.parent");
                 System.err.format(Arrays.toString(parent.parent.jointAction));
                 parent.printState("Parent");
                 System.err.format(Arrays.toString(parent.jointAction));
+                //Util.printStateToFile(parent, Main.levelName + "P");
+
                 throw new IllegalStateException("Agent " + i + " is missing from new state.");
             }
         }
@@ -195,6 +198,10 @@ public class State {
 
     // Here duplicate code used for better performance
     public void push(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+        TestHelper2.checkDataSync(this);
+        if (!boxDestCell.isFree()) {
+            System.out.println("Here");
+        }
         updateBoxCell(box, boxDestCell);
         updateAgentCell(agent, agentDestCell);
 /*        cells[box.row()][box.col()].removeBox();
@@ -203,11 +210,14 @@ public class State {
         cells[agent.row()][agent.col()].removeAgent();
         agentDestCell.setAgent(agent);
         hash = -1;*/
+        TestHelper2.checkDataSync(this);
     }
 
     public void pull(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+        TestHelper2.checkDataSync(this);
         updateAgentCell(agent, agentDestCell);
         updateBoxCell(box, boxDestCell);
+        TestHelper2.checkDataSync(this);
 
 /*        cells[agent.row()][agent.col()].removeAgent();
         agentDestCell.setAgent(agent);
@@ -318,20 +328,22 @@ public class State {
 
     private boolean isConflicting(ApplicableAction[] jointAction) {
         int agentLen = agents.length;
-        Set<Coordinate> boxSources = new HashSet<>(agentLen);
+/*        Set<Coordinate> boxSources = new HashSet<>(agentLen);
         Set<Coordinate> boxDests   = new HashSet<>(agentLen);
-        Set<Coordinate> agentDests = new HashSet<>(agentLen);
+        Set<Coordinate> agentDests = new HashSet<>(agentLen);*/
+        Set<Coordinate> map = new HashSet<>(agentLen);
+
 
         for (int i = 0; i < agentLen; i++) {
             Action action = jointAction[i].action;
             if (action.type == ActionType.NoOp) continue;
 
             ActionWrapper actionWrapper = ActionWrapper.getActionWrapper(agents[i], action, cells);
-            if (!agentDests.add(actionWrapper.agentDest)) return true;
+            if (!map.add(actionWrapper.agentDest)) return true;
 
             if (action.type == ActionType.Push || action.type == ActionType.Pull) {
-                if (!boxSources.add(actionWrapper.boxSrc)) return true;
-                if (!boxDests.add(actionWrapper.boxDest)) return true;
+                if (!map.add(actionWrapper.boxSrc)) return true;
+                if (!map.add(actionWrapper.boxDest)) return true;
             }
         }
 
@@ -497,8 +509,8 @@ public class State {
 
     public void printState(String msg) {
         StringBuilder str = new StringBuilder();
-        str.append("\n\n  ");
-        str.append(msg + "\n");
+        str.append("\n\n");
+        str.append(msg + "\n  ");
 
         for (int i = 0; i < cells[0].length; i++) {
             str.append(i % 10); // gets only the last digit of i

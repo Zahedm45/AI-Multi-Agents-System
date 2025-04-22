@@ -2,6 +2,11 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.Locale;
+
 
 public class Util {
     public static boolean haveSamePrefix(String s1, String s2, int n) {
@@ -125,4 +130,166 @@ public class Util {
         return filePath;
     }
 
+
+    public static void printStateToFile(State state, String filename) {
+        Cell[][] cells = state.getCells();
+        HashMap<Color, ArrayList<Box>> boxesByColor = state.getAllBoxesByColor();
+
+        HashMap<Color, String> map = new HashMap<>();
+
+        Agent[] agents = state.getAgents();
+        for (int i = 0; i < agents.length; i++) {
+            Agent agent = agents[i];
+            if (map.containsKey(agent.color())) {
+                String s = map.get(agent.color());
+                s += ", " + agent.getNumber();
+                map.put(agent.color(), s);
+            }
+            else {
+                String colorName = agent.color().name().toLowerCase(Locale.ROOT);
+                String s = colorName + ": " + agent.getNumber();
+                map.put(agent.color(), s);
+            }
+        }
+
+        boxesByColor.forEach((color, boxes) -> {
+            String s = "";
+            for (Box box: boxes) {
+                s += ", " + box.getName();
+            }
+
+            if (map.containsKey(color)) {
+                String s2 = map.get(color);
+                s2 += s;
+                map.put(color, s2);
+            }
+            else {
+                map.put(color, s);
+            }
+        });
+
+
+        StringBuilder str = new StringBuilder();
+
+        str.append("#domain\n");
+        str.append("hospital\n");
+        str.append("#levelname\n");
+        str.append(filename + "\n");
+        str.append("#colors\n");
+
+
+        for (String s: map.values()) {
+            str.append(s + "\n");
+        }
+
+        //str.append("\n");
+        str.append("#initial\n");
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell cell = cells[row][col];
+                if (cell.isFree()) {
+                    str.append(" ");
+                } else if (cell.getAgent() != null) {
+                    Agent agent = cell.getAgent();
+                    if (!agent.getCoords().equals(cell.coords())) {
+                        Assert.fail("Cell contains agent, but agent's coords doesn't match.");
+                    }
+                    str.append(agent.getNumber());
+                } else if (cell.getBox() != null) {
+                    Box box = cell.getBox();
+                    if (!box.coords().equals(cell.coords())) {
+                        Assert.fail("Cell contains box, but box's coords doesn't match.");
+                    }
+
+                    boolean found = false;
+                    for (Box currBox : boxesByColor.get(box.color())) {
+                        if (currBox == box) {
+                            str.append(box.getName());
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        Assert.fail("Box exists in cell but not in boxesByColor.");
+                    }
+                } else if (cell.isWall()) {
+                    str.append("+");
+                } else {
+                    if (!cell.isGoalCell()) {
+                        throw new RuntimeException("Cell is not free and doesn't contain any known object.");
+                    }
+                }
+            }
+            str.append("\n");
+        }
+        str.append("#goal\n");
+
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell cell = cells[row][col];
+                if (cell.isWall()){
+                    str.append("+");
+                    Assert.equal(cell.getAgent(), null);
+                    Assert.equal(cell.getBox(), null);
+                    Assert.equal(cell.isGoalCell(), false);
+                    continue;
+                }
+
+
+                if (cell.isGoalCell()) {
+                    Goal goal = State.goalsByCoordinate.get(cell.coords());
+                    str.append(goal.name());
+
+                } else {
+                    str.append(" ");
+                }
+            }
+            str.append("\n");
+        }
+        str.append("#end\n");
+
+
+        StringBuilder str2 = new StringBuilder();
+        str2.append("Agents:\n");
+        for (Agent agent : state.getAgents()) {
+            str2.append(agent.toString());
+            str2.append("\n");
+        }
+
+        str2.append("\nJoint actions: \n");
+        for (ApplicableAction appAction : state.jointAction) {
+            str2.append(appAction.action.name + ", ");
+        }
+
+        String fileName2 = "levels/" + filename + ".text";
+        filename = "levels/" + filename + ".lvl";
+
+        try (
+                PrintWriter writer1 = new PrintWriter(new FileWriter(filename));
+                PrintWriter writer2 = new PrintWriter(new FileWriter(fileName2))
+        ) {
+            writer1.write(str.toString());   // original level output
+            writer2.write(str2.toString());  // agent info output
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+
+
+/*        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
+            writer.write(str.toString());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }*/
+    }
+
+
 }
+
+
+/*        StringBuilder str2 = new StringBuilder();
+        str2.append("Agents:\n");
+        for (Agent agent : state.getAgents()) {
+            str2.append(agent.toString());
+            str2.append("\n");
+        }*/

@@ -36,6 +36,13 @@ public class Cell {
 
     /*---------------------------- Setter methods -------------------------------*/
     public void setBox(Box box) {
+        if (occupierObj == box) {
+            System.err.format("Box already added.");
+            return;
+        }
+        if (occupierType != OccupierType.free) {
+            throw new RuntimeException("Cell: " + row() + "," + col() + " not free.");
+        }
         occupierType = OccupierType.box;
         // updates box's coordinate
         box.setCoords(this.coordinate);
@@ -43,6 +50,15 @@ public class Cell {
     }
 
     public void setAgent(Agent agent) {
+        if (occupierObj == agent) {
+            System.err.format("Agent already added.");
+            return;
+        }
+
+        if (occupierType != OccupierType.free) {
+            throw new RuntimeException("Cell: " + row() + "," + col() + " not free.");
+        }
+
         occupierType = OccupierType.agent;
         // updates agents coordinate
         agent.setCoords(this.coordinate);
