@@ -43,7 +43,7 @@ public class TestHelper {
         goals.add(new Goal(cells[1][1].coords(), 'A', GoalType.agent));
 
         ArrayList<Box> boxes = new ArrayList<>();
-        boxes.add(new Box(cells[1][0].coords(), 'A', Color.Red));
+        boxes.add(new Box(cells[2][2].coords(), 'A', Color.Red));
 
 
         return new State(cells, agents, boxes, walls, goals);
@@ -63,9 +63,9 @@ public class TestHelper {
         Assert.equal(s1.equals(s2), true);
         Assert.equal(s1.hashCode(), s2.hashCode());
 
-        // Modify s2: move agent to (2, 2)
+        // Modify s2: move agent to (1, 3)
         Agent copiedAgent = s2.getAgent(0);
-        Cell newCell = s2.getCells()[2][2];
+        Cell newCell = s2.getCells()[1][3];
         s2.updateAgentCell(copiedAgent, newCell);
 
         // Now s2 should not equal s1
