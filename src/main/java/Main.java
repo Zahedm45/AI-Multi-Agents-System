@@ -181,7 +181,7 @@ public class Main {
 /*            test.initStateTest();
             test.initStateTest2();
             test.testDeepCopyOfState();*/
-            test.simpleHeuristicValueTest();
+
         }
 
 
@@ -200,6 +200,10 @@ public class Main {
             test.stateConstructorTest();
 
             test.printTestResults();*/
+
+
+
+            test.simpleHeuristicValueTest();
             return;
         }
 
