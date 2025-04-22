@@ -43,7 +43,7 @@ public class TestHelper {
         return new State(cells, agents, boxes, walls, goals);
     }
 
-    void stateHashMethodTestHelper() {
+    void stateHashMethodTest() {
         State s1 = createSimpleState();
         s1.printState();
         State s2 = Util.StateDeepCopy(s1);  // deep copy
@@ -89,7 +89,7 @@ public class TestHelper {
     +++++++++++++
 
      */
-    void getExtendedStateTestHelper() {
+    void getExtendedStateTest() {
 
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = createCells(7, 13, walls);
@@ -233,7 +233,7 @@ public class TestHelper {
 +    2      +
 +++++++++++++
  */
-    void stateConstructorTestHelper() {
+    void stateConstructorTest() {
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = createCells(7, 13, walls);
         ArrayList<Agent> agentsToAdd = new ArrayList<>();
@@ -417,5 +417,12 @@ public class TestHelper {
 
         Assert.equal(sPullNoOpPull.getAgent(2).getCoords(), cells[5][6].coords());
         Assert.equal(sPullNoOpPull.getBoxes(box2.color(), 'C').get(0).coords(),        cells[5][5].coords());
+    }
+
+
+    void simpleHeuristicValueTest() {
+
+
+
     }
 }

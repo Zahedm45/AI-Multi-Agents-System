@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class Test extends TestHelper {
+public class Test {
 /*
 SAD1
 7x19
@@ -18,6 +18,7 @@ blue: 0, A
     int numTests = 0;
     int numPassedTests = 0;
     State s;
+    TestHelper testHelper = new TestHelper();
 
     public Test(State s) {
         this.s = s;
@@ -348,25 +349,32 @@ blue: 0, A
 
     public void getExtendedStateTest() {
         numTests++;
-        getExtendedStateTestHelper();
+        testHelper.getExtendedStateTest();
         System.err.println("\033[32m Method 'isConflicting' test passed \033[0m");
         numPassedTests++;
     }
 
     public void stateHashMethodTest() {
         numTests++;
-        stateHashMethodTestHelper();
+        testHelper.stateHashMethodTest();
         System.err.println("\033[32m State hash method test passed \033[0m");
         numPassedTests++;
     }
 
     public void stateConstructorTest() {
         numTests++;
-        stateConstructorTestHelper();
+        testHelper.stateConstructorTest();
         System.err.println("\033[32m State constructor test passed \033[0m");
         numPassedTests++;
     }
 
+
+    public void simpleHeuristicValueTest() {
+        numTests++;
+        testHelper.simpleHeuristicValueTest();
+        System.err.println("\033[32m Simple heuristic value test passed \033[0m");
+        numPassedTests++;
+    }
 
 
     public void printTestResults() {
