@@ -18,14 +18,14 @@ public class TestHelper {
 
         // Add top and bottom borders
         for (int col = 0; col < colSize; col++) {
-            walls.add(new Coordinate(0, col)); // Top row
-            walls.add(new Coordinate(rowSize - 1, col)); // Bottom row
+            walls.add(cells[0][col].coords()); // Top row
+            walls.add(cells[rowSize - 1][ col].coords()); // Bottom row
         }
 
         // Add left and right borders (excluding corners already added)
         for (int row = 1; row < rowSize - 1; row++) {
-            walls.add(new Coordinate(row, 0)); // Left column
-            walls.add(new Coordinate(row, colSize - 1)); // Right column
+            walls.add(cells[row][0].coords()); // Left column
+            walls.add(cells[row][colSize - 1].coords()); // Right column
         }
 
         return cells;
@@ -36,14 +36,14 @@ public class TestHelper {
         Cell[][] cells = createCells(4, 6, walls);
 
         ArrayList<Agent> agents = new ArrayList<>();
-        agents.add(new Agent(new Coordinate(2, 3), 0, Color.Red));
+        agents.add(new Agent(cells[2][3].coords(), 0, Color.Red));
 
 
         ArrayList<Goal> goals = new ArrayList<>();
-        goals.add(new Goal(new Coordinate(1, 1), 'A', GoalType.agent));
+        goals.add(new Goal(cells[1][1].coords(), 'A', GoalType.agent));
 
         ArrayList<Box> boxes = new ArrayList<>();
-        boxes.add(new Box(new Coordinate(1, 0), 'A', Color.Red));
+        boxes.add(new Box(cells[1][0].coords(), 'A', Color.Red));
 
 
         return new State(cells, agents, boxes, walls, goals);
@@ -219,11 +219,11 @@ public class TestHelper {
         ArrayList<Agent> agentsToAdd = new ArrayList<>();
         ArrayList<Box> boxes = new ArrayList<>();
 
-        agentsToAdd.add(new Agent(new Coordinate(2, 6), 1, Color.Cyan));
-        boxes.add(new Box(new Coordinate(3, 6), 'B', Color.Cyan));
+        agentsToAdd.add(new Agent(cells[2][6].coords(), 1, Color.Cyan));
+        boxes.add(new Box(cells[3][6].coords(), 'B', Color.Cyan));
 
-        agentsToAdd.add(new Agent(new Coordinate(1, 5), 0, Color.Red));
-        boxes.add(new Box(new Coordinate(2, 5), 'A', Color.Red));
+        agentsToAdd.add(new Agent(cells[1][5].coords(), 0, Color.Red));
+        boxes.add(new Box(cells[2][5].coords(), 'A', Color.Red));
 
         ArrayList<Goal> goals = new ArrayList<>();
 
