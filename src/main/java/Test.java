@@ -27,6 +27,26 @@ blue: 0, A
         this.testHelper2 = new TestHelper2(this.s);
     }
 
+    public void run(HashMap<Coordinate, HashMap<Coordinate, Integer>> distances) {
+
+        // Tests based on actual levels.
+        initStateTest();
+        initStateTest2();
+        testShortestPathCalculation(distances);
+        isApplicableMethodTest();
+        isApplicableMethodTest2();
+        simpleHeuristicValueTest();
+
+
+        // Tests based on created levels.
+        testDeepCopyOfState();
+        getExtendedStateTest();
+        stateHashMethodTest();
+        stateConstructorTest();
+
+
+    }
+
     // Test on level SAD1
     public void initStateTest() {
 
@@ -296,7 +316,6 @@ blue: 0, A
                 cells[i][j] = new Cell(new Coordinate(i, j));
             }
         }
-
 
 
         // Add agent
