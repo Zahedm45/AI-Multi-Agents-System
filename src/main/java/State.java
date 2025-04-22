@@ -198,6 +198,10 @@ public class State {
 
     // Here duplicate code used for better performance
     public void push(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+        TestHelper2.checkDataSync(this);
+        if (!boxDestCell.isFree()) {
+            System.out.println("Here");
+        }
         updateBoxCell(box, boxDestCell);
         updateAgentCell(agent, agentDestCell);
 /*        cells[box.row()][box.col()].removeBox();
@@ -206,11 +210,14 @@ public class State {
         cells[agent.row()][agent.col()].removeAgent();
         agentDestCell.setAgent(agent);
         hash = -1;*/
+        TestHelper2.checkDataSync(this);
     }
 
     public void pull(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+        TestHelper2.checkDataSync(this);
         updateAgentCell(agent, agentDestCell);
         updateBoxCell(box, boxDestCell);
+        TestHelper2.checkDataSync(this);
 
 /*        cells[agent.row()][agent.col()].removeAgent();
         agentDestCell.setAgent(agent);
