@@ -144,6 +144,8 @@ public class Main {
                 return CBS.search(initialState, frontier);
             case "-pop":
                 return new SerialOrdering(initialState, frontier).search();*/
+            case "-bfs":
+                return GraphSearch.search(initialState, frontier);
             default:
         }
         return null;

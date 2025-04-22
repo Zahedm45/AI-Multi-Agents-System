@@ -3,7 +3,7 @@ import java.util.*;
 public abstract class Heuristic implements Comparator<State> {
 
     public Heuristic(State initialState) {
-        // Here's a chance to pre-process the static parts of the level.
+
     }
 
     public int h(State s) {
@@ -14,8 +14,6 @@ public abstract class Heuristic implements Comparator<State> {
                 continue;
             }
 
-
-            //Cell goalCell = cells[goal.coords().row()][goal.coords().col()];
             ArrayList<Box> boxes = s.getBoxes(goal.name());
             if (boxes == null) {
                 Assert.fail("It implies there is a goal cell without the corresponding object(agent/box) in the level.");
@@ -26,10 +24,12 @@ public abstract class Heuristic implements Comparator<State> {
 
             for (Box currBox : boxes) {
 
-                // TODO If goal object already on the goal cell?
-/*                if (goal.coords() == box.coords()) {
-
-                }*/
+                // If goal object already on the goal cell?
+                if (goal.coords() == currBox.coords()) {
+                    box = currBox;
+                    dist = 0;
+                    break;
+                }
 
                 if (set.contains(currBox)) continue;
                 int boxToGoalDist = Main.distances.get(goal.coords()).get(currBox.coords());
