@@ -86,6 +86,14 @@ class ApplicableAction {
         this.action = action;
         this.destCoords = destCoords;
     }
+
+    @Override
+    public String toString() {
+        return "ApplicableAction{" +
+                "action=" + action +
+                ", destCoords=" + destCoords +
+                '}';
+    }
 }
 
 

@@ -90,6 +90,9 @@ public class Cell {
         consider whehter it will makes sense to let not allow to make a cell
         free if it is occupied by a wall.
 */
+        if (occupierType == OccupierType.wall) {
+            Assert.fail("Trying to free a wall");
+        }
         this.occupierType = OccupierType.free;
         occupierObj = null;
     }

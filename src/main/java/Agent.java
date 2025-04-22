@@ -4,7 +4,7 @@ public class Agent {
        can be used as an ID.
     */
     private final int number;
-    private Color color;
+    private final Color color;
 
     public Agent(Coordinate coords, int number, Color color) {
         this.coordinate = coords;
@@ -35,10 +35,6 @@ public class Agent {
 
     public char getNumberChar() {
         return (char) (number + '0');
-    }
-
-    public void setColor(Color color) {
-        this.color = color;
     }
 
 
