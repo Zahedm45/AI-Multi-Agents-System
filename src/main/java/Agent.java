@@ -38,7 +38,7 @@ public class Agent {
     }
 
 
-    public Coordinate getCoords() {
+    public Coordinate coords() {
         return coordinate;
     }
 

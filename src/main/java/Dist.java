@@ -121,7 +121,7 @@ public class Dist {
         }
         int dist = Main.numberOfCells;
         for (Agent currAgent: agents) {
-            int currDest = Main.distances.get(currAgent.getCoords()).get(destCoords);
+            int currDest = Main.distances.get(currAgent.coords()).get(destCoords);
             if (currDest < dist) {
                 dist = currDest;
                 agentWrapper[0] = currAgent;

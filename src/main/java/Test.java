@@ -331,7 +331,7 @@ blue: 0, A
         Assert.equal(originalAgent != copiedAgent, true);
         Assert.equal(originalAgent.getNumber(), copiedAgent.getNumber());
         Assert.equal(originalAgent.color(), copiedAgent.color());
-        Assert.equal(originalAgent.getCoords() == copiedAgent.getCoords(), true); // Coordinate shadow copy
+        Assert.equal(originalAgent.coords() == copiedAgent.coords(), true); // Coordinate shadow copy
 
         // 3. Check that box is deep-copied
         Box originalBox = original.getCells()[1][1].getBox();
