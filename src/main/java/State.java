@@ -115,6 +115,12 @@ public class State {
                 int boxCurrCol = agent.col() + action.agentColDelta;
                 Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
+                if (box == null) {
+                    System.err.format("Parent state: ");
+                    parent.printState();
+                    System.err.format("This state: ");
+                    this.printState();
+                }
                 push(agent, boxCurrCell, box, destCell);
                 continue;
             }
