@@ -335,7 +335,7 @@ blue: 0, A
 
         // Add wall
         ArrayList<Coordinate> walls = new ArrayList<>();
-        walls.add(new Coordinate(0, 0));
+        walls.add(cells[0][0].coords());
 
         State original = new State(cells, agents, boxes, walls, goals);
         // Perform deep copy
