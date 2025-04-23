@@ -2,6 +2,7 @@
 
 src_path="src/main/java"
 build_path="build"
+fastutil_jar="lib/fastutil-8.5.15.jar"
 
 stop_process() {
   echo "Stopping server (PID: $pid)..."
@@ -13,18 +14,19 @@ cleanup() {
     rm -rf "$build_path"
 }
 
+
 run_test() {
   level=$1
   echo "Running test for level: $level"
-  java -jar server.jar -l levels/${level}.lvl -c "java -cp ${build_path} Main -bfs -test" -g &
+  java -jar server.jar -l levels/${level}.lvl -c "java -cp ${build_path}:${fastutil_jar} Main -bfs -test" -g &
   pid=$!
 }
 
 trap cleanup EXIT
 
 mkdir -p "$build_path"
-javac -d "$build_path" "$src_path"/*.java
-#javac *.java
+#javac -d "$build_path" "$src_path"/*.java
+javac -cp "$fastutil_jar" -d "$build_path" "$src_path"/*.java
 
 levels=("SAD1" "SAD2" "AAA" "AAA2")
 

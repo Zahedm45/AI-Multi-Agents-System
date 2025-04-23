@@ -1,3 +1,7 @@
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -5,10 +9,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class Main {
 
     public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
+    public static Int2ObjectMap<Int2IntMap> distances2;
+
     public final static int MAX_NUM_AGENTS = 10;
     public final static int MAX_NUM_BOXES = 26;
     public final static int MAX_NUM_COLOR = 10;
@@ -181,9 +188,10 @@ public class Main {
         }
 
         Main.distances = Dist.computeShortestPath(initState.getCells());
+        Dist.convert();
 
         if (isTest) {
-            test.run(Main.distances);
+            test.run();
             return;
         }
 

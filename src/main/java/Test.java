@@ -27,12 +27,12 @@ blue: 0, A
         this.testHelper2 = new TestHelper2(this.s);
     }
 
-    public void run(HashMap<Coordinate, HashMap<Coordinate, Integer>> distances) {
+    public void run() {
 
         // Tests based on actual levels.
         initStateTest();
         initStateTest2();
-        testShortestPathCalculation(distances);
+        testShortestPathCalculation(Main.distances);
         isApplicableMethodTest();
         isApplicableMethodTest2();
         simpleHeuristicValueTest();
@@ -144,6 +144,8 @@ blue: 0, A
         Coordinate destPos = cells[1][1].coords();
         Integer dis = Dist.shortestPath(sourcePos, destPos, distances);
         Assert.equal(dis, 20, "Shortest path must be 20");
+
+        Assert.equal(Main.distances2.get(sourcePos.hashCode()).get(destPos.hashCode()), 20);
 
 
         dis = Dist.shortestPath(cells[3][7], cells[1][1], distances);
