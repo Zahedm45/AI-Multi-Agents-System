@@ -167,7 +167,8 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State initState = Main.parseLevel(serverMessages);
-        //initState.printState();
+        ZobristHash.init(initState);
+
 
 
         Test test = null;

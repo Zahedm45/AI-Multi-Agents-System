@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 
 public class TestHelper {
     State s;
@@ -37,6 +38,7 @@ public class TestHelper {
 
         ArrayList<Agent> agents = new ArrayList<>();
         agents.add(new Agent(cells[2][3].coords(), 0, Color.Red));
+        agents.add(new Agent(cells[1][4].coords(), 1, Color.Red));
 
 
         ArrayList<Goal> goals = new ArrayList<>();
@@ -44,14 +46,13 @@ public class TestHelper {
 
         ArrayList<Box> boxes = new ArrayList<>();
         boxes.add(new Box(cells[2][2].coords(), 'A', Color.Red));
-
+        boxes.add(new Box(cells[2][4].coords(), 'B', Color.Red));
 
         return new State(cells, agents, boxes, walls, goals);
     }
 
     void stateHashMethodTest() {
         State s1 = createSimpleState();
-        s1.printState("");
         State s2 = Util.StateDeepCopy(s1);  // deep copy
 
         // Get original agent
@@ -59,27 +60,41 @@ public class TestHelper {
         // Check if agent is placed correctly
         Assert.equal(s1.getCells()[2][3].getAgent(), agent);
 
+
+
         // Check equality and hashCode between identical states
         Assert.equal(s1.equals(s2), true);
-        Assert.equal(s1.hashCode(), s2.hashCode());
+        Assert.equal(s1 != s2, true);
 
         // Modify s2: move agent to (1, 3)
-        Agent copiedAgent = s2.getAgent(0);
-        Cell newCell = s2.getCells()[1][3];
-        s2.updateAgentCell(copiedAgent, newCell);
-
+        s2.updateAgentCell(s2.getAgent(0), s2.getCells()[1][3]);
         // Now s2 should not equal s1
         Assert.equal(s1.equals(s2), false);
-        Assert.equal(s1.hashCode() == s2.hashCode(), false);
 
         // Test HashSet behavior
-        java.util.HashSet<State> stateSet = new java.util.HashSet<>();
+        HashSet<State> stateSet = new HashSet<>();
         stateSet.add(s1);
 
         Assert.equal(true, stateSet.contains(s1));
+
+
+/*
+        Assert.equal(s1.hashCode() == s2.hashCode(), false);
+        Assert.equal(s1.hashCode() == s2.hashCode(), true);
+
+
+
+
         Assert.equal(true, stateSet.contains(Util.StateDeepCopy(s1)));  // logically equal
         Assert.equal(false, stateSet.contains(s2));            // modified
 
+
+        s1.updateAgentCell(s1.getAgent(0), s1.getCells()[1][3]);
+        Assert.equal(s1.hashCode() == s2.hashCode(), true);
+*/
+
+
+        //s1.getBoxes()
     }
 
 

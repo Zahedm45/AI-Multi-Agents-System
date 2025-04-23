@@ -27,7 +27,8 @@ public class GraphSearch {
             }
             exploredStates.add(currState);
 
-            for (State expandedState : currState.getExpandedStates()) {
+            ArrayList<State> states = currState.getExpandedStates();
+            for (State expandedState : states) {
                 if (!exploredStates.contains(expandedState)) {
                     if (!frontier.contains(expandedState)) {
                         frontier.add(expandedState);

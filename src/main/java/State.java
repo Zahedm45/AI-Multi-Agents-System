@@ -41,11 +41,7 @@ public class State {
         }
 
         // Goals
-        goalsByCoordinate = new HashMap<>(16, 1.0f);
-        goalsByName = new HashMap<>(16, 1.0f);
-        for (Goal goal : goals) {
-            State.addGoal(cells, goal);
-        }
+        State.addGoals(cells, goals);
 
         this.parent = null;
         this.g = 0;
@@ -153,7 +149,7 @@ public class State {
             Assert.fail("There is already an agent at " + destCell.coords());
         }
         if (Main.PRINT) TestHelper2.checkDataSync(this);
-        cells[agent.row()][agent.col()].removeAgent();
+        cells[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgent(agent);
         hash = -1; // Hash update is needed
         if (Main.PRINT) TestHelper2.checkDataSync(this);
@@ -164,7 +160,7 @@ public class State {
             Assert.fail("There is already a box at " + destCell.coords());
         }
         if (Main.PRINT) TestHelper2.checkDataSync(this);
-        cells[box.row()][box.col()].removeBox();
+        cells[box.row()][box.col()].removeBox(box);
         destCell.setBox(box);
         hash = -1;
         if (Main.PRINT) TestHelper2.checkDataSync(this);
@@ -307,6 +303,7 @@ public class State {
         for (int i = 0; i < jointAction.length; i++) {
             ApplicableAction action1 = jointAction[i];
             if (action1.action.type == ActionType.NoOp) continue;
+            Agent agent1 = agents[i];
 
             for (int j = i +1; j < jointAction.length; j++) {
                 ApplicableAction action2 = jointAction[j];
@@ -315,12 +312,30 @@ public class State {
                 if (action1.destCoords == action2.destCoords) {
                     return true;
                 }
+
+
                 if ((action1.action.type == ActionType.Pull || action1.action.type == ActionType.Push) &&
                         (action2.action.type == ActionType.Pull || action2.action.type == ActionType.Push)) {
                     if (action1.srcBoxCoords == action2.srcBoxCoords) {
                         return true;
                     }
                 }
+
+/*                if (action1.action.type == ActionType.Pull ||
+                        action1.action.type == ActionType.Push ||
+                        action2.action.type == ActionType.Pull ||
+                        action2.action.type == ActionType.Push) {
+
+                    if (action1.srcBoxCoords == action2.srcBoxCoords ||
+                            action1.srcBoxCoords == action2.destCoords
+
+
+                    ) {
+                        return true;
+                    }
+                }*/
+
+
             }
         }
         return false;
@@ -441,7 +456,7 @@ public class State {
                     counter++;
                 }
 
-            } else if (goal.type() == GoalType.box) {
+            } else if (goal.type() == GoalType.agent) {
                 Agent agent = cells[goal.coords().row()][goal.coords().col()].getAgent();
                 if (agent == null) continue;
 
@@ -584,13 +599,38 @@ public class State {
         return result;
     }
 
-    @Override
+/*    @Override
     public int hashCode() {
         if (this.hash != -1) {
             return this.hash;
         }
 
         this.hash = updateHash();
+        return this.hash;
+    }*/
+
+    @Override
+    public int hashCode() {
+        if (this.hash != -1) {
+            return this.hash;
+        }
+
+        long hashVal = 0L;
+
+        for (Agent agent : agents) {
+            if (agent != null) {
+                hashVal ^= ZobristHash.agentHash[agent.getNumber()][agent.row()][agent.col()];
+            }
+        }
+
+        for (ArrayList<Box> boxList : boxesByColor.values()) {
+            for (Box box : boxList) {
+                int idx = ZobristHash.boxCharToIndex.get(box.getName());
+                hashVal ^= ZobristHash.boxHash[idx][box.row()][box.col()];
+            }
+        }
+
+        this.hash = (int)(hashVal ^ (hashVal >>> 32)); // Collapse to 32-bit
         return this.hash;
     }
 
@@ -614,11 +654,11 @@ public class State {
                 if (!Objects.equals(c1.coords(), c2.coords())) {
                     return false;
                 }
-                ;
+
                 if (c1.isGoalCell() != c2.isGoalCell()) {
                     return false;
                 }
-                ;
+
                 if (c1.isAgentGoal() != c2.isAgentGoal()) {
                     return false;
                 }
@@ -646,12 +686,17 @@ public class State {
     }
 
 
-    public static void addGoal( Cell[][] cells, Goal goal) {
-        State.goalsByCoordinate.put(goal.coords(), goal);
-        goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
-        // Marks the cell as an agent-goal cell
-        cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+    private static void addGoals(Cell[][] cells, ArrayList<Goal> goals) {
+        State.goalsByCoordinate = new HashMap<>(goals.size(), 1.0f);
+        State.goalsByName = new HashMap<>(goals.size(), 1.0f);
+        for (Goal goal : goals) {
+            State.goalsByCoordinate.put(goal.coords(), goal);
+            State.goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
+            // Marks the cell as an agent-goal cell
+            cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+        }
     }
+
 
     public static HashMap<Coordinate, Goal> getGoalsByCoords() {
         return State.goalsByCoordinate;

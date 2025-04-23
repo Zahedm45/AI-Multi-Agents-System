@@ -62,6 +62,18 @@ public class Util {
 
     }
 
+
+    public static char intToChar(int num) {
+        if (num < 0 || num > 9) throw new IllegalArgumentException("int must be between 0 and 9");
+        return (char) (num + '0');
+    }
+
+    public static int charToInt(char c) {
+        if (c < '0' || c > '9') throw new IllegalArgumentException("char must be a digit between '0' and '9'");
+        return c - '0';
+    }
+
+
     public static ArrayList<String[]> readCSV(String filePath) {
         ArrayList<String[]> rows = new ArrayList<>();
         String line;

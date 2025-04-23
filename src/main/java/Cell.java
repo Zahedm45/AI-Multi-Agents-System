@@ -88,17 +88,23 @@ public class Cell {
         goalCell = goal.type();
     }
 
-    public void removeAgent(){
-        if (occupierType == OccupierType.agent) {
+    public void removeAgent(Agent agent){
+/*        if (occupierType == OccupierType.agent) {
+            setFree();*/
+        if (occupierObj == agent) {
             setFree();
+
         } else {
             if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by agent.");
         }
 
     }
 
-    public void removeBox(){
-        if (occupierType == OccupierType.box) {
+    public void removeBox(Box box){
+        /*if (occupierType == OccupierType.box) {
+            setFree();
+        }*/
+        if (occupierObj == box) {
             setFree();
         } else {
             if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by box.");

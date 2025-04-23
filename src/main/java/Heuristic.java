@@ -14,9 +14,14 @@ public abstract class Heuristic implements Comparator<State> {
         HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
         HashSet<Agent> agentsToMoveBox = new HashSet<>(agentLen, 1.0f);
 
-        double h = 0;
+        int h = 0;
         for (Goal goal: State.getGoalsByCoords().values()) {
             if (goal.type() == GoalType.agent) {
+                int agentNum = Util.charToInt(goal.name());
+                Agent agent = s.getAgent(agentNum);
+                int dist = Main.distances.get(agent.coords()).get(goal.coords());
+                h = h + dist;
+                agentsToMoveBox.add(agent);
                 continue;
             }
 
@@ -58,7 +63,8 @@ public abstract class Heuristic implements Comparator<State> {
             h += dist;
         }
 
-        Agent[] agents = s.getAgents();
+
+/*        Agent[] agents = s.getAgents();
         for (int i = 0; i < agentLen ; i++) {
             Agent agent = agents[i];
             if (!agentsToMoveBox.contains(agent)){
@@ -66,9 +72,9 @@ public abstract class Heuristic implements Comparator<State> {
                     h = h - 1;
                 }
             }
-        }
+        }*/
 
-        return (int) h;
+        return h;
     }
 
     public abstract int f(State s);
