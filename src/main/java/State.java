@@ -303,6 +303,7 @@ public class State {
         for (int i = 0; i < jointAction.length; i++) {
             ApplicableAction action1 = jointAction[i];
             if (action1.action.type == ActionType.NoOp) continue;
+            Agent agent1 = agents[i];
 
             for (int j = i +1; j < jointAction.length; j++) {
                 ApplicableAction action2 = jointAction[j];
@@ -311,12 +312,30 @@ public class State {
                 if (action1.destCoords == action2.destCoords) {
                     return true;
                 }
+
+
                 if ((action1.action.type == ActionType.Pull || action1.action.type == ActionType.Push) &&
                         (action2.action.type == ActionType.Pull || action2.action.type == ActionType.Push)) {
                     if (action1.srcBoxCoords == action2.srcBoxCoords) {
                         return true;
                     }
                 }
+
+/*                if (action1.action.type == ActionType.Pull ||
+                        action1.action.type == ActionType.Push ||
+                        action2.action.type == ActionType.Pull ||
+                        action2.action.type == ActionType.Push) {
+
+                    if (action1.srcBoxCoords == action2.srcBoxCoords ||
+                            action1.srcBoxCoords == action2.destCoords
+
+
+                    ) {
+                        return true;
+                    }
+                }*/
+
+
             }
         }
         return false;
