@@ -599,13 +599,38 @@ public class State {
         return result;
     }
 
-    @Override
+/*    @Override
     public int hashCode() {
         if (this.hash != -1) {
             return this.hash;
         }
 
         this.hash = updateHash();
+        return this.hash;
+    }*/
+
+    @Override
+    public int hashCode() {
+        if (this.hash != -1) {
+            return this.hash;
+        }
+
+        long hashVal = 0L;
+
+        for (Agent agent : agents) {
+            if (agent != null) {
+                hashVal ^= ZobristHash.agentHash[agent.getNumber()][agent.row()][agent.col()];
+            }
+        }
+
+        for (ArrayList<Box> boxList : boxesByColor.values()) {
+            for (Box box : boxList) {
+                int idx = ZobristHash.boxCharToIndex.get(box.getName());
+                hashVal ^= ZobristHash.boxHash[idx][box.row()][box.col()];
+            }
+        }
+
+        this.hash = (int)(hashVal ^ (hashVal >>> 32)); // Collapse to 32-bit
         return this.hash;
     }
 
@@ -629,11 +654,11 @@ public class State {
                 if (!Objects.equals(c1.coords(), c2.coords())) {
                     return false;
                 }
-                ;
+
                 if (c1.isGoalCell() != c2.isGoalCell()) {
                     return false;
                 }
-                ;
+
                 if (c1.isAgentGoal() != c2.isAgentGoal()) {
                     return false;
                 }
