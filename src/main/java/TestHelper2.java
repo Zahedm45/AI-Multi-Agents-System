@@ -34,6 +34,10 @@ public class TestHelper2 {
         Agent[] agents = state.getAgents();
         for (int i = 0; i < agents.length; i++) {
             Agent agent1 = agents[i];
+            if (agent1 == null) {
+                Assert.fail("Agent is null");
+                state.printState("Data sync check.");
+            }
             Cell cell = cells[agent1.row()][agent1.col()];
             Agent agent2 = cell.getAgent();
             if (agent1 != agent2) {
