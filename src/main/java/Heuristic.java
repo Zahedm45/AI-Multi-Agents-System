@@ -22,29 +22,15 @@ public abstract class Heuristic implements Comparator<State> {
         int h = 0;
         Collection<Goal> goals = State.getGoalsByCoords().values();
 
+
         for (Goal goal: goals) {
             Coordinate goalCoords = goal.coords();
-            Cell goalCell = cells[goalCoords.row()][goalCoords.col()];
-/*            if (goalCell.isObjOnGoal(goal)) {
-                h = h - 1;
-                continue;
-            };*/
-
-
-            if (goal.type() == GoalType.agent) {
-                int agentNum = Util.charToInt(goal.name());
-                Agent agent = s.getAgent(agentNum);
-                int dist = Main.distances.get(agent.coords()).get(goal.coords());
-                h = h + dist;
-                agentsToMoveBox.add(agent);
-                continue;
-            }
+            //Cell goalCell = cells[goalCoords.row()][goalCoords.col()];
 
             ArrayList<Box> boxes = s.getBoxes(goal.name());
             if (boxes == null) {
                 Assert.fail("It implies there is a goal cell without the corresponding object(agent/box) in the level.");
             }
-
             int dist = Main.numberOfCells;
             Box box = null;
 
@@ -76,6 +62,23 @@ public abstract class Heuristic implements Comparator<State> {
             }
             set.add(box);
             h += dist;
+
+
+/*            if (goalCell.isObjOnGoal(goal)) {
+                h = h - 1;
+                continue;
+            };*/
+
+
+            if (goal.type() == GoalType.agent) {
+                int agentNum = Util.charToInt(goal.name());
+                Agent agent = s.getAgent(agentNum);
+                dist = Main.distances.get(agent.coords()).get(goal.coords());
+                h = h + dist;
+                agentsToMoveBox.add(agent);
+                continue;
+            }
+
         }
 
 
