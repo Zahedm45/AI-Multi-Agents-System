@@ -95,7 +95,7 @@ public class Cell {
             setFree();
 
         } else {
-            if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by agent.");
+            if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by agent.");
         }
 
     }
@@ -107,7 +107,7 @@ public class Cell {
         if (occupierObj == box) {
             setFree();
         } else {
-            if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by box.");
+            if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by box.");
         }
     }
 
@@ -177,6 +177,17 @@ public class Cell {
     public boolean isAgentGoal() {
         return goalCell == GoalType.agent;
 
+    }
+
+    public boolean isObjOnGoal(Goal goal) {
+        if (goal.type() == GoalType.agent && occupierType == OccupierType.agent) {
+           return goal.coords() == ((Agent) occupierObj).coords();
+        }
+
+        if (goal.type() == GoalType.box && occupierType == OccupierType.box) {
+            return goal.coords() == ((Box) occupierObj).coords();
+        }
+        return false;
     }
 
     public boolean isBoxGoal() {

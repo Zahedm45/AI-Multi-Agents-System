@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class TestHelper2 {
 
@@ -30,6 +31,10 @@ public class TestHelper2 {
 
 
     static void checkDataSync(State state) {
+        HashSet<Agent> agentSet = new HashSet<>();
+        HashSet<Box> boxSet = new HashSet<>();
+
+
         Cell[][] cells = state.getCells();
         Agent[] agents = state.getAgents();
         for (int i = 0; i < agents.length; i++) {
@@ -48,6 +53,7 @@ public class TestHelper2 {
             Assert.equal(cell.isFree(), false);
             Assert.equal(cell.isWall(), false);
             Assert.equal(cell.getOccupierType(), OccupierType.agent);
+            agentSet.add(agent1);
         }
 
         for (ArrayList<Box> boxes: state.getAllBoxesByColor().values()) {
@@ -61,7 +67,23 @@ public class TestHelper2 {
                 Assert.equal(cell.isFree(), false);
                 Assert.equal(cell.isWall(), false);
                 Assert.equal(cell.getOccupierType(), OccupierType.box);
+                boxSet.add(box1);
 
+            }
+        }
+
+
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell cell = cells[row][col];
+                Agent agent = cell.getAgent();
+                if (agent != null) {
+                    Assert.equal(agentSet.contains(agent), true);
+                }
+                Box box = cell.getBox();
+                if (box != null) {
+                    Assert.equal(boxSet.contains(box), true);
+                }
             }
         }
     }
