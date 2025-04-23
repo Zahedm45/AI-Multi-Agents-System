@@ -53,48 +53,33 @@ public class TestHelper {
 
     void stateHashMethodTest() {
         State s1 = createSimpleState();
-        State s2 = Util.StateDeepCopy(s1);  // deep copy
+        ZobristHash.init(s1);
 
-        // Get original agent
+        int hash1 = s1.hashCode();
         Agent agent = s1.getAgent(0);
-        // Check if agent is placed correctly
+        Cell agentOldCell = s1.getCells()[agent.row()][agent.col()];
         Assert.equal(s1.getCells()[2][3].getAgent(), agent);
+        s1.updateAgentCell(s1.getAgent(0), s1.getCells()[1][3]);
+        Assert.equal(hash1 != s1.hashCode(), true);
 
+        // Move agent back
+        s1.updateAgentCell(agent, agentOldCell);
+        Assert.equal(hash1 == s1.hashCode(), true);
 
-
-        // Check equality and hashCode between identical states
-        Assert.equal(s1.equals(s2), true);
-        Assert.equal(s1 != s2, true);
-
-        // Modify s2: move agent to (1, 3)
-        s2.updateAgentCell(s2.getAgent(0), s2.getCells()[1][3]);
-        // Now s2 should not equal s1
-        Assert.equal(s1.equals(s2), false);
+        hash1 = s1.hashCode();
+        s1.updateAgentCell(s1.getAgent(0), s1.getCells()[1][3]);
+        Box boxA = s1.getBoxes('A').get(0);
+        s1.updateBoxCell(boxA, agentOldCell);
+        Assert.equal(hash1 != s1.hashCode(), true);
 
         // Test HashSet behavior
         HashSet<State> stateSet = new HashSet<>();
         stateSet.add(s1);
-
         Assert.equal(true, stateSet.contains(s1));
+        Box boxB = s1.getBoxes('B').get(0);
+        s1.updateBoxCell(boxB, s1.getCells()[2][1]);
+        Assert.equal(stateSet.contains(s1), false);
 
-
-/*
-        Assert.equal(s1.hashCode() == s2.hashCode(), false);
-        Assert.equal(s1.hashCode() == s2.hashCode(), true);
-
-
-
-
-        Assert.equal(true, stateSet.contains(Util.StateDeepCopy(s1)));  // logically equal
-        Assert.equal(false, stateSet.contains(s2));            // modified
-
-
-        s1.updateAgentCell(s1.getAgent(0), s1.getCells()[1][3]);
-        Assert.equal(s1.hashCode() == s2.hashCode(), true);
-*/
-
-
-        //s1.getBoxes()
     }
 
 
