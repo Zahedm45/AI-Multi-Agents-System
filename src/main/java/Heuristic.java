@@ -10,12 +10,22 @@ public abstract class Heuristic implements Comparator<State> {
         /* Each of these boxes is considered to moved to it's goal cell.
         This is useful if there are multiple boxes for one goal cell. */
 
+        Cell[][] cells = s.getCells();
         int agentLen = s.getAgents().length;
         HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
         HashSet<Agent> agentsToMoveBox = new HashSet<>(agentLen, 1.0f);
+        TestHelper2.checkDataSync(s);
 
         int h = 0;
         for (Goal goal: State.getGoalsByCoords().values()) {
+            Coordinate goalCoords = goal.coords();
+            Cell goalCell = cells[goalCoords.row()][goalCoords.col()];
+/*            if (goalCell.isObjOnGoal(goal)) {
+                //h = h - 1;
+                continue;
+            };*/
+
+
             if (goal.type() == GoalType.agent) {
                 int agentNum = Util.charToInt(goal.name());
                 Agent agent = s.getAgent(agentNum);

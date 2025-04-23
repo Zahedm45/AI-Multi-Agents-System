@@ -179,6 +179,17 @@ public class Cell {
 
     }
 
+    public boolean isObjOnGoal(Goal goal) {
+        if (goal.type() == GoalType.agent && occupierType == OccupierType.agent) {
+           return goal.coords() == ((Agent) occupierObj).coords();
+        }
+
+        if (goal.type() == GoalType.box && occupierType == OccupierType.box) {
+            return goal.coords() == ((Box) occupierObj).coords();
+        }
+        return false;
+    }
+
     public boolean isBoxGoal() {
         return goalCell == GoalType.box;
     }
