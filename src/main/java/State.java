@@ -41,11 +41,7 @@ public class State {
         }
 
         // Goals
-        goalsByCoordinate = new HashMap<>(16, 1.0f);
-        goalsByName = new HashMap<>(16, 1.0f);
-        for (Goal goal : goals) {
-            State.addGoal(cells, goal);
-        }
+        State.addGoals(cells, goals);
 
         this.parent = null;
         this.g = 0;
@@ -441,7 +437,7 @@ public class State {
                     counter++;
                 }
 
-            } else if (goal.type() == GoalType.box) {
+            } else if (goal.type() == GoalType.agent) {
                 Agent agent = cells[goal.coords().row()][goal.coords().col()].getAgent();
                 if (agent == null) continue;
 
@@ -646,12 +642,17 @@ public class State {
     }
 
 
-    public static void addGoal( Cell[][] cells, Goal goal) {
-        State.goalsByCoordinate.put(goal.coords(), goal);
-        goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
-        // Marks the cell as an agent-goal cell
-        cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+    private static void addGoals(Cell[][] cells, ArrayList<Goal> goals) {
+        State.goalsByCoordinate = new HashMap<>(goals.size(), 1.0f);
+        State.goalsByName = new HashMap<>(goals.size(), 1.0f);
+        for (Goal goal : goals) {
+            State.goalsByCoordinate.put(goal.coords(), goal);
+            State.goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
+            // Marks the cell as an agent-goal cell
+            cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+        }
     }
+
 
     public static HashMap<Coordinate, Goal> getGoalsByCoords() {
         return State.goalsByCoordinate;
