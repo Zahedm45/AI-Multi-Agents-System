@@ -9,10 +9,12 @@ public abstract class Heuristic implements Comparator<State> {
     public int h(State s) {
         /* Each of these boxes is considered to moved to it's goal cell.
         This is useful if there are multiple boxes for one goal cell. */
-        HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
-        ArrayList<Agent> agentsToMoveBox = new ArrayList<>(10);
 
-        int h = 0;
+        int agentLen = s.getAgents().length;
+        HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
+        HashSet<Agent> agentsToMoveBox = new HashSet<>(agentLen, 1.0f);
+
+        double h = 0;
         for (Goal goal: State.getGoalsByCoords().values()) {
             if (goal.type() == GoalType.agent) {
                 continue;
@@ -45,6 +47,7 @@ public abstract class Heuristic implements Comparator<State> {
                 if (totalDist < dist) {
                     dist = totalDist;
                     box = currBox;
+                    agentsToMoveBox.add(agentWrapper[0]);
 
                 }
             }
@@ -55,7 +58,17 @@ public abstract class Heuristic implements Comparator<State> {
             h += dist;
         }
 
-        return h;
+        Agent[] agents = s.getAgents();
+        for (int i = 0; i < agentLen ; i++) {
+            Agent agent = agents[i];
+            if (!agentsToMoveBox.contains(agent)){
+                if (s.jointAction[i].action.type == ActionType.NoOp) {
+                    h = h - 1;
+                }
+            }
+        }
+
+        return (int) h;
     }
 
     public abstract int f(State s);

@@ -315,6 +315,12 @@ public class State {
                 if (action1.destCoords == action2.destCoords) {
                     return true;
                 }
+                if ((action1.action.type == ActionType.Pull || action1.action.type == ActionType.Push) &&
+                        (action2.action.type == ActionType.Pull || action2.action.type == ActionType.Push)) {
+                    if (action1.srcBoxCoords == action2.srcBoxCoords) {
+                        return true;
+                    }
+                }
             }
         }
         return false;
