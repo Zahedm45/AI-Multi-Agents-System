@@ -125,9 +125,9 @@ public class Dist {
             if (currDest < dist) {
                 dist = currDest;
                 agentWrapper[0] = currAgent;
-/*                if (currDest <= 1) {
-                    return dist;
-                }*/
+                if (currDest <= 1) {
+                    return dist -1;
+                }
             }
         }
 
