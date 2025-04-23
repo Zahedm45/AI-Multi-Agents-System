@@ -438,6 +438,7 @@ public class TestHelper {
         frontier.add(s1);
 
         int h1 = hAstar.f(s1);
+        s1.printState("simpleHeuristicValueTest");
         Assert.equal(h1, 19);
 
         ArrayList<State> expanded1 = s1.getExpandedStates();

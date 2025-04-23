@@ -1,3 +1,8 @@
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 import java.util.*;
 
 public class Dist {
@@ -132,6 +137,27 @@ public class Dist {
         }
 
         return dist -1; // -1 because agent just has reach to one the neighbouring cells
+    }
+
+
+    public static void convert() {
+        HashMap<Coordinate, HashMap<Coordinate, Integer>> distance1 = Main.distances;
+        Int2ObjectMap<Int2IntMap> distances2 = new Int2ObjectOpenHashMap<>(Main.distances.size() + 3);
+
+        for (Map.Entry<Coordinate, HashMap<Coordinate, Integer>> outerEntry : distance1.entrySet()) {
+            int outerKey = outerEntry.getKey().hashCode();
+            Int2IntMap innerFastMap = new Int2IntOpenHashMap();
+
+            for (Map.Entry<Coordinate, Integer> innerEntry : outerEntry.getValue().entrySet()) {
+                int innerKey = innerEntry.getKey().hashCode();
+                int value = innerEntry.getValue();
+                innerFastMap.put(innerKey, value);
+            }
+
+            distances2.put(outerKey, innerFastMap);
+        }
+
+        Main.distances2 = distances2;
     }
 }
 
