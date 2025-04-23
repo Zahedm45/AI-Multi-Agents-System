@@ -149,7 +149,7 @@ public class State {
             Assert.fail("There is already an agent at " + destCell.coords());
         }
         if (Main.PRINT) TestHelper2.checkDataSync(this);
-        cells[agent.row()][agent.col()].removeAgent();
+        cells[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgent(agent);
         hash = -1; // Hash update is needed
         if (Main.PRINT) TestHelper2.checkDataSync(this);
@@ -160,7 +160,7 @@ public class State {
             Assert.fail("There is already a box at " + destCell.coords());
         }
         if (Main.PRINT) TestHelper2.checkDataSync(this);
-        cells[box.row()][box.col()].removeBox();
+        cells[box.row()][box.col()].removeBox(box);
         destCell.setBox(box);
         hash = -1;
         if (Main.PRINT) TestHelper2.checkDataSync(this);
