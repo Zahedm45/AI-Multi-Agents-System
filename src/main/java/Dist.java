@@ -125,13 +125,13 @@ public class Dist {
             if (currDest < dist) {
                 dist = currDest;
                 agentWrapper[0] = currAgent;
-                if (currDest <= 1) {
+/*                if (currDest <= 1) {
                     return dist;
-                }
+                }*/
             }
         }
 
-        return dist; // -1 because agent just has reach to one the neighbouring cells
+        return dist -1; // -1 because agent just has reach to one the neighbouring cells
     }
 }
 
