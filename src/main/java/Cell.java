@@ -95,7 +95,7 @@ public class Cell {
             setFree();
 
         } else {
-            if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by agent.");
+            if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by agent.");
         }
 
     }
@@ -107,7 +107,7 @@ public class Cell {
         if (occupierObj == box) {
             setFree();
         } else {
-            if (Main.PRINT) Assert.fail(coordsToString() + "is not occupied by box.");
+            if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by box.");
         }
     }
 

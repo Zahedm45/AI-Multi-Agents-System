@@ -113,7 +113,7 @@ public class State {
                 int boxCurrCol = agent.col() + action.agentColDelta;
                 Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
-                if (box == null && Main.PRINT) Assert.fail("Box is null");
+                if (box == null && Main.DEBUG) Assert.fail("Box is null");
                 push(agent, boxCurrCell, box, destCell);
                 continue;
             }
@@ -148,22 +148,22 @@ public class State {
         if (destCell.getAgent() != null) {
             Assert.fail("There is already an agent at " + destCell.coords());
         }
-        if (Main.PRINT) TestHelper2.checkDataSync(this);
+        if (Main.DEBUG) TestHelper2.checkDataSync(this);
         cells[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgent(agent);
         hash = -1; // Hash update is needed
-        if (Main.PRINT) TestHelper2.checkDataSync(this);
+        if (Main.DEBUG) TestHelper2.checkDataSync(this);
     }
 
     public void updateBoxCell(Box box, Cell destCell) {
         if (destCell.getBox() != null) {
             Assert.fail("There is already a box at " + destCell.coords());
         }
-        if (Main.PRINT) TestHelper2.checkDataSync(this);
+        if (Main.DEBUG) TestHelper2.checkDataSync(this);
         cells[box.row()][box.col()].removeBox(box);
         destCell.setBox(box);
         hash = -1;
-        if (Main.PRINT) TestHelper2.checkDataSync(this);
+        if (Main.DEBUG) TestHelper2.checkDataSync(this);
     }
 
 

@@ -14,14 +14,19 @@ public abstract class Heuristic implements Comparator<State> {
         int agentLen = s.getAgents().length;
         HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
         HashSet<Agent> agentsToMoveBox = new HashSet<>(agentLen, 1.0f);
-        TestHelper2.checkDataSync(s);
+        if (Main.DEBUG) {
+            TestHelper2.checkDataSync(s);
+        }
+
 
         int h = 0;
-        for (Goal goal: State.getGoalsByCoords().values()) {
+        Collection<Goal> goals = State.getGoalsByCoords().values();
+
+        for (Goal goal: goals) {
             Coordinate goalCoords = goal.coords();
             Cell goalCell = cells[goalCoords.row()][goalCoords.col()];
 /*            if (goalCell.isObjOnGoal(goal)) {
-                //h = h - 1;
+                h = h - 1;
                 continue;
             };*/
 
