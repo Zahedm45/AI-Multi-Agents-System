@@ -7,6 +7,8 @@ public class State {
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
     private static HashMap<Coordinate, Goal> goalsByCoordinate = null;
     private static HashMap<Character, ArrayList<Goal>> goalsByName = null;
+    private static Goal[] agentGoals;
+    private static Goal[] boxGoals;
     public final State parent;
     private final int g; // Depth/cost
     public final ApplicableAction[] jointAction;
@@ -269,7 +271,7 @@ public class State {
             }
         }
 
-        // TODO consider avoiding the shuffle.
+        // TODO consider avoiding the shuffling.
         Collections.shuffle(expandedStates, State.RNG);
         return expandedStates;
     }
