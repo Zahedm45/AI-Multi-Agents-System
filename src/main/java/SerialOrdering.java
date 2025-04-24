@@ -17,10 +17,25 @@ public class SerialOrdering {
         state.printState("Serial Ordering");
         initColorWisedBoxes();
 
-        for (ColorWisedGoals currGoal: colorWisedGoals) {
-            for (Agent currAgent : currGoal.agents) {
+        ColorWisedGoals subGoal1 = colorWisedGoals.get(0);
 
 
+        Cell[][] cells = state.getCells();
+        Cell[][] newCells = new Cell[cells.length][];
+        ArrayList<Coordinate> walls = new ArrayList<>(Main.numOfWalls);
+        ArrayList<Goal> goals = new ArrayList<>(Main.nu)
+
+        for (int row = 0; row < cells.length; row++) {
+            newCells[row] = new Cell[cells[row].length];
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell cell = cells[row][col];
+                Cell newCell = new Cell(cell.coords());
+                newCells[row][col] = newCell;
+
+                if (cell.isWall()) {
+                    newCell.setWall();
+                    continue;
+                }
 
 
             }
@@ -46,7 +61,7 @@ public class SerialOrdering {
 
             // Find the boxes that have no goal cells
             for (Box box: boxes) {
-                if (State.getGoals(box.getName()) == null) {
+                if (State.getGoals(box.name()) == null) {
                     SerialOrdering.boxesWithoutGoalCell.add(box);
                 }
             }
@@ -54,28 +69,75 @@ public class SerialOrdering {
         });
         System.out.println();
     }
+
+    void creatSubGoalState() {
+
+    }
+
+    void initColorWisedBoxes2() {
+        Agent[] agents = state.getAgents();
+        HashMap<Color, ArrayList<Box>> boxMap = state.getAllBoxesByColor();
+        Goal[] agentGoals = State.agentGoals();
+        Goal[] boxGoals = State.boxGoals();
+
+        HashMap<Color, >
+
+
+    }
 }
 
 
 class ColorWisedGoals {
-    Color color;
-    ArrayList<Agent> agents;
-    ArrayList<Box> boxes;
+    final Color color;
+    final ArrayList<Agent> agents;
+    final ArrayList<Box> boxes;
+    final ArrayList<Goal> goals;
 
     public ColorWisedGoals(Color color) {
         this.color = color;
         // TODO give an initial size
-        agents = new ArrayList<>();
+        agents = new ArrayList<>(8);
         boxes = new ArrayList<>();
+        goals = new ArrayList<>();
     }
 
-    public ColorWisedGoals(Color color, ArrayList<Agent> agents, ArrayList<Box> boxes) {
+    public ColorWisedGoals(Color color, ArrayList<Agent> agents, ArrayList<Box> boxes, ArrayList<Goal> goals) {
         this.color = color;
         this.agents = agents;
         this.boxes = boxes;
+        this.goals = goals;
     }
 
     public void addAgent(Agent agent) {
         this.agents.add(agent);
     }
 }
+
+
+
+
+
+
+/*                // TODO use sets for comparison for better performance
+                Agent agent1 = cell.getAgent();
+                if (agent1 != null) {
+                    for (Agent agent2: subGoal1.agents) {
+                        if (agent1 == agent2) {
+                            Agent agentToAdd = new Agent(agent1.coords(), agent1.number(), agent1.color());
+                            newCell.setAgent(agentToAdd);
+                            break;
+                        }
+                    }
+                    continue;
+                }
+
+                Box box1 = cell.getBox();
+                if (box1 != null) {
+                    for (Box box2 : subGoal1.boxes) {
+                        if (box1 == box2) {
+                            Box boxToAdd = new Box(box1.coords(), box1.name(), box1.color());
+                            newCell.setBox(boxToAdd);
+                            break;
+                        }
+                    }
+                }*/

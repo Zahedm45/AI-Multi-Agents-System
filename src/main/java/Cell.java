@@ -149,7 +149,7 @@ public class Cell {
         return null;
     }
 
-    public OccupierType getOccupierType() {
+    public OccupierType occupierType() {
         return occupierType;
     }
 

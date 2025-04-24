@@ -64,7 +64,7 @@ blue: 0, A
         assert !cells[0][18].isFree() : "There should be a wall";
 
         assert !cells[1][1].isFree() : "There is an agent";
-        assert cells[1][1].getAgent().getNumber() == 0;
+        assert cells[1][1].getAgent().number() == 0;
         assert cells[1][1].getAgent().color() == Color.Blue;
 
         assert cells[2][4].isFree() : "It must be free";
@@ -83,18 +83,18 @@ blue: 0, A
         Agent[] agents = state.getAgents();
         // Agent 0
         Assert.equal(agents.length, 3);
-        Assert.equal(agents[0].getNumber(), 0);
+        Assert.equal(agents[0].number(), 0);
         Assert.equal(agents[0].col(), 1);
         Assert.equal(agents[0].row(), 1);
         Assert.equal(agents[0].color(), Color.Blue);
 
         // Agent 1
-        Assert.equal(agents[1].getNumber(), 1);
+        Assert.equal(agents[1].number(), 1);
         Assert.equal(agents[1].row(), 4);
         Assert.equal(agents[1].col(), 2);
         Assert.equal(agents[1].color(), Color.Red);
 
-        Assert.equal(agents[2].getNumber(), 2);
+        Assert.equal(agents[2].number(), 2);
 
         Assert.equal(state.getAllBoxesByColor().size(), 3);
         Assert.equal(state.getBoxes(Color.Red).size(), 1);
@@ -105,7 +105,7 @@ blue: 0, A
         Assert.equal(boxA.color(), Color.Blue);
         Assert.equal(boxA.row(), 3);
         Assert.equal(boxA.col(), 7);
-        Assert.equal(boxA.getName() == 'A', true);
+        Assert.equal(boxA.name() == 'A', true);
 
 
         Assert.equal(State.getGoalsByCoords().size(), 6);
@@ -354,7 +354,7 @@ blue: 0, A
         Agent originalAgent = original.getAgent(0);
         Agent copiedAgent = copy.getAgent(0);
         Assert.equal(originalAgent != copiedAgent, true);
-        Assert.equal(originalAgent.getNumber(), copiedAgent.getNumber());
+        Assert.equal(originalAgent.number(), copiedAgent.number());
         Assert.equal(originalAgent.color(), copiedAgent.color());
         Assert.equal(originalAgent.coords() == copiedAgent.coords(), true); // Coordinate shadow copy
 
@@ -362,7 +362,7 @@ blue: 0, A
         Box originalBox = original.getCells()[1][1].getBox();
         Box copiedBox = copy.getCells()[1][1].getBox();
         Assert.equal(originalBox != copiedBox, true);
-        Assert.equal(originalBox.getName(), copiedBox.getName());
+        Assert.equal(originalBox.name(), copiedBox.name());
         Assert.equal(originalBox.color(), copiedBox.color());
         Assert.equal(originalBox.coords() == copiedBox.coords(), true); // Coordinate shadow copy
 

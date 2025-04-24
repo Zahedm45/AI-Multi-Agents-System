@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 
 public class TestHelper {
@@ -303,19 +302,19 @@ public class TestHelper {
 
         //agent 0: PullEN
         Agent newAgent0 = state2.getAgent(0);
-        Box newBox0 = state2.getBoxes(box0.color(), box0.getName()).get(0);
+        Box newBox0 = state2.getBoxes(box0.color(), box0.name()).get(0);
         Assert.equal(newAgent0.coords(), cells[1][6].coords());
         Assert.equal(newBox0.coords(), cells[1][5].coords());
 
         // agent 1: PushSE
         Agent newAgent1 = state2.getAgent(1);
-        Box newBox1 = state2.getBoxes(box1.color(), box1.getName()).get(0);
+        Box newBox1 = state2.getBoxes(box1.color(), box1.name()).get(0);
         Assert.equal(newAgent1.coords(), cells[3][6].coords());
         Assert.equal(newBox1.coords(), cells[3][7].coords());
 
         // agent 2: PullES
         Agent newAgent2 = state2.getAgent(2);
-        Box newBox2 = state2.getBoxes(box2.color(), box2.getName()).get(0);
+        Box newBox2 = state2.getBoxes(box2.color(), box2.name()).get(0);
         Assert.equal(newAgent2.coords(), cells[5][6].coords());
         Assert.equal(newBox2.coords(), cells[5][5].coords());
 

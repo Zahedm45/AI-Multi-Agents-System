@@ -29,7 +29,7 @@ public class Box {
         return coordinate;
     }
 
-    public char getName() {
+    public char name() {
         return name;
     }
 

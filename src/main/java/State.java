@@ -26,7 +26,7 @@ public class State {
         // Adds agents
         this.agents = new Agent[agents.size()];
         for (Agent agent : agents) {
-            this.agents[agent.getNumber()] = agent;
+            this.agents[agent.number()] = agent;
             this.cells[agent.row()][agent.col()].setAgent(agent);
         }
 
@@ -71,7 +71,7 @@ public class State {
                 Cell newCell = newCells[i][j];
                 Agent agent = newCell.getAgent();
                 if (agent != null) {
-                    newAgents[agent.getNumber()] = agent;
+                    newAgents[agent.number()] = agent;
                 }
             }
         }
@@ -421,7 +421,7 @@ public class State {
 
         for (ArrayList<Box> currBoxes: boxesByColor.values()) {
             for (Box currBox : currBoxes) {
-                if (currBox.getName() == name) {
+                if (currBox.name() == name) {
                     boxes.add(currBox);
                 }
             }
@@ -437,7 +437,7 @@ public class State {
         if (boxes != null) {
             ArrayList<Box> results = new ArrayList<>();
             for (Box box : boxes) {
-                if (box.getName() == name) {
+                if (box.name() == name) {
                     results.add(box);
                 }
             }
@@ -456,7 +456,7 @@ public class State {
                 Box box = cells[goal.coords().row()][goal.coords().col()].getBox();
                 if (box == null) continue;
 
-                if (box.getName() == goal.name()) {
+                if (box.name() == goal.name()) {
                     counter++;
                 }
 
@@ -519,7 +519,7 @@ public class State {
                     if (agent.coords() != cell.coords()) {
                         Assert.fail("Cell contains agent, but agent's coords doesn't refer to this cell.");
                     }
-                    str.append(agent.getNumber());
+                    str.append(agent.number());
 
                 } else if (cell.getBox() != null) {
                     Box box = cell.getBox();
@@ -530,7 +530,7 @@ public class State {
                     boolean found = false;
                     for (Box currBox: boxesByColor.get(box.color())) {
                         if (currBox == box) {
-                            str.append(box.getName());
+                            str.append(box.name());
                             found = true;
                         }
                     }
@@ -623,13 +623,13 @@ public class State {
 
         for (Agent agent : agents) {
             if (agent != null) {
-                hashVal ^= ZobristHash.agentHash[agent.getNumber()][agent.row()][agent.col()];
+                hashVal ^= ZobristHash.agentHash[agent.number()][agent.row()][agent.col()];
             }
         }
 
         for (ArrayList<Box> boxList : boxesByColor.values()) {
             for (Box box : boxList) {
-                int idx = ZobristHash.boxCharToIndex.get(box.getName());
+                int idx = ZobristHash.boxCharToIndex.get(box.name());
                 hashVal ^= ZobristHash.boxHash[idx][box.row()][box.col()];
             }
         }

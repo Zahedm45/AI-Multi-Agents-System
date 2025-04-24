@@ -23,12 +23,14 @@ public class Main {
     public static int numRows;
     public static int numCols;
     public static int numberOfCells;
+    public static int numOfWalls;
     public static boolean isTest = false;
     public static String levelName = "";
     public static String strategy = "";
     public static int numOfTotalGoals;
     public static int numOfBoxes;
     public static boolean DEBUG = true;
+
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
@@ -139,6 +141,7 @@ public class Main {
             line = serverMessages.readLine();
         }
         Main.numOfTotalGoals = goals.size();
+        Main.numOfWalls = walls.size();
         return new State(cells, agents, boxes, walls, goals);
     }
 
