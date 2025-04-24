@@ -29,9 +29,10 @@ public abstract class Heuristic implements Comparator<State> {
             Box bestBox = null;
             int bestAgentIdx = -1;
 
-            for (Box box : s.getBoxes(goal.name())) {
+            ArrayList<Box> boxes = s.getBoxes(goal.name());
+            for (Box box : boxes) {
                 // skip if this box is already taken by another goal in this estimate
-                if (!assignedBoxes.add(box)) continue;
+                if (assignedBoxes.contains(box)) continue;
 
                 final int boxGoal = gRow.get(box.coords().hashCode());
                 if (boxGoal == 0) {   // already on goal → best possible
@@ -57,6 +58,7 @@ public abstract class Heuristic implements Comparator<State> {
             if (bestBox == null) {
                 throw new IllegalStateException("No suitable box found for goal " + goal);
             }
+            assignedBoxes.add(bestBox);
 
             h += bestCost;
             if (bestAgentIdx >= 0) usedAgents.set(bestAgentIdx);
