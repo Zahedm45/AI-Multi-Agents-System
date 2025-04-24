@@ -2,19 +2,19 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class SerialOrdering {
-    State initS;
+    State state;
     public static ArrayList<Box> boxesWithoutGoalCell = new ArrayList<>(Main.MAX_NUM_BOXES);
     ArrayList<ColorWisedGoals> colorWisedGoals;
     Frontier frontier;
 
     public SerialOrdering(State initialState, Frontier frontier) {
-        this.initS = initialState;
+        this.state = initialState;
         this.frontier = frontier;
-        colorWisedGoals = new ArrayList<>(this.initS.getAllBoxesByColor().size());
+        colorWisedGoals = new ArrayList<>(this.state.getAllBoxesByColor().size());
     }
 
     public ApplicableAction[][] search() {
-        initS.printState("Serial Ordering");
+        state.printState("Serial Ordering");
         initColorWisedBoxes();
 
         for (ColorWisedGoals currGoal: colorWisedGoals) {
@@ -32,11 +32,12 @@ public class SerialOrdering {
     }
 
     void initColorWisedBoxes() {
-        Agent[] agents = initS.getAgents();
-        HashMap<Color, ArrayList<Box>> allBoxesByColor = initS.getAllBoxesByColor();
+        Agent[] agents = state.getAgents();
+        HashMap<Color, ArrayList<Box>> map = state.getAllBoxesByColor();
 
-        allBoxesByColor.forEach((color, boxes) -> {
+        map.forEach((color, boxes) -> {
             ArrayList<Agent> agentsToAdd = new ArrayList<>(8);
+
             for (int i = 0; i < agents.length; i++) {
                 if (agents[i].color() == color) {
                     agentsToAdd.add(agents[i]);
@@ -58,7 +59,6 @@ public class SerialOrdering {
 
 class ColorWisedGoals {
     Color color;
-
     ArrayList<Agent> agents;
     ArrayList<Box> boxes;
 

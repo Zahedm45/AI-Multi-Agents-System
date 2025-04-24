@@ -3,18 +3,19 @@ hospital
 #levelname
 SAD1_2
 #colors
-blue: 0, 1, 2, 3, A, B, C, D, E, F
+blue: 0, 1, 2, 3, A, B, C, D, E
+red: F
 #initial
 +++++++++++++++++++
 +  0              +
-+ 2D1          ++++
++ 2D1     F    ++++
 +  3E             +
 +     C        ++A+
-+BF             + +
++B              + +
 +++++++++++++++++++
 #goal
 +++++++++++++++++++
-+                F+
++                 +
 +D             ++++
 +C                +
 +              ++B+
