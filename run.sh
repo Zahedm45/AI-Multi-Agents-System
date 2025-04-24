@@ -15,6 +15,6 @@ mkdir -p "$build_path"
 javac -cp "$fastutil_jar" -d "$build_path" "$src_path"/*.java  # include FastUtil when compiling
 
 java -jar server.jar \
-    -l "levels/${level}.lvl" \
+    -l "complevels/${level}.lvl" \
     -c "java -cp ${build_path}:${fastutil_jar} Main -${strategy}" \
     -g

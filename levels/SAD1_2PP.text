@@ -1,0 +1,7 @@
+Agents:
+Agent{number=0, color=Blue, coordinate=Coordinate{row=3, col=6}}
+Agent{number=1, color=Red, coordinate=Coordinate{row=3, col=2}}
+Agent{number=2, color=Red, coordinate=Coordinate{row=1, col=1}}
+
+Joint actions: 
+Push(E,E), NoOp, Move(W), 

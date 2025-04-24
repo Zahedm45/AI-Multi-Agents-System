@@ -4,6 +4,7 @@ import java.util.*;
 public class State {
     private final Cell[][] cells;
     private final Agent[] agents;
+    // TODO consider using array maybe.
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
     private static HashMap<Coordinate, Goal> goalsByCoordinate = null;
     private static HashMap<Character, ArrayList<Goal>> goalsByName = null;
