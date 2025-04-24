@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.HashSet;
 
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
 
 public abstract class Heuristic implements Comparator<State> {
@@ -14,85 +15,81 @@ public abstract class Heuristic implements Comparator<State> {
 
     }
 
-/*
 
     public static int h(final State s) {
         int h = 0;
 
-        final Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
-        final BitSet usedAgents = new BitSet(s.getAgents().length);
+        Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
+        BitSet usedAgents = new BitSet(s.getAgents().length);
 
-        final Map<Coordinate, Int2IntMap> D = Main.distances;
+        Int2ObjectMap<Int2IntMap> distances = Main.distances2;
+        Collection<Goal> goals = State.getGoalsByCoords().values();
+        for (Goal goal: goals) {
+            if (goal.type() == GoalType.box) {
+                Int2IntMap gRow = distances.get(goal.coords().hashCode()); // cache outer row once
 
-        */
-/* =========================== BOX GOALS ===================================== *//*
+                int bestCost = Integer.MAX_VALUE;
+                Box bestBox = null;
+                int bestAgentIdx = -1;
 
-        for (Goal goal : s.getGoalsOfType(GoalType.box)) {
-            final Coordinate g = goal.coords();
-            final Int2IntMap gRow = D.get(g);           // cache outer row once
+                for (Box box : s.getBoxes(goal.name())) {
+                    // skip if this box is already taken by another goal in this estimate
+                    if (!assignedBoxes.add(box)) continue;
 
-            int bestCost = Integer.MAX_VALUE;
-            Box bestBox = null;
-            int bestAgentIdx = -1;
+                    final int boxGoal = gRow.get(box.coords().hashCode());
+                    if (boxGoal == 0) {                    // already on goal → best possible
+                        bestCost = 0;
+                        bestBox = box;
+                        break; // cannot be beaten
+                    }
 
-            for (Box box : s.getBoxes(goal.name())) {
-                // skip if this box is already taken by another goal in this estimate
-                if (!assignedBoxes.add(box)) continue;
+                    ArrayList<Agent> candidates = s.getAgents(box.color());
+                    int agentIdx = Dist.minDistIdx(candidates, box.coords(), distances);
+                    int agentBox = distances
+                            .get(candidates.get(agentIdx).coords().hashCode())
+                            .get(box.coords().hashCode());
 
-                final int boxGoal = gRow.get(box.coords().id());
-                if (boxGoal == 0) {                    // already on goal → best possible
-                    bestCost = 0;
-                    bestBox = box;
-                    break; // cannot be beaten
+                    final int cost = W_BOX_GOAL * boxGoal + agentBox;
+                    if (cost < bestCost) {
+                        bestCost = cost;
+                        bestBox = box;
+                        bestAgentIdx = agentIdx;
+                    }
                 }
 
-                */
-/* Find nearest agent of the same colour *//*
-
-                final Agent[] candidates = s.getAgents(box.color());
-                final int agentIdx = Dist.minDistIdx(candidates, box.coords(), D);
-                final int agentBox = D.get(candidates[agentIdx].coords()).get(box.coords());
-
-                final int cost = W_BOX_GOAL * boxGoal + agentBox;
-                if (cost < bestCost) {
-                    bestCost = cost;
-                    bestBox = box;
-                    bestAgentIdx = agentIdx;
+                if (bestBox == null) {
+                    throw new IllegalStateException("No suitable box found for goal " + goal);
                 }
-            }
 
-            if (bestBox == null) {
-                throw new IllegalStateException("No suitable box found for goal " + goal);
-            }
+                h += bestCost;
+                if (bestAgentIdx >= 0) usedAgents.set(bestAgentIdx);
 
-            h += bestCost;
-            if (bestAgentIdx >= 0) usedAgents.set(bestAgentIdx);
+            }
         }
 
-        */
-/* =========================== AGENT GOALS =================================== *//*
 
-        for (Goal goal : s.getGoalsOfType(GoalType.agent)) {
-            final int idx = Util.charToInt(goal.name());
-            final Agent a = s.getAgent(idx);
-            h += D.get(a.coords()).get(goal.coords());
-            usedAgents.set(idx);
+
+        for (Goal goal: goals) {
+            if (goal.type() == GoalType.agent) {
+                final int idx = Util.charToInt(goal.name());
+                final Agent a = s.getAgent(idx);
+                h += distances.get(a.coords().hashCode()).get(goal.coords().hashCode());
+                usedAgents.set(idx);
+            }
+
         }
 
-        */
-/* =========================== IDLE‑AGENT PENALTY ============================ *//*
 
         h += (s.getAgents().length - usedAgents.cardinality());
 
         return h;
     }
 
-*/
 
 
 
 
-    public int h(State s) {
+    public int h3(State s) {
         /* Each of these boxes is considered to moved to it's goal cell.
         This is useful if there are multiple boxes for one goal cell. */
 
@@ -132,7 +129,8 @@ public abstract class Heuristic implements Comparator<State> {
                     }
 
                     if (set.contains(currBox)) continue;
-                    int boxToGoalDist = Main.distances.get(goal.coords()).get(currBox.coords());
+                    int boxToGoalDist = Main.distances2.get(goal.coords().hashCode()).get(currBox.coords().hashCode());
+                    //int boxToGoalDist = Main.distances.get(goal.coords()).get(currBox.coords());
                     ArrayList<Agent> agents = s.getAgents(currBox.color());
                     Agent[] agentWrapper = new Agent[1];
                     int agentToBoxDist = Dist.minDistAmongAgents(agents, currBox.coords(), agentWrapper);

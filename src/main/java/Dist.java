@@ -159,6 +159,31 @@ public class Dist {
 
         Main.distances2 = distances2;
     }
+
+
+    public static int minDistIdx(ArrayList<Agent> agents, Coordinate target, Int2ObjectMap<Int2IntMap> distMap) {
+        int bestIdx = -1;
+        int minDist = Integer.MAX_VALUE;
+        int targetId = target.hashCode();
+
+        for (int i = 0; i < agents.size(); i++) {
+            Agent agent = agents.get(i);
+            Coordinate agentCoord = agent.coords();
+
+            Int2IntMap fromAgent = distMap.get(agentCoord.hashCode());
+            if (fromAgent == null || !fromAgent.containsKey(targetId)) continue;
+
+            int dist = fromAgent.get(targetId);
+            if (dist < minDist) {
+                minDist = dist;
+                bestIdx = i;
+            }
+        }
+
+        return bestIdx;
+    }
+
+
 }
 
 
