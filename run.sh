@@ -12,7 +12,7 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$build_path"
-javac -cp "$fastutil_jar" -d "$build_path" "$src_path"/*.java  # include FastUtil when compiling
+javac -cp "$fastutil_jar" -d "$build_path" "$src_path"/*.java
 
 java -jar server.jar \
     -l "complevels/${level}.lvl" \
