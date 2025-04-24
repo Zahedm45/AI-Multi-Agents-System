@@ -31,7 +31,7 @@ public class Util {
                 // add agents
                 Agent agent = newCell.getAgent();
                 if (agent != null) {
-                    newAgents[agent.getNumber()] = agent;
+                    newAgents[agent.number()] = agent;
                 }
             }
         }
@@ -160,12 +160,12 @@ public class Util {
             Agent agent = agents[i];
             if (map.containsKey(agent.color())) {
                 String s = map.get(agent.color());
-                s += ", " + agent.getNumber();
+                s += ", " + agent.number();
                 map.put(agent.color(), s);
             }
             else {
                 String colorName = agent.color().name().toLowerCase(Locale.ROOT);
-                String s = colorName + ": " + agent.getNumber();
+                String s = colorName + ": " + agent.number();
                 map.put(agent.color(), s);
             }
         }
@@ -173,7 +173,7 @@ public class Util {
         boxesByColor.forEach((color, boxes) -> {
             String s = "";
             for (Box box: boxes) {
-                s += ", " + box.getName();
+                s += ", " + box.name();
             }
 
             if (map.containsKey(color)) {
@@ -212,7 +212,7 @@ public class Util {
                     if (!agent.coords().equals(cell.coords())) {
                         Assert.fail("Cell contains agent, but agent's coords doesn't match.");
                     }
-                    str.append(agent.getNumber());
+                    str.append(agent.number());
                 } else if (cell.getBox() != null) {
                     Box box = cell.getBox();
                     if (!box.coords().equals(cell.coords())) {
@@ -222,7 +222,7 @@ public class Util {
                     boolean found = false;
                     for (Box currBox : boxesByColor.get(box.color())) {
                         if (currBox == box) {
-                            str.append(box.getName());
+                            str.append(box.name());
                             found = true;
                             break;
                         }

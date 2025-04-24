@@ -16,7 +16,7 @@ public class ZobristHash {
         Set<Character> boxNamesSet = new HashSet<>();
         for (ArrayList<Box> boxList : state.getAllBoxesByColor().values()) {
             for (Box box : boxList) {
-                boxNamesSet.add(box.getName());
+                boxNamesSet.add(box.name());
             }
         }
 

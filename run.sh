@@ -5,6 +5,8 @@ strategy="${2:-astar}"
 src_path="src/main/java"
 build_path="build"
 fastutil_jar="lib/fastutil-8.5.15.jar"
+level_path="levels"
+#level_path="complevels"
 
 cleanup() {
     rm -rf "$build_path"
@@ -15,6 +17,6 @@ mkdir -p "$build_path"
 javac -cp "$fastutil_jar" -d "$build_path" "$src_path"/*.java
 
 java -jar server.jar \
-    -l "complevels/${level}.lvl" \
+    -l "${level_path}/${level}.lvl" \
     -c "java -cp ${build_path}:${fastutil_jar} Main -${strategy}" \
     -g

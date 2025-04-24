@@ -53,7 +53,7 @@ public class TestHelper2 {
             Assert.equal(cell.getBox(), null);
             Assert.equal(cell.isFree(), false);
             Assert.equal(cell.isWall(), false);
-            Assert.equal(cell.getOccupierType(), OccupierType.agent);
+            Assert.equal(cell.occupierType(), OccupierType.agent);
             agentSet.add(agent1);
         }
 
@@ -67,7 +67,7 @@ public class TestHelper2 {
                 Assert.equal(cell.getAgent(), null);
                 Assert.equal(cell.isFree(), false);
                 Assert.equal(cell.isWall(), false);
-                Assert.equal(cell.getOccupierType(), OccupierType.box);
+                Assert.equal(cell.occupierType(), OccupierType.box);
                 boxSet.add(box1);
 
             }

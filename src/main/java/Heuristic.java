@@ -42,11 +42,12 @@ public abstract class Heuristic implements Comparator<State> {
                 }
 
                 ArrayList<Agent> candidates = s.getAgents(box.color());
-                int agentIndex = Dist.minDistIdx(candidates, box.coords(), distances);
-                if (agentIndex == -1) {
+                if (candidates.isEmpty()) {
                     // This means there is a box with no agent.
                     continue;
                 }
+
+                int agentIndex = Dist.minDistIdx(candidates, box.coords(), distances);
                 int agentBox = distances
                         .get(candidates.get(agentIndex).coords().hashCode())
                         .get(box.coords().hashCode());
