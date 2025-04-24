@@ -36,6 +36,7 @@ blue: 0, A
         isApplicableMethodTest();
         isApplicableMethodTest2();
         simpleHeuristicValueTest();
+        TestHelper2.addGoalsMethodTest();
 
 
         // Tests based on created levels.

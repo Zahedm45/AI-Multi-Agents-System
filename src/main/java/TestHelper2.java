@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 
 public class TestHelper2 {
@@ -86,5 +87,47 @@ public class TestHelper2 {
                 }
             }
         }
+    }
+
+    static void addGoalsMethodTest() {
+        Goal[] goals = State.goals();
+        Goal[] agentGoals = State.agentGoals();
+        Goal[] boxGoals = State.boxGoals();
+        HashMap<Coordinate, Goal> goalsByCoordinate = State.getGoalsByCoords();
+        HashMap<Character, ArrayList<Goal>> goalsByName = State.getGoalByName();
+
+        for (Goal g1: goalsByCoordinate.values()) {
+            boolean found = false;
+            for (Goal g2: goalsByName.get(g1.name())) {
+                if (g1 == g2) {
+                    found = true;
+                    break;
+                }
+            }
+            Assert.equal(found, true);
+            Assert.equal(contain(goals, g1), true);
+            if (g1.type() == GoalType.agent) {
+                Assert.equal(contain(agentGoals, g1), true);
+
+            } else if (g1.type() == GoalType.box) {
+                Assert.equal(contain(boxGoals, g1), true);
+
+            } else {
+                Assert.fail("Unknown goal type!");
+            }
+
+
+
+        }
+
+    }
+
+    static boolean contain(Goal[] goals, Goal goal) {
+        for (Goal g :goals) {
+            if (g == goal) {
+                return true;
+            }
+        }
+        return false;
     }
 }
