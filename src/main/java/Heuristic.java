@@ -27,7 +27,7 @@ public abstract class Heuristic implements Comparator<State> {
             Int2IntMap gRow = distances.get(goal.coords().hashCode()); // cache outer row once
             int bestCost = Integer.MAX_VALUE;
             Box bestBox = null;
-            int bestAgentIdx = -1;
+            int bestAgentIndex = -1;
 
             ArrayList<Box> boxes = s.getBoxes(goal.name());
             for (Box box : boxes) {
@@ -42,16 +42,20 @@ public abstract class Heuristic implements Comparator<State> {
                 }
 
                 ArrayList<Agent> candidates = s.getAgents(box.color());
-                int agentIdx = Dist.minDistIdx(candidates, box.coords(), distances);
+                int agentIndex = Dist.minDistIdx(candidates, box.coords(), distances);
+                if (agentIndex == -1) {
+                    // This means there is a box with no agent.
+                    continue;
+                }
                 int agentBox = distances
-                        .get(candidates.get(agentIdx).coords().hashCode())
+                        .get(candidates.get(agentIndex).coords().hashCode())
                         .get(box.coords().hashCode());
 
                 final int cost = W_BOX_GOAL * boxGoal + agentBox;
                 if (cost < bestCost) {
                     bestCost = cost;
                     bestBox = box;
-                    bestAgentIdx = agentIdx;
+                    bestAgentIndex = agentIndex;
                 }
             }
 
@@ -61,7 +65,7 @@ public abstract class Heuristic implements Comparator<State> {
             assignedBoxes.add(bestBox);
 
             h += bestCost;
-            if (bestAgentIdx >= 0) usedAgents.set(bestAgentIdx);
+            if (bestAgentIndex >= 0) usedAgents.set(bestAgentIndex);
 
 
         }
