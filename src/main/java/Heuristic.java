@@ -18,66 +18,61 @@ public abstract class Heuristic implements Comparator<State> {
 
     public static int h(final State s) {
         int h = 0;
-
         Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
         BitSet usedAgents = new BitSet(s.getAgents().length);
-
         Int2ObjectMap<Int2IntMap> distances = Main.distances2;
-        Collection<Goal> goals = State.getGoalsByCoords().values();
-        for (Goal goal: goals) {
-            if (goal.type() == GoalType.box) {
-                Int2IntMap gRow = distances.get(goal.coords().hashCode()); // cache outer row once
+        Goal[] boxGoals = State.boxGoals();
+        for (int i = 0; i < boxGoals.length; i++) {
+            Goal goal = boxGoals[i];
+            Int2IntMap gRow = distances.get(goal.coords().hashCode()); // cache outer row once
+            int bestCost = Integer.MAX_VALUE;
+            Box bestBox = null;
+            int bestAgentIdx = -1;
 
-                int bestCost = Integer.MAX_VALUE;
-                Box bestBox = null;
-                int bestAgentIdx = -1;
+            for (Box box : s.getBoxes(goal.name())) {
+                // skip if this box is already taken by another goal in this estimate
+                if (!assignedBoxes.add(box)) continue;
 
-                for (Box box : s.getBoxes(goal.name())) {
-                    // skip if this box is already taken by another goal in this estimate
-                    if (!assignedBoxes.add(box)) continue;
-
-                    final int boxGoal = gRow.get(box.coords().hashCode());
-                    if (boxGoal == 0) {                    // already on goal → best possible
-                        bestCost = 0;
-                        bestBox = box;
-                        break; // cannot be beaten
-                    }
-
-                    ArrayList<Agent> candidates = s.getAgents(box.color());
-                    int agentIdx = Dist.minDistIdx(candidates, box.coords(), distances);
-                    int agentBox = distances
-                            .get(candidates.get(agentIdx).coords().hashCode())
-                            .get(box.coords().hashCode());
-
-                    final int cost = W_BOX_GOAL * boxGoal + agentBox;
-                    if (cost < bestCost) {
-                        bestCost = cost;
-                        bestBox = box;
-                        bestAgentIdx = agentIdx;
-                    }
+                final int boxGoal = gRow.get(box.coords().hashCode());
+                if (boxGoal == 0) {   // already on goal → best possible
+                    bestCost = 0;
+                    bestBox = box;
+                    break; // cannot be beaten
                 }
 
-                if (bestBox == null) {
-                    throw new IllegalStateException("No suitable box found for goal " + goal);
+                ArrayList<Agent> candidates = s.getAgents(box.color());
+                int agentIdx = Dist.minDistIdx(candidates, box.coords(), distances);
+                int agentBox = distances
+                        .get(candidates.get(agentIdx).coords().hashCode())
+                        .get(box.coords().hashCode());
+
+                final int cost = W_BOX_GOAL * boxGoal + agentBox;
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    bestBox = box;
+                    bestAgentIdx = agentIdx;
                 }
-
-                h += bestCost;
-                if (bestAgentIdx >= 0) usedAgents.set(bestAgentIdx);
-
-            }
-        }
-
-
-
-        for (Goal goal: goals) {
-            if (goal.type() == GoalType.agent) {
-                final int idx = Util.charToInt(goal.name());
-                final Agent a = s.getAgent(idx);
-                h += distances.get(a.coords().hashCode()).get(goal.coords().hashCode());
-                usedAgents.set(idx);
             }
 
+            if (bestBox == null) {
+                throw new IllegalStateException("No suitable box found for goal " + goal);
+            }
+
+            h += bestCost;
+            if (bestAgentIdx >= 0) usedAgents.set(bestAgentIdx);
+
+
         }
+
+        Goal[] agentGoals = State.agentGoals();
+        for (int i = 0; i < agentGoals.length; i++) {
+            Goal goal = agentGoals[i];
+            final int idx = Util.charToInt(goal.name());
+            final Agent a = s.getAgent(idx);
+            h += distances.get(a.coords().hashCode()).get(goal.coords().hashCode());
+            usedAgents.set(idx);
+        }
+
 
 
         h += (s.getAgents().length - usedAgents.cardinality());

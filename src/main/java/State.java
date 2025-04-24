@@ -689,15 +689,55 @@ public class State {
     }
 
 
-    private static void addGoals(Cell[][] cells, ArrayList<Goal> goals) {
-        State.goalsByCoordinate = new HashMap<>(goals.size(), 1.0f);
-        State.goalsByName = new HashMap<>(goals.size(), 1.0f);
-        for (Goal goal : goals) {
-            State.goalsByCoordinate.put(goal.coords(), goal);
-            State.goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
+    private static void addGoals(Cell[][] cells, ArrayList<Goal> goalsToAdd) {
+        Goal[] goals = new Goal[goalsToAdd.size()];
+        HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(goalsToAdd.size(), 1.0f);
+        HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(goalsToAdd.size(), 1.0f);
+        ArrayList<Goal> agentGoalsList = new ArrayList<>(goalsToAdd.size());
+        ArrayList<Goal> boxGoalsList = new ArrayList<>(goalsToAdd.size());
+
+        int i = 0;
+        for (Goal goal : goalsToAdd) {
+            goals[i] = goal;
+            i++;
+            goalsByCoordinate.put(goal.coords(), goal);
+            goalsByName.computeIfAbsent(goal.name(), k -> new ArrayList<>()).add(goal);
+
+            if (goal.type() == GoalType.agent) {
+                agentGoalsList.add(goal);
+
+            } else if (goal.type() == GoalType.box) {
+                boxGoalsList.add(goal);
+            } else  {
+                Assert.fail("Goal type not recognized!");
+            }
+
             // Marks the cell as an agent-goal cell
             cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
         }
+
+        Goal[] agentGoals = agentGoalsList.toArray(new Goal[0]);
+        Goal[] boxGoals = boxGoalsList.toArray(new Goal[0]);
+
+        State.goals = goals;
+        State.goalsByCoordinate = goalsByCoordinate;
+        State.goalsByName = goalsByName;
+        State.agentGoals = agentGoals;
+        State.boxGoals = boxGoals;
+
+    }
+
+
+    public static Goal[] goals() {
+        return State.goals;
+    }
+
+    public static Goal[] agentGoals() {
+        return State.agentGoals;
+    }
+
+    public static Goal[] boxGoals() {
+        return State.boxGoals;
     }
 
 
