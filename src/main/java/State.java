@@ -9,6 +9,7 @@ public class State {
     private static HashMap<Character, ArrayList<Goal>> goalsByName = null;
     private static Goal[] agentGoals;
     private static Goal[] boxGoals;
+    private static Goal[] goals;
     public final State parent;
     private final int g; // Depth/cost
     public final ApplicableAction[] jointAction;
