@@ -26,15 +26,32 @@ public class Util {
         for (int i = 0; i < oldCells.length; i++) {
             newCells[i] = new Cell[oldCells[i].length];
             for (int j = 0; j < oldCells[i].length; j++) {
-                Cell newCell = new Cell(oldCells[i][j]);
+
+                newCells[i][j] = new Cell(oldCells[i][j]);
+                Cell newCell = newCells[i][j];
+                Agent agent = newCell.getAgent();
+                if (agent != null) {
+                    for (int k = 0; k < s.getAgents().length; k++) {
+                        if (s.getAgents()[k].number() == agent.number()) {
+                            newAgents[k] = agent;
+                        }
+                    }
+
+                }
+
+
+
+
+ /*               Cell newCell = new Cell(oldCells[i][j]);
                 newCells[i][j] = newCell;
                 // add agents
                 Agent agent = newCell.getAgent();
                 if (agent != null) {
                     newAgents[agent.number()] = agent;
-                }
+                }*/
             }
         }
+
 
 
 
