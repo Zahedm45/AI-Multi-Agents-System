@@ -17,33 +17,43 @@ public class SerialOrdering {
         state.printState("Serial Ordering");
         initColorWisedBoxes();
 
+
+        StaticValKeeper staticValKeeper = new StaticValKeeper(State.getGoalsByCoords(), State.getGoalByName(),
+                State.goalsByColor(), State.agentGoals(), State.boxGoals(), State.goals());
+
+
+        state.printState("SO");
         ColorWisedGoals subGoal1 = colorWisedGoals.get(0);
+        State state1 = creatSubGoalState(subGoal1);
+        state1.printState("SO");
 
 
+
+
+
+
+        return null;
+    }
+
+    State creatSubGoalState(ColorWisedGoals subGoal) {
         Cell[][] cells = state.getCells();
         Cell[][] newCells = new Cell[cells.length][];
         ArrayList<Coordinate> walls = new ArrayList<>(Main.numOfWalls);
-        //ArrayList<Goal> goals = new ArrayList<>(Main.nu)
 
         for (int row = 0; row < cells.length; row++) {
             newCells[row] = new Cell[cells[row].length];
             for (int col = 0; col < cells[row].length; col++) {
                 Cell cell = cells[row][col];
-                Cell newCell = new Cell(cell.coords());
-                newCells[row][col] = newCell;
-
+                newCells[row][col] = new Cell(cell.coords());
                 if (cell.isWall()) {
-                    newCell.setWall();
-                    continue;
+                    //newCell.setWall();
+                    walls.add(cell.coords());
                 }
-
-
             }
         }
 
+        return new State(newCells, subGoal.agents, subGoal.boxes, walls, subGoal.goals);
 
-
-        return null;
     }
 
     void initColorWisedBoxes() {
@@ -71,9 +81,6 @@ public class SerialOrdering {
         System.out.println();
     }
 
-    void creatSubGoalState() {
-
-    }
 
     void initColorWisedBoxes2() {
         Agent[] agents = state.getAgents();

@@ -751,6 +751,9 @@ public class State {
     public static ArrayList<Goal> goals(Color color) {
         return State.goalsByColor.get(color);
     }
+    public static HashMap<Color, ArrayList<Goal>> goalsByColor() {
+        return State.goalsByColor;
+    }
 
 
     public static Goal[] goals() {
@@ -783,4 +786,25 @@ public class State {
     }
 
 
+}
+
+
+class StaticValKeeper {
+    final HashMap<Coordinate, Goal> goalsByCoordinate;
+    final HashMap<Character, ArrayList<Goal>> goalsByName;
+    final HashMap<Color, ArrayList<Goal>> goalsByColor;
+    final Goal[] agentGoals;
+    final Goal[] boxGoals;
+    final Goal[] goals;
+
+    public StaticValKeeper(HashMap<Coordinate, Goal> goalsByCoordinate, HashMap<Character, ArrayList<Goal>> goalsByName,
+                           HashMap<Color, ArrayList<Goal>> goalsByColor, Goal[] agentGoals, Goal[] boxGoals, Goal[] goals) {
+
+        this.goalsByCoordinate = goalsByCoordinate;
+        this.goalsByName = goalsByName;
+        this.goalsByColor = goalsByColor;
+        this.agentGoals = agentGoals;
+        this.boxGoals = boxGoals;
+        this.goals = goals;
+    }
 }
