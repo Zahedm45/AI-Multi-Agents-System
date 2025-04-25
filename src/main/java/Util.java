@@ -318,6 +318,17 @@ public class Util {
         }*/
     }
 
+    public static int combineHash(int g, int coordHash) {
+        return (g << 16) + g + coordHash;
+    }
+
+    public static int combineHash2(int g, int coordHash) {
+        int h = g * 31;
+        h = h ^ (coordHash * 17);
+        return h;
+    }
+
+
 
 }
 

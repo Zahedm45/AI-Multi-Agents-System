@@ -3,7 +3,8 @@ hospital
 #levelname
 AA
 #colors
-blue: 0, 1, 2, 3, A, B, C, D
+blue: 0, 1, 3, A, B
+red: 2, C, D
 #initial
 +++++++++++++++++++
 +  0              +

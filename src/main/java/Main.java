@@ -147,7 +147,8 @@ public class Main {
         //System.err.format("Starting %s.\n", frontier.getName());
         switch (strategy) {
             case "-astar":
-                return GraphSearch.search(initialState, frontier);
+                //return GraphSearch.search(initialState, frontier);
+                return new SerialOrdering(initialState, frontier).search();
 /*            case "-cbs":
                 return CBS.search(initialState, frontier);
             case "-pop":

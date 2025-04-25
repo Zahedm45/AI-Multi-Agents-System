@@ -179,6 +179,35 @@ public class Cell {
 
     }
 
+    public boolean amIOccupier(Agent agent1) {
+        Agent agent2 = getAgent();
+        if (agent2 != null) {
+            return agent1 == agent2;
+        }
+        return false;
+    }
+
+    public boolean amIOccupier(Box box1) {
+        Box box2 = getBox();
+        if (box2 != null) {
+            return box2 == box1;
+        }
+        return false;
+    }
+
+    public boolean equalBox(Box box1) {
+        Box box2 = getBox();
+        if (box2 == null) return false;
+        return box2.hashCode() == box1.hashCode();
+    }
+
+
+    public boolean equalAgent(Agent agent1) {
+        Agent agent2 = getAgent();
+        if (agent2 == null) return false;
+        return agent2.number() == agent1.number();
+    }
+
     public boolean isObjOnGoal(Goal goal) {
         if (goal.type() == GoalType.agent && occupierType == OccupierType.agent) {
            return goal.coords() == ((Agent) occupierObj).coords();

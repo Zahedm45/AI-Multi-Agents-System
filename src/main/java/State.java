@@ -1,3 +1,5 @@
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 import java.util.*;
 
 
@@ -6,17 +8,25 @@ public class State {
     private final Agent[] agents;
     // TODO consider using array maybe.
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
+    public final State parent;
+    private final int g; // Depth/cost
+    public final ApplicableAction[] jointAction;
+    private int hash = -1;
+
+
+    // Static values
     private static HashMap<Coordinate, Goal> goalsByCoordinate = null;
     private static HashMap<Character, ArrayList<Goal>> goalsByName = null;
     private static  HashMap<Color, ArrayList<Goal>> goalsByColor = null;
     private static Goal[] agentGoals;
     private static Goal[] boxGoals;
     private static Goal[] goals;
-    public final State parent;
-    private final int g; // Depth/cost
-    public final ApplicableAction[] jointAction;
-    private int hash = -1;
+
+    static IntOpenHashSet[][] sets;
+    static ArrayList<State> solvedSubGoalStates;
+
     private static final Random RNG = new Random(1);
+
 
 
 // Should only be used once.
@@ -168,12 +178,15 @@ public class State {
 
     public void updateAgentCell(Agent agent, Cell destCell) {
         if (destCell.getAgent() != null) {
-            Assert.fail("There is already an agent at " + destCell.coords());
+            System.err.format("G val "+ this.g + "\n");
+            this.parent.printState("updateAgentCell");
+            IntOpenHashSet[][] se = State.sets;
+            Assert.fail("There is already an agent(" + destCell.getAgent().number() +  ") at " + destCell.coords());
         }
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
         cells[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgent(agent);
-        hash = -1; // Hash update is needed
+        hash = -1;
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
     }
 
@@ -190,11 +203,17 @@ public class State {
 
 
     public void push(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+        if (box == null) {
+            this.parent.printState("Update Box Cell");
+        }
         updateBoxCell(box, boxDestCell);
         updateAgentCell(agent, agentDestCell);
     }
 
     public void pull(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+        if (box == null) {
+            this.parent.printState("Update Box Cell");
+        }
         updateAgentCell(agent, agentDestCell);
         updateBoxCell(box, boxDestCell);
     }
@@ -257,6 +276,7 @@ public class State {
             ArrayList<ApplicableAction> agentActions = new ArrayList<>(numActions);
             Agent agent = agents[i];
             for (Action action: allActions) {
+                if (action.type == ActionType.Push || action.type == ActionType.Pull) continue;
                 ApplicableAction applicableAction = isApplicable(agent, action);
                 if (applicableAction != null) {
                     agentActions.add(applicableAction);
@@ -327,7 +347,21 @@ public class State {
         return false;
     }*/
 
-    private boolean isConflicting(ApplicableAction[] jointAction) {
+    private boolean isConflicting(ApplicableAction[] joint) {
+
+        // put every destination into a set; if add() returns false we have a clash
+        Set<Coordinate> dests = new HashSet<>(joint.length);
+
+        for (ApplicableAction aa : joint) {
+            Coordinate dest = aa.destCoords;           // NoOp ⇒ current cell
+            if (!dests.add(dest))                      // already in the set?
+                return true;                           // two agents same square
+        }
+        return false;
+    }
+
+
+    private boolean isConflicting2(ApplicableAction[] jointAction) {
 
         for (int i = 0; i < jointAction.length; i++) {
             ApplicableAction action1 = jointAction[i];
@@ -342,14 +376,14 @@ public class State {
                 }
 
 
-                if ((action1.action.type == ActionType.Pull || action1.action.type == ActionType.Push) &&
+/*                if ((action1.action.type == ActionType.Pull || action1.action.type == ActionType.Push) &&
                         (action2.action.type == ActionType.Pull || action2.action.type == ActionType.Push)) {
                     if (action1.srcBoxCoords == action2.srcBoxCoords) {
                         return true;
                     }
-                }
+                }*/
 
-/*                if (action1.action.type == ActionType.Pull ||
+                if (action1.action.type == ActionType.Pull ||
                         action1.action.type == ActionType.Push ||
                         action2.action.type == ActionType.Pull ||
                         action2.action.type == ActionType.Push) {
@@ -361,7 +395,7 @@ public class State {
                     ) {
                         return true;
                     }
-                }*/
+                }
 
 
             }
@@ -380,18 +414,39 @@ public class State {
         int boxDestRow, boxDestCol;
 
         if (action.type == ActionType.NoOp) {
+            if (State.sets[agentCurrRow][agentCurrCol].contains(this.g + 1)) {
+                return null;
+            }
+
+            for (State s: State.solvedSubGoalStates) {
+                Cell c = s.cells[agentCurrRow][agentCurrCol];
+               if (!c.isFree() && c.amIOccupier(agent)) {
+                   return null;
+               }
+            }
             return new ApplicableAction(action, agent.coords(), agent.coords());
         }
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
         agentDestCol = agentCurrCol + action.agentColDelta;
+        if (State.sets[agentDestRow][agentDestCol].contains(this.g + 1)) {
+            return null;
+        }
+
 
         if (action.type == ActionType.Move) {
+            if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
+                return null;
+            }
+
+
             Cell destCell = cells[agentDestRow][agentDestCol];
             if (destCell.isFree()) {
                 return new ApplicableAction(action, destCell.coords(), destCell.coords());
             }
+            return null;
         }
+
         if (action.type == ActionType.Push) {
             boxCurrRow = agentDestRow;
             boxCurrCol = agentDestCol;
@@ -402,13 +457,27 @@ public class State {
             }
             boxDestRow = boxCurrRow + action.boxRowDelta;
             boxDestCol = boxCurrCol + action.boxColDelta;
+            if (State.sets[boxDestRow][boxDestCol].contains(this.g +1)) {
+                return null;
+            }
+            if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
+                    State.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)
+            ) {
+                return null;
+            }
+
+
             Cell destCell = cells[boxDestRow][boxDestCol];
             if (destCell.isFree()) {
                 return new ApplicableAction(action, destCell.coords(), box.coords());
             }
-
+            return null;
         }
+
         if (action.type == ActionType.Pull) {
+            if (State.sets[agentCurrRow][agentCurrCol].contains(this.g + 1)) {
+                return null;
+            }
 
             // TODO all levels contain borders of walls?
 
@@ -419,6 +488,13 @@ public class State {
             boxCurrRow = agentCurrRow - action.boxRowDelta;
             boxCurrCol = agentCurrCol - action.boxColDelta;
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
+
+            if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
+                    State.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, box)
+            ) {
+                return null;
+            }
+
             // Checks if a box exists
             if (box != null) {
                 if (box.color() == agent.color()) {
@@ -524,7 +600,7 @@ public class State {
 
     public void printState(String msg) {
         StringBuilder str = new StringBuilder();
-        str.append("\n\n");
+        str.append("\n");
         str.append(msg + "\n  ");
 
         for (int i = 0; i < cells[0].length; i++) {
@@ -540,6 +616,9 @@ public class State {
 
                 if (cell.isGoalCell() && cell.isFree()) {
                     Goal goal = State.goalsByCoordinate.get(cell.coords());
+                    if (goal == null) {
+                        System.out.println();
+                    }
                     str.append("\033[33m" + goal.name() + "\033[0m");
                 }
 
@@ -723,14 +802,14 @@ public class State {
 
 
     private static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
+        int goalLen = goalsToAdd.size();
         Cell[][] cells = state.getCells();
-
-        Goal[] goals = new Goal[goalsToAdd.size()];
-        HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(goalsToAdd.size(), 1.0f);
-        HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(goalsToAdd.size(), 1.0f);
-        ArrayList<Goal> agentGoalsList = new ArrayList<>(goalsToAdd.size());
-        ArrayList<Goal> boxGoalsList = new ArrayList<>(goalsToAdd.size());
-        HashMap<Color, ArrayList<Goal>> goalsByColorToAdd = new HashMap<>(goalsToAdd.size(), 1.0f);
+        Goal[] goals = new Goal[goalLen];
+        HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(goalLen, 1.0f);
+        HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(goalLen, 1.0f);
+        ArrayList<Goal> agentGoalsList = new ArrayList<>(goalLen);
+        ArrayList<Goal> boxGoalsList = new ArrayList<>(goalLen);
+        HashMap<Color, ArrayList<Goal>> goalsByColorToAdd = new HashMap<>(goalLen, 1.0f);
 
         int i = 0;
         for (Goal goal : goalsToAdd) {
@@ -808,6 +887,47 @@ public class State {
         return State.goalsByName.get(name);
     }
 
+    public static void initializeSets(Cell[][] cells) {
+        int size = 100;
+        IntOpenHashSet[][] sets = new IntOpenHashSet[cells.length][];
+        for (int row = 0; row < cells.length; row++) {
+            sets[row] = new IntOpenHashSet[cells[row].length];
+            for (int col = 0; col < cells[row].length; col++) {
+                sets[row][col] = new IntOpenHashSet(size);
+            }
+        }
+        State.sets = sets;
+    }
+
+    public static boolean isConflictingInSubGoalStates(int row, int col, Agent agent) {
+        for (State s: State.solvedSubGoalStates) {
+            Cell c = s.cells[row][col];
+            if (!c.isFree() && !c.equalAgent(agent)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    public static boolean isConflictingInSubGoalStates(int row, int col, Box box) {
+        for (State s: State.solvedSubGoalStates) {
+            Cell c = s.cells[row][col];
+            if (!c.isFree() && !c.equalBox(box)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void addStaticValues(StaticValKeeper valKeeper) {
+        State.goalsByCoordinate = valKeeper.goalsByCoordinate;
+        State.goalsByName = valKeeper.goalsByName;
+        State.goalsByColor = valKeeper.goalsByColor;
+        State.agentGoals = valKeeper.agentGoals;
+        State.boxGoals = valKeeper.boxGoals;
+        State.goals = valKeeper.goals;
+    }
 
 }
 
