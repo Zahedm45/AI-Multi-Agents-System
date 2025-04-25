@@ -26,8 +26,10 @@ public class State {
 
         // Adds agents
         this.agents = new Agent[agents.size()];
+        int i = 0;
         for (Agent agent : agents) {
-            this.agents[agent.number()] = agent;
+            this.agents[i] = agent;
+            i++;
             this.cells[agent.row()][agent.col()].setAgent(agent);
         }
 
@@ -106,9 +108,6 @@ public class State {
             Agent agent = this.agents[i];
             Cell destCell = this.cells[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
-                if (agent == null) {
-                    System.out.println();
-                }
                 updateAgentCell(agent, destCell);
                 continue;
             }
@@ -210,7 +209,14 @@ public class State {
     }
 
     public Agent getAgent(int agentNum) {
-        return this.agents[agentNum];
+        for (int i = 0; i < agents.length; i++) {
+            if (agents[i].number() == agentNum) {
+                return agents[i];
+            }
+        }
+        //return this.agents[agentNum];
+        if (Main.DEBUG) Assert.fail("Agent not found for number " + agentNum);
+        return null;
     }
 
 
@@ -246,8 +252,8 @@ public class State {
         int[] actionsPermutation = new int[numOfAgents];
         ArrayList<State> expandedStates = new ArrayList<>(16);
         while (true) {
-            for (int agentNum = 0; agentNum < numOfAgents; ++agentNum) {
-                jointAction[agentNum] = applicableActions[agentNum][actionsPermutation[agentNum]];
+            for (int i = 0; i < numOfAgents; ++i) {
+                jointAction[i] = applicableActions[i][actionsPermutation[i]];
             }
 
             if (!this.isConflicting(jointAction)) {
