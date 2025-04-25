@@ -158,7 +158,7 @@ public class TestHelper {
         Assert.equal(actionListFromFile.size(), states.size());
 
         // TODO uncommented
-        //Assert.equal(areSameJointActions(states, actionListFromFile), true);
+        Assert.equal(areSameJointActions(states, actionListFromFile), true);
 
 
     }
