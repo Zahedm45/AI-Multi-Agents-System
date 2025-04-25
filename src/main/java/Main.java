@@ -26,7 +26,7 @@ public class Main {
     public static String strategy = "";
     public static int numOfTotalGoals;
     public static int numOfBoxes;
-    public static boolean DEBUG = false;
+    public static boolean DEBUG = true;
 
 
     public static State parseLevel(BufferedReader serverMessages) throws IOException {
