@@ -8,6 +8,7 @@ public class State {
     private final HashMap<Color, ArrayList<Box>> boxesByColor;
     private static HashMap<Coordinate, Goal> goalsByCoordinate = null;
     private static HashMap<Character, ArrayList<Goal>> goalsByName = null;
+    private static  HashMap<Color, ArrayList<Goal>> goalsByColor = null;
     private static Goal[] agentGoals;
     private static Goal[] boxGoals;
     private static Goal[] goals;
@@ -45,7 +46,7 @@ public class State {
         }
 
         // Goals
-        State.addGoals(cells, goals);
+        State.addGoals(this, goals);
 
         this.parent = null;
         this.g = 0;
@@ -409,6 +410,14 @@ public class State {
     }
 
 
+    public Color getBoxColor(Goal goal) {
+        for (ArrayList<Box> boxes: boxesByColor.values()) {
+            for (Box box: boxes) {
+                if (box.name() == goal.name()) return box.color();
+            }
+        }
+        return null;
+    }
 
 
     public ArrayList<Box> getBoxes(Color color) {
@@ -690,12 +699,15 @@ public class State {
     }
 
 
-    private static void addGoals(Cell[][] cells, ArrayList<Goal> goalsToAdd) {
+    private static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
+        Cell[][] cells = state.getCells();
+
         Goal[] goals = new Goal[goalsToAdd.size()];
         HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(goalsToAdd.size(), 1.0f);
         HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(goalsToAdd.size(), 1.0f);
         ArrayList<Goal> agentGoalsList = new ArrayList<>(goalsToAdd.size());
         ArrayList<Goal> boxGoalsList = new ArrayList<>(goalsToAdd.size());
+        HashMap<Color, ArrayList<Goal>> goalsByColorToAdd = new HashMap<>(goalsToAdd.size(), 1.0f);
 
         int i = 0;
         for (Goal goal : goalsToAdd) {
@@ -706,9 +718,16 @@ public class State {
 
             if (goal.type() == GoalType.agent) {
                 agentGoalsList.add(goal);
+                Agent agent = state.getAgent(Util.charToInt(goal.name()));
+                if (Main.DEBUG && agent == null) Assert.fail("Agent is null for goal: " + goal);
+                goalsByColorToAdd.computeIfAbsent(agent.color(), k -> new ArrayList<>()).add(goal);
 
             } else if (goal.type() == GoalType.box) {
                 boxGoalsList.add(goal);
+                Color color = state.getBoxColor(goal);
+                if (Main.DEBUG && color == null) Assert.fail("There is a box-goal without box. Goal: " + goal);
+                goalsByColorToAdd.computeIfAbsent(color, k -> new ArrayList<>()).add(goal);
+
             } else  {
                 Assert.fail("Goal type not recognized!");
             }
@@ -725,7 +744,12 @@ public class State {
         State.goalsByName = goalsByName;
         State.agentGoals = agentGoals;
         State.boxGoals = boxGoals;
+        State.goalsByColor = goalsByColorToAdd;
 
+    }
+
+    public static ArrayList<Goal> goals(Color color) {
+        return State.goalsByColor.get(color);
     }
 
 

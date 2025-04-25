@@ -23,7 +23,7 @@ public class SerialOrdering {
         Cell[][] cells = state.getCells();
         Cell[][] newCells = new Cell[cells.length][];
         ArrayList<Coordinate> walls = new ArrayList<>(Main.numOfWalls);
-        ArrayList<Goal> goals = new ArrayList<>(Main.nu)
+        //ArrayList<Goal> goals = new ArrayList<>(Main.nu)
 
         for (int row = 0; row < cells.length; row++) {
             newCells[row] = new Cell[cells[row].length];
@@ -65,7 +65,8 @@ public class SerialOrdering {
                     SerialOrdering.boxesWithoutGoalCell.add(box);
                 }
             }
-            colorWisedGoals.add(new ColorWisedGoals(color, agentsToAdd, boxes));
+            ArrayList<Goal> goals = State.goals(color);
+            colorWisedGoals.add(new ColorWisedGoals(color, agentsToAdd, boxes, goals));
         });
         System.out.println();
     }
@@ -79,9 +80,6 @@ public class SerialOrdering {
         HashMap<Color, ArrayList<Box>> boxMap = state.getAllBoxesByColor();
         Goal[] agentGoals = State.agentGoals();
         Goal[] boxGoals = State.boxGoals();
-
-        HashMap<Color, >
-
 
     }
 }

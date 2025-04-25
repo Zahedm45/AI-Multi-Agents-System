@@ -41,7 +41,7 @@ public class TestHelper {
 
 
         ArrayList<Goal> goals = new ArrayList<>();
-        goals.add(new Goal(cells[1][1].coords(), 'A', GoalType.agent));
+        goals.add(new Goal(cells[1][1].coords(), 'A', GoalType.box));
 
         ArrayList<Box> boxes = new ArrayList<>();
         boxes.add(new Box(cells[2][2].coords(), 'A', Color.Red));
