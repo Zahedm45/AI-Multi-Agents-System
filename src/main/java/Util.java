@@ -69,7 +69,7 @@ public class Util {
     }
 
     public static int charToInt(char c) {
-        if (c < '0' || c > '9') throw new IllegalArgumentException("char must be a digit between '0' and '9'");
+        if (c < '0' || c > '9') throw new IllegalArgumentException("char must be a digit between '0' and '9', but got " + c);
         return c - '0';
     }
 
