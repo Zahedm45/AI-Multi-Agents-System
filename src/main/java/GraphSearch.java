@@ -23,6 +23,7 @@ public class GraphSearch {
             State currState = frontier.pop();
             if (currState.isGoalState()) {
                 printSearchStatus(exploredStates, frontier);
+                currState.printState("Graph search");
                 return currState.extractPlan();
             }
             exploredStates.add(currState);

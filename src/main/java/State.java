@@ -20,7 +20,7 @@ public class State {
 
 
 // Should only be used once.
-    public State(Cell[][] cells, ArrayList<Agent> agents, ArrayList<Box> boxes,
+    public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
                  ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this.cells = cells;
 
@@ -47,12 +47,14 @@ public class State {
             cells[cord.row()][cord.col()].setWall();
         }
 
-        // Goals
-        State.addGoals(this, goals);
-
         this.parent = null;
         this.g = 0;
         this.jointAction = null;
+
+        // Goals
+        State.addGoals(this, goals);
+
+        if (Main.DEBUG) TestHelper2.addGoalsMethodTest();
     }
 
     // This is for generating a new state which is the result of applying the joint-actions.
@@ -145,7 +147,8 @@ public class State {
             }
         }
 
-        TestHelper2.checkDataSync(this);
+        if (Main.DEBUG) TestHelper2.checkDataSync(this);
+
     }
 
     // This is mainly for deep-copy

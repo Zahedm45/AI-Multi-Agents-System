@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.TreeSet;
 
 public class TestHelper {
     State s;
@@ -35,7 +36,7 @@ public class TestHelper {
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = createCells(4, 6, walls);
 
-        ArrayList<Agent> agents = new ArrayList<>();
+        TreeSet<Agent> agents = new TreeSet<>();
         agents.add(new Agent(cells[2][3].coords(), 0, Color.Red));
         agents.add(new Agent(cells[1][4].coords(), 1, Color.Red));
 
@@ -98,7 +99,7 @@ public class TestHelper {
 
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = createCells(7, 13, walls);
-        ArrayList<Agent> agentsToAdd = new ArrayList<>();
+        TreeSet<Agent> agentsToAdd = new TreeSet<>();
         ArrayList<Box> boxes = new ArrayList<>();
 
         Agent agent0 = new Agent(cells[1][5].coords(), 0, Color.Red);
@@ -216,7 +217,7 @@ public class TestHelper {
 
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = createCells(7, 13, walls);
-        ArrayList<Agent> agentsToAdd = new ArrayList<>();
+        TreeSet<Agent> agentsToAdd = new TreeSet<>();
         ArrayList<Box> boxes = new ArrayList<>();
 
         agentsToAdd.add(new Agent(cells[2][6].coords(), 1, Color.Cyan));
@@ -245,7 +246,7 @@ public class TestHelper {
     void stateConstructorTest() {
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = createCells(7, 13, walls);
-        ArrayList<Agent> agentsToAdd = new ArrayList<>();
+        TreeSet<Agent> agentsToAdd = new TreeSet<>();
         ArrayList<Box> boxes = new ArrayList<>();
 
         Agent agent1 = new Agent(cells[2][6].coords(), 1, Color.Cyan);

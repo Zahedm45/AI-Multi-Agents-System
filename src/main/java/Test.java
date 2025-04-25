@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.TreeSet;
 
 public class Test {
 /*
@@ -325,7 +326,7 @@ blue: 0, A
 
 
         // Add agent
-        ArrayList<Agent> agents = new ArrayList<>();
+        TreeSet<Agent> agents = new TreeSet<>();
         agents.add(new Agent(cells[2][2].coords(), 0, Color.Blue));
 
         // Add box

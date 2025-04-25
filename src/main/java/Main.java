@@ -6,10 +6,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 public class Main {
 
@@ -83,7 +80,7 @@ public class Main {
         }
 
 
-        ArrayList<Agent> agents = new ArrayList<>(Main.MAX_NUM_AGENTS);
+        TreeSet<Agent> agents = new TreeSet<>();
         ArrayList<Box> boxes = new ArrayList<>(Main.MAX_NUM_BOXES);
         ArrayList<Coordinate> walls = new ArrayList<>(Main.numberOfCells);
 
@@ -194,7 +191,9 @@ public class Main {
         Dist.convert();
 
         if (isTest) {
-            test.run();
+            //test.run();
+            test.getExtendedStateTest();
+            //test.isApplicableMethodTest2();
             return;
         }
 

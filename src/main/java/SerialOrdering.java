@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.TreeSet;
 
 public class SerialOrdering {
     State state;
@@ -61,7 +62,7 @@ public class SerialOrdering {
         HashMap<Color, ArrayList<Box>> map = state.getAllBoxesByColor();
 
         map.forEach((color, boxes) -> {
-            ArrayList<Agent> agentsToAdd = new ArrayList<>(8);
+            TreeSet<Agent> agentsToAdd = new TreeSet<>();
 
             for (int i = 0; i < agents.length; i++) {
                 if (agents[i].color() == color) {
@@ -94,19 +95,19 @@ public class SerialOrdering {
 
 class ColorWisedGoals {
     final Color color;
-    final ArrayList<Agent> agents;
+    final TreeSet<Agent> agents;
     final ArrayList<Box> boxes;
     final ArrayList<Goal> goals;
 
     public ColorWisedGoals(Color color) {
         this.color = color;
         // TODO give an initial size
-        agents = new ArrayList<>(8);
+        agents = new TreeSet<>();
         boxes = new ArrayList<>();
         goals = new ArrayList<>();
     }
 
-    public ColorWisedGoals(Color color, ArrayList<Agent> agents, ArrayList<Box> boxes, ArrayList<Goal> goals) {
+    public ColorWisedGoals(Color color, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Goal> goals) {
         this.color = color;
         this.agents = agents;
         this.boxes = boxes;
