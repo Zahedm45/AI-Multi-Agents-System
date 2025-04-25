@@ -1,4 +1,4 @@
-public class Agent {
+public class Agent implements Comparable<Agent> {
     private Coordinate coordinate;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
@@ -19,6 +19,10 @@ public class Agent {
         this.color = agent.color;
     }
 
+    @Override
+    public int compareTo(Agent other) {
+        return Integer.compare(this.number, other.number);
+    }
 
 
     public void setCoords(Coordinate coordinate) {
