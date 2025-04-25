@@ -191,8 +191,8 @@ public class Main {
         Dist.convert();
 
         if (isTest) {
-            //test.run();
-            test.getExtendedStateTest();
+            test.run();
+            //test.getExtendedStateTest();
             //test.isApplicableMethodTest2();
             return;
         }

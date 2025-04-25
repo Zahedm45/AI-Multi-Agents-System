@@ -31,12 +31,13 @@ blue: 0, A
     public void run() {
 
         // Tests based on actual levels.
-        initStateTest();
-        initStateTest2();
-        testShortestPathCalculation(Main.distances);
-        isApplicableMethodTest();
-        isApplicableMethodTest2();
-        simpleHeuristicValueTest();
+        initStateTest();  // SAD1
+        initStateTest2();  // AAA
+        testShortestPathCalculation(Main.distances);    // SAD
+        isApplicableMethodTest();                       // SAD1
+        isApplicableMethodTest2();                      // AAA2
+        simpleHeuristicValueTest();                     // SAD1
+
         TestHelper2.addGoalsMethodTest();
 
 
@@ -85,8 +86,8 @@ blue: 0, A
         // Agent 0
         Assert.equal(agents.length, 3);
         Assert.equal(agents[0].number(), 0);
-        Assert.equal(agents[0].col(), 1);
-        Assert.equal(agents[0].row(), 1);
+        Assert.equal(agents[0].col(), 8);
+        Assert.equal(agents[0].row(), 3);
         Assert.equal(agents[0].color(), Color.Blue);
 
         // Agent 1
