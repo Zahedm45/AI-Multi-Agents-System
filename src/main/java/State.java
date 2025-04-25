@@ -61,12 +61,6 @@ public class State {
         Cell[][] newCells = new Cell[pCells.length][];
         Agent[] newAgents = new Agent[parent.agents.length];
 
-        for (int i = 0; i < parent.agents.length; i++) {
-            if (parent.agents[i] == null) {
-                throw new IllegalStateException("Agent " + i + " is missing from new state.");
-            }
-        }
-
         for (int i = 0; i < pCells.length; i++) {
             newCells[i] = new Cell[pCells[i].length];
             for (int j = 0; j < pCells[i].length; j++) {
@@ -74,11 +68,27 @@ public class State {
                 Cell newCell = newCells[i][j];
                 Agent agent = newCell.getAgent();
                 if (agent != null) {
-                    newAgents[agent.number()] = agent;
+                    for (int k = 0; k < parent.agents.length; k++) {
+                        if (parent.agents[k].number() == agent.number()) {
+                            newAgents[k] = agent;
+                        }
+                    }
+
                 }
             }
         }
         this.cells = newCells;
+
+
+        if (Main.DEBUG) {
+            for (int i = 0; i < parent.agents.length; i++) {
+                if (parent.agents[i] == null) {
+                    throw new IllegalStateException("Agent " + i + " is missing from new state.");
+                }
+            }
+        }
+
+
         this.agents = newAgents;
 
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(parent.boxesByColor.size(), 1.0f);
@@ -117,7 +127,11 @@ public class State {
                 int boxCurrCol = agent.col() + action.agentColDelta;
                 Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
-                if (box == null && Main.DEBUG) Assert.fail("Box is null");
+                if (box == null && Main.DEBUG) {
+                    this.printState("Statr constactor");
+                    System.err.format("Joint action " + Arrays.toString(jointAction));
+                    Assert.fail("Box is null");
+                }
                 push(agent, boxCurrCell, box, destCell);
                 continue;
             }
@@ -131,6 +145,7 @@ public class State {
             }
         }
 
+        TestHelper2.checkDataSync(this);
     }
 
     // This is mainly for deep-copy
@@ -314,7 +329,6 @@ public class State {
         for (int i = 0; i < jointAction.length; i++) {
             ApplicableAction action1 = jointAction[i];
             if (action1.action.type == ActionType.NoOp) continue;
-            Agent agent1 = agents[i];
 
             for (int j = i +1; j < jointAction.length; j++) {
                 ApplicableAction action2 = jointAction[j];

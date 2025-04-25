@@ -55,7 +55,7 @@ public class Coordinate {
 
     @Override
     public String toString() {
-        return "Coordinate{" +
+        return "Coords{" +
                 "row=" + row +
                 ", col=" + col +
                 '}';

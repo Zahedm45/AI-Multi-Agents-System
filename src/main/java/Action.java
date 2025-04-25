@@ -93,7 +93,8 @@ class ApplicableAction {
     public String toString() {
         return "ApplicableAction{" +
                 "action=" + action +
-                ", destCoords=" + destCoords +
+                ", src=" + srcBoxCoords +
+                ", dest=" + destCoords +
                 '}';
     }
 }
