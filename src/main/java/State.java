@@ -20,14 +20,16 @@ public class State {
 
 
 // Should only be used once.
-    public State(Cell[][] cells, ArrayList<Agent> agents, ArrayList<Box> boxes,
+    public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
                  ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this.cells = cells;
 
         // Adds agents
         this.agents = new Agent[agents.size()];
+        int i = 0;
         for (Agent agent : agents) {
-            this.agents[agent.number()] = agent;
+            this.agents[i] = agent;
+            i++;
             this.cells[agent.row()][agent.col()].setAgent(agent);
         }
 
@@ -45,12 +47,14 @@ public class State {
             cells[cord.row()][cord.col()].setWall();
         }
 
-        // Goals
-        State.addGoals(this, goals);
-
         this.parent = null;
         this.g = 0;
         this.jointAction = null;
+
+        // Goals
+        State.addGoals(this, goals);
+
+        if (Main.DEBUG) TestHelper2.addGoalsMethodTest();
     }
 
     // This is for generating a new state which is the result of applying the joint-actions.
@@ -59,12 +63,6 @@ public class State {
         Cell[][] newCells = new Cell[pCells.length][];
         Agent[] newAgents = new Agent[parent.agents.length];
 
-        for (int i = 0; i < parent.agents.length; i++) {
-            if (parent.agents[i] == null) {
-                throw new IllegalStateException("Agent " + i + " is missing from new state.");
-            }
-        }
-
         for (int i = 0; i < pCells.length; i++) {
             newCells[i] = new Cell[pCells[i].length];
             for (int j = 0; j < pCells[i].length; j++) {
@@ -72,11 +70,27 @@ public class State {
                 Cell newCell = newCells[i][j];
                 Agent agent = newCell.getAgent();
                 if (agent != null) {
-                    newAgents[agent.number()] = agent;
+                    for (int k = 0; k < parent.agents.length; k++) {
+                        if (parent.agents[k].number() == agent.number()) {
+                            newAgents[k] = agent;
+                        }
+                    }
+
                 }
             }
         }
         this.cells = newCells;
+
+
+        if (Main.DEBUG) {
+            for (int i = 0; i < parent.agents.length; i++) {
+                if (parent.agents[i] == null) {
+                    throw new IllegalStateException("Agent " + i + " is missing from new state.");
+                }
+            }
+        }
+
+
         this.agents = newAgents;
 
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(parent.boxesByColor.size(), 1.0f);
@@ -106,9 +120,6 @@ public class State {
             Agent agent = this.agents[i];
             Cell destCell = this.cells[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
-                if (agent == null) {
-                    System.out.println();
-                }
                 updateAgentCell(agent, destCell);
                 continue;
             }
@@ -118,7 +129,11 @@ public class State {
                 int boxCurrCol = agent.col() + action.agentColDelta;
                 Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
-                if (box == null && Main.DEBUG) Assert.fail("Box is null");
+                if (box == null && Main.DEBUG) {
+                    this.printState("Statr constactor");
+                    System.err.format("Joint action " + Arrays.toString(jointAction));
+                    Assert.fail("Box is null");
+                }
                 push(agent, boxCurrCell, box, destCell);
                 continue;
             }
@@ -131,6 +146,8 @@ public class State {
                 pull(agent, destCell, box, agentCurrCell);
             }
         }
+
+        if (Main.DEBUG) TestHelper2.checkDataSync(this);
 
     }
 
@@ -210,7 +227,14 @@ public class State {
     }
 
     public Agent getAgent(int agentNum) {
-        return this.agents[agentNum];
+        for (int i = 0; i < agents.length; i++) {
+            if (agents[i].number() == agentNum) {
+                return agents[i];
+            }
+        }
+        //return this.agents[agentNum];
+        if (Main.DEBUG) Assert.fail("Agent not found for number " + agentNum);
+        return null;
     }
 
 
@@ -246,8 +270,8 @@ public class State {
         int[] actionsPermutation = new int[numOfAgents];
         ArrayList<State> expandedStates = new ArrayList<>(16);
         while (true) {
-            for (int agentNum = 0; agentNum < numOfAgents; ++agentNum) {
-                jointAction[agentNum] = applicableActions[agentNum][actionsPermutation[agentNum]];
+            for (int i = 0; i < numOfAgents; ++i) {
+                jointAction[i] = applicableActions[i][actionsPermutation[i]];
             }
 
             if (!this.isConflicting(jointAction)) {
@@ -308,7 +332,6 @@ public class State {
         for (int i = 0; i < jointAction.length; i++) {
             ApplicableAction action1 = jointAction[i];
             if (action1.action.type == ActionType.NoOp) continue;
-            Agent agent1 = agents[i];
 
             for (int j = i +1; j < jointAction.length; j++) {
                 ApplicableAction action2 = jointAction[j];
