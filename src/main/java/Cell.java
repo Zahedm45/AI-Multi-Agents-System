@@ -195,14 +195,14 @@ public class Cell {
         return false;
     }
 
-    public boolean equalBox(Box box1) {
+    public boolean isItMe(Box box1) {
         Box box2 = getBox();
         if (box2 == null) return false;
         return box2.hashCode() == box1.hashCode();
     }
 
 
-    public boolean equalAgent(Agent agent1) {
+    public boolean isItMe(Agent agent1) {
         Agent agent2 = getAgent();
         if (agent2 == null) return false;
         return agent2.number() == agent1.number();
