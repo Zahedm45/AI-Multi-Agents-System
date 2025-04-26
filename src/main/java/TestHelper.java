@@ -48,9 +48,7 @@ public class TestHelper {
         boxes.add(new Box(cells[2][2].coords(), 'A', Color.Red));
         boxes.add(new Box(cells[2][4].coords(), 'B', Color.Red));
 
-        State state = new State(cells, agents, boxes, walls);
-        State.addGoals(state, goals);
-        return state;
+        return new State(cells, agents, boxes, walls, goals);
     }
 
     void stateHashMethodTest() {
@@ -120,9 +118,7 @@ public class TestHelper {
 
         ArrayList<Goal> goals = new ArrayList<>();
 
-        State state = new State(cells, agentsToAdd, boxes, walls);
-        State.addGoals(state, goals);
-        //state.printState("");
+        State state = new State(cells, agentsToAdd, boxes, walls, goals);
 
         int numAgents = state.getAgents().length;
         @SuppressWarnings("unchecked")
@@ -231,8 +227,8 @@ public class TestHelper {
 
         ArrayList<Goal> goals = new ArrayList<>();
 
-        State state = new State(cells, agentsToAdd, boxes, walls);
-        State.addGoals(state, goals);
+        State state = new State(cells, agentsToAdd, boxes, walls, goals);
+
     }
 
 
@@ -268,8 +264,7 @@ public class TestHelper {
         boxes.add(box0);
 
         ArrayList<Goal> goals = new ArrayList<>();
-        State state = new State(cells, agentsToAdd, boxes, walls);
-        State.addGoals(state, goals);
+        State state = new State(cells, agentsToAdd, boxes, walls, goals);
         PullEN_PushSE_PullES(state);
         PullEN_PullEN_PullES(state);
         PullEN_PushS_PushNW(state);

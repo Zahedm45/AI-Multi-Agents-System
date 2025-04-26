@@ -139,9 +139,7 @@ public class Main {
         }
         Main.numOfTotalGoals = goals.size();
         Main.numOfWalls = walls.size();
-        State state = new State(cells, agents, boxes, walls);
-        State.addGoals(state, goals);
-        return state;
+        return new State(cells, agents, boxes, walls, goals);
     }
 
 
@@ -150,7 +148,7 @@ public class Main {
         switch (strategy) {
             case "-astar":
                 //return GraphSearch.search(initialState, frontier);
-                return new SerialOrdering(initialState, frontier).search();
+                return new SerialOrdering(initialState).search();
 /*            case "-cbs":
                 return CBS.search(initialState, frontier);
             case "-pop":
@@ -177,7 +175,6 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State initState = Main.parseLevel(serverMessages);
-        ZobristHash.init(initState);
 
 
 
@@ -194,8 +191,8 @@ public class Main {
         Dist.convert();
 
         if (isTest) {
-            //test.run();
-            test.testHelper2.SerialOrderingTest();
+            test.run();
+            //test.testHelper2.SerialOrderingTest();
             return;
         }
 

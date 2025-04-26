@@ -47,16 +47,13 @@ public class TestHelper2 {
         goals.add(new Goal(cells[1][1].coords(), '1', GoalType.agent));
 
         ArrayList<Box> boxes = new ArrayList<>();
-        State initState = new State(cells, agents, boxes, walls);
-        State.addGoals(initState, goals);
+        State initState = new State(cells, agents, boxes, walls, goals);
+        State initStateCopy = Util.StateDeepCopy(initState);
+        StaticValKeeper staticValKeeper = new StaticValKeeper();
+        Assert.equal(initStateCopy == initState, false);
+        Assert.equal(initStateCopy.equals(initState), true);
 
-
-
-
-        HeuristicAStar heuristicAStar = new HeuristicAStar(initState);
-        Frontier frontier = new FrontierBestFirst(heuristicAStar);
-        SerialOrdering so = new SerialOrdering(initState, frontier);
-
+        SerialOrdering so = new SerialOrdering(initState);
         so.initColorWisedGoal();
 
         State.solvedSubGoalStates = new ArrayList<>(so.colorWisedGoals.size());
@@ -83,7 +80,11 @@ public class TestHelper2 {
 
 
 
-        //State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
+        State.solvedSubGoalStates = new ArrayList<>();
+        State.solvedSubGoalStates.add(initState);
+        so.creatSubGoalState(subGoal1);
+
+
 
 
 

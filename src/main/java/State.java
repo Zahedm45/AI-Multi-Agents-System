@@ -26,16 +26,22 @@ public class State {
     private static final Random RNG = new Random(1);
 
 
+    public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
+                 ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
+        this(cells, agents, boxes, walls);
+        State.addGoals(this, goals);
+        ZobristHash.init(this);
+    }
+
 
     /***
-     * Remember to add goals separately.
+     * Remember to add goals separately and reset hash if needed.
      * @param cells
      * @param agents
      * @param boxes
      * @param walls
      */
-    public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
-                 ArrayList<Coordinate> walls) {
+    public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Coordinate> walls) {
         this.cells = cells;
 
         // Adds agents
@@ -64,8 +70,6 @@ public class State {
         this.parent = null;
         this.g = 0;
         this.jointAction = null;
-
-        //State.addGoals(this, goals);
     }
 
     // This is for generating a new state which is the result of applying the joint-actions.
@@ -771,7 +775,7 @@ public class State {
     }
 
 
-    static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
+    private static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
         int goalLen = goalsToAdd.size();
         Cell[][] cells = state.getCells();
         Goal[] goals = new Goal[goalLen];

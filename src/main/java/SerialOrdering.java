@@ -12,7 +12,7 @@ public class SerialOrdering {
 
 
 
-    public SerialOrdering(State initialState, Frontier frontier) {
+    public SerialOrdering(State initialState) {
         this.initState = initialState;
         colorWisedGoals = new ArrayList<>(this.initState.getAllBoxesByColor().size());
         this.initAgentSize = initState.getAgents().length;
@@ -133,9 +133,7 @@ public class SerialOrdering {
             }
         }
 
-        State state = new State(newCells, subGoal.agents, subGoal.boxes, walls);
-        State.addGoals(state, subGoal.goals);
-        return state;
+        return new State(newCells, subGoal.agents, subGoal.boxes, walls);
     }
 
 

@@ -342,8 +342,7 @@ blue: 0, A
         ArrayList<Coordinate> walls = new ArrayList<>();
         walls.add(cells[0][0].coords());
 
-        State original = new State(cells, agents, boxes, walls);
-        State.addGoals(original, goals);
+        State original = new State(cells, agents, boxes, walls, goals);
         // Perform deep copy
         State copy = Util.StateDeepCopy(original);
 
