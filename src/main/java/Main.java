@@ -139,7 +139,9 @@ public class Main {
         }
         Main.numOfTotalGoals = goals.size();
         Main.numOfWalls = walls.size();
-        return new State(cells, agents, boxes, walls, goals);
+        State state = new State(cells, agents, boxes, walls);
+        State.addGoals(state, goals);
+        return state;
     }
 
 
@@ -193,8 +195,7 @@ public class Main {
 
         if (isTest) {
             test.run();
-            //test.getExtendedStateTest();
-            //test.isApplicableMethodTest2();
+            //test.testHelper2.SerialOrderingTest();
             return;
         }
 

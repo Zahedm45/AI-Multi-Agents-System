@@ -29,9 +29,15 @@ public class State {
 
 
 
-// Should only be used once.
+    /***
+     * Remember to add goals separately.
+     * @param cells
+     * @param agents
+     * @param boxes
+     * @param walls
+     */
     public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
-                 ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
+                 ArrayList<Coordinate> walls) {
         this.cells = cells;
 
         // Adds agents
@@ -61,10 +67,7 @@ public class State {
         this.g = 0;
         this.jointAction = null;
 
-        // Goals
-        State.addGoals(this, goals);
-
-        if (Main.DEBUG) TestHelper2.addGoalsMethodTest();
+        //State.addGoals(this, goals);
     }
 
     // This is for generating a new state which is the result of applying the joint-actions.
@@ -770,7 +773,7 @@ public class State {
     }
 
 
-    private static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
+    static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
         int goalLen = goalsToAdd.size();
         Cell[][] cells = state.getCells();
         Goal[] goals = new Goal[goalLen];
@@ -817,6 +820,8 @@ public class State {
         State.boxGoals = boxGoals;
         State.goalsByColor = goalsByColorToAdd;
 
+        // A simple test
+        if (Main.DEBUG) TestHelper2.addGoalsMethodTest();
     }
 
     public static ArrayList<Goal> goals(Color color) {

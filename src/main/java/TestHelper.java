@@ -9,7 +9,7 @@ public class TestHelper {
         this.s = s;
     }
 
-    Cell[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
+    static Cell[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
         Cell[][] cells = new Cell[rowSize][colSize];
         for (int row = 0; row < rowSize; row++) {
             for (int col = 0; col < colSize; col++) {
@@ -48,7 +48,9 @@ public class TestHelper {
         boxes.add(new Box(cells[2][2].coords(), 'A', Color.Red));
         boxes.add(new Box(cells[2][4].coords(), 'B', Color.Red));
 
-        return new State(cells, agents, boxes, walls, goals);
+        State state = new State(cells, agents, boxes, walls);
+        State.addGoals(state, goals);
+        return state;
     }
 
     void stateHashMethodTest() {
@@ -118,7 +120,8 @@ public class TestHelper {
 
         ArrayList<Goal> goals = new ArrayList<>();
 
-        State state = new State(cells, agentsToAdd, boxes, walls, goals);
+        State state = new State(cells, agentsToAdd, boxes, walls);
+        State.addGoals(state, goals);
         //state.printState("");
 
         int numAgents = state.getAgents().length;
@@ -228,8 +231,8 @@ public class TestHelper {
 
         ArrayList<Goal> goals = new ArrayList<>();
 
-        State state = new State(cells, agentsToAdd, boxes, walls, goals);
-        //state.printState("");
+        State state = new State(cells, agentsToAdd, boxes, walls);
+        State.addGoals(state, goals);
     }
 
 
@@ -265,7 +268,8 @@ public class TestHelper {
         boxes.add(box0);
 
         ArrayList<Goal> goals = new ArrayList<>();
-        State state = new State(cells, agentsToAdd, boxes, walls, goals);
+        State state = new State(cells, agentsToAdd, boxes, walls);
+        State.addGoals(state, goals);
         PullEN_PushSE_PullES(state);
         PullEN_PullEN_PullES(state);
         PullEN_PushS_PushNW(state);

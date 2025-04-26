@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.TreeSet;
 
 public class TestHelper2 {
 
@@ -28,6 +29,62 @@ public class TestHelper2 {
 /*        ApplicableAction[] jointAction = new ApplicableAction[3];
         jointAction[0] = new ApplicableAction(Action.PushE, destCoords);
         jointAction[0] = new */
+    }
+
+
+
+
+    void SerialOrderingTest() {
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        Cell[][] cells = TestHelper.createCells(4, 4, walls);
+
+        TreeSet<Agent> agents = new TreeSet<>();
+        agents.add(new Agent(cells[2][3].coords(), 0, Color.Red));
+        agents.add(new Agent(cells[1][2].coords(), 1, Color.Blue));
+
+        ArrayList<Goal> goals = new ArrayList<>();
+        goals.add(new Goal(cells[1][1].coords(), '0', GoalType.agent));
+        goals.add(new Goal(cells[1][1].coords(), '1', GoalType.agent));
+
+        ArrayList<Box> boxes = new ArrayList<>();
+        State initState = new State(cells, agents, boxes, walls);
+        State.addGoals(initState, goals);
+
+
+        HeuristicAStar heuristicAStar = new HeuristicAStar(initState);
+        Frontier frontier = new FrontierBestFirst(heuristicAStar);
+        SerialOrdering so = new SerialOrdering(initState, frontier);
+
+        so.initColorWisedGoal();
+
+        State.solvedSubGoalStates = new ArrayList<>(so.colorWisedGoals.size());
+        State.solvedSubGoalStates.add(initState);
+
+        Assert.equal(so.colorWisedGoals.size(), 2);
+
+        ColorWisedGoal subGoal1 = so.getSubGoal(Color.Red);
+        Assert.equal(subGoal1.agents.size(), 1);
+        Assert.equal(subGoal1.goals.size(), 1);
+        Assert.equal(subGoal1.boxes.size(), 0);
+        Assert.equal(subGoal1.agents.getFirst().number(), 0);
+        Assert.equal(subGoal1.agents.getFirst() == initState.getAgent(0), false);
+        // TODO also test with boxes if they are deep copied
+        Assert.equal(subGoal1.agents.getFirst().equals(initState.getAgent(0)), true);
+
+        ColorWisedGoal subGoal2 = so.getSubGoal(Color.Blue);
+        Assert.equal(subGoal2.agents.size(), 1);
+        Assert.equal(subGoal2.goals.size(), 1);
+        Assert.equal(subGoal2.boxes.size(), 0);
+        Assert.equal(subGoal2.agents.getFirst().number(), 1);
+        Assert.equal(subGoal2.agents.getFirst() == initState.getAgent(1), false);
+        Assert.equal(subGoal2.agents.getFirst().equals(initState.getAgent(1)), true);
+
+
+
+        //State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
+
+
+
     }
 
 
@@ -89,6 +146,12 @@ public class TestHelper2 {
         }
     }
 
+
+
+
+
+
+
     static void addGoalsMethodTest() {
         Goal[] goals = State.goals();
         Goal[] agentGoals = State.agentGoals();
@@ -130,4 +193,6 @@ public class TestHelper2 {
         }
         return false;
     }
+
+
 }
