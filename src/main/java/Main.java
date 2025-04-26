@@ -194,8 +194,8 @@ public class Main {
         Dist.convert();
 
         if (isTest) {
-            test.run();
-            //test.testHelper2.SerialOrderingTest();
+            //test.run();
+            test.testHelper2.SerialOrderingTest();
             return;
         }
 

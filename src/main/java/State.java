@@ -1,5 +1,3 @@
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-
 import java.util.*;
 
 
@@ -845,7 +843,7 @@ public class State {
     }
 
 
-    public static HashMap<Coordinate, Goal> getGoalsByCoords() {
+    public static HashMap<Coordinate, Goal> goalsByCoords() {
         return State.goalsByCoordinate;
     }
 
@@ -853,7 +851,7 @@ public class State {
         return State.goalsByCoordinate.get(coords);
     }
 
-    public static HashMap<Character, ArrayList<Goal>> getGoalByName() {
+    public static HashMap<Character, ArrayList<Goal>> goalsByName() {
         return State.goalsByName;
     }
 
@@ -924,5 +922,14 @@ class StaticValKeeper {
         this.agentGoals = agentGoals;
         this.boxGoals = boxGoals;
         this.goals = goals;
+    }
+
+    public StaticValKeeper() {
+        this.goalsByCoordinate = State.goalsByCoords();
+        this.goalsByName = State.goalsByName();
+        this.goalsByColor = State.goalsByColor();
+        this.agentGoals = State.agentGoals();
+        this.boxGoals = State.boxGoals();
+        this.goals = State.goals();
     }
 }

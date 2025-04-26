@@ -51,6 +51,8 @@ public class TestHelper2 {
         State.addGoals(initState, goals);
 
 
+
+
         HeuristicAStar heuristicAStar = new HeuristicAStar(initState);
         Frontier frontier = new FrontierBestFirst(heuristicAStar);
         SerialOrdering so = new SerialOrdering(initState, frontier);
@@ -148,16 +150,12 @@ public class TestHelper2 {
 
 
 
-
-
-
-
     static void addGoalsMethodTest() {
         Goal[] goals = State.goals();
         Goal[] agentGoals = State.agentGoals();
         Goal[] boxGoals = State.boxGoals();
-        HashMap<Coordinate, Goal> goalsByCoordinate = State.getGoalsByCoords();
-        HashMap<Character, ArrayList<Goal>> goalsByName = State.getGoalByName();
+        HashMap<Coordinate, Goal> goalsByCoordinate = State.goalsByCoords();
+        HashMap<Character, ArrayList<Goal>> goalsByName = State.goalsByName();
 
         for (Goal g1: goalsByCoordinate.values()) {
             boolean found = false;

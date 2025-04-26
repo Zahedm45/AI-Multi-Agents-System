@@ -22,7 +22,7 @@ public class SerialOrdering {
     public ApplicableAction[][] search() {
 
         StaticValKeeper staticValKeeper = new StaticValKeeper(
-                State.getGoalsByCoords(), State.getGoalByName(),
+                State.goalsByCoords(), State.goalsByName(),
                 State.goalsByColor(), State.agentGoals(), State.boxGoals(), State.goals()
         );
 

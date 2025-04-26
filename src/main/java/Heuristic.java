@@ -1,6 +1,5 @@
 import java.util.*;
 import java.util.BitSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 
@@ -105,7 +104,7 @@ public abstract class Heuristic implements Comparator<State> {
 
 
         int h = 0;
-        Collection<Goal> goals = State.getGoalsByCoords().values();
+        Collection<Goal> goals = State.goalsByCoords().values();
 
 
         for (Goal goal: goals) {
@@ -198,7 +197,7 @@ public abstract class Heuristic implements Comparator<State> {
         int h = 0;
         int wBoxToGoal = 2; // Weight box-to-goal more than agent-to-box
 
-        Collection<Goal> goals = State.getGoalsByCoords().values();
+        Collection<Goal> goals = State.goalsByCoords().values();
 
         for (Goal goal : goals) {
             Coordinate goalCoords = goal.coords();
