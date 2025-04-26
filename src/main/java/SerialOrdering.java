@@ -188,7 +188,8 @@ public class SerialOrdering {
         Agent[] agents = state.getAgents();
         for (int i = 0; i < agents.length; i++) {
             Agent agent = agents[i];
-            State.sets[agent.row()][agent.col()].add(state.g());
+            //State.sets[agent.row()][agent.col()].add(state.g());
+            State.sets[agent.row()][agent.col()].add(state.g() + 1);
         }
 
 
