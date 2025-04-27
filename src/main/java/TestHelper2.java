@@ -1,4 +1,3 @@
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -84,20 +83,32 @@ public class TestHelper2 {
 
 
         State.solvedSubGoalStates = new ArrayList<>();
+        // Goal color red
         State.solvedSubGoalStates.add(initState);
         State subGoalState1 = so.creatSubGoalState(subGoal1);
-
         ArrayList<State> subStates1 = subGoalState1.getExpandedStates();
         Assert.equals(subStates1.size(), 3);
-
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.NoOp}));
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveN}));
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveS}));
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveE}), false);
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveW}), false);
+        State solvedState1 = runAlgoTest(initState, subGoalState1, subGoal1, so, initHash, initStateCopy);
+        State.solvedSubGoalStates.add(solvedState1);
+        State.addStaticValues(staticValKeeper);
+        initState.printState("Init State");
 
-        runAlgoTest(initState, subGoalState1, subGoal1, so, initHash, initStateCopy);
-        //runAlgoTest(initState, so, subGoal2, initHash, initStateCopy);
+        // Goal color blue
+        State subGoalState2 = so.creatSubGoalState(subGoal2);
+        ArrayList<State> subStates2 = subGoalState2.getExpandedStates();
+        Assert.equals(subStates2.size(), 4);
+        Assert.equals(Util.isStatesContainMove(subStates2, new Action[]{Action.NoOp}));
+        Assert.equals(Util.isStatesContainMove(subStates2, new Action[]{Action.MoveN}));
+        Assert.equals(Util.isStatesContainMove(subStates2, new Action[]{Action.MoveS}));
+        Assert.equals(Util.isStatesContainMove(subStates2, new Action[]{Action.MoveE}));
+        Assert.equals(Util.isStatesContainMove(subStates2, new Action[]{Action.MoveW}), false);
+        State solvedState2 = runAlgoTest(initState, subGoalState2, subGoal2, so, initHash, initStateCopy);
+
 
 
 
@@ -107,7 +118,8 @@ public class TestHelper2 {
 
     }
 
-    void runAlgoTest(State initState, State subGoalState, ColorWisedGoal subGoal, SerialOrdering so, int initHash, State initStateCopy) {
+    State runAlgoTest(State initState, State subGoalState, ColorWisedGoal subGoal, SerialOrdering so, int initHash, State initStateCopy) {
+        ZobristHash.init(subGoalState);
         Assert.equals(initState == subGoalState, false);
         Assert.equals(initHash == subGoalState.hashCode(), false);
         Assert.equals(State.goals().length, 2);
@@ -123,9 +135,10 @@ public class TestHelper2 {
         Frontier frontier1 = new FrontierBestFirst(new HeuristicAStar(subGoalState));
         ApplicableAction[][] subGoal1Plan = GraphSearch.search(subGoalState, frontier1);
         Assert.equals(subGoal1Plan != null);
-        State updatedState1 = so.applyPlan(subGoalState, subGoal1Plan);
-        updatedState1.printState("Before -> Sub-Goal of Color: " + subGoal.color);
-        Assert.equals(updatedState1.isGoalState());
+        State solvedState = so.applyPlan(subGoalState, subGoal1Plan);
+        solvedState.printState("After -> Sub-Goal of Color: " + subGoal.color);
+        Assert.equals(solvedState.isGoalState());
+        return solvedState;
     }
 
     void cellsContentsCheck(ColorWisedGoal colorWisedGoal, State subGoalState, State initState, HashMap<Coordinate, Goal> initGoals) {

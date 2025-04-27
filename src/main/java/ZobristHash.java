@@ -30,11 +30,18 @@ public class ZobristHash {
         Random rng = new Random(42);
 
         // Initialize agent hash table
-        agentHash = new long[numAgents][numRows][numCols];
-        for (int a = 0; a < numAgents; a++)
-            for (int r = 0; r < numRows; r++)
-                for (int c = 0; c < numCols; c++)
+        int maxAgentNumber = agents[numAgents-1].number();
+        agentHash = new long[maxAgentNumber + 1][numRows][numCols];
+
+        // Fill every slot up to maxAgentNumber
+        for (int a = 0; a <= maxAgentNumber; a++){
+            for (int r = 0; r < numRows; r++) {
+                for (int c = 0; c < numCols; c++) {
                     agentHash[a][r][c] = rng.nextLong();
+                }
+            }
+        }
+
 
         // Initialize box hash table
         boxHash = new long[boxNamesSet.size()][numRows][numCols];
