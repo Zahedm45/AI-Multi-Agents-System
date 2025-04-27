@@ -56,7 +56,7 @@ blue: 0, A
 
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
-        State state = Util.StateDeepCopy(this.s);
+        State state = Util.stateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
 
         assert cells.length == 7 : "Num of col should be 6";
@@ -81,7 +81,7 @@ blue: 0, A
         if (!Main.levelName.equals("AAA")) return;
         numTests++;
 
-        State state = Util.StateDeepCopy(this.s);
+        State state = Util.stateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
         Agent[] agents = state.getAgents();
         // Agent 0
@@ -129,7 +129,7 @@ blue: 0, A
         if (!Util.haveSamePrefix(Main.levelName, "SAD", 3)) return;
         numTests++;
 
-        State state = Util.StateDeepCopy(this.s);
+        State state = Util.stateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
         Coordinate sourcePos = cells[0][0].coords();
         HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
@@ -168,7 +168,7 @@ blue: 0, A
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
 
-        State state = Util.StateDeepCopy(this.s);
+        State state = Util.stateDeepCopy(this.s);
         TestHelper2.checkDataSync(state);
 
 
@@ -272,7 +272,7 @@ blue: 0, A
         if (!Main.levelName.equals("AAA2")) return;
         numTests++;
 
-        State state = Util.StateDeepCopy(this.s);
+        State state = Util.stateDeepCopy(this.s);
 
         Cell[][] cells = state.getCells();
 
@@ -308,7 +308,7 @@ blue: 0, A
 
 
     public void cellTest() {
-        State state = Util.StateDeepCopy(this.s);
+        State state = Util.stateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
         Agent agent = state.getAgent(0);
         Assert.equals(cells[0][0].getAgent(), agent);
@@ -345,7 +345,7 @@ blue: 0, A
 
         State original = new State(cells, agents, boxes, walls, goals);
         // Perform deep copy
-        State copy = Util.StateDeepCopy(original);
+        State copy = Util.stateDeepCopy(original);
 
         // === VERIFY DEEP COPY ===
 

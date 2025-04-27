@@ -30,8 +30,12 @@ public class SerialOrdering {
         initState.printState("Original state");
 
         initColorWisedGoal();
-        State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
+        //State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
         //State.solvedSubGoalStates.add(initState);
+
+
+        State.currentWorld = Util.stateDeepCopy(initState);;
+
 
         for (ColorWisedGoal currGoal : colorWisedGoals) {
             State currState = creatSubGoalState(currGoal);
@@ -42,7 +46,7 @@ public class SerialOrdering {
             if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             State solvedState = applyPlan(currState, currPlan);
             //this.initState = solvedState;
-            State.solvedSubGoalStates.add(solvedState);
+            State.updateCurrentWorld(solvedState);
             solvedState.printState("Solved goal of color: " + currGoal.color);
         }
 
@@ -189,6 +193,7 @@ public class SerialOrdering {
         }
         return null;
     }
+
 }
 
 

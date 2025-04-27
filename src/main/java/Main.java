@@ -182,7 +182,7 @@ public class Main {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
             if (lastArg.equals("-test")) {
                 isTest = true;
-                test = new Test(Util.StateDeepCopy(initState));
+                test = new Test(Util.stateDeepCopy(initState));
             }
         }
 

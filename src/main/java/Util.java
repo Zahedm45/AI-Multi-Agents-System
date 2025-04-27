@@ -18,7 +18,7 @@ public class Util {
 
 
     // This is for deep copy
-    public static State StateDeepCopy(State s) {
+    public static State stateDeepCopy(State s) {
         Cell[][] oldCells = s.getCells();
         Cell[][] newCells = new Cell[s.getCells().length][];
         Agent[] newAgents = new Agent[s.getAgents().length];

@@ -1,3 +1,6 @@
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
+
 import java.util.*;
 
 
@@ -20,8 +23,8 @@ public class State {
     private static Goal[] boxGoals;
     private static Goal[] goals;
 
-    //static IntOpenHashSet[][] sets;
-    static ArrayList<State> solvedSubGoalStates = new ArrayList<>(0);
+    //static ArrayList<State> solvedSubGoalStates = new ArrayList<>(0);
+    static State currentWorld;
 
     private static final Random RNG = new Random(1);
 
@@ -36,6 +39,7 @@ public class State {
 
 
     /***
+     * No new instances will be create.
      * Remember to add goals separately (in cells and static variables) and reset hash if needed.
      * @param cells
      * @param agents
@@ -790,6 +794,11 @@ public class State {
         return true;
     }
 
+    private void updateAgentCellOnCurrentWorldState(Agent agent, Cell destCell) {
+        cells[agent.row()][agent.col()].removeAgent(agent);
+        destCell.setAgentToOnlyCurrentState(agent);
+    }
+
     public static void addGoals(State state, Goal[] goals) {
         State.addGoals(state, new ArrayList<>(Arrays.asList(goals)));
     }
@@ -895,23 +904,18 @@ public class State {
     }*/
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Agent agent) {
-        for (State s: State.solvedSubGoalStates) {
-            Cell c = s.cells[row][col];
-            if (!c.isFree() && !c.isItMe(agent)) {
-                return true;
-            }
+        Cell cell = State.currentWorld.cells[row][col];
+        if (!cell.isFree() && !cell.isItMe(agent)) {
+            return true;
         }
         return false;
     }
 
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Box box) {
-
-        for (State s: State.solvedSubGoalStates) {
-            Cell c = s.cells[row][col];
-            if (!c.isFree() && !c.isItMe(box)) {
-                return true;
-            }
+        Cell cell = State.currentWorld.cells[row][col];
+        if (!cell.isFree() && !cell.isItMe(box)) {
+            return true;
         }
         return false;
     }
@@ -928,7 +932,27 @@ public class State {
         State.addGoals(state, goals);
     }
 
+    static void updateCurrentWorld(State newInfo) {
+        State state = State.currentWorld;
+        Cell[][] cells = state.getCells();
+        Agent[] agents = state.agents;
+
+        Agent[] newAgents = newInfo.agents;
+        for (int i = 0; i < newAgents.length; i++) {
+            Agent newAgent = newAgents[i];
+            for (int j = 0; j < agents.length; j++) {
+                if (agents[j].number() == newAgent.number()) {
+                    state.updateAgentCellOnCurrentWorldState(
+                            agents[j],
+                            cells[newAgent.row()][newAgent.col()]
+                    );
+                }
+            }
+        }
+
+    }
 }
+
 
 
 class StaticValKeeper {

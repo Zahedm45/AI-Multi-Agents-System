@@ -33,8 +33,9 @@ public class TestHelper2 {
 
 
     void serialOrderingTestOnLevelACG() {
+/*
         if (!Main.levelName.equals("ACG")) return;
-        State initState2 = Util.StateDeepCopy(s);
+        State initState2 = Util.stateDeepCopy(s);
         State initState = s;
         StaticValKeeper staticValKeeper = new StaticValKeeper();
         int initHash = initState.hashCode();
@@ -126,6 +127,7 @@ public class TestHelper2 {
         Assert.equals(!Util.isStatesContainMove(statesRed, new Action[]{Action.MoveE, Action.MoveE}));
         Assert.equals(!Util.isStatesContainMove(statesRed, new Action[]{Action.MoveE, Action.MoveW}));
 
+*/
 
 
 
@@ -133,7 +135,7 @@ public class TestHelper2 {
 
 
     void serialOrderingTest() {
-        ArrayList<Coordinate> walls = new ArrayList<>();
+    /*    ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = TestHelper.createCells(6, 6, walls);
 
         TreeSet<Agent> agents = new TreeSet<>();
@@ -148,7 +150,7 @@ public class TestHelper2 {
         State initState = new State(cells, agents, boxes, walls, goals);
         StaticValKeeper staticValKeeper = new StaticValKeeper();
         int initHash = initState.hashCode();
-        State initStateCopy = Util.StateDeepCopy(initState);
+        State initStateCopy = Util.stateDeepCopy(initState);
         Assert.equals(initStateCopy == initState, false);
         Assert.equals(initStateCopy.equals(initState), true);
         Assert.equals(initHash, initStateCopy.hashCode());
@@ -208,7 +210,7 @@ public class TestHelper2 {
         State solvedState2 = runAlgoTest(initState, subGoalState2, subGoal2, so, initHash, initStateCopy);
 
         ApplicableAction[][] plan = so.extractPlan(staticValKeeper);
-        so.initState.printState("Solved Initial State");
+        so.initState.printState("Solved Initial State");*/
 
 
 

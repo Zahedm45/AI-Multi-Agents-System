@@ -67,6 +67,18 @@ public class Cell {
         occupierObj = agent;
     }
 
+    /**
+     * This method should only be called for updating current world state as there will be
+     * situation where agents and boxes bump into each other.
+     * @param agent
+     */
+    void setAgentToOnlyCurrentState(Agent agent) {
+        occupierType = OccupierType.agent;
+        // updates agents coordinate
+        agent.setCoords(this.coordinate);
+        occupierObj = agent;
+    }
+
 
     public void setWall() {
         if (occupierType != OccupierType.free) {

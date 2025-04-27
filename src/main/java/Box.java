@@ -2,6 +2,7 @@ public class Box {
     private Coordinate coordinate;
     private final char name;
     private final Color color;
+    // Hash is unique as it combines the starting coordinates.
     private final int hash;
     //private Coordinate goalCoords;
 
