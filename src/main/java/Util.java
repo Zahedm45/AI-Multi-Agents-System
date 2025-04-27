@@ -65,6 +65,19 @@ public class Util {
 
     }
 
+    public static boolean isStatesContainMove(ArrayList<State> states, Action[] actions) {
+        for (State state : states) {
+            ApplicableAction[] jointActions = state.jointAction;
+            if (jointActions.length != actions.length) return false;
+            int counter = 0;
+            for (int i = 0; i < jointActions.length; i++) {
+                if (jointActions[i].action == actions[i]) counter++;
+            }
+            if (counter == jointActions.length) return true;
+        }
+        return false;
+    }
+
 
     public static char intToChar(int num) {
         if (num < 0 || num > 9) throw new IllegalArgumentException("int must be between 0 and 9");
@@ -250,9 +263,9 @@ public class Util {
                 Cell cell = cells[row][col];
                 if (cell.isWall()){
                     str.append("+");
-                    Assert.failIfFalse(cell.getAgent(), null);
-                    Assert.failIfFalse(cell.getBox(), null);
-                    Assert.failIfFalse(cell.isGoalCell(), false);
+                    Assert.equals(cell.getAgent(), null);
+                    Assert.equals(cell.getBox(), null);
+                    Assert.equals(cell.isGoalCell(), false);
                     continue;
                 }
 

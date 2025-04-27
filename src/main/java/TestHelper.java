@@ -58,27 +58,27 @@ public class TestHelper {
         int hash1 = s1.hashCode();
         Agent agent = s1.getAgent(0);
         Cell agentOldCell = s1.getCells()[agent.row()][agent.col()];
-        Assert.failIfFalse(s1.getCells()[2][3].getAgent(), agent);
+        Assert.equals(s1.getCells()[2][3].getAgent(), agent);
         s1.updateAgentCell(s1.getAgent(0), s1.getCells()[1][3]);
-        Assert.failIfFalse(hash1 != s1.hashCode(), true);
+        Assert.equals(hash1 != s1.hashCode(), true);
 
         // Move agent back
         s1.updateAgentCell(agent, agentOldCell);
-        Assert.failIfFalse(hash1 == s1.hashCode(), true);
+        Assert.equals(hash1 == s1.hashCode(), true);
 
         hash1 = s1.hashCode();
         s1.updateAgentCell(s1.getAgent(0), s1.getCells()[1][3]);
         Box boxA = s1.getBoxes('A').get(0);
         s1.updateBoxCell(boxA, agentOldCell);
-        Assert.failIfFalse(hash1 != s1.hashCode(), true);
+        Assert.equals(hash1 != s1.hashCode(), true);
 
         // Test HashSet behavior
         HashSet<State> stateSet = new HashSet<>();
         stateSet.add(s1);
-        Assert.failIfFalse(true, stateSet.contains(s1));
+        Assert.equals(true, stateSet.contains(s1));
         Box boxB = s1.getBoxes('B').get(0);
         s1.updateBoxCell(boxB, s1.getCells()[2][1]);
-        Assert.failIfFalse(stateSet.contains(s1), false);
+        Assert.equals(stateSet.contains(s1), false);
 
     }
 
@@ -138,26 +138,26 @@ public class TestHelper {
         }
 
 
-        Assert.failIfFalse(allAppActions[0].size(), 7);
+        Assert.equals(allAppActions[0].size(), 7);
         agent0 = state.getAgent(0);
         Coordinate agent0DestPullWN = cells[agent0.row()][agent0.col() - 1].coords();
 
         ApplicableAction a = new ApplicableAction(Action.PullWN, agent0DestPullWN, box0.coords());
-        Assert.failIfFalse(applicableActionContain(allAppActions, a), true);
+        Assert.equals(applicableActionContain(allAppActions, a), true);
 
-        Assert.failIfFalse(allAppActions[1].size(), 8);
-        Assert.failIfFalse(allAppActions[2].size(), 8);
+        Assert.equals(allAppActions[1].size(), 8);
+        Assert.equals(allAppActions[2].size(), 8);
         if (Main.DEBUG) state.printState("getExtendedStateTest");
         ArrayList<State> states = state.getExpandedStates();
-        Assert.failIfFalse(states.size(), 388);
+        Assert.equals(states.size(), 388);
 
         //String filePath = "../resources/Conflict_Free_Joint_Actions_388_.csv";
         String filePath = Util.filePath();
         ArrayList<Action[]> actionListFromFile = Util.readJointActionsFromCSV(filePath);
-        Assert.failIfFalse(actionListFromFile.size(), states.size());
+        Assert.equals(actionListFromFile.size(), states.size());
 
         // TODO uncommented
-        Assert.failIfFalse(areSameJointActions(states, actionListFromFile), true);
+        Assert.equals(areSameJointActions(states, actionListFromFile), true);
 
 
     }
@@ -304,20 +304,20 @@ public class TestHelper {
         //agent 0: PullEN
         Agent newAgent0 = state2.getAgent(0);
         Box newBox0 = state2.getBoxes(box0.color(), box0.name()).get(0);
-        Assert.failIfFalse(newAgent0.coords(), cells[1][6].coords());
-        Assert.failIfFalse(newBox0.coords(), cells[1][5].coords());
+        Assert.equals(newAgent0.coords(), cells[1][6].coords());
+        Assert.equals(newBox0.coords(), cells[1][5].coords());
 
         // agent 1: PushSE
         Agent newAgent1 = state2.getAgent(1);
         Box newBox1 = state2.getBoxes(box1.color(), box1.name()).get(0);
-        Assert.failIfFalse(newAgent1.coords(), cells[3][6].coords());
-        Assert.failIfFalse(newBox1.coords(), cells[3][7].coords());
+        Assert.equals(newAgent1.coords(), cells[3][6].coords());
+        Assert.equals(newBox1.coords(), cells[3][7].coords());
 
         // agent 2: PullES
         Agent newAgent2 = state2.getAgent(2);
         Box newBox2 = state2.getBoxes(box2.color(), box2.name()).get(0);
-        Assert.failIfFalse(newAgent2.coords(), cells[5][6].coords());
-        Assert.failIfFalse(newBox2.coords(), cells[5][5].coords());
+        Assert.equals(newAgent2.coords(), cells[5][6].coords());
+        Assert.equals(newBox2.coords(), cells[5][5].coords());
 
     }
 
@@ -347,14 +347,14 @@ public class TestHelper {
         State sPullPullPull = new State(state, jointAction);
 
         // ── asserts ────────────────────────────────────────────────
-        Assert.failIfFalse(sPullPullPull.getAgent(0).coords(), cells[1][6].coords());
-        Assert.failIfFalse(sPullPullPull.getBoxes(box0.color(), 'A').get(0).coords(), cells[1][5].coords());
+        Assert.equals(sPullPullPull.getAgent(0).coords(), cells[1][6].coords());
+        Assert.equals(sPullPullPull.getBoxes(box0.color(), 'A').get(0).coords(), cells[1][5].coords());
 
-        Assert.failIfFalse(sPullPullPull.getAgent(1).coords(), cells[2][7].coords());
-        Assert.failIfFalse(sPullPullPull.getBoxes(box1.color(), 'B').get(0).coords(), cells[2][6].coords());
+        Assert.equals(sPullPullPull.getAgent(1).coords(), cells[2][7].coords());
+        Assert.equals(sPullPullPull.getBoxes(box1.color(), 'B').get(0).coords(), cells[2][6].coords());
 
-        Assert.failIfFalse(sPullPullPull.getAgent(2).coords(), cells[5][6].coords());
-        Assert.failIfFalse(sPullPullPull.getBoxes(box2.color(), 'C').get(0).coords(), cells[5][5].coords());
+        Assert.equals(sPullPullPull.getAgent(2).coords(), cells[5][6].coords());
+        Assert.equals(sPullPullPull.getBoxes(box2.color(), 'C').get(0).coords(), cells[5][5].coords());
     }
 
 
@@ -380,14 +380,14 @@ public class TestHelper {
 
         State sPullPushPush = new State(state, jointAction);
 
-        Assert.failIfFalse(sPullPushPush.getAgent(0).coords(), cells[1][6].coords());
-        Assert.failIfFalse(sPullPushPush.getBoxes(box0.color(), 'A').get(0).coords(), cells[1][5].coords());
+        Assert.equals(sPullPushPush.getAgent(0).coords(), cells[1][6].coords());
+        Assert.equals(sPullPushPush.getBoxes(box0.color(), 'A').get(0).coords(), cells[1][5].coords());
 
-        Assert.failIfFalse(sPullPushPush.getAgent(1).coords(), cells[3][6].coords());
-        Assert.failIfFalse(sPullPushPush.getBoxes(box1.color(), 'B').get(0).coords(), cells[4][6].coords());
+        Assert.equals(sPullPushPush.getAgent(1).coords(), cells[3][6].coords());
+        Assert.equals(sPullPushPush.getBoxes(box1.color(), 'B').get(0).coords(), cells[4][6].coords());
 
-        Assert.failIfFalse(sPullPushPush.getAgent(2).coords(), cells[4][5].coords());
-        Assert.failIfFalse(sPullPushPush.getBoxes(box2.color(), 'C').get(0).coords(), cells[4][4].coords());
+        Assert.equals(sPullPushPush.getAgent(2).coords(), cells[4][5].coords());
+        Assert.equals(sPullPushPush.getBoxes(box2.color(), 'C').get(0).coords(), cells[4][4].coords());
 
     }
 
@@ -417,14 +417,14 @@ public class TestHelper {
 
         State sPullNoOpPull = new State(state, jointAction);
 
-        Assert.failIfFalse(sPullNoOpPull.getAgent(0).coords(), cells[1][6].coords());
-        Assert.failIfFalse(sPullNoOpPull.getBoxes(box0.color(),'A').get(0).coords(),        cells[1][5].coords());
+        Assert.equals(sPullNoOpPull.getAgent(0).coords(), cells[1][6].coords());
+        Assert.equals(sPullNoOpPull.getBoxes(box0.color(),'A').get(0).coords(),        cells[1][5].coords());
 
-        Assert.failIfFalse(sPullNoOpPull.getAgent(1).coords(), cells[2][6].coords()); // unchanged
-        Assert.failIfFalse(sPullNoOpPull.getBoxes(box1.color(),'B').get(0).coords(),        cells[3][6].coords()); // unchanged
+        Assert.equals(sPullNoOpPull.getAgent(1).coords(), cells[2][6].coords()); // unchanged
+        Assert.equals(sPullNoOpPull.getBoxes(box1.color(),'B').get(0).coords(),        cells[3][6].coords()); // unchanged
 
-        Assert.failIfFalse(sPullNoOpPull.getAgent(2).coords(), cells[5][6].coords());
-        Assert.failIfFalse(sPullNoOpPull.getBoxes(box2.color(), 'C').get(0).coords(),        cells[5][5].coords());
+        Assert.equals(sPullNoOpPull.getAgent(2).coords(), cells[5][6].coords());
+        Assert.equals(sPullNoOpPull.getBoxes(box2.color(), 'C').get(0).coords(),        cells[5][5].coords());
     }
 
 
