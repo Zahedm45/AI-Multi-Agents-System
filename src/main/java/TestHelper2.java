@@ -36,10 +36,10 @@ public class TestHelper2 {
 
     void SerialOrderingTest() {
         ArrayList<Coordinate> walls = new ArrayList<>();
-        Cell[][] cells = TestHelper.createCells(4, 4, walls);
+        Cell[][] cells = TestHelper.createCells(6, 6, walls);
 
         TreeSet<Agent> agents = new TreeSet<>();
-        agents.add(new Agent(cells[2][3].coords(), 0, Color.Red));
+        agents.add(new Agent(cells[2][1].coords(), 0, Color.Red));
         agents.add(new Agent(cells[1][2].coords(), 1, Color.Blue));
 
         ArrayList<Goal> goals = new ArrayList<>();
@@ -51,9 +51,9 @@ public class TestHelper2 {
         StaticValKeeper staticValKeeper = new StaticValKeeper();
         int initHash = initState.hashCode();
         State initStateCopy = Util.StateDeepCopy(initState);
-        Assert.equal(initStateCopy == initState, false);
-        Assert.equal(initStateCopy.equals(initState), true);
-        Assert.equal(initHash, initStateCopy.hashCode());
+        Assert.failIfFalse(initStateCopy == initState, false);
+        Assert.failIfFalse(initStateCopy.equals(initState), true);
+        Assert.failIfFalse(initHash, initStateCopy.hashCode());
 
 
         SerialOrdering so = new SerialOrdering(initState);
@@ -62,49 +62,50 @@ public class TestHelper2 {
         State.solvedSubGoalStates = new ArrayList<>(so.colorWisedGoals.size());
         State.solvedSubGoalStates.add(initState);
 
-        Assert.equal(so.colorWisedGoals.size(), 2);
+        Assert.failIfFalse(so.colorWisedGoals.size(), 2);
 
         ColorWisedGoal subGoal1 = so.getSubGoal(Color.Red);
-        Assert.equal(subGoal1.agents.size(), 1);
-        Assert.equal(subGoal1.goals.size(), 1);
-        Assert.equal(subGoal1.boxes.size(), 0);
-        Assert.equal(subGoal1.agents.getFirst().number(), 0);
-        Assert.equal(subGoal1.agents.getFirst() == initState.getAgent(0), false);
+        Assert.failIfFalse(subGoal1.agents.size(), 1);
+        Assert.failIfFalse(subGoal1.goals.size(), 1);
+        Assert.failIfFalse(subGoal1.boxes.size(), 0);
+        Assert.failIfFalse(subGoal1.agents.getFirst().number(), 0);
+        Assert.failIfFalse(subGoal1.agents.getFirst() == initState.getAgent(0), false);
         // TODO also test with boxes if they are deep copied
-        Assert.equal(subGoal1.agents.getFirst().equals(initState.getAgent(0)), true);
+        Assert.failIfFalse(subGoal1.agents.getFirst().equals(initState.getAgent(0)), true);
 
         ColorWisedGoal subGoal2 = so.getSubGoal(Color.Blue);
-        Assert.equal(subGoal2.agents.size(), 1);
-        Assert.equal(subGoal2.goals.size(), 1);
-        Assert.equal(subGoal2.boxes.size(), 0);
-        Assert.equal(subGoal2.agents.getFirst().number(), 1);
-        Assert.equal(subGoal2.agents.getFirst() == initState.getAgent(1), false);
-        Assert.equal(subGoal2.agents.getFirst().equals(initState.getAgent(1)), true);
+        Assert.failIfFalse(subGoal2.agents.size(), 1);
+        Assert.failIfFalse(subGoal2.goals.size(), 1);
+        Assert.failIfFalse(subGoal2.boxes.size(), 0);
+        Assert.failIfFalse(subGoal2.agents.getFirst().number(), 1);
+        Assert.failIfFalse(subGoal2.agents.getFirst() == initState.getAgent(1), false);
+        Assert.failIfFalse(subGoal2.agents.getFirst().equals(initState.getAgent(1)), true);
 
 
         State.solvedSubGoalStates = new ArrayList<>();
         State.solvedSubGoalStates.add(initState);
         State subGoalState1 = so.creatSubGoalState(subGoal1);
-        Assert.equal(initState == subGoalState1, false);
-        Assert.equal(initHash == subGoalState1.hashCode(), false);
-        Assert.equal(State.goals().length, 2);
-        Assert.equal(initState.getCells()[1][1] == subGoalState1.getCells()[1][1], false);
-        Assert.equal(initState.getCells()[2][1] == subGoalState1.getCells()[2][1], false);
+        Assert.failIfFalse(initState == subGoalState1, false);
+        Assert.failIfFalse(initHash == subGoalState1.hashCode(), false);
+        Assert.failIfFalse(State.goals().length, 2);
+        Assert.failIfFalse(initState.getCells()[1][1] == subGoalState1.getCells()[1][1], false);
+        Assert.failIfFalse(initState.getCells()[2][1] == subGoalState1.getCells()[2][1], false);
 
-        Assert.equal(initStateCopy.equals(initState), true);
+        Assert.failIfFalse(initStateCopy.equals(initState), true);
         cellsContentsCheck(subGoal1, subGoalState1, initState, State.goalsByCoords());
 
 
 
 
         initState.printState("Initial state");
-        subGoalState1.printState("Sub-Goal 1. Color: " + subGoal1.color);
-/*        ArrayList<State> sub1States1 = subGoalState1.getExpandedStates();
-
-
+        subGoalState1.printState("Before -> Sub-Goal 1. Color: " + subGoal1.color);
+        ArrayList<State> sub1States1 = subGoalState1.getExpandedStates();
+        State.addGoals(subGoalState1, subGoal1.goals);
         Frontier frontier1 = new FrontierBestFirst(new HeuristicAStar(subGoalState1));
-        ApplicableAction[][] subGoal1Plan = GraphSearch.search(subGoalState1, frontier1);*/
-
+        ApplicableAction[][] subGoal1Plan = GraphSearch.search(subGoalState1, frontier1);
+        Assert.failIfFalse(subGoal1Plan != null);
+        so.applyPlan(subGoalState1, subGoal1Plan);
+        subGoalState1.printState("After -> Sub-Goal 1. Color: " + subGoal1.color);
 
 
 
@@ -114,52 +115,46 @@ public class TestHelper2 {
     void cellsContentsCheck(ColorWisedGoal colorWisedGoal, State subGoalState, State initState, HashMap<Coordinate, Goal> initGoals) {
         Cell[][] cells1 = initState.getCells();
         Cell[][] cells2 = subGoalState.getCells();
-        Assert.equal(cells1.length == cells2.length, true);
+        Assert.failIfFalse(cells1.length == cells2.length, true);
 
         for (int row = 0; row < cells1.length; row++) {
             for (int col = 0; col < cells1[row].length; col++) {
                 Cell cell1 = cells1[row][col];
                 Cell cell2 = cells2[row][col];
-                Assert.equal(cell1 == cell2, false);
+                Assert.failIfFalse(cell1 == cell2, false);
                 if ((cell1.isFree() || cell1.isWall()) && !cell1.isGoalCell() ) {
-                    Assert.equal(cell1.equals(cell2), true);
+                    Assert.failIfFalse(cell1.equals(cell2), true);
                 }
 
                 if (cell1.isGoalCell()) {
                     Goal goal = initGoals.get(cell1.coords());
                     if (colorWisedGoal.containsGoal(goal)) {
-                        Assert.equal(cell1.equals(cell2), true);
+                        Assert.failIfFalse(cell1.equals(cell2), true);
                     } else {
-                        Assert.equal(cell1.equals(cell2), false);
+                        Assert.failIfFalse(cell1.equals(cell2), false);
                     }
                 }
 
-  /*              if (cell1.isAgentGoal()) {
-                    Goal goal = initGoals.get(cell1.coords());
-                    if (colorWisedGoal.containsGoal(goal)) {
-
-                    }
-                }*/
 
                 Agent agent1 = cell1.getAgent();
-                if (agent1 == null) Assert.equal(cell2.getAgent() == null, true);
+                if (agent1 == null) Assert.failIfFalse(cell2.getAgent() == null, true);
                 else {
                     Agent agent2 = cell2.getAgent();
                     if (colorWisedGoal.containsAgent(agent2)) {
-                        Assert.equal(cell1.equals(cell2), true);
-                        Assert.equal(cell1.equals(cell2), true);
+                        Assert.failIfFalse(cell1.equals(cell2), true);
+                        Assert.failIfFalse(cell1.equals(cell2), true);
                     }
-                    else Assert.equal(cell1.equals(cell2), false);
+                    else Assert.failIfFalse(cell1.equals(cell2), false);
                 }
 
                 Box box1 = cell1.getBox();
-                if (box1 == null) Assert.equal(cell2.getBox(), null);
+                if (box1 == null) Assert.failIfFalse(cell2.getBox(), null);
                 else {
                     if (colorWisedGoal.containsBox(box1)) {
-                        Assert.equal(cell1.equals(cell2), true);
-                        Assert.equal(box1.equals(cell2.getBox()), true);
+                        Assert.failIfFalse(cell1.equals(cell2), true);
+                        Assert.failIfFalse(box1.equals(cell2.getBox()), true);
                     }
-                    else Assert.equal(cell1.equals(cell2), false);
+                    else Assert.failIfFalse(cell1.equals(cell2), false);
                 }
             }
         }
@@ -184,10 +179,10 @@ public class TestHelper2 {
                 Assert.fail("Both agents must be the same.");
             }
 
-            Assert.equal(cell.getBox(), null);
-            Assert.equal(cell.isFree(), false);
-            Assert.equal(cell.isWall(), false);
-            Assert.equal(cell.occupierType(), OccupierType.agent);
+            Assert.failIfFalse(cell.getBox(), null);
+            Assert.failIfFalse(cell.isFree(), false);
+            Assert.failIfFalse(cell.isWall(), false);
+            Assert.failIfFalse(cell.occupierType(), OccupierType.agent);
             agentSet.add(agent1);
         }
 
@@ -198,10 +193,10 @@ public class TestHelper2 {
                 if (box1 != box2) {
                     Assert.fail("Both boxes must have to be the same.");
                 }
-                Assert.equal(cell.getAgent(), null);
-                Assert.equal(cell.isFree(), false);
-                Assert.equal(cell.isWall(), false);
-                Assert.equal(cell.occupierType(), OccupierType.box);
+                Assert.failIfFalse(cell.getAgent(), null);
+                Assert.failIfFalse(cell.isFree(), false);
+                Assert.failIfFalse(cell.isWall(), false);
+                Assert.failIfFalse(cell.occupierType(), OccupierType.box);
                 boxSet.add(box1);
 
             }
@@ -213,11 +208,11 @@ public class TestHelper2 {
                 Cell cell = cells[row][col];
                 Agent agent = cell.getAgent();
                 if (agent != null) {
-                    Assert.equal(agentSet.contains(agent), true);
+                    Assert.failIfFalse(agentSet.contains(agent), true);
                 }
                 Box box = cell.getBox();
                 if (box != null) {
-                    Assert.equal(boxSet.contains(box), true);
+                    Assert.failIfFalse(boxSet.contains(box), true);
                 }
             }
         }
@@ -240,13 +235,13 @@ public class TestHelper2 {
                     break;
                 }
             }
-            Assert.equal(found, true);
-            Assert.equal(contain(goals, g1), true);
+            Assert.failIfFalse(found, true);
+            Assert.failIfFalse(contain(goals, g1), true);
             if (g1.type() == GoalType.agent) {
-                Assert.equal(contain(agentGoals, g1), true);
+                Assert.failIfFalse(contain(agentGoals, g1), true);
 
             } else if (g1.type() == GoalType.box) {
-                Assert.equal(contain(boxGoals, g1), true);
+                Assert.failIfFalse(contain(boxGoals, g1), true);
 
             } else {
                 Assert.fail("Unknown goal type!");
@@ -254,9 +249,9 @@ public class TestHelper2 {
         }
 
 
-        Assert.equal(goals.length == agentGoals.length + boxGoals.length);
-        Assert.equal(goals.length == goalsByName.size());
-        Assert.equal(goals.length == goalsByCoordinate.size());
+        Assert.failIfFalse(goals.length == agentGoals.length + boxGoals.length);
+        Assert.failIfFalse(goals.length == goalsByName.size());
+        Assert.failIfFalse(goals.length == goalsByCoordinate.size());
 
 
         int numOfGoalsInCells = 0;
@@ -268,12 +263,12 @@ public class TestHelper2 {
                     numOfGoalsInCells++;
                     Goal goal1 = goalsByCoordinate.get(cell.coords());
                     //Assert.equal(goal != null, true);
-                    Assert.equal(goal1 != null);
+                    Assert.failIfFalse(goal1 != null);
                 }
             }
         }
 
-        Assert.equal(numOfGoalsInCells, goals.length);
+        Assert.failIfFalse(numOfGoalsInCells, goals.length);
 
     }
 

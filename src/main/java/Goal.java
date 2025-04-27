@@ -33,6 +33,14 @@ public class Goal {
         return coordinate;
     }
 
+    public int row() {
+        return coordinate.row();
+    }
+
+    public int col() {
+        return coordinate.col();
+    }
+
     public GoalType type() {
         return type;
     }

@@ -26,6 +26,7 @@ public class State {
     private static final Random RNG = new Random(1);
 
 
+
     public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
                  ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this(cells, agents, boxes, walls);
@@ -35,7 +36,7 @@ public class State {
 
 
     /***
-     * Remember to add goals separately and reset hash if needed.
+     * Remember to add goals separately (in cells and static variables) and reset hash if needed.
      * @param cells
      * @param agents
      * @param boxes
@@ -72,7 +73,13 @@ public class State {
         this.jointAction = null;
     }
 
-    // This is for generating a new state which is the result of applying the joint-actions.
+
+
+    /***
+     * This is for generating a new state which is the result of applying the joint-actions.
+     * @param parent
+     * @param jointAction
+     */
     public State(State parent, ApplicableAction[] jointAction) {
         Cell[][] pCells = parent.cells;
         Cell[][] newCells = new Cell[pCells.length][];
@@ -167,7 +174,16 @@ public class State {
 
     }
 
-    // This is mainly for deep-copy
+    /***
+     * This is mainly for deep-copy
+     * @param cells
+     * @param agents
+     * @param boxesByColor
+     * @param parent
+     * @param g
+     * @param jointAction
+     * @param hash
+     */
     public State(Cell[][] cells, Agent[] agents, HashMap<Color, ArrayList<Box>> boxesByColor,
                  State parent, int g, ApplicableAction[] jointAction, int hash)
     {
@@ -775,7 +791,7 @@ public class State {
     }
 
 
-    private static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
+    public static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
         int goalLen = goalsToAdd.size();
         Cell[][] cells = state.getCells();
         Goal[] goals = new Goal[goalLen];

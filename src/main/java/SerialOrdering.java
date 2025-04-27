@@ -41,9 +41,9 @@ public class SerialOrdering {
                 Assert.fail("Sub goal of color " + currSubGoal.color + " cannot be solved!");
             }
 
-            State currSolvedState = applyPlan(currSubGoalState, currSubGoalPlan);
-            State.solvedSubGoalStates.add(currSolvedState);
-            currSolvedState.printState("Sub goal color: " + currSubGoal.color);
+            applyPlan(currSubGoalState, currSubGoalPlan);
+            State.solvedSubGoalStates.add(currSubGoalState);
+            currSubGoalState.printState("Sub goal color: " + currSubGoal.color);
         }
 
 
@@ -81,7 +81,6 @@ public class SerialOrdering {
 
         // TODO when there is no goal, there is no need solve it
 
-
         return plan;
     }
 
@@ -112,7 +111,6 @@ public class SerialOrdering {
             ArrayList<Goal> goals = State.goals(color);
             colorWisedGoals.add(new ColorWisedGoal(color, agentsToAdd, boxesToAdd, goals));
         }
-
     }
 
 
@@ -125,9 +123,6 @@ public class SerialOrdering {
             newCells[row] = new Cell[oldCells[row].length];
             for (int col = 0; col < oldCells[row].length; col++) {
                 Cell oldCell = oldCells[row][col];
-
-
-
                 newCells[row][col] = new Cell(oldCell.coords());
                 if (oldCell.isWall()) {
                     walls.add(oldCell.coords());
@@ -135,12 +130,8 @@ public class SerialOrdering {
             }
         }
 
-        for (Agent agent : subGoal.agents) {
-            newCells[agent.row()][agent.col()].setAgent(agent);
-        }
-
-        for (Box box : subGoal.boxes) {
-            newCells[box.row()][box.col()].setBox(box);
+        for (Goal goal: subGoal.goals) {
+            newCells[goal.row()][goal.col()].setGoal(goal);
         }
 
         return new State(newCells, subGoal.agents, subGoal.boxes, walls);
@@ -149,8 +140,7 @@ public class SerialOrdering {
 
 
 
-    State applyPlan(State s, ApplicableAction[][] plan) {
-        State updatedState = s;
+    State applyPlan(State state, ApplicableAction[][] plan) {
         for (int i = 0; i < plan.length; i++) {
             ApplicableAction[] joinActionToAdd;
 
@@ -163,24 +153,19 @@ public class SerialOrdering {
             }
 
             ApplicableAction[] currPlane = plan[i];
-            updatedState = new State(updatedState, currPlane);
+            state = new State(state, currPlane);
 
             for (int j = 0; j < currPlane.length; j++) {
                 ApplicableAction currAction = currPlane[j];
-                int agentNumber = updatedState.getAgents()[j].number();
+                int agentNumber = state.getAgents()[j].number();
                 if (joinActionToAdd[agentNumber] != null) {
-                    updatedState.printState("State color: ");
+                    state.printState("State color: ");
                     Assert.fail("Action: ");
                 }
                 joinActionToAdd[agentNumber] = currAction;
             }
-
-            //addToSet(updatedState);
-
         }
-
-
-        return updatedState;
+        return state;
     }
 
     /*void addToSet(State state) {
@@ -224,6 +209,13 @@ class ColorWisedGoal {
         goals = new ArrayList<>();
     }
 
+    /***
+     *
+     * @param color
+     * @param agents Each agent must a new instance of Agent
+     * @param boxes Each box must a new instance of Box
+     * @param goals
+     */
     public ColorWisedGoal(Color color, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Goal> goals) {
 
         if (Main.DEBUG) {

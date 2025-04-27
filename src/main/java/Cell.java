@@ -39,11 +39,11 @@ public class Cell {
     /*---------------------------- Setter methods -------------------------------*/
     public void setBox(Box box) {
         if (occupierObj == box) {
-            System.err.format("Box already added.");
+            Assert.fail("Box " + box.name() +  " is already on Cell (" + row() + ", " + col() +").");
             return;
         }
         if (occupierType != OccupierType.free) {
-            throw new RuntimeException("Cell: " + row() + "," + col() + " not free.");
+            Assert.fail("Cell: " + row() + "," + col() + " not free.");
         }
         occupierType = OccupierType.box;
         // updates box's coordinate
@@ -53,12 +53,12 @@ public class Cell {
 
     public void setAgent(Agent agent) {
         if (occupierObj == agent) {
-            System.err.format("Agent already added.");
+            Assert.fail("Agent " + agent.number() +  " cannot be set on Cell (" + row() + ", " + col() +") since it is already on it.");
             return;
         }
 
         if (occupierType != OccupierType.free) {
-            throw new RuntimeException(coordsToString() + " not free. " + occupierType);
+            Assert.fail(coordsToString() + " not free. " + occupierType);
         }
 
         occupierType = OccupierType.agent;
@@ -69,6 +69,9 @@ public class Cell {
 
 
     public void setWall() {
+        if (occupierType != OccupierType.free) {
+            Assert.fail("Wall cannot be set on cell (" + row() + ", " + col() +") as it has " + occupierObj);
+        }
         occupierType = OccupierType.wall;
         this.occupierObj = null;
         //occupierObj = true;
@@ -78,15 +81,11 @@ public class Cell {
     /***
      * It marks the corresponding cell as a goal cell.
      */
-    public void setAgentGoal(Goal goal) {
-        goalCell = GoalType.agent;
-    }
-
-    public void setBoxGoal(Goal goal) {
-        goalCell = GoalType.box;
-    }
 
     public void setGoal(Goal goal) {
+        if (occupierType == OccupierType.wall) {
+            Assert.fail("Cell (" + row() + ", " + col() +") has a wall.");
+        }
         goalCell = goal.type();
     }
 

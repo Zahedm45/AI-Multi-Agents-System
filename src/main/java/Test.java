@@ -83,36 +83,36 @@ blue: 0, A
         Cell[][] cells = state.getCells();
         Agent[] agents = state.getAgents();
         // Agent 0
-        Assert.equal(agents.length, 3);
-        Assert.equal(agents[0].number(), 0);
-        Assert.equal(agents[0].col(), 8);
-        Assert.equal(agents[0].row(), 3);
-        Assert.equal(agents[0].color(), Color.Blue);
+        Assert.failIfFalse(agents.length, 3);
+        Assert.failIfFalse(agents[0].number(), 0);
+        Assert.failIfFalse(agents[0].col(), 8);
+        Assert.failIfFalse(agents[0].row(), 3);
+        Assert.failIfFalse(agents[0].color(), Color.Blue);
 
         // Agent 1
-        Assert.equal(agents[1].number(), 1);
-        Assert.equal(agents[1].row(), 4);
-        Assert.equal(agents[1].col(), 2);
-        Assert.equal(agents[1].color(), Color.Red);
+        Assert.failIfFalse(agents[1].number(), 1);
+        Assert.failIfFalse(agents[1].row(), 4);
+        Assert.failIfFalse(agents[1].col(), 2);
+        Assert.failIfFalse(agents[1].color(), Color.Red);
 
-        Assert.equal(agents[2].number(), 2);
+        Assert.failIfFalse(agents[2].number(), 2);
 
-        Assert.equal(state.getAllBoxesByColor().size(), 3);
-        Assert.equal(state.getBoxes(Color.Red).size(), 1);
-        Assert.equal(state.getBoxes(Color.Blue).size(), 1);
-        Assert.equal(state.getBoxes(Color.Orange).size(), 2);
+        Assert.failIfFalse(state.getAllBoxesByColor().size(), 3);
+        Assert.failIfFalse(state.getBoxes(Color.Red).size(), 1);
+        Assert.failIfFalse(state.getBoxes(Color.Blue).size(), 1);
+        Assert.failIfFalse(state.getBoxes(Color.Orange).size(), 2);
 
         Box boxA = state.getBoxes(Color.Blue).get(0);
-        Assert.equal(boxA.color(), Color.Blue);
-        Assert.equal(boxA.row(), 3);
-        Assert.equal(boxA.col(), 7);
-        Assert.equal(boxA.name() == 'A', true);
+        Assert.failIfFalse(boxA.color(), Color.Blue);
+        Assert.failIfFalse(boxA.row(), 3);
+        Assert.failIfFalse(boxA.col(), 7);
+        Assert.failIfFalse(boxA.name() == 'A', true);
 
 
-        Assert.equal(State.goalsByCoords().size(), 6);
+        Assert.failIfFalse(State.goalsByCoords().size(), 6);
         Goal goalD = State.getGoal(cells[1][3].coords());
-        Assert.equal(goalD.coords() == cells[1][3].coords(), true);
-        Assert.equal(goalD.name() == 'D', true);
+        Assert.failIfFalse(goalD.coords() == cells[1][3].coords(), true);
+        Assert.failIfFalse(goalD.name() == 'D', true);
 
 
 
@@ -132,29 +132,29 @@ blue: 0, A
         Coordinate sourcePos = cells[0][0].coords();
         HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
         String wallMsg = "It has a wall, so it must be null";
-        Assert.equal(innerHashMap, null, wallMsg);
+        Assert.failIfFalse(innerHashMap, null, wallMsg);
 
         sourcePos = cells[4][15].coords();
         innerHashMap = distances.get(sourcePos);
-        Assert.equal(innerHashMap, null, wallMsg);
+        Assert.failIfFalse(innerHashMap, null, wallMsg);
 
         sourcePos = cells[6][18].coords();
         innerHashMap = distances.get(sourcePos);
-        Assert.equal(innerHashMap, null, wallMsg);
+        Assert.failIfFalse(innerHashMap, null, wallMsg);
 
         sourcePos = cells[5][17].coords();
         Coordinate destPos = cells[1][1].coords();
         Integer dis = Dist.shortestPath(sourcePos, destPos, distances);
-        Assert.equal(dis, 20, "Shortest path must be 20");
+        Assert.failIfFalse(dis, 20, "Shortest path must be 20");
 
-        Assert.equal(Main.distances2.get(sourcePos.hashCode()).get(destPos.hashCode()), 20);
+        Assert.failIfFalse(Main.distances2.get(sourcePos.hashCode()).get(destPos.hashCode()), 20);
 
 
         dis = Dist.shortestPath(cells[3][7], cells[1][1], distances);
-        Assert.equal(dis, 8, "Shortest path must be 8");
+        Assert.failIfFalse(dis, 8, "Shortest path must be 8");
 
         dis = Dist.shortestPath(cells[3][7], cells[5][17], distances);
-        Assert.equal(dis, 12, "Shortest path must be 12");
+        Assert.failIfFalse(dis, 12, "Shortest path must be 12");
 
         System.err.println("\033[32m Calculation of shortest path test passed \033[0m");
         numPassedTests++;
@@ -174,93 +174,93 @@ blue: 0, A
         Cell[][] cells = state.getCells();
 
         // Move test
-        Assert.equal(state.isApplicable(agent, Action.MoveW), null);
-        Assert.equal(state.isApplicable(agent, Action.MoveN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.MoveW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.MoveN), null);
 
-        Assert.equal(state.isApplicable(agent, Action.MoveE) != null, true);
-        Assert.equal(state.isApplicable(agent, Action.MoveS) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.MoveE) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.MoveS) != null, true);
 
         state.updateAgentCell(agent, cells[3][17]);
         //state.printState();
-        Assert.equal(state.isApplicable(agent, Action.MoveS), null);
-        Assert.equal(state.isApplicable(agent, Action.MoveN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.MoveS), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.MoveN), null);
 
         // Push test
         //state.printState();
-        Assert.equal(state.isApplicable(agent, Action.PushW), null);
-        Assert.equal(state.isApplicable(agent, Action.PushE), null);
-        Assert.equal(state.isApplicable(agent, Action.PushN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushN), null);
 
         ApplicableAction apAction = state.isApplicable(agent, Action.PushS);
-        Assert.equal(apAction != null, true);
-        Assert.equal(apAction.destCoords, cells[5][17].coords());
+        Assert.failIfFalse(apAction != null, true);
+        Assert.failIfFalse(apAction.destCoords, cells[5][17].coords());
 
-        Assert.equal(state.isApplicable(agent, Action.PushEN), null);
-        Assert.equal(state.isApplicable(agent, Action.PushES), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushEN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushES), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushWN), null);
-        Assert.equal(state.isApplicable(agent, Action.PushWS), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushWN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushWS), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushNE), null);
-        Assert.equal(state.isApplicable(agent, Action.PushNW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushNE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushNW), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushSE), null);
-        Assert.equal(state.isApplicable(agent, Action.PushSW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushSE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushSW), null);
 
         // Changes agent's position
         //Cell[][] cells = state.getCells();
         state.updateAgentCell(agent, cells[3][8]);
         //state.printState();
-        Assert.equal(state.isApplicable(agent, Action.PushW), null);
-        Assert.equal(state.isApplicable(agent, Action.PushE), null);
-        Assert.equal(state.isApplicable(agent, Action.PushN), null);
-        Assert.equal(state.isApplicable(agent, Action.PushS), null);
-        Assert.equal(state.isApplicable(agent, Action.PushNW), null);
-        Assert.equal(state.isApplicable(agent, Action.PushSW), null);
-        Assert.equal(state.isApplicable(agent, Action.PushEN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushS), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushNW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushSW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushEN), null);
 
 
 
         // Changes box's position
         ArrayList<Box> blueColorBoxes = state.getBoxes(Color.Blue);
-        Assert.equal(blueColorBoxes.size(), 1);
+        Assert.failIfFalse(blueColorBoxes.size(), 1);
         Box boxA = blueColorBoxes.get(0);
         state.updateBoxCell(boxA, cells[3][9]);
         //state.printState();
 
-        Assert.equal(state.isApplicable(agent, Action.PushW), null);
-        Assert.equal(state.isApplicable(agent, Action.PushE) != null, true);
-        Assert.equal(state.isApplicable(agent, Action.PushN), null);
-        Assert.equal(state.isApplicable(agent, Action.PushS), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushE) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushS), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushEN) != null, true);
-        Assert.equal(state.isApplicable(agent, Action.PushES) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushEN) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushES) != null, true);
 
-        Assert.equal(state.isApplicable(agent, Action.PushWN), null);
-        Assert.equal(state.isApplicable(agent, Action.PushWS), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushWN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushWS), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushNE), null);
-        Assert.equal(state.isApplicable(agent, Action.PushNW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushNE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushNW), null);
 
-        Assert.equal(state.isApplicable(agent, Action.PushSE), null);
-        Assert.equal(state.isApplicable(agent, Action.PushSW), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushSE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PushSW), null);
 
 
         // Pull test
         //state.printState();
-        Assert.equal(state.isApplicable(agent, Action.PullW) != null, true);
-        Assert.equal(state.isApplicable(agent, Action.PullSW) != null, true);
-        Assert.equal(state.isApplicable(agent, Action.PullNW) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullW) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullSW) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullNW) != null, true);
 
-        Assert.equal(state.isApplicable(agent, Action.PullE), null);
-        Assert.equal(state.isApplicable(agent, Action.PullN), null);
-        Assert.equal(state.isApplicable(agent, Action.PullS), null);
-        Assert.equal(state.isApplicable(agent, Action.PullEN), null);
-        Assert.equal(state.isApplicable(agent, Action.PullES), null);
-        Assert.equal(state.isApplicable(agent, Action.PullWN), null);
-        Assert.equal(state.isApplicable(agent, Action.PullWS), null);
-        Assert.equal(state.isApplicable(agent, Action.PullNE), null);
-        Assert.equal(state.isApplicable(agent, Action.PullSE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullS), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullEN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullES), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullWN), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullWS), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullNE), null);
+        Assert.failIfFalse(state.isApplicable(agent, Action.PullSE), null);
 
         System.err.println("\033[32m IsApplicable method test passed \033[0m");
         numPassedTests++;
@@ -277,26 +277,26 @@ blue: 0, A
         Agent agent0 = state.getAgent(0);
 
         ApplicableAction apAction = state.isApplicable(agent0, Action.PullW);
-        Assert.equal(apAction != null, true);
-        Assert.equal(apAction.destCoords == cells[agent0.row()][agent0.col()-1].coords(), true);
+        Assert.failIfFalse(apAction != null, true);
+        Assert.failIfFalse(apAction.destCoords == cells[agent0.row()][agent0.col()-1].coords(), true);
 
         apAction = state.isApplicable(agent0, Action.PullSW);
-        Assert.equal(apAction != null, true);
-        Assert.equal(apAction.destCoords == cells[agent0.row() +1][agent0.col()].coords(), true);
+        Assert.failIfFalse(apAction != null, true);
+        Assert.failIfFalse(apAction.destCoords == cells[agent0.row() +1][agent0.col()].coords(), true);
 
 
-        Assert.equal(state.isApplicable(agent0, Action.PullNW) != null, true);
-        Assert.equal(state.isApplicable(agent0, Action.PullWN), null);
-        Assert.equal(state.isApplicable(agent0, Action.PullS), null);
-        Assert.equal(state.isApplicable(agent0, Action.PullSE), null);
+        Assert.failIfFalse(state.isApplicable(agent0, Action.PullNW) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent0, Action.PullWN), null);
+        Assert.failIfFalse(state.isApplicable(agent0, Action.PullS), null);
+        Assert.failIfFalse(state.isApplicable(agent0, Action.PullSE), null);
 
         Agent agent1 = state.getAgent(1);
-        Assert.equal(state.isApplicable(agent1, Action.PullE) != null, true);
-        Assert.equal(state.isApplicable(agent1, Action.PullNE) != null, true);
-        Assert.equal(state.isApplicable(agent1, Action.PullSE) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent1, Action.PullE) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent1, Action.PullNE) != null, true);
+        Assert.failIfFalse(state.isApplicable(agent1, Action.PullSE) != null, true);
 
-        Assert.equal(state.isApplicable(agent1, Action.PullWN), null);
-        Assert.equal(state.isApplicable(agent1, Action.PullN), null);
+        Assert.failIfFalse(state.isApplicable(agent1, Action.PullWN), null);
+        Assert.failIfFalse(state.isApplicable(agent1, Action.PullN), null);
 
 
         System.err.println("\033[32m IsApplicable2 method test passed \033[0m");
@@ -309,7 +309,7 @@ blue: 0, A
         State state = Util.StateDeepCopy(this.s);
         Cell[][] cells = state.getCells();
         Agent agent = state.getAgent(0);
-        Assert.equal(cells[0][0].getAgent(), agent);
+        Assert.failIfFalse(cells[0][0].getAgent(), agent);
     }
 
 
@@ -348,28 +348,28 @@ blue: 0, A
         // === VERIFY DEEP COPY ===
 
         // 1. Check that cells array is a new instance
-        Assert.equal(original.getCells() != copy.getCells(), true);
-        Assert.equal(original.getCells()[1][1] != copy.getCells()[1][1], true);
+        Assert.failIfFalse(original.getCells() != copy.getCells(), true);
+        Assert.failIfFalse(original.getCells()[1][1] != copy.getCells()[1][1], true);
 
         // 2. Check that agent is deep-copied
         Agent originalAgent = original.getAgent(0);
         Agent copiedAgent = copy.getAgent(0);
-        Assert.equal(originalAgent != copiedAgent, true);
-        Assert.equal(originalAgent.number(), copiedAgent.number());
-        Assert.equal(originalAgent.color(), copiedAgent.color());
-        Assert.equal(originalAgent.coords() == copiedAgent.coords(), true); // Coordinate shadow copy
+        Assert.failIfFalse(originalAgent != copiedAgent, true);
+        Assert.failIfFalse(originalAgent.number(), copiedAgent.number());
+        Assert.failIfFalse(originalAgent.color(), copiedAgent.color());
+        Assert.failIfFalse(originalAgent.coords() == copiedAgent.coords(), true); // Coordinate shadow copy
 
         // 3. Check that box is deep-copied
         Box originalBox = original.getCells()[1][1].getBox();
         Box copiedBox = copy.getCells()[1][1].getBox();
-        Assert.equal(originalBox != copiedBox, true);
-        Assert.equal(originalBox.name(), copiedBox.name());
-        Assert.equal(originalBox.color(), copiedBox.color());
-        Assert.equal(originalBox.coords() == copiedBox.coords(), true); // Coordinate shadow copy
+        Assert.failIfFalse(originalBox != copiedBox, true);
+        Assert.failIfFalse(originalBox.name(), copiedBox.name());
+        Assert.failIfFalse(originalBox.color(), copiedBox.color());
+        Assert.failIfFalse(originalBox.coords() == copiedBox.coords(), true); // Coordinate shadow copy
 
         // 4. Check wall (cell type) copied
-        Assert.equal(copy.getCells()[0][0].isWall(), true);
-        Assert.equal(original.getCells()[0][0].isWall(), true);
+        Assert.failIfFalse(copy.getCells()[0][0].isWall(), true);
+        Assert.failIfFalse(original.getCells()[0][0].isWall(), true);
 
 
         System.err.println("\033[32m Creation of deep copy of State test passed \033[0m");

@@ -250,9 +250,9 @@ public class Util {
                 Cell cell = cells[row][col];
                 if (cell.isWall()){
                     str.append("+");
-                    Assert.equal(cell.getAgent(), null);
-                    Assert.equal(cell.getBox(), null);
-                    Assert.equal(cell.isGoalCell(), false);
+                    Assert.failIfFalse(cell.getAgent(), null);
+                    Assert.failIfFalse(cell.getBox(), null);
+                    Assert.failIfFalse(cell.isGoalCell(), false);
                     continue;
                 }
 
