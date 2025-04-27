@@ -123,9 +123,11 @@ public class SerialOrdering {
 
         for (int row = 0; row < oldCells.length; row++) {
             newCells[row] = new Cell[oldCells[row].length];
-
             for (int col = 0; col < oldCells[row].length; col++) {
                 Cell oldCell = oldCells[row][col];
+
+
+
                 newCells[row][col] = new Cell(oldCell.coords());
                 if (oldCell.isWall()) {
                     walls.add(oldCell.coords());
@@ -257,15 +259,21 @@ class ColorWisedGoal {
     }
 
     /***
-     * Reference check.
+     * Equal check.
      * @param agent
      * @return
      */
     public boolean containsAgent(Agent agent) {
         for (Agent agent2: agents) {
-            if (agent2 == agent) return true;
+            if (agent2.equals(agent)) return true;
         }
         return false;
     }
 
+    public boolean containsBox(Box b) {
+        for (Box box: boxes) {
+            if (box.equals(b)) return true;
+        }
+        return false;
+    }
 }

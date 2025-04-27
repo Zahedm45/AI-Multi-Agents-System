@@ -823,7 +823,7 @@ public class State {
         State.goalsByColor = goalsByColorToAdd;
 
         // A simple test
-        if (Main.DEBUG) TestHelper2.addGoalsMethodTest();
+        if (Main.DEBUG) TestHelper2.addGoalsMethodTest(state);
     }
 
     public static ArrayList<Goal> goals(Color color) {

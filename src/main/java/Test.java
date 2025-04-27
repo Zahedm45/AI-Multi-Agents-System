@@ -37,8 +37,7 @@ blue: 0, A
         isApplicableMethodTest();                       // SAD1
         isApplicableMethodTest2();                      // AAA2
         simpleHeuristicValueTest();                     // SAD1
-
-        TestHelper2.addGoalsMethodTest();
+        TestHelper2.addGoalsMethodTest(s);
 
 
         // Tests based on created levels.

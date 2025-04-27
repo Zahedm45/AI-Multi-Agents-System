@@ -178,7 +178,10 @@ public class Cell {
 
     public boolean isAgentGoal() {
         return goalCell == GoalType.agent;
+    }
 
+    public boolean isBoxGoal() {
+        return goalCell == GoalType.box;
     }
 
     public boolean amIOccupier(Agent agent1) {
@@ -220,11 +223,6 @@ public class Cell {
         }
         return false;
     }
-
-    public boolean isBoxGoal() {
-        return goalCell == GoalType.box;
-    }
-
 
 
     @Override

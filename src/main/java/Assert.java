@@ -15,6 +15,12 @@ public class Assert {
         Assert.equal(actual, expected, "");
     }
 
+    public static void equal(boolean condition) {
+        if (ENABLED && !condition) {
+            throw new RuntimeException("Assertion failed.");
+        }
+    }
+
     public static void fail(String message) {
         throw new RuntimeException("\n" + message);
     }

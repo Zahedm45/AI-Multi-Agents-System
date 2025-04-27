@@ -44,7 +44,7 @@ public class TestHelper2 {
 
         ArrayList<Goal> goals = new ArrayList<>();
         goals.add(new Goal(cells[1][1].coords(), '0', GoalType.agent));
-        goals.add(new Goal(cells[1][1].coords(), '1', GoalType.agent));
+        goals.add(new Goal(cells[2][2].coords(), '1', GoalType.agent));
 
         ArrayList<Box> boxes = new ArrayList<>();
         State initState = new State(cells, agents, boxes, walls, goals);
@@ -87,6 +87,7 @@ public class TestHelper2 {
         State subGoalState1 = so.creatSubGoalState(subGoal1);
         Assert.equal(initState == subGoalState1, false);
         Assert.equal(initHash == subGoalState1.hashCode(), false);
+        Assert.equal(State.goals().length, 2);
         Assert.equal(initState.getCells()[1][1] == subGoalState1.getCells()[1][1], false);
         Assert.equal(initState.getCells()[2][1] == subGoalState1.getCells()[2][1], false);
 
@@ -124,7 +125,7 @@ public class TestHelper2 {
                     Assert.equal(cell1.equals(cell2), true);
                 }
 
-                if (cell1.isBoxGoal()) {
+                if (cell1.isGoalCell()) {
                     Goal goal = initGoals.get(cell1.coords());
                     if (colorWisedGoal.containsGoal(goal)) {
                         Assert.equal(cell1.equals(cell2), true);
@@ -133,14 +134,33 @@ public class TestHelper2 {
                     }
                 }
 
+  /*              if (cell1.isAgentGoal()) {
+                    Goal goal = initGoals.get(cell1.coords());
+                    if (colorWisedGoal.containsGoal(goal)) {
+
+                    }
+                }*/
+
                 Agent agent1 = cell1.getAgent();
                 if (agent1 == null) Assert.equal(cell2.getAgent() == null, true);
                 else {
                     Agent agent2 = cell2.getAgent();
-                    if (colorWisedGoal.containsAgent(agent2)) Assert.equal(cell1.equals(cell2), true);
+                    if (colorWisedGoal.containsAgent(agent2)) {
+                        Assert.equal(cell1.equals(cell2), true);
+                        Assert.equal(cell1.equals(cell2), true);
+                    }
                     else Assert.equal(cell1.equals(cell2), false);
                 }
 
+                Box box1 = cell1.getBox();
+                if (box1 == null) Assert.equal(cell2.getBox(), null);
+                else {
+                    if (colorWisedGoal.containsBox(box1)) {
+                        Assert.equal(cell1.equals(cell2), true);
+                        Assert.equal(box1.equals(cell2.getBox()), true);
+                    }
+                    else Assert.equal(cell1.equals(cell2), false);
+                }
             }
         }
     }
@@ -205,7 +225,7 @@ public class TestHelper2 {
 
 
 
-    static void addGoalsMethodTest() {
+    static void addGoalsMethodTest(State state) {
         Goal[] goals = State.goals();
         Goal[] agentGoals = State.agentGoals();
         Goal[] boxGoals = State.boxGoals();
@@ -231,10 +251,29 @@ public class TestHelper2 {
             } else {
                 Assert.fail("Unknown goal type!");
             }
-
-
-
         }
+
+
+        Assert.equal(goals.length == agentGoals.length + boxGoals.length);
+        Assert.equal(goals.length == goalsByName.size());
+        Assert.equal(goals.length == goalsByCoordinate.size());
+
+
+        int numOfGoalsInCells = 0;
+        Cell[][] cells = state.getCells();
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell cell = cells[row][col];
+                if (cell.isGoalCell()) {
+                    numOfGoalsInCells++;
+                    Goal goal1 = goalsByCoordinate.get(cell.coords());
+                    //Assert.equal(goal != null, true);
+                    Assert.equal(goal1 != null);
+                }
+            }
+        }
+
+        Assert.equal(numOfGoalsInCells, goals.length);
 
     }
 
