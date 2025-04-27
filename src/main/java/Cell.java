@@ -1,3 +1,5 @@
+import java.util.Objects;
+
 enum OccupierType {
     free,
     wall,
@@ -222,6 +224,29 @@ public class Cell {
     public boolean isBoxGoal() {
         return goalCell == GoalType.box;
     }
+
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Cell cell = (Cell) o;
+        return coordinate == cell.coordinate &&
+                occupierType == cell.occupierType &&
+                goalCell == cell.goalCell &&
+                (Objects.equals(occupierObj, cell.occupierObj));
+    }
+
+    @Override
+    public int hashCode() {
+        int result = coordinate.hashCode();
+        result = 31 * result + occupierType.hashCode();
+        result = 31 * result + goalCell.hashCode();
+        result = 31 * result + (occupierObj != null ? occupierObj.hashCode() : 0);
+        return result;
+    }
+
 
     @Override
     public String toString() {

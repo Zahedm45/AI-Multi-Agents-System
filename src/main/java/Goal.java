@@ -49,4 +49,24 @@ public class Goal {
                 ", coordinate=" + coordinate +
                 '}';
     }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Goal goal = (Goal) o;
+        return name == goal.name &&
+                coordinate == goal.coordinate &&
+                type == goal.type;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = coordinate.hashCode();
+        result = 31 * result + (int) name;
+        result = 31 * result + type.hashCode();
+        return result;
+    }
+
 }

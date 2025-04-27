@@ -36,23 +36,9 @@ public class Util {
                             newAgents[k] = agent;
                         }
                     }
-
                 }
-
-
-
-
- /*               Cell newCell = new Cell(oldCells[i][j]);
-                newCells[i][j] = newCell;
-                // add agents
-                Agent agent = newCell.getAgent();
-                if (agent != null) {
-                    newAgents[agent.number()] = agent;
-                }*/
             }
         }
-
-
 
 
         HashMap<Color, ArrayList<Box>> oldBoxesByColor = s.getAllBoxesByColor();
@@ -75,7 +61,7 @@ public class Util {
 
         }
 
-        return new State(newCells, newAgents, newBoxesByColor, s.parent, s.g(), jointAction, -1);
+        return new State(newCells, newAgents, newBoxesByColor, s.parent, s.g(), jointAction, s.hashCode());
 
     }
 

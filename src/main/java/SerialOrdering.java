@@ -133,6 +133,14 @@ public class SerialOrdering {
             }
         }
 
+        for (Agent agent : subGoal.agents) {
+            newCells[agent.row()][agent.col()].setAgent(agent);
+        }
+
+        for (Box box : subGoal.boxes) {
+            newCells[box.row()][box.col()].setBox(box);
+        }
+
         return new State(newCells, subGoal.agents, subGoal.boxes, walls);
     }
 
@@ -235,4 +243,29 @@ class ColorWisedGoal {
     public void addAgent(Agent agent) {
         this.agents.add(agent);
     }
+
+    /***
+     * Equal contents check.
+     * @param goal1
+     * @return
+     */
+    public boolean containsGoal(Goal goal1) {
+        for (Goal goal2 : goals) {
+            if (goal2.equals(goal1)) return true;
+        }
+        return false;
+    }
+
+    /***
+     * Reference check.
+     * @param agent
+     * @return
+     */
+    public boolean containsAgent(Agent agent) {
+        for (Agent agent2: agents) {
+            if (agent2 == agent) return true;
+        }
+        return false;
+    }
+
 }

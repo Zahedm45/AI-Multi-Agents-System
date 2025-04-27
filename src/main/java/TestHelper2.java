@@ -48,10 +48,13 @@ public class TestHelper2 {
 
         ArrayList<Box> boxes = new ArrayList<>();
         State initState = new State(cells, agents, boxes, walls, goals);
-        State initStateCopy = Util.StateDeepCopy(initState);
         StaticValKeeper staticValKeeper = new StaticValKeeper();
+        int initHash = initState.hashCode();
+        State initStateCopy = Util.StateDeepCopy(initState);
         Assert.equal(initStateCopy == initState, false);
         Assert.equal(initStateCopy.equals(initState), true);
+        Assert.equal(initHash, initStateCopy.hashCode());
+
 
         SerialOrdering so = new SerialOrdering(initState);
         so.initColorWisedGoal();
@@ -79,10 +82,27 @@ public class TestHelper2 {
         Assert.equal(subGoal2.agents.getFirst().equals(initState.getAgent(1)), true);
 
 
-
         State.solvedSubGoalStates = new ArrayList<>();
         State.solvedSubGoalStates.add(initState);
-        so.creatSubGoalState(subGoal1);
+        State subGoalState1 = so.creatSubGoalState(subGoal1);
+        Assert.equal(initState == subGoalState1, false);
+        Assert.equal(initHash == subGoalState1.hashCode(), false);
+        Assert.equal(initState.getCells()[1][1] == subGoalState1.getCells()[1][1], false);
+        Assert.equal(initState.getCells()[2][1] == subGoalState1.getCells()[2][1], false);
+
+        Assert.equal(initStateCopy.equals(initState), true);
+        cellsContentsCheck(subGoal1, subGoalState1, initState, State.goalsByCoords());
+
+
+
+
+        initState.printState("Initial state");
+        subGoalState1.printState("Sub-Goal 1. Color: " + subGoal1.color);
+/*        ArrayList<State> sub1States1 = subGoalState1.getExpandedStates();
+
+
+        Frontier frontier1 = new FrontierBestFirst(new HeuristicAStar(subGoalState1));
+        ApplicableAction[][] subGoal1Plan = GraphSearch.search(subGoalState1, frontier1);*/
 
 
 
@@ -90,6 +110,40 @@ public class TestHelper2 {
 
     }
 
+    void cellsContentsCheck(ColorWisedGoal colorWisedGoal, State subGoalState, State initState, HashMap<Coordinate, Goal> initGoals) {
+        Cell[][] cells1 = initState.getCells();
+        Cell[][] cells2 = subGoalState.getCells();
+        Assert.equal(cells1.length == cells2.length, true);
+
+        for (int row = 0; row < cells1.length; row++) {
+            for (int col = 0; col < cells1[row].length; col++) {
+                Cell cell1 = cells1[row][col];
+                Cell cell2 = cells2[row][col];
+                Assert.equal(cell1 == cell2, false);
+                if ((cell1.isFree() || cell1.isWall()) && !cell1.isGoalCell() ) {
+                    Assert.equal(cell1.equals(cell2), true);
+                }
+
+                if (cell1.isBoxGoal()) {
+                    Goal goal = initGoals.get(cell1.coords());
+                    if (colorWisedGoal.containsGoal(goal)) {
+                        Assert.equal(cell1.equals(cell2), true);
+                    } else {
+                        Assert.equal(cell1.equals(cell2), false);
+                    }
+                }
+
+                Agent agent1 = cell1.getAgent();
+                if (agent1 == null) Assert.equal(cell2.getAgent() == null, true);
+                else {
+                    Agent agent2 = cell2.getAgent();
+                    if (colorWisedGoal.containsAgent(agent2)) Assert.equal(cell1.equals(cell2), true);
+                    else Assert.equal(cell1.equals(cell2), false);
+                }
+
+            }
+        }
+    }
 
     static void checkDataSync(State state) {
         HashSet<Agent> agentSet = new HashSet<>();

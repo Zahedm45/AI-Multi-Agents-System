@@ -71,7 +71,7 @@ public class Box {
         Box box = (Box) obj;
         return name == box.name &&
                 color == box.color &&
-                coordinate.equals(box.coordinate);
+                coordinate == box.coordinate;
     }
 
     @Override

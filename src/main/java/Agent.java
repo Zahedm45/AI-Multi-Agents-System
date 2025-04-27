@@ -79,7 +79,7 @@ public class Agent implements Comparable<Agent> {
         Agent agent = (Agent) obj;
         return number == agent.number &&
                 color == agent.color &&
-                coordinate.equals(agent.coordinate);
+                coordinate == agent.coordinate;
     }
 
 
