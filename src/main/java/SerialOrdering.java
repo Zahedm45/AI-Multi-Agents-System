@@ -31,7 +31,7 @@ public class SerialOrdering {
 
         initColorWisedGoal();
         State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
-        State.solvedSubGoalStates.add(initState);
+        //State.solvedSubGoalStates.add(initState);
 
         for (ColorWisedGoal currGoal : colorWisedGoals) {
             State currState = creatSubGoalState(currGoal);
@@ -41,10 +41,12 @@ public class SerialOrdering {
             ApplicableAction[][] currPlan = GraphSearch.search(currState, frontier);
             if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             State solvedState = applyPlan(currState, currPlan);
+            //this.initState = solvedState;
             State.solvedSubGoalStates.add(solvedState);
             solvedState.printState("Solved goal of color: " + currGoal.color);
         }
 
+        //ZobristHash.init(initState);
 
         // TODO when there is no goal, there is no need solve it
         return extractPlan(staticValKeeper);
