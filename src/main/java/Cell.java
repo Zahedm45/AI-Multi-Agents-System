@@ -72,12 +72,20 @@ public class Cell {
      * situation where agents and boxes bump into each other.
      * @param agent
      */
-    void setAgentToOnlyCurrentState(Agent agent) {
+    void setAgentToOnlyCurrentWorldState(Agent agent) {
         occupierType = OccupierType.agent;
         // updates agents coordinate
         agent.setCoords(this.coordinate);
         occupierObj = agent;
     }
+
+    void setBoxToOnlyCurrentWorldState(Box box) {
+        occupierType = OccupierType.box;
+        // updates box's coordinate
+        box.setCoords(this.coordinate);
+        occupierObj = box;
+    }
+
 
 
     public void setWall() {

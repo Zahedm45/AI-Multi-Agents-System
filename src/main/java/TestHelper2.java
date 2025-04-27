@@ -33,8 +33,8 @@ public class TestHelper2 {
 
 
     void serialOrderingTestOnLevelACG() {
-/*
-        if (!Main.levelName.equals("ACG")) return;
+        // TODO
+       /* if (!Main.levelName.equals("ACG")) return;
         State initState2 = Util.stateDeepCopy(s);
         State initState = s;
         StaticValKeeper staticValKeeper = new StaticValKeeper();
@@ -74,8 +74,7 @@ public class TestHelper2 {
         Assert.equals(goalRed.containsAgent(initState.getAgent(1)));
 
 
-        State.solvedSubGoalStates = new ArrayList<>(so.colorWisedGoals.size());
-        State.solvedSubGoalStates.add(initState);
+        State.updateCurrentWorld(Util.stateDeepCopy(initState));
 
         // State Blue
         State stateBlue = so.creatSubGoalState(goalBlue);
@@ -120,7 +119,7 @@ public class TestHelper2 {
         Assert.equals(subGoal1Plan != null);
         State solvedState = so.applyPlan(stateBlue, subGoal1Plan);
         solvedState.printState("After -> Sub-Goal of Color: " + goalBlue.color);
-        State.solvedSubGoalStates.add(solvedState);
+        State.updateCurrentWorld(solvedState);
 
         statesRed = stateRed.getExpandedStates();
         Assert.equals(!Util.isStatesContainMove(statesRed, new Action[]{Action.MoveE, Action.MoveS}));
@@ -130,12 +129,12 @@ public class TestHelper2 {
 */
 
 
-
     }
 
 
     void serialOrderingTest() {
-    /*    ArrayList<Coordinate> walls = new ArrayList<>();
+        // TODO
+   /*     ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = TestHelper.createCells(6, 6, walls);
 
         TreeSet<Agent> agents = new TreeSet<>();
@@ -159,8 +158,7 @@ public class TestHelper2 {
         SerialOrdering so = new SerialOrdering(initState);
         so.initColorWisedGoal();
 
-        State.solvedSubGoalStates = new ArrayList<>(so.colorWisedGoals.size());
-        State.solvedSubGoalStates.add(initState);
+        //State.updateCurrentWorld(Util.stateDeepCopy(initState));
 
         Assert.equals(so.colorWisedGoals.size(), 2);
 
@@ -182,9 +180,9 @@ public class TestHelper2 {
         Assert.equals(subGoal2.agents.getFirst().equals(initState.getAgent(1)), true);
 
 
-        State.solvedSubGoalStates = new ArrayList<>();
         // Goal color red
-        State.solvedSubGoalStates.add(initState);
+
+        State.updateCurrentWorld(initStateCopy);
         State subGoalState1 = so.creatSubGoalState(subGoal1);
         ArrayList<State> subStates1 = subGoalState1.getExpandedStates();
         Assert.equals(subStates1.size(), 3);
@@ -194,7 +192,7 @@ public class TestHelper2 {
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveE}), false);
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveW}), false);
         State solvedState1 = runAlgoTest(initState, subGoalState1, subGoal1, so, initHash, initStateCopy);
-        State.solvedSubGoalStates.add(solvedState1);
+        State.updateCurrentWorld(solvedState1);
         State.addStaticValues(staticValKeeper, initState);
         initState.printState("Init State");
 
@@ -210,10 +208,10 @@ public class TestHelper2 {
         State solvedState2 = runAlgoTest(initState, subGoalState2, subGoal2, so, initHash, initStateCopy);
 
         ApplicableAction[][] plan = so.extractPlan(staticValKeeper);
-        so.initState.printState("Solved Initial State");*/
+        so.initState.printState("Solved Initial State");
 
 
-
+*/
 
 
     }

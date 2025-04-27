@@ -191,7 +191,7 @@ public class Main {
 
         if (isTest) {
             //test.run();
-            //test.testHelper2.serialOrderingTest();
+            test.testHelper2.serialOrderingTest();
             test.testHelper2.serialOrderingTestOnLevelACG();
 
             return;

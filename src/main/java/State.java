@@ -1,3 +1,5 @@
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 
@@ -6,9 +8,9 @@ import java.util.*;
 
 public class State {
     private final Cell[][] cells;
-    private final Agent[] agents;
+    private Agent[] agents;
     // TODO consider using array maybe.
-    private final HashMap<Color, ArrayList<Box>> boxesByColor;
+    private HashMap<Color, ArrayList<Box>> boxesByColor;
     public final State parent;
     private final int g; // Depth/cost
     public final ApplicableAction[] jointAction;
@@ -459,12 +461,15 @@ public class State {
             boxDestRow = boxCurrRow + action.boxRowDelta;
             boxDestCol = boxCurrCol + action.boxColDelta;
 
-            if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
+/*            if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
                     State.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)
             ) {
                 return null;
-            }
+            }*/
 
+            if (State.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)) {
+                return null;
+            }
 
             Cell destCell = cells[boxDestRow][boxDestCol];
             if (destCell.isFree()) {
@@ -481,6 +486,7 @@ public class State {
             if (!destCell.isFree()) {
                 return null;
             }
+
             boxCurrRow = agentCurrRow - action.boxRowDelta;
             boxCurrCol = agentCurrCol - action.boxColDelta;
             Box box = cells[boxCurrRow][boxCurrCol].getBox();
@@ -489,9 +495,12 @@ public class State {
             // Checks if a box exists
             if (box != null) {
                 if (box.color() == agent.color()) {
-                    if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
+/*                    if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
                             State.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, box)
                     ) {
+                        return null;
+                    }*/
+                    if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
                         return null;
                     }
 
@@ -796,8 +805,20 @@ public class State {
 
     private void updateAgentCellOnCurrentWorldState(Agent agent, Cell destCell) {
         cells[agent.row()][agent.col()].removeAgent(agent);
-        destCell.setAgentToOnlyCurrentState(agent);
+        destCell.setAgentToOnlyCurrentWorldState(agent);
     }
+
+    private void updateBoxCellOnCurrentWorldState(Box box, Cell destCell) {
+        cells[box.row()][box.col()].removeBox(box);
+        destCell.setBoxToOnlyCurrentWorldState(box);
+    }
+
+
+
+
+
+
+    /*  -------------------------------------------- Static Methods ---------------------------------------------- */
 
     public static void addGoals(State state, Goal[] goals) {
         State.addGoals(state, new ArrayList<>(Arrays.asList(goals)));
@@ -932,12 +953,96 @@ public class State {
         State.addGoals(state, goals);
     }
 
+    static void removeAgentsAndBoxesFromCurrentWorldState(TreeSet<Agent> agents, ArrayList<Box> boxes) {
+        State state = State.currentWorld;
+        Cell[][] cells = state.getCells();
+        Agent[] agents2 = state.agents;
+        IntSet set = new IntOpenHashSet();
+        for (Agent curr: agents) {
+            set.add(curr.number());
+        }
+
+        TreeSet<Agent> agentToStayList = new TreeSet<>();
+        for (int i = 0; i < agents2.length; i++) {
+            Agent agent = agents2[i];
+            if (set.contains(agent.number())) {
+                // TODO remove will not allow if they are not the same reference
+                cells[agent.row()][agent.col()].removeAgent(agent);
+            } else {
+                agentToStayList.add(agent);
+            }
+        }
+
+        State.currentWorld.agents = agentToStayList.toArray(new Agent[0]);
+
+        // Boxes
+        IntSet boxIdsToRemove = new IntOpenHashSet();
+        for (Box box: boxes) {
+            boxIdsToRemove.add(box.hashCode());
+        }
+
+        state.boxesByColor.forEach((color, boxList) -> {
+            Iterator<Box> iterator = boxList.iterator();
+            while (iterator.hasNext()) {
+                Box box = iterator.next();
+                if (boxIdsToRemove.contains(box.hashCode())) {
+                    cells[box.row()][box.col()].removeBox(box);
+                    iterator.remove();
+                }
+            }
+        });
+
+
+/*        HashMap<Color, ArrayList<Box>> boxesByColorToStay = new HashMap<>(state.boxesByColor.size());
+        for (ArrayList<Box> oldBoxes :state.boxesByColor.values()) {
+            ArrayList<Box> newBoxes = new ArrayList<>();
+            for (Box box : oldBoxes) {
+                if (!set.contains(box.hashCode())) newBoxes.add(box);
+            }
+            boxesByColorToStay.put(oldBoxes.getLast().color(), newBoxes);
+        }
+
+        State.currentWorld.boxesByColor = boxesByColorToStay;*/
+    }
+
     static void updateCurrentWorld(State newInfo) {
         State state = State.currentWorld;
         Cell[][] cells = state.getCells();
         Agent[] agents = state.agents;
 
-        Agent[] newAgents = newInfo.agents;
+        Int2ObjectOpenHashMap<Agent> agentMap = new Int2ObjectOpenHashMap<>();
+        for (Agent oldAgent : agents) {
+            agentMap.put(oldAgent.number(), oldAgent);
+        }
+
+        // Update agents
+        for (Agent newAgent : newInfo.agents) {
+            Agent oldAgent = agentMap.get(newAgent.number());
+            if (oldAgent != null) {
+                state.updateAgentCellOnCurrentWorldState(oldAgent, cells[newAgent.row()][newAgent.col()]);
+            }
+        }
+
+
+        // Update boxes
+        newInfo.boxesByColor.forEach((color, newBoxes) -> {
+            ArrayList<Box> oldBoxes = state.boxesByColor.get(color);
+            if (oldBoxes == null) return;
+
+            Int2ObjectOpenHashMap<Box> oldBoxMap = new Int2ObjectOpenHashMap<>();
+            for (Box oldBox : oldBoxes) {
+                oldBoxMap.put(oldBox.hashCode(), oldBox);
+            }
+
+            for (Box newBox : newBoxes) {
+                Box oldBox = oldBoxMap.get(newBox.hashCode());
+                if (oldBox != null) {
+                    state.updateBoxCellOnCurrentWorldState(oldBox, cells[newBox.row()][newBox.col()]);
+                }
+            }
+        });
+
+    /*
         for (int i = 0; i < newAgents.length; i++) {
             Agent newAgent = newAgents[i];
             for (int j = 0; j < agents.length; j++) {
@@ -950,6 +1055,19 @@ public class State {
             }
         }
 
+        newInfo.boxesByColor.forEach(((color, newBoxes) -> {
+            ArrayList<Box> oldBoxes = state.boxesByColor.get(color);
+            for (Box newBox : newBoxes) {
+                for (Box oldBox : oldBoxes) {
+                    if (newBox.hashCode() == oldBox.hashCode()) {
+                        state.updateBoxCellOnCurrentWorldState(
+                                oldBox, cells[newBox.row()][newBox.col()]
+                        );
+                    }
+                }
+            }
+        }));
+*/
     }
 }
 
