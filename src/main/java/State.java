@@ -790,6 +790,9 @@ public class State {
         return true;
     }
 
+    public static void addGoals(State state, Goal[] goals) {
+        State.addGoals(state, new ArrayList<>(Arrays.asList(goals)));
+    }
 
     public static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
         int goalLen = goalsToAdd.size();
@@ -913,13 +916,16 @@ public class State {
         return false;
     }
 
-    static void addStaticValues(StaticValKeeper valKeeper) {
-        State.goalsByCoordinate = valKeeper.goalsByCoordinate;
+    static void addStaticValues(StaticValKeeper valKeeper, State state) {
+/*        State.goalsByCoordinate = valKeeper.goalsByCoordinate;
         State.goalsByName = valKeeper.goalsByName;
         State.goalsByColor = valKeeper.goalsByColor;
         State.agentGoals = valKeeper.agentGoals;
         State.boxGoals = valKeeper.boxGoals;
-        State.goals = valKeeper.goals;
+        State.goals = valKeeper.goals;*/
+
+        ArrayList<Goal> goals = new ArrayList<>(Arrays.asList(valKeeper.goals));
+        State.addGoals(state, goals);
     }
 
 }

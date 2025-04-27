@@ -9,6 +9,7 @@ public class SerialOrdering {
     ArrayList<ApplicableAction[]> jointActions = new ArrayList<>(100);
     int initAgentSize;
     Coordinate coords = new Coordinate(-1, -1); // a dummy coordinates
+    ApplicableAction dummyAction = new ApplicableAction(Action.NoOp, coords, coords);
 
 
 
@@ -32,22 +33,20 @@ public class SerialOrdering {
         State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
         State.solvedSubGoalStates.add(initState);
 
-        for (ColorWisedGoal currSubGoal : colorWisedGoals) {
-            State currSubGoalState = creatSubGoalState(currSubGoal);
-
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(currSubGoalState));
-            ApplicableAction[][] currSubGoalPlan = GraphSearch.search(currSubGoalState, frontier);
-            if (currSubGoalPlan == null) {
-                Assert.fail("Sub goal of color " + currSubGoal.color + " cannot be solved!");
-            }
-
-            applyPlan(currSubGoalState, currSubGoalPlan);
-            State.solvedSubGoalStates.add(currSubGoalState);
-            currSubGoalState.printState("Sub goal color: " + currSubGoal.color);
+        for (ColorWisedGoal currGoal : colorWisedGoals) {
+            State currState = creatSubGoalState(currGoal);
+            ZobristHash.init(currState);
+            State.addGoals(currState, currGoal.goals);
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(currState));
+            ApplicableAction[][] currPlan = GraphSearch.search(currState, frontier);
+            if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
+            State solvedState = applyPlan(currState, currPlan);
+            State.solvedSubGoalStates.add(solvedState);
+            solvedState.printState("Solved goal of color: " + currGoal.color);
         }
 
-        // TODO when there is no goal, there is no need solve it
 
+        // TODO when there is no goal, there is no need solve it
         return extractPlan(staticValKeeper);
     }
 
@@ -109,29 +108,24 @@ public class SerialOrdering {
 
     State applyPlan(State state, ApplicableAction[][] plan) {
         for (int i = 0; i < plan.length; i++) {
-            ApplicableAction[] joinActionToAdd;
-
-            if (i >= jointActions.size()) {
-                joinActionToAdd = new ApplicableAction[initAgentSize];
-                jointActions.add(joinActionToAdd);
-
-            } else {
-                joinActionToAdd = jointActions.get(i);
-            }
-
             ApplicableAction[] currPlane = plan[i];
             state = new State(state, currPlane);
 
+            // Add to jointActions
+            ApplicableAction[] joinActionToAdd = new ApplicableAction[initAgentSize];;
             for (int j = 0; j < currPlane.length; j++) {
-                ApplicableAction currAction = currPlane[j];
-                int agentNumber = state.getAgents()[j].number();
-                if (joinActionToAdd[agentNumber] != null) {
-                    state.printState("State color: ");
-                    Assert.fail("Action: ");
-                }
-                joinActionToAdd[agentNumber] = currAction;
+                int agentNum = state.getAgents()[j].number();
+                joinActionToAdd[agentNum] = currPlane[j];
             }
+
+            for (int j = 0; j < initAgentSize; j++) {
+                if (joinActionToAdd[j] == null) {
+                    joinActionToAdd[j] = dummyAction;
+                }
+            }
+            jointActions.add(joinActionToAdd);
         }
+
         return state;
     }
 
@@ -159,7 +153,7 @@ public class SerialOrdering {
 
 
         State finalState = initState;
-        State.addStaticValues(initValues);
+        State.addStaticValues(initValues, initState);
 
         for (int i = 0; i < plan.length; i++) {
             finalState = new State(finalState, plan[i]);
@@ -269,4 +263,5 @@ class ColorWisedGoal {
         }
         return false;
     }
+
 }

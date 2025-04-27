@@ -1,6 +1,5 @@
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -192,7 +191,9 @@ public class Main {
 
         if (isTest) {
             //test.run();
-            test.testHelper2.SerialOrderingTest();
+            //test.testHelper2.serialOrderingTest();
+            test.testHelper2.serialOrderingTestOnLevelACG();
+
             return;
         }
 

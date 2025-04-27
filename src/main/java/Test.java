@@ -37,6 +37,7 @@ blue: 0, A
         isApplicableMethodTest();                       // SAD1
         isApplicableMethodTest2();                      // AAA2
         simpleHeuristicValueTest();                     // SAD1
+        testHelper2.serialOrderingTestOnLevelACG() ;
         TestHelper2.addGoalsMethodTest(s);
 
 
@@ -45,6 +46,7 @@ blue: 0, A
         getExtendedStateTest();
         stateHashMethodTest();
         stateConstructorTest();
+        testHelper2.serialOrderingTest();
 
 
     }
