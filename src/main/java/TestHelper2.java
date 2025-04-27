@@ -109,8 +109,8 @@ public class TestHelper2 {
         Assert.equals(Util.isStatesContainMove(subStates2, new Action[]{Action.MoveW}), false);
         State solvedState2 = runAlgoTest(initState, subGoalState2, subGoal2, so, initHash, initStateCopy);
 
-
-
+        ApplicableAction[][] plan = so.extractPlan(staticValKeeper);
+        so.initState.printState("Solved Initial State");
 
 
 

@@ -46,42 +46,9 @@ public class SerialOrdering {
             currSubGoalState.printState("Sub goal color: " + currSubGoal.color);
         }
 
-
-        ApplicableAction[][] plan = new ApplicableAction[jointActions.size()][];
-        for (int i = 0; i < jointActions.size(); i++) {
-            ApplicableAction[] jointAction = jointActions.get(i);
-            for (int j = 0; j < initAgentSize; j++) {
-                if (jointAction[j] == null) {
-                    jointAction[j] = new ApplicableAction(Action.NoOp, coords, coords);
-                }
-            }
-            plan[i] = jointAction;
-        }
-
-
-        // TODO remove it
-        for (int i = 0; i < jointActions.size(); i++) {
-            ApplicableAction[] ja = jointActions.get(i);
-            for (int j = 0; j < initAgentSize; j++) {
-                if (ja[j] == null) {
-                    Assert.fail("");
-                }
-            }
-        }
-
-
-        State finalState = initState;
-        State.addStaticValues(staticValKeeper);
-
-        for (int i = 0; i < plan.length; i++) {
-            finalState = new State(finalState, plan[i]);
-        }
-        finalState.printState("Final state");
-
-
         // TODO when there is no goal, there is no need solve it
 
-        return plan;
+        return extractPlan(staticValKeeper);
     }
 
 
@@ -166,6 +133,40 @@ public class SerialOrdering {
             }
         }
         return state;
+    }
+
+    ApplicableAction[][] extractPlan(StaticValKeeper initValues) {
+        ApplicableAction[][] plan = new ApplicableAction[jointActions.size()][];
+        for (int i = 0; i < jointActions.size(); i++) {
+            ApplicableAction[] jointAction = jointActions.get(i);
+            for (int j = 0; j < initAgentSize; j++) {
+                if (jointAction[j] == null) {
+                    jointAction[j] = new ApplicableAction(Action.NoOp, coords, coords);
+                }
+            }
+            plan[i] = jointAction;
+        }
+
+        // TODO remove it
+        for (int i = 0; i < jointActions.size(); i++) {
+            ApplicableAction[] ja = jointActions.get(i);
+            for (int j = 0; j < initAgentSize; j++) {
+                if (ja[j] == null) {
+                    Assert.fail("");
+                }
+            }
+        }
+
+
+        State finalState = initState;
+        State.addStaticValues(initValues);
+
+        for (int i = 0; i < plan.length; i++) {
+            finalState = new State(finalState, plan[i]);
+        }
+
+        initState = finalState;
+        return plan;
     }
 
     /*void addToSet(State state) {
