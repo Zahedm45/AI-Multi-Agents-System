@@ -18,7 +18,7 @@ public abstract class Heuristic implements Comparator<State> {
     public static int h(final State s) {
         int h = 0;
         Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
-        BitSet usedAgents = new BitSet(s.getAgents().length);
+        BitSet usedAgents = new BitSet(s.agents().length);
         Int2ObjectMap<Int2IntMap> distances = Main.distances2;
         Goal[] boxGoals = State.boxGoals();
         for (int i = 0; i < boxGoals.length; i++) {
@@ -40,7 +40,7 @@ public abstract class Heuristic implements Comparator<State> {
                     break; // cannot be beaten
                 }
 
-                ArrayList<Agent> candidates = s.getAgents(box.color());
+                ArrayList<Agent> candidates = s.agents(box.color());
                 if (candidates.isEmpty()) {
                     // This means there is a box with no agent.
                     continue;
@@ -74,14 +74,14 @@ public abstract class Heuristic implements Comparator<State> {
         for (int i = 0; i < agentGoals.length; i++) {
             Goal goal = agentGoals[i];
             final int idx = Util.charToInt(goal.name());
-            final Agent a = s.getAgent(idx);
+            final Agent a = s.agent(idx);
             h += distances.get(a.coords().hashCode()).get(goal.coords().hashCode());
             usedAgents.set(idx);
         }
 
 
 
-        h += (s.getAgents().length - usedAgents.cardinality());
+        h += (s.agents().length - usedAgents.cardinality());
 
         return h;
     }
@@ -94,8 +94,8 @@ public abstract class Heuristic implements Comparator<State> {
         /* Each of these boxes is considered to moved to it's goal cell.
         This is useful if there are multiple boxes for one goal cell. */
 
-        Cell[][] cells = s.getCells();
-        int agentLen = s.getAgents().length;
+        Cell[][] cells = s.cells();
+        int agentLen = s.agents().length;
         HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
         HashSet<Agent> agentsToMoveBox = new HashSet<>(agentLen, 1.0f);
         if (Main.DEBUG) {
@@ -132,7 +132,7 @@ public abstract class Heuristic implements Comparator<State> {
                     if (set.contains(currBox)) continue;
                     int boxToGoalDist = Main.distances2.get(goal.coords().hashCode()).get(currBox.coords().hashCode());
                     //int boxToGoalDist = Main.distances.get(goal.coords()).get(currBox.coords());
-                    ArrayList<Agent> agents = s.getAgents(currBox.color());
+                    ArrayList<Agent> agents = s.agents(currBox.color());
                     Agent[] agentWrapper = new Agent[1];
                     int agentToBoxDist = Dist.minDistAmongAgents(agents, currBox.coords(), agentWrapper);
                     int totalDist = boxToGoalDist + agentToBoxDist;
@@ -161,7 +161,7 @@ public abstract class Heuristic implements Comparator<State> {
 
             if (goal.type() == GoalType.agent) {
                 int agentNum = Util.charToInt(goal.name());
-                Agent agent = s.getAgent(agentNum);
+                Agent agent = s.agent(agentNum);
                 dist = Main.distances.get(agent.coords()).get(goal.coords());
                 h = h + dist;
                 agentsToMoveBox.add(agent);
@@ -185,8 +185,8 @@ public abstract class Heuristic implements Comparator<State> {
 
 
     public int h2(State s) {
-        Cell[][] cells = s.getCells();
-        int agentLen = s.getAgents().length;
+        Cell[][] cells = s.cells();
+        int agentLen = s.agents().length;
         HashSet<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
         HashSet<Coordinate> agentsUsed = new HashSet<>(agentLen, 1.0f);
 
@@ -223,7 +223,7 @@ public abstract class Heuristic implements Comparator<State> {
 
                     int boxToGoalDist = Main.distances.get(goal.coords()).get(box.coords());
 
-                    ArrayList<Agent> candidates = s.getAgents(box.color());
+                    ArrayList<Agent> candidates = s.agents(box.color());
                     Agent[] closestAgent = new Agent[1];
                     int agentToBoxDist = Dist.minDistAmongAgents(candidates, box.coords(), closestAgent);
 
@@ -249,7 +249,7 @@ public abstract class Heuristic implements Comparator<State> {
             }
             else if (goal.type() == GoalType.agent) {
                 int agentNum = Util.charToInt(goal.name());
-                Agent agent = s.getAgent(agentNum);
+                Agent agent = s.agent(agentNum);
                 int dist = Main.distances.get(agent.coords()).get(goal.coords());
                 agentsUsed.add(agent.coords());
                 h += dist;
@@ -257,7 +257,7 @@ public abstract class Heuristic implements Comparator<State> {
         }
 
         // Optional: Penalty for idle agents not used
-        Agent[] allAgents = s.getAgents();
+        Agent[] allAgents = s.agents();
         for (Agent agent : allAgents) {
             if (!agentsUsed.contains(agent.coords())) {
                 h += 1; // Small penalty

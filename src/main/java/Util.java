@@ -14,11 +14,62 @@ public class Util {
     }
 
 
+    static State stateDeepCopy(State parent) {
+        Cell[][] parentCells = parent.cells();
+        Cell[][] newCells = new Cell[parentCells.length][];
+
+        for (int i = 0; i < parentCells.length; i++) {
+            Cell[] parentRow = parentCells[i];
+            Cell[] newRow = new Cell[parentRow.length];
+            newCells[i] = newRow;
+
+            for (int j = 0; j < parentRow.length; j++) {
+                Cell parentCell = parentRow[j];
+                Cell cell = new Cell(parentCell.coords());
+                if (parentCell.isWall()) {
+                    cell.setWall();
+
+                } else if (parentCell.isGoalCell()) {
+                    cell.setGoal(parentCell.goalType());
+                }
+                newRow[j] = cell;
+            }
+        }
+
+
+        Agent[] parentAgents = parent.agents();
+        Agent[] newAgents = new Agent[parentAgents.length];
+        for (int i = 0; i < parentAgents.length; i++) {
+            Agent agent = new Agent(parentAgents[i]);
+            newAgents[i] = agent;
+            newCells[agent.row()][agent.col()].setAgent(agent);
+        }
+
+
+        Box[] parentBoxes = parent.boxes();
+        Box[] newBoxes = new Box[parentBoxes.length];
+        for (int i = 0; i < parentBoxes.length; i++) {
+            Box box = new Box(parentBoxes[i]);
+            newBoxes[i] = box;
+            newCells[box.row()][box.col()].setBox(box);
+        }
+
+        ApplicableAction[] jointAction = null;
+        if (parent.jointAction != null) {
+            jointAction = Arrays.copyOf(parent.jointAction, parent.jointAction.length);
+
+        }
+
+        return new State(newCells, newAgents, newBoxes, parent.parent, parent.g(), jointAction, -1);
+    }
+
+
     // This is for deep copy
-    public static State stateDeepCopy(State s) {
-        Cell[][] oldCells = s.getCells();
-        Cell[][] newCells = new Cell[s.getCells().length][];
-        Agent[] newAgents = new Agent[s.getAgents().length];
+/*    public static State stateDeepCopy2(State s) {
+
+        Cell[][] oldCells = s.cells();
+        Cell[][] newCells = new Cell[s.cells().length][];
+        Agent[] newAgents = new Agent[s.agents().length];
 
         for (int i = 0; i < oldCells.length; i++) {
             newCells[i] = new Cell[oldCells[i].length];
@@ -28,8 +79,8 @@ public class Util {
                 Cell newCell = newCells[i][j];
                 Agent agent = newCell.getAgent();
                 if (agent != null) {
-                    for (int k = 0; k < s.getAgents().length; k++) {
-                        if (s.getAgents()[k].number() == agent.number()) {
+                    for (int k = 0; k < s.agents().length; k++) {
+                        if (s.agents()[k].number() == agent.number()) {
                             newAgents[k] = agent;
                         }
                     }
@@ -38,7 +89,7 @@ public class Util {
         }
 
 
-        HashMap<Color, ArrayList<Box>> oldBoxesByColor = s.getAllBoxesByColor();
+        HashMap<Color, ArrayList<Box>> oldBoxesByColor = s.boxes();
         HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(oldBoxesByColor.size(), 1.0f);
         oldBoxesByColor.forEach((key, boxes) -> {
             ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
@@ -52,6 +103,8 @@ public class Util {
             newBoxesByColor.put(key, newBoxes);
         });
 
+
+
         ApplicableAction[] jointAction = null;
         if (s.jointAction != null) {
             jointAction = Arrays.copyOf(s.jointAction, s.jointAction.length);
@@ -61,7 +114,7 @@ public class Util {
 
         return new State(newCells, newAgents, newBoxesByColor, s.parent, s.g(), jointAction, -1);
 
-    }
+    }*/
 
     public static boolean isStatesContainMove(ArrayList<State> states, Action[] actions) {
         for (State state : states) {
@@ -164,12 +217,12 @@ public class Util {
 
 
     public static void printStateToFile(State state, String filename) {
-        Cell[][] cells = state.getCells();
-        HashMap<Color, ArrayList<Box>> boxesByColor = state.getAllBoxesByColor();
+        Cell[][] cells = state.cells();
+        EnumMap<Color, ArrayList<Box>> boxesByColor = state.colorWiseBoxes();
 
         HashMap<Color, String> map = new HashMap<>();
 
-        Agent[] agents = state.getAgents();
+        Agent[] agents = state.agents();
         for (int i = 0; i < agents.length; i++) {
             Agent agent = agents[i];
             if (map.containsKey(agent.color())) {
@@ -283,7 +336,7 @@ public class Util {
 
         StringBuilder str2 = new StringBuilder();
         str2.append("Agents:\n");
-        for (Agent agent : state.getAgents()) {
+        for (Agent agent : state.agents()) {
             str2.append(agent.toString());
             str2.append("\n");
         }

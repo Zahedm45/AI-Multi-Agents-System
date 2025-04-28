@@ -183,7 +183,7 @@ public class Main {
             }
         }
 
-        Main.distances = Dist.computeShortestPath(initState.getCells());
+        Main.distances = Dist.computeShortestPath(initState.cells());
         Dist.convert();
 
         if (isTest) {

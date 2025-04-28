@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.TreeSet;
 
@@ -15,8 +16,8 @@ public class SerialOrdering {
 
     public SerialOrdering(State initialState) {
         this.initState = initialState;
-        colorWisedGoals = new ArrayList<>(this.initState.getAllBoxesByColor().size());
-        this.initAgentSize = initState.getAgents().length;
+        colorWisedGoals = new ArrayList<>(this.initState.boxes().length);
+        this.initAgentSize = initState.agents().length;
     }
 
 
@@ -43,16 +44,14 @@ public class SerialOrdering {
             State currState = creatSubGoalState(currGoal);
             ZobristHash.init(currState);
             State.addGoals(currState, currGoal.goals);
-            State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(currGoal.agents, currGoal.boxes);
+            State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(currState.agents(), currState.boxes());
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(currState));
             ApplicableAction[][] currPlan = GraphSearch.search(currState, frontier);
             if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             State solvedState = applyPlan(currState, currPlan);
             //this.initState = solvedState;
             //State.updateCurrentWorld(solvedState);
-            State.currentWorld.addAgentsAndBoxesInCurrentWorldState(
-                    solvedState.getAgents(), solvedState.getAllBoxesByColor()
-            );
+            State.currentWorld.addAgentsAndBoxesInCurrentWorldState(solvedState.agents(), solvedState.boxes());
             //solvedState.printState("Solved goal of color: " + currGoal.color);
             Assert.succeeded("Solved goal of color: " + currGoal.color);
         }
@@ -65,36 +64,36 @@ public class SerialOrdering {
 
 
     void initColorWisedGoal() {
-        Agent[] agents = initState.getAgents();
-        HashMap<Color, ArrayList<Box>> boxMap = initState.getAllBoxesByColor();
+        EnumMap<Color, ArrayList<Box>> boxMap = new EnumMap<>(Color.class);
+        Box[] boxes = initState.boxes();
+        for (int i = 0; i < boxes.length; i++) {
+            Box box = boxes[i];
+            boxMap.computeIfAbsent(box.color(), k -> new ArrayList<>(8)).add(new Box(box));
+        }
+
+
+        EnumMap<Color, TreeSet<Agent>> agentMap = new EnumMap<>(Color.class);
+        Agent[] agents = initState.agents();
+        for (int i = 0; i < agents.length; i++) {
+            Agent agent = agents[i];
+            agentMap.computeIfAbsent(agent.color(), k -> new TreeSet<>()).add(new Agent(agent));
+        }
 
         for (Color color : Color.values()) {
-            ArrayList<Box> boxes = boxMap.get(color);
-            TreeSet<Agent> agentsToAdd = new TreeSet<>();
-            for (int i = 0; i < agents.length; i++) {
-                if (agents[i].color() == color) {
-                    agentsToAdd.add( new Agent(agents[i]));
-                }
-            }
-            if (boxes == null && agentsToAdd.isEmpty()) {
+            TreeSet<Agent> agentsToAdd = agentMap.get(color);
+            if (agentsToAdd == null || agentsToAdd.isEmpty()) {
                 continue;
             }
-
-            ArrayList<Box> boxesToAdd = new ArrayList<>();
-            if (boxes != null) {
-                boxes.forEach( box -> {
-                    boxesToAdd.add(new Box(box));
-                });
-
-            }
+            ArrayList<Box> boxesToAdd = boxMap.get(color);
             ArrayList<Goal> goals = State.goals(color);
             colorWisedGoals.add(new ColorWisedGoal(color, agentsToAdd, boxesToAdd, goals));
         }
+
     }
 
 
     State creatSubGoalState(ColorWisedGoal subGoal) {
-        Cell[][] oldCells = initState.getCells();
+        Cell[][] oldCells = initState.cells();
         Cell[][] newCells = new Cell[oldCells.length][];
         ArrayList<Coordinate> walls = new ArrayList<>(Main.numOfWalls);
 
@@ -110,7 +109,7 @@ public class SerialOrdering {
         }
 
         for (Goal goal: subGoal.goals) {
-            newCells[goal.row()][goal.col()].setGoal(goal);
+            newCells[goal.row()][goal.col()].setGoal(goal.type());
         }
 
         return new State(newCells, subGoal.agents, subGoal.boxes, walls);
@@ -127,7 +126,7 @@ public class SerialOrdering {
             // Add to jointActions
             ApplicableAction[] joinActionToAdd = new ApplicableAction[initAgentSize];;
             for (int j = 0; j < currPlane.length; j++) {
-                int agentNum = state.getAgents()[j].number();
+                int agentNum = state.agents()[j].number();
                 joinActionToAdd[agentNum] = currPlane[j];
             }
 

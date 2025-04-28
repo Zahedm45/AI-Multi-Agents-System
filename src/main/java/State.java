@@ -1,5 +1,3 @@
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 
@@ -9,8 +7,8 @@ import java.util.*;
 public class State {
     private final Cell[][] cells;
     private Agent[] agents;
-    // TODO consider using array maybe.
-    private HashMap<Color, ArrayList<Box>> boxesByColor;
+    // Boxes must be in same order as in it's parent
+    private Box[] boxes;
     public final State parent;
     private final int g; // Depth/cost
     public final ApplicableAction[] jointAction;
@@ -54,18 +52,19 @@ public class State {
         int i = 0;
         for (Agent agent : agents) {
             this.agents[i] = agent;
-            i++;
             this.cells[agent.row()][agent.col()].setAgent(agent);
+            i++;
         }
 
         // Adds boxes
-        this.boxesByColor = new HashMap<>(Main.MAX_NUM_COLOR, 1.0f);
+        this.boxes = new Box[boxes.size()];
+        i = 0;
         for (Box box : boxes) {
-            // add to boxesByColor
-            this.boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
-            // add box to corresponding cell
+            this.boxes[i] = box;
             cells[box.row()][box.col()].setBox(box);
+            i++;
         }
+
 
         // Walls
         for (Coordinate cord : walls) {
@@ -85,26 +84,47 @@ public class State {
      * @param jointAction
      */
     public State(State parent, ApplicableAction[] jointAction) {
-        Cell[][] pCells = parent.cells;
-        Cell[][] newCells = new Cell[pCells.length][];
-        Agent[] newAgents = new Agent[parent.agents.length];
+        Cell[][] parentCells = parent.cells;
+        Cell[][] newCells = new Cell[parentCells.length][];
 
-        for (int i = 0; i < pCells.length; i++) {
-            newCells[i] = new Cell[pCells[i].length];
-            for (int j = 0; j < pCells[i].length; j++) {
-                newCells[i][j] = new Cell(pCells[i][j]);
-                Cell newCell = newCells[i][j];
-                Agent agent = newCell.getAgent();
-                if (agent != null) {
-                    for (int k = 0; k < parent.agents.length; k++) {
-                        if (parent.agents[k].number() == agent.number()) {
-                            newAgents[k] = agent;
-                        }
-                    }
+        for (int i = 0; i < parentCells.length; i++) {
+            Cell[] parentRow = parentCells[i];
+            Cell[] newRow = new Cell[parentRow.length];
+            newCells[i] = newRow;
+
+            for (int j = 0; j < parentRow.length; j++) {
+                Cell parentCell = parentRow[j];
+                Cell cell = new Cell(parentCell.coords());
+                if (parentCell.isWall()) {
+                    cell.setWall();
+
+                } else if (parentCell.isGoalCell()) {
+                    cell.setGoal(parentCell.goalType());
                 }
+                newRow[j] = cell;
             }
         }
+
         this.cells = newCells;
+
+        Agent[] parentAgents = parent.agents;
+        Agent[] newAgents = new Agent[parent.agents.length];
+        for (int i = 0; i < parentAgents.length; i++) {
+            Agent agent = new Agent(parentAgents[i]);
+            newAgents[i] = agent;
+            this.cells[agent.row()][agent.col()].setAgent(agent);
+        }
+        this.agents = newAgents;
+
+
+        Box[] parentBoxes = parent.boxes;
+        Box[] boxes = new Box[parentBoxes.length];
+        for (int i = 0; i < parentBoxes.length; i++) {
+            Box box = new Box(parentBoxes[i]);
+            boxes[i] = box;
+            this.cells[box.row()][box.col()].setBox(box);
+        }
+        this.boxes = boxes;
 
 
         if (Main.DEBUG) {
@@ -115,22 +135,6 @@ public class State {
             }
         }
 
-
-        this.agents = newAgents;
-
-        HashMap<Color, ArrayList<Box>> newBoxesByColor = new HashMap<>(parent.boxesByColor.size(), 1.0f);
-        parent.boxesByColor.forEach((key, boxes) -> {
-            ArrayList<Box> newBoxes = new ArrayList<>(boxes.size());
-            for (Box box : boxes) {
-                Box newBox = this.cells[box.row()][box.col()].getBox();
-                if (newBox == null) {
-                    Assert.fail("Cell does not have box");
-                }
-                newBoxes.add(newBox);
-            }
-            newBoxesByColor.put(key, newBoxes);
-        });
-        this.boxesByColor = newBoxesByColor;
 
         // Set own parameters
         this.parent = parent;
@@ -177,21 +181,21 @@ public class State {
     }
 
     /***
-     * This is mainly for deep-copy
+     * This is mainly for deep-copy used in Util
      * @param cells
      * @param agents
-     * @param boxesByColor
+     * @param boxes
      * @param parent
      * @param g
      * @param jointAction
      * @param hash
      */
-    public State(Cell[][] cells, Agent[] agents, HashMap<Color, ArrayList<Box>> boxesByColor,
+    public State(Cell[][] cells, Agent[] agents, Box[] boxes,
                  State parent, int g, ApplicableAction[] jointAction, int hash)
     {
         this.cells = cells;
         this.agents = agents;
-        this.boxesByColor = boxesByColor;
+        this.boxes = boxes;
         this.parent = parent;
         this.g = g;
         this.jointAction = jointAction;
@@ -252,15 +256,15 @@ public class State {
 
 
     /*---------------------------- Getter methods ------------------------------*/
-    public Cell[][] getCells() {
+    public Cell[][] cells() {
         return cells;
     }
 
-    public Agent[] getAgents() {
+    public Agent[] agents() {
         return this.agents;
     }
 
-    public ArrayList<Agent> getAgents(Color color) {
+    public ArrayList<Agent> agents(Color color) {
         ArrayList<Agent> agentsToReturn = new ArrayList<>(agents.length);
         for (int i = 0; i < agents.length; i++) {
             if (agents[i].color() == color) {
@@ -270,7 +274,7 @@ public class State {
         return agentsToReturn;
     }
 
-    public Agent getAgent(int agentNum) {
+    public Agent agent(int agentNum) {
         for (int i = 0; i < agents.length; i++) {
             if (agents[i].number() == agentNum) {
                 return agents[i];
@@ -458,48 +462,55 @@ public class State {
 
 
     public Color getBoxColor(Goal goal) {
-        for (ArrayList<Box> boxes: boxesByColor.values()) {
-            for (Box box: boxes) {
-                if (box.name() == goal.name()) return box.color();
-            }
+        for (int i = 0; i < boxes.length; i++) {
+            if (boxes[i].name() == goal.name()) return boxes[i].color();
         }
         return null;
     }
 
 
     public ArrayList<Box> getBoxes(Color color) {
-        return boxesByColor.get(color);
+        ArrayList<Box> boxesToReturn = new ArrayList<>(boxes.length);
+        for (int i = 0; i < boxes.length; i++) {
+            if (boxes[i].color() == color) boxesToReturn.add(boxes[i]);
+        }
+        return boxesToReturn;
     }
 
     // TODO Probably add another hashmap to store boxes name wise.
     public ArrayList<Box> getBoxes(char name) {
-       ArrayList<Box> boxes = new ArrayList<>();
-
-        for (ArrayList<Box> currBoxes: boxesByColor.values()) {
-            for (Box currBox : currBoxes) {
-                if (currBox.name() == name) {
-                    boxes.add(currBox);
-                }
-            }
+       ArrayList<Box> boxesToReturn = new ArrayList<>();
+        for (int i = 0; i < boxes.length; i++) {
+            if (boxes[i].name() == name) boxesToReturn.add(boxes[i]);
         }
-        if (boxes.size() == 0) return null;
-        return boxes;
+        return boxesToReturn;
     }
 
 
-
+    /**
+     * This should not be used as there might be multiple boxes with the same color and name.
+     * @param color
+     * @param name
+     * @return
+     */
     public ArrayList<Box> getBoxes(Color color, char name) {
-        ArrayList<Box> boxes = boxesByColor.get(color);
-        if (boxes != null) {
-            ArrayList<Box> results = new ArrayList<>();
-            for (Box box : boxes) {
-                if (box.name() == name) {
-                    results.add(box);
-                }
+        ArrayList<Box> boxesToReturn = new ArrayList<>();
+        for (int i = 0; i < boxes.length; i++) {
+            if (boxes[i].color() == color && boxes[i].name() == name) {
+                boxesToReturn.add(boxes[i]);
             }
-            return results;
         }
-        return null; // color not found or no box with matching name
+        return boxesToReturn;
+    }
+
+    public EnumMap<Color, ArrayList<Box>> colorWiseBoxes() {
+        EnumMap<Color, ArrayList<Box>> boxMap = new EnumMap<>(Color.class);
+        Box[] boxes = this.boxes;
+        for (int i = 0; i < boxes.length; i++) {
+            Box box = boxes[i];
+            boxMap.computeIfAbsent(box.color(), k -> new ArrayList<>(8)).add(new Box(box));
+        }
+        return boxMap;
     }
 
     public boolean isGoalState(){
@@ -541,8 +552,8 @@ public class State {
     }
 
 
-    public HashMap<Color, ArrayList<Box>> getAllBoxesByColor() {
-        return boxesByColor;
+    public Box[] boxes() {
+        return this.boxes;
     }
 
 
@@ -584,12 +595,14 @@ public class State {
                     }
 
                     boolean found = false;
-                    for (Box currBox: boxesByColor.get(box.color())) {
-                        if (currBox == box) {
+                    for (int i = 0; i < boxes.length; i++) {
+                        if (boxes[i] == box) {
                             str.append(box.name());
                             found = true;
+                            break;
                         }
                     }
+
                     if (!found) {
                         Assert.fail("Box exits in cell, but doesn't in variable BoxesByColor.");
                     }
@@ -616,121 +629,68 @@ public class State {
 
     @Override
     public int hashCode() {
+
         if (this.hash != -1) {
             return this.hash;
         }
 
-        long hashVal = 0L;
+        long hashValue = 0L;
 
         for (Agent agent : agents) {
             if (agent != null) {
-                hashVal ^= ZobristHash.agentHash[agent.number()][agent.row()][agent.col()];
+                hashValue ^= ZobristHash.agentHash[agent.number()][agent.row()][agent.col()];
             }
         }
 
-        for (ArrayList<Box> boxList : boxesByColor.values()) {
-            for (Box box : boxList) {
-                int idx = ZobristHash.boxCharToIndex.get(box.name());
-                hashVal ^= ZobristHash.boxHash[idx][box.row()][box.col()];
-            }
+
+        for (Box b : boxes) {
+            hashValue ^= ZobristHash.rndForBox(b.name(), b.row(), b.col());
         }
 
-        this.hash = (int)(hashVal ^ (hashVal >>> 32)); // Collapse to 32-bit
+        /* ───────── collapse 64-bit to 32-bit ───────── */
+        this.hash = (int) (hashValue ^ (hashValue >>> 32));
         return this.hash;
     }
-
-
-/*    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-
-        State other = (State) obj;
-
-        if (this.cells.length != other.cells.length || this.cells[0].length != other.cells[0].length) {
-            return false;
-        }
-
-        for (int row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[0].length; col++) {
-                Cell c1 = this.cells[row][col];
-                Cell c2 = other.cells[row][col];
-
-                if (!Objects.equals(c1.coords(), c2.coords())) {
-                    return false;
-                }
-
-                if (c1.isGoalCell() != c2.isGoalCell()) {
-                    return false;
-                }
-
-                if (c1.isAgentGoal() != c2.isAgentGoal()) {
-                    return false;
-                }
-                if (c1.isBoxGoal() != c2.isBoxGoal()) {
-                    return false;
-                }
-                if (c1.isWall() != c2.isWall()) {
-                    return false;
-                }
-                if (c1.isFree() != c2.isFree()) {
-                    return false;
-                }
-                if (!Objects.equals(c1.getBox(), c2.getBox())) {
-                    return false;
-                }
-                Agent agent1 = c1.getAgent();
-                Agent agent2 = c2.getAgent();
-                if (!Objects.equals(agent1, agent2)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }*/
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
+
         State other = (State) obj;
 
-        if (this.hashCode() != other.hashCode())   // different Z-hash ⇒ not equal
+        if (this.hashCode() != other.hashCode())
             return false;
 
-        /*------------- If len of agents are not the same -----------------*/
+        /* ---------- agents ---------- */
         if (this.agents.length != other.agents.length) return false;
 
-        for (int i = 0; i < agents.length; ++i) {
+        for (int i = 0; i < this.agents.length; i++) {
             Agent a1 = this.agents[i];
             Agent a2 = other.agents[i];
-            if (a1.number() != a2.number() || a1.coords() != a2.coords()){
+            if (a1.number() != a2.number() || a1.coords() != a2.coords()) {
                 return false;
             }
         }
 
-        /*------------------ boxes --------------------------*/
-        if (this.boxesByColor.size() != other.boxesByColor.size()) return false;
+        /* ---------- boxes ---------- */
+        if (this.boxes.length != other.boxes.length) return false;
 
-        for (Map.Entry<Color, ArrayList<Box>> e : this.boxesByColor.entrySet()) {
-            ArrayList<Box> list1 = e.getValue();
-            ArrayList<Box> list2 = other.boxesByColor.get(e.getKey());
-            if (list2 == null || list1.size() != list2.size()) return false;
+        for (int i = 0; i < this.boxes.length; i++) {
+            Box b1 = this.boxes[i];
+            Box b2 = other.boxes[i];
 
-            for (int k = 0; k < list1.size(); ++k) {
-                Box b1 = list1.get(k);
-                Box b2 = list2.get(k);
-                if (b1.name() != b2.name() || b1.coords()  != b2.coords()) {
-                    return false;
-                }
+            /* same letter AND same location */
+            if (b1.name() != b2.name() || b1.coords() != b2.coords()) {
+                return false;
             }
         }
-
         return true;
     }
 
 
+
+/*
     private void updateAgentCellOnCurrentWorldState(Agent agent, Cell destCell) {
         cells[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgentToOnlyCurrentWorldState(agent);
@@ -740,31 +700,21 @@ public class State {
         cells[box.row()][box.col()].removeBox(box);
         destCell.setBoxToOnlyCurrentWorldState(box);
     }
+*/
 
-    private void addBoxOnCurrentWorldState(Box box) {
+/*    private void addBoxOnCurrentWorldState(Box box) {
         Cell destCell = cells[box.row()][box.col()];
         if (Main.DEBUG) checkIfDestFree(destCell, box.color());
         destCell.setBox(box);
+
         boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
-    }
+    }*/
 
-    void addAgentsAndBoxesInCurrentWorldState(
-            Agent[] newAgents, HashMap<Color, ArrayList<Box>> newBoxesByColor
-    ) {
-
-        for (ArrayList<Box> boxes : newBoxesByColor.values()) {
-            for (Box box: boxes) {
-                State.currentWorld.addBoxOnCurrentWorldState(box);
-            }
-        }
-
-        if (newAgents.length == 0) return;
-
+    void addAgentsAndBoxesInCurrentWorldState(Agent[] newAgents, Box[] newBoxes) {
         for (int i = 0; i < newAgents.length; i++) {
             Agent agent = newAgents[i];
             Cell destCell = cells[agent.row()][agent.col()];
             if (Main.DEBUG) checkIfDestFree(destCell, agent.color());
-
             destCell.setAgentToOnlyCurrentWorldState(agent);
 
         }
@@ -778,8 +728,28 @@ public class State {
                 }
             }
         }
-
         this.agents = agentSet.toArray(new Agent[0]);
+
+        if (newBoxes == null || newBoxes.length == 0) return;
+
+        int newLen = this.boxes.length + newBoxes.length;
+        Box[] boxes = new Box[newLen];
+        int i = 0;
+        while (i < this.boxes.length) {
+            boxes[i] = this.boxes[i];
+            i++;
+        }
+
+        while (i < newLen) {
+            Box box = newBoxes[i - this.boxes.length];
+            Cell destCell = cells[box.row()][box.col()];
+            if (Main.DEBUG) checkIfDestFree(destCell, box.color());
+            destCell.setBox(box);
+            boxes[i] = box;
+            i++;
+        }
+
+        this.boxes = boxes;
     }
 
     private void checkIfDestFree(Cell destCell, Color color) {
@@ -792,13 +762,14 @@ public class State {
     }
 
 
-    void removeAgentsAndBoxesFromCurrentWorldState(TreeSet<Agent> agents, ArrayList<Box> boxes) {
+    void removeAgentsAndBoxesFromCurrentWorldState(Agent[] agentsToRemove, Box[] boxesToRemove) {
         State state = State.currentWorld;
-        Cell[][] cells = state.getCells();
+        Cell[][] cells = state.cells();
         Agent[] agents2 = state.agents;
         IntSet set = new IntOpenHashSet();
-        for (Agent curr: agents) {
-            set.add(curr.number());
+
+        for (int i = 0; i < agentsToRemove.length; i++) {
+            set.add(agentsToRemove[i].number());
         }
 
         TreeSet<Agent> agentToStayList = new TreeSet<>();
@@ -816,21 +787,30 @@ public class State {
 
         // Boxes
         IntSet boxIdsToRemove = new IntOpenHashSet();
-        for (Box box: boxes) {
-            boxIdsToRemove.add(box.hashCode());
+        for (int i = 0; i < boxesToRemove.length; i++) {
+            boxIdsToRemove.add(boxesToRemove[i].hash);
         }
 
-        state.boxesByColor.forEach((color, boxList) -> {
-            Iterator<Box> iterator = boxList.iterator();
-            while (iterator.hasNext()) {
-                Box box = iterator.next();
-                if (boxIdsToRemove.contains(box.hashCode())) {
-                    // TODO remove will not allow if they are not the same reference
-                    cells[box.row()][box.col()].removeBoxWithHashCheck(box);
-                    iterator.remove();
-                }
+        int counter = 0;
+        for (int i = 0; i < this.boxes.length; i++) {
+            Box box = this.boxes[i];
+            if (boxIdsToRemove.contains(box.hash)) {
+                cells[box.row()][box.col()].removeBoxWithHashCheck(box);
+                this.boxes[i] = null;
+                counter++;
             }
-        });
+        }
+
+        Box[] boxes = new Box[this.boxes.length - counter];
+        counter = 0;
+        for (int i = 0; i < this.boxes.length; i++) {
+            Box box = this.boxes[i];
+            if (box != null) {
+                boxes[counter] = box;
+                counter++;
+            }
+        }
+        this.boxes = boxes;
     }
 
 
@@ -843,7 +823,7 @@ public class State {
 
     public static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
         int goalLen = goalsToAdd.size();
-        Cell[][] cells = state.getCells();
+        Cell[][] cells = state.cells();
         Goal[] goals = new Goal[goalLen];
         HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(goalLen, 1.0f);
         HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(goalLen, 1.0f);
@@ -860,7 +840,7 @@ public class State {
 
             if (goal.type() == GoalType.agent) {
                 agentGoalsList.add(goal);
-                Agent agent = state.getAgent(Util.charToInt(goal.name()));
+                Agent agent = state.agent(Util.charToInt(goal.name()));
                 if (Main.DEBUG && agent == null) Assert.fail("Agent is null for goal: " + goal);
                 goalsByColorToAdd.computeIfAbsent(agent.color(), k -> new ArrayList<>()).add(goal);
 
@@ -875,7 +855,7 @@ public class State {
             }
 
             // Marks the cell as an agent-goal cell
-            cells[goal.coords().row()][goal.coords().col()].setGoal(goal);
+            cells[goal.coords().row()][goal.coords().col()].setGoal(goal.type());
         }
 
         Goal[] agentGoals = agentGoalsList.toArray(new Goal[0]);

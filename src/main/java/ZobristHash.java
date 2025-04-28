@@ -1,69 +1,52 @@
-import java.util.*;
+import java.util.Random;
 
-public class ZobristHash {
-    public static long[][][] agentHash;
-    public static long[][][] boxHash;
+public final class ZobristHash {
 
-    public static void init(State state) {
-        Cell[][] cells = state.getCells();
-        int numRows = cells.length;
-        int numCols = cells[0].length;
+    private static final int LETTERS     = 26;   // 'A'..'Z'
+    private static final int MAX_AGENTS  = 10;   // id 0..9
 
-        Agent[] agents = state.getAgents();
-        int numAgents = agents.length;
+    public  static long[][][] agentHash;         // [agentId][row][col]
+    public  static long[][][] boxHash;           // [letterIdx][row][col]
 
-        // Gather unique box characters
-        Set<Character> boxNamesSet = new HashSet<>();
-        for (ArrayList<Box> boxList : state.getAllBoxesByColor().values()) {
-            for (Box box : boxList) {
-                boxNamesSet.add(box.name());
-            }
-        }
+    static boolean initialised = false;
 
-        // Build mapping from box char to index
-        Map<Character, Integer> boxCharToIndex = new HashMap<>();
-  /*      int boxIdx = 0;
-        for (char ch : boxNamesSet) {
-            boxCharToIndex.put(ch, boxIdx++);
-        }*/
-
-        List<Character> chars = new ArrayList<>(boxNamesSet);
-        Collections.sort(chars);            // fixed order
-        for (int idx = 0; idx < chars.size(); ++idx){
-            boxCharToIndex.put(chars.get(idx), idx);
-        }
-
-
-
-        Random rng = new Random(42);
-
-        // Initialize agent hash table
-        int maxAgentNumber = agents[numAgents-1].number();
-        agentHash = new long[maxAgentNumber + 1][numRows][numCols];
-
-        // Fill every slot up to maxAgentNumber
-        for (int a = 0; a <= maxAgentNumber; a++){
-            for (int r = 0; r < numRows; r++) {
-                for (int c = 0; c < numCols; c++) {
-                    agentHash[a][r][c] = rng.nextLong();
-                }
-            }
-        }
-
-
-        // Initialize box hash table
-        boxHash = new long[boxNamesSet.size()][numRows][numCols];
-        for (char ch : boxNamesSet) {
-            int idx = boxCharToIndex.get(ch);
-            for (int r = 0; r < numRows; r++)
-                for (int c = 0; c < numCols; c++)
-                    boxHash[idx][r][c] = rng.nextLong();
-        }
-
-        // Optional: store boxCharToIndex in static variable if needed in hashing function
-        ZobristHash.boxCharToIndex = boxCharToIndex;
+    private static int letterToIdx(char ch) {    // A→0, B→1, …
+        return ch - 'A';
     }
 
-    public static Map<Character, Integer> boxCharToIndex;
-}
+    public static void init(State s) {
+        if (initialised) return;
 
+        Cell[][] cells = s.cells();
+        int rows = cells.length;
+        int cols = cells[0].length;
+
+        /* Agent table  (exactly 10 rows) */
+        agentHash = new long[MAX_AGENTS][rows][cols];
+
+        /* Box table   (26 rows for A..Z) */
+        boxHash   = new long[LETTERS][rows][cols];
+
+        /* Fill both tables with repeatable randoms */
+        Random rng = new Random(42);
+
+        for (int a = 0; a < MAX_AGENTS; ++a)
+            for (int r = 0; r < rows; ++r)
+                for (int c = 0; c < cols; ++c)
+                    agentHash[a][r][c] = rng.nextLong();
+
+        for (int l = 0; l < LETTERS; ++l)
+            for (int r = 0; r < rows; ++r)
+                for (int c = 0; c < cols; ++c)
+                    boxHash[l][r][c] = rng.nextLong();
+
+        initialised = true;
+    }
+
+    /* helper for State.hashCode() */
+    public static long rndForBox(char letter, int row, int col) {
+        return boxHash[letterToIdx(letter)][row][col];
+    }
+
+    private ZobristHash() { }
+}

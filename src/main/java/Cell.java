@@ -105,11 +105,11 @@ public class Cell {
      * It marks the corresponding cell as a goal cell.
      */
 
-    public void setGoal(Goal goal) {
+    public void setGoal(GoalType goalType) {
         if (occupierType == OccupierType.wall) {
             Assert.fail("Cell (" + row() + ", " + col() +") has a wall.");
         }
-        goalCell = goal.type();
+        goalCell = goalType;
     }
 
     public void removeAgent(Agent agent){

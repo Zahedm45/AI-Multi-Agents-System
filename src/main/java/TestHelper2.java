@@ -49,14 +49,14 @@ public class TestHelper2 {
         Assert.equals(goalBlue.boxes.size() == 0);
         Assert.equals(goalBlue.goals.size() == 2);
         Assert.equals(goalBlue.agents.size() == 2);
-        for (int i = 0; i < initState.getAgents().length; i++) {
+        for (int i = 0; i < initState.agents().length; i++) {
             for (Agent a:goalBlue.agents) {
-                Assert.equals(initState.getAgents()[i] != a);
+                Assert.equals(initState.agents()[i] != a);
             }
         }
 
-        Assert.equals(goalBlue.containsAgent(initState.getAgent(0)));
-        Assert.equals(goalBlue.containsAgent(initState.getAgent(2)));
+        Assert.equals(goalBlue.containsAgent(initState.agent(0)));
+        Assert.equals(goalBlue.containsAgent(initState.agent(2)));
 
         // Goal Red
         ColorWisedGoal goalRed = so.getSubGoal(Color.Red);
@@ -64,14 +64,14 @@ public class TestHelper2 {
         Assert.equals(goalRed.goals.size() == 2);
         Assert.equals(goalRed.agents.size() == 2);
 
-        for (int i = 0; i < initState.getAgents().length; i++) {
+        for (int i = 0; i < initState.agents().length; i++) {
             for (Agent a:goalRed.agents) {
-                Assert.equals(initState.getAgents()[i] != a);
+                Assert.equals(initState.agents()[i] != a);
             }
         }
 
-        Assert.equals(goalRed.containsAgent(initState.getAgent(3)));
-        Assert.equals(goalRed.containsAgent(initState.getAgent(1)));
+        Assert.equals(goalRed.containsAgent(initState.agent(3)));
+        Assert.equals(goalRed.containsAgent(initState.agent(1)));
 
 
         State.currentWorld = Util.stateDeepCopy(initState);
@@ -80,11 +80,11 @@ public class TestHelper2 {
         State stateBlue = so.creatSubGoalState(goalBlue);
         Assert.equals(stateBlue != initState);
         Assert.equals(!stateBlue.equals(initState));
-        Assert.equals(stateBlue.getAgents().length == 2);
-        Assert.equals(stateBlue.getAgents()[0].number() == 0);
-        Assert.equals(stateBlue.getAgents()[1].number() == 2);
+        Assert.equals(stateBlue.agents().length == 2);
+        Assert.equals(stateBlue.agents()[0].number() == 0);
+        Assert.equals(stateBlue.agents()[1].number() == 2);
         State.addGoals(stateBlue, goalBlue.goals);
-        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(goalBlue.agents, goalBlue.boxes);
+        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(stateBlue.agents(), stateBlue.boxes());
         ArrayList<State> statesBlue = stateBlue.getExpandedStates();
         Assert.equals(!Util.isStatesContainMove(statesBlue, new Action[]{Action.MoveN, Action.MoveS}));
         Assert.equals(!Util.isStatesContainMove(statesBlue, new Action[]{Action.MoveN, Action.MoveW}));
@@ -93,15 +93,15 @@ public class TestHelper2 {
         Assert.equals(Util.isStatesContainMove(statesBlue, new Action[]{Action.MoveW, Action.MoveW}));
         Assert.equals(!Util.isStatesContainMove(statesBlue, new Action[]{Action.MoveW, Action.MoveE}));
         Assert.equals(Util.isStatesContainMove(statesBlue, new Action[]{Action.MoveW, Action.MoveS}));
-        State.currentWorld.addAgentsAndBoxesInCurrentWorldState(stateBlue.getAgents(), stateBlue.getAllBoxesByColor());
+        State.currentWorld.addAgentsAndBoxesInCurrentWorldState(stateBlue.agents(), stateBlue.boxes());
 
 
 
         // State Red
         State stateRed = so.creatSubGoalState(goalRed);
-        Assert.equals(stateRed.getAgents()[0].number() == 1);
-        Assert.equals(stateRed.getAgents()[1].number() == 3);
-        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(goalRed.agents, goalRed.boxes);
+        Assert.equals(stateRed.agents()[0].number() == 1);
+        Assert.equals(stateRed.agents()[1].number() == 3);
+        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(stateRed.agents(), stateRed.boxes());
         ArrayList<State> statesRed = stateRed.getExpandedStates();
         Assert.equals(Util.isStatesContainMove(statesRed, new Action[]{Action.MoveN, Action.MoveS}));
         Assert.equals(!Util.isStatesContainMove(statesRed, new Action[]{Action.MoveN, Action.MoveW}));
@@ -110,7 +110,7 @@ public class TestHelper2 {
         Assert.equals(!Util.isStatesContainMove(statesRed, new Action[]{Action.MoveW, Action.MoveW}));
         Assert.equals(!Util.isStatesContainMove(statesRed, new Action[]{Action.MoveW, Action.MoveE}));
         Assert.equals(!Util.isStatesContainMove(statesRed, new Action[]{Action.MoveW, Action.MoveS}));
-        State.currentWorld.addAgentsAndBoxesInCurrentWorldState(stateRed.getAgents(), stateRed.getAllBoxesByColor());
+        State.currentWorld.addAgentsAndBoxesInCurrentWorldState(stateRed.agents(), stateRed.boxes());
 
 
 
@@ -134,6 +134,7 @@ public class TestHelper2 {
         ArrayList<Box> boxes = new ArrayList<>();
         State initState = new State(cells, agents, boxes, walls, goals);
         StaticValKeeper staticValKeeper = new StaticValKeeper();
+        ZobristHash.initialised = false;
         ZobristHash.init(initState);
         int initHash = initState.hashCode();
         State initStateCopy = Util.stateDeepCopy(initState);
@@ -154,23 +155,23 @@ public class TestHelper2 {
         Assert.equals(subGoal1.goals.size(), 1);
         Assert.equals(subGoal1.boxes.size(), 0);
         Assert.equals(subGoal1.agents.getFirst().number(), 0);
-        Assert.equals(subGoal1.agents.getFirst() == initState.getAgent(0), false);
+        Assert.equals(subGoal1.agents.getFirst() == initState.agent(0), false);
         // TODO also test with boxes if they are deep copied
-        Assert.equals(subGoal1.agents.getFirst().equals(initState.getAgent(0)), true);
+        Assert.equals(subGoal1.agents.getFirst().equals(initState.agent(0)), true);
 
         ColorWisedGoal subGoal2 = so.getSubGoal(Color.Blue);
         Assert.equals(subGoal2.agents.size(), 1);
         Assert.equals(subGoal2.goals.size(), 1);
         Assert.equals(subGoal2.boxes.size(), 0);
         Assert.equals(subGoal2.agents.getFirst().number(), 1);
-        Assert.equals(subGoal2.agents.getFirst() == initState.getAgent(1), false);
-        Assert.equals(subGoal2.agents.getFirst().equals(initState.getAgent(1)), true);
+        Assert.equals(subGoal2.agents.getFirst() == initState.agent(1), false);
+        Assert.equals(subGoal2.agents.getFirst().equals(initState.agent(1)), true);
 
 
         // Goal color red
         State.currentWorld = Util.stateDeepCopy(initState);;
-        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(subGoal1.agents, subGoal1.boxes);
         State subGoalState1 = so.creatSubGoalState(subGoal1);
+        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(subGoalState1.agents(), subGoalState1.boxes());
         subGoalState1.printState("TestHelper 2");
         ArrayList<State> subStates1 = subGoalState1.getExpandedStates();
         Assert.equals(subStates1.size(), 3);
@@ -180,13 +181,13 @@ public class TestHelper2 {
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveE}), false);
         Assert.equals(Util.isStatesContainMove(subStates1, new Action[]{Action.MoveW}), false);
         State solvedState1 = runAlgoTest(initState, subGoalState1, subGoal1, so, initHash, initStateCopy);
-        State.currentWorld.addAgentsAndBoxesInCurrentWorldState(solvedState1.getAgents(), solvedState1.getAllBoxesByColor());
+        State.currentWorld.addAgentsAndBoxesInCurrentWorldState(solvedState1.agents(), solvedState1.boxes());
         State.addStaticValues(staticValKeeper, initState);
         initState.printState("Init State");
 
         // Goal color blue
         State subGoalState2 = so.creatSubGoalState(subGoal2);
-        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(subGoal2.agents, subGoal2.boxes);
+        State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(subGoalState2.agents(), subGoalState2.boxes());
         ArrayList<State> subStates2 = subGoalState2.getExpandedStates();
         Assert.equals(subStates2.size(), 4);
         Assert.equals(Util.isStatesContainMove(subStates2, new Action[]{Action.NoOp}));
@@ -209,8 +210,8 @@ public class TestHelper2 {
         Assert.equals(initState == subGoalState, false);
         Assert.equals(initHash == subGoalState.hashCode(), false);
         Assert.equals(State.goals().length, 2);
-        Assert.equals(initState.getCells()[1][1] == subGoalState.getCells()[1][1], false);
-        Assert.equals(initState.getCells()[2][1] == subGoalState.getCells()[2][1], false);
+        Assert.equals(initState.cells()[1][1] == subGoalState.cells()[1][1], false);
+        Assert.equals(initState.cells()[2][1] == subGoalState.cells()[2][1], false);
 
         Assert.equals(initStateCopy.equals(initState), true);
         cellsContentsCheck(subGoal, subGoalState, initState, State.goalsByCoords());
@@ -228,8 +229,8 @@ public class TestHelper2 {
     }
 
     void cellsContentsCheck(ColorWisedGoal colorWisedGoal, State subGoalState, State initState, HashMap<Coordinate, Goal> initGoals) {
-        Cell[][] cells1 = initState.getCells();
-        Cell[][] cells2 = subGoalState.getCells();
+        Cell[][] cells1 = initState.cells();
+        Cell[][] cells2 = subGoalState.cells();
         Assert.equals(cells1.length == cells2.length, true);
 
         for (int row = 0; row < cells1.length; row++) {
@@ -282,8 +283,8 @@ public class TestHelper2 {
         HashSet<Box> boxSet = new HashSet<>();
 
 
-        Cell[][] cells = state.getCells();
-        Agent[] agents = state.getAgents();
+        Cell[][] cells = state.cells();
+        Agent[] agents = state.agents();
         for (int i = 0; i < agents.length; i++) {
             Agent agent1 = agents[i];
             if (agent1 == null) {
@@ -303,20 +304,18 @@ public class TestHelper2 {
             agentSet.add(agent1);
         }
 
-        for (ArrayList<Box> boxes: state.getAllBoxesByColor().values()) {
-            for (Box box1: boxes) {
-                Cell cell = cells[box1.row()][box1.col()];
-                Box box2 = cell.getBox();
-                if (box1 != box2) {
-                    Assert.fail("Both boxes must have to be the same.");
-                }
-                Assert.equals(cell.getAgent(), null);
-                Assert.equals(cell.isFree(), false);
-                Assert.equals(cell.isWall(), false);
-                Assert.equals(cell.occupierType(), OccupierType.box);
-                boxSet.add(box1);
-
+        for (Box box1: state.boxes()) {
+            Cell cell = cells[box1.row()][box1.col()];
+            Box box2 = cell.getBox();
+            if (box1 != box2) {
+                Assert.fail("Both boxes must have to be the same.");
             }
+            Assert.equals(cell.getAgent(), null);
+            Assert.equals(cell.isFree(), false);
+            Assert.equals(cell.isWall(), false);
+            Assert.equals(cell.occupierType(), OccupierType.box);
+            boxSet.add(box1);
+
         }
 
 
@@ -372,7 +371,7 @@ public class TestHelper2 {
 
 
         int numOfGoalsInCells = 0;
-        Cell[][] cells = state.getCells();
+        Cell[][] cells = state.cells();
         for (int row = 0; row < cells.length; row++) {
             for (int col = 0; col < cells[row].length; col++) {
                 Cell cell = cells[row][col];

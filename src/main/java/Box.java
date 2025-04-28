@@ -3,7 +3,7 @@ public class Box {
     private final char name;
     private final Color color;
     // Hash is unique as it combines the starting coordinates.
-    private final int hash;
+    final int hash;
     //private Coordinate goalCoords;
 
     public Box(Coordinate coords, char name, Color color) {
@@ -18,8 +18,16 @@ public class Box {
         this.name = box.name;
         this.color = box.color;
         this.hash = box.hash;
-        //this.goalCoords = box.goalCoords();
     }
+
+/*    @Override
+    public int compareTo(Box other) {
+        int cmp = Character.compare(this.name, other.name);
+        if (cmp != 0) return cmp;
+        cmp = this.color.compareTo(other.color);
+        if (cmp != 0) return cmp;
+        return Integer.compare(this.coordinate.hashCode(), other.coordinate.hashCode());
+    }*/
 
     public void setCoords(Coordinate coordinate) {
         this.coordinate = coordinate;

@@ -27,7 +27,8 @@ blue: 0, A
         this.testHelper = new TestHelper(this.s);
         this.testHelper2 = new TestHelper2(this.s);
 
-        State.currentWorld = Util.createDummyState(s.getCells().length, s.getCells()[0].length);
+        State.currentWorld = Util.createDummyState(s.cells().length, s.cells()[0].length);
+        ZobristHash.init(s);
 
     }
 
@@ -61,7 +62,7 @@ blue: 0, A
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
         State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.getCells();
+        Cell[][] cells = state.cells();
 
         assert cells.length == 7 : "Num of col should be 6";
         assert cells[0].length == 19 : "Num of row should be 19";
@@ -86,8 +87,8 @@ blue: 0, A
         numTests++;
 
         State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.getCells();
-        Agent[] agents = state.getAgents();
+        Cell[][] cells = state.cells();
+        Agent[] agents = state.agents();
         // Agent 0
         Assert.equals(agents.length, 3);
         Assert.equals(agents[0].number(), 0);
@@ -103,7 +104,7 @@ blue: 0, A
 
         Assert.equals(agents[2].number(), 2);
 
-        Assert.equals(state.getAllBoxesByColor().size(), 3);
+        Assert.equals(state.boxes().length, 4);
         Assert.equals(state.getBoxes(Color.Red).size(), 1);
         Assert.equals(state.getBoxes(Color.Blue).size(), 1);
         Assert.equals(state.getBoxes(Color.Orange).size(), 2);
@@ -134,7 +135,7 @@ blue: 0, A
         numTests++;
 
         State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.getCells();
+        Cell[][] cells = state.cells();
         Coordinate sourcePos = cells[0][0].coords();
         HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
         String wallMsg = "It has a wall, so it must be null";
@@ -176,8 +177,8 @@ blue: 0, A
         TestHelper2.checkDataSync(state);
 
 
-        Agent agent = state.getAgent(0);
-        Cell[][] cells = state.getCells();
+        Agent agent = state.agent(0);
+        Cell[][] cells = state.cells();
 
         // Move test
         Assert.equals(state.isApplicable(agent, Action.MoveW), null);
@@ -278,9 +279,9 @@ blue: 0, A
 
         State state = Util.stateDeepCopy(this.s);
 
-        Cell[][] cells = state.getCells();
+        Cell[][] cells = state.cells();
 
-        Agent agent0 = state.getAgent(0);
+        Agent agent0 = state.agent(0);
 
         ApplicableAction apAction = state.isApplicable(agent0, Action.PullW);
         Assert.equals(apAction != null, true);
@@ -296,7 +297,7 @@ blue: 0, A
         Assert.equals(state.isApplicable(agent0, Action.PullS), null);
         Assert.equals(state.isApplicable(agent0, Action.PullSE), null);
 
-        Agent agent1 = state.getAgent(1);
+        Agent agent1 = state.agent(1);
         Assert.equals(state.isApplicable(agent1, Action.PullE) != null, true);
         Assert.equals(state.isApplicable(agent1, Action.PullNE) != null, true);
         Assert.equals(state.isApplicable(agent1, Action.PullSE) != null, true);
@@ -313,8 +314,8 @@ blue: 0, A
 
     public void cellTest() {
         State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.getCells();
-        Agent agent = state.getAgent(0);
+        Cell[][] cells = state.cells();
+        Agent agent = state.agent(0);
         Assert.equals(cells[0][0].getAgent(), agent);
     }
 
@@ -354,28 +355,28 @@ blue: 0, A
         // === VERIFY DEEP COPY ===
 
         // 1. Check that cells array is a new instance
-        Assert.equals(original.getCells() != copy.getCells(), true);
-        Assert.equals(original.getCells()[1][1] != copy.getCells()[1][1], true);
+        Assert.equals(original.cells() != copy.cells(), true);
+        Assert.equals(original.cells()[1][1] != copy.cells()[1][1], true);
 
         // 2. Check that agent is deep-copied
-        Agent originalAgent = original.getAgent(0);
-        Agent copiedAgent = copy.getAgent(0);
+        Agent originalAgent = original.agent(0);
+        Agent copiedAgent = copy.agent(0);
         Assert.equals(originalAgent != copiedAgent, true);
         Assert.equals(originalAgent.number(), copiedAgent.number());
         Assert.equals(originalAgent.color(), copiedAgent.color());
         Assert.equals(originalAgent.coords() == copiedAgent.coords(), true); // Coordinate shadow copy
 
         // 3. Check that box is deep-copied
-        Box originalBox = original.getCells()[1][1].getBox();
-        Box copiedBox = copy.getCells()[1][1].getBox();
+        Box originalBox = original.cells()[1][1].getBox();
+        Box copiedBox = copy.cells()[1][1].getBox();
         Assert.equals(originalBox != copiedBox, true);
         Assert.equals(originalBox.name(), copiedBox.name());
         Assert.equals(originalBox.color(), copiedBox.color());
         Assert.equals(originalBox.coords() == copiedBox.coords(), true); // Coordinate shadow copy
 
         // 4. Check wall (cell type) copied
-        Assert.equals(copy.getCells()[0][0].isWall(), true);
-        Assert.equals(original.getCells()[0][0].isWall(), true);
+        Assert.equals(copy.cells()[0][0].isWall(), true);
+        Assert.equals(original.cells()[0][0].isWall(), true);
 
 
         System.err.println("\033[32m Creation of deep copy of State test passed \033[0m");
