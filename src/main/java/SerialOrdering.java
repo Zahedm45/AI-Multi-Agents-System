@@ -38,6 +38,7 @@ public class SerialOrdering {
 
 
         for (ColorWisedGoal currGoal : colorWisedGoals) {
+            if (currGoal.agents.size() == 0) continue;
             State currState = creatSubGoalState(currGoal);
             ZobristHash.init(currState);
             State.addGoals(currState, currGoal.goals);
