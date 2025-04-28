@@ -764,7 +764,7 @@ public class State {
     }
 
 
-    @Override
+/*    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
@@ -812,7 +812,48 @@ public class State {
         }
 
         return true;
+    }*/
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        State other = (State) obj;
+
+        if (this.hashCode() != other.hashCode())   // different Z-hash ⇒ not equal
+            return false;
+
+        /*------------- If len of agents are not the same -----------------*/
+        if (this.agents.length != other.agents.length) return false;
+
+        for (int i = 0; i < agents.length; ++i) {
+            Agent a1 = this.agents[i];
+            Agent a2 = other.agents[i];
+            if (a1.number() != a2.number() || a1.coords() != a2.coords()){
+                return false;
+            }
+        }
+
+        /*------------------ boxes --------------------------*/
+        if (this.boxesByColor.size() != other.boxesByColor.size()) return false;
+
+        for (Map.Entry<Color, ArrayList<Box>> e : this.boxesByColor.entrySet()) {
+            ArrayList<Box> list1 = e.getValue();
+            ArrayList<Box> list2 = other.boxesByColor.get(e.getKey());
+            if (list2 == null || list1.size() != list2.size()) return false;
+
+            for (int k = 0; k < list1.size(); ++k) {
+                Box b1 = list1.get(k);
+                Box b2 = list2.get(k);
+                if (b1.name() != b2.name() || b1.coords()  != b2.coords()) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
+
 
     private void updateAgentCellOnCurrentWorldState(Agent agent, Cell destCell) {
         cells[agent.row()][agent.col()].removeAgent(agent);
