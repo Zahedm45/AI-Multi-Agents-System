@@ -43,14 +43,14 @@ public class SerialOrdering {
             State currState = creatSubGoalState(currGoal);
             ZobristHash.init(currState);
             State.addGoals(currState, currGoal.goals);
-            State.removeAgentsAndBoxesFromCurrentWorldState(currGoal.agents, currGoal.boxes);
+            State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(currGoal.agents, currGoal.boxes);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(currState));
             ApplicableAction[][] currPlan = GraphSearch.search(currState, frontier);
             if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             State solvedState = applyPlan(currState, currPlan);
             //this.initState = solvedState;
             //State.updateCurrentWorld(solvedState);
-            State.currentWorld.addAgentsAndBoxesFromCurrentWorldState(
+            State.currentWorld.addAgentsAndBoxesInCurrentWorldState(
                     solvedState.getAgents(), solvedState.getAllBoxesByColor()
             );
             //solvedState.printState("Solved goal of color: " + currGoal.color);

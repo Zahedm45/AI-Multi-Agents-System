@@ -748,7 +748,7 @@ public class State {
         boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
     }
 
-    void addAgentsAndBoxesFromCurrentWorldState(
+    void addAgentsAndBoxesInCurrentWorldState(
             Agent[] newAgents, HashMap<Color, ArrayList<Box>> newBoxesByColor
     ) {
 
@@ -789,6 +789,48 @@ public class State {
             Agent a = destCell.getAgent();
             if(a != null && a.color() != color) Assert.fail("There is an agent of different color");
         }
+    }
+
+
+    void removeAgentsAndBoxesFromCurrentWorldState(TreeSet<Agent> agents, ArrayList<Box> boxes) {
+        State state = State.currentWorld;
+        Cell[][] cells = state.getCells();
+        Agent[] agents2 = state.agents;
+        IntSet set = new IntOpenHashSet();
+        for (Agent curr: agents) {
+            set.add(curr.number());
+        }
+
+        TreeSet<Agent> agentToStayList = new TreeSet<>();
+        for (int i = 0; i < agents2.length; i++) {
+            Agent agent = agents2[i];
+            if (set.contains(agent.number())) {
+                // TODO remove will not allow if they are not the same reference
+                cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
+            } else {
+                agentToStayList.add(agent);
+            }
+        }
+
+        State.currentWorld.agents = agentToStayList.toArray(new Agent[0]);
+
+        // Boxes
+        IntSet boxIdsToRemove = new IntOpenHashSet();
+        for (Box box: boxes) {
+            boxIdsToRemove.add(box.hashCode());
+        }
+
+        state.boxesByColor.forEach((color, boxList) -> {
+            Iterator<Box> iterator = boxList.iterator();
+            while (iterator.hasNext()) {
+                Box box = iterator.next();
+                if (boxIdsToRemove.contains(box.hashCode())) {
+                    // TODO remove will not allow if they are not the same reference
+                    cells[box.row()][box.col()].removeBoxWithHashCheck(box);
+                    iterator.remove();
+                }
+            }
+        });
     }
 
 
@@ -911,49 +953,10 @@ public class State {
         State.addGoals(state, goals);
     }
 
-    static void removeAgentsAndBoxesFromCurrentWorldState(TreeSet<Agent> agents, ArrayList<Box> boxes) {
-        State state = State.currentWorld;
-        Cell[][] cells = state.getCells();
-        Agent[] agents2 = state.agents;
-        IntSet set = new IntOpenHashSet();
-        for (Agent curr: agents) {
-            set.add(curr.number());
-        }
-
-        TreeSet<Agent> agentToStayList = new TreeSet<>();
-        for (int i = 0; i < agents2.length; i++) {
-            Agent agent = agents2[i];
-            if (set.contains(agent.number())) {
-                // TODO remove will not allow if they are not the same reference
-                cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
-            } else {
-                agentToStayList.add(agent);
-            }
-        }
-
-        State.currentWorld.agents = agentToStayList.toArray(new Agent[0]);
-
-        // Boxes
-        IntSet boxIdsToRemove = new IntOpenHashSet();
-        for (Box box: boxes) {
-            boxIdsToRemove.add(box.hashCode());
-        }
-
-        state.boxesByColor.forEach((color, boxList) -> {
-            Iterator<Box> iterator = boxList.iterator();
-            while (iterator.hasNext()) {
-                Box box = iterator.next();
-                if (boxIdsToRemove.contains(box.hashCode())) {
-                    // TODO remove will not allow if they are not the same reference
-                    cells[box.row()][box.col()].removeBoxWithHashCheck(box);
-                    iterator.remove();
-                }
-            }
-        });
-    }
 
 
-    static void updateCurrentWorld(State newInfo) {
+
+    /*static void updateCurrentWorld(State newInfo) {
         State state = State.currentWorld;
         Cell[][] cells = state.getCells();
         Agent[] agents = state.agents;
@@ -989,7 +992,7 @@ public class State {
                 }
             }
         });
-    }
+    }*/
 }
 
 

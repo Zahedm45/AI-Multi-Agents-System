@@ -187,9 +187,9 @@ public class Main {
         Dist.convert();
 
         if (isTest) {
-            test.run();
-            //test.testHelper2.serialOrderingTest();
-            //test.testHelper2.serialOrderingTestOnLevelACG();
+            //test.run();
+            test.testHelper2.serialOrderingTest();
+            test.testHelper2.serialOrderingTestOnLevelACG();
 
             return;
         }
