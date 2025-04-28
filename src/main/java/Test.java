@@ -1,3 +1,6 @@
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.TreeSet;
@@ -38,7 +41,7 @@ blue: 0, A
         // Tests based on actual levels.
         initStateTest();  // SAD1
         initStateTest2();  // AAA
-        testShortestPathCalculation(Main.distances);    // SAD
+        testShortestPathCalculation(Main.distances2);    // SAD
         isApplicableMethodTest();                       // SAD1
         isApplicableMethodTest2();                      // AAA2
         simpleHeuristicValueTest();                     // SAD1
@@ -129,7 +132,7 @@ blue: 0, A
 
     // Test on level SAD
     public void testShortestPathCalculation(
-            HashMap<Coordinate, HashMap<Coordinate, Integer>> distances
+            Int2ObjectMap<Int2IntMap> distances
     ) {
         if (!Util.haveSamePrefix(Main.levelName, "SAD", 3)) return;
         numTests++;
@@ -137,30 +140,30 @@ blue: 0, A
         State state = Util.stateDeepCopy(this.s);
         Cell[][] cells = state.cells();
         Coordinate sourcePos = cells[0][0].coords();
-        HashMap<Coordinate, Integer> innerHashMap = distances.get(sourcePos);
+        Int2IntMap innerHashMap = distances.get(sourcePos.hashCode());
         String wallMsg = "It has a wall, so it must be null";
         Assert.equals(innerHashMap, null, wallMsg);
 
         sourcePos = cells[4][15].coords();
-        innerHashMap = distances.get(sourcePos);
+        innerHashMap = distances.get(sourcePos.hashCode());
         Assert.equals(innerHashMap, null, wallMsg);
 
         sourcePos = cells[6][18].coords();
-        innerHashMap = distances.get(sourcePos);
+        innerHashMap = distances.get(sourcePos.hashCode());
         Assert.equals(innerHashMap, null, wallMsg);
 
         sourcePos = cells[5][17].coords();
         Coordinate destPos = cells[1][1].coords();
-        Integer dis = Dist.shortestPath(sourcePos, destPos, distances);
+        Integer dis = Dist2.shortestPath(sourcePos, destPos, distances);
         Assert.equals(dis, 20, "Shortest path must be 20");
 
         Assert.equals(Main.distances2.get(sourcePos.hashCode()).get(destPos.hashCode()), 20);
 
 
-        dis = Dist.shortestPath(cells[3][7], cells[1][1], distances);
+        dis = Dist2.shortestPath(cells[3][7].coords(), cells[1][1].coords(), distances);
         Assert.equals(dis, 8, "Shortest path must be 8");
 
-        dis = Dist.shortestPath(cells[3][7], cells[5][17], distances);
+        dis = Dist2.shortestPath(cells[3][7].coords(), cells[5][17].coords(), distances);
         Assert.equals(dis, 12, "Shortest path must be 12");
 
         System.err.println("\033[32m Calculation of shortest path test passed \033[0m");

@@ -9,7 +9,7 @@ import java.util.*;
 
 public class Main {
 
-    public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
+    //public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
     public static Int2ObjectMap<Int2IntMap> distances2;
 
     public final static int MAX_NUM_AGENTS = 10;
@@ -184,8 +184,9 @@ public class Main {
             }
         }
 
-        Main.distances = Dist.computeShortestPath(initState.cells());
-        Dist.convert();
+        //Main.distances = Dist.computeShortestPath(initState.cells());
+        //Dist.convert();
+        Main.distances2 = Dist2.computeShortestPath(initState.cells());
 
         if (isTest) {
             test.run();
