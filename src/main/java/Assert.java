@@ -44,6 +44,13 @@ class Print {
     public static void print(String msg) {
         System.err.format(msg + "\n");
     }
+
+    public static void warn(String msg) {
+        String ANSI_RED = "\u001B[31m";
+        String ANSI_RESET = "\u001B[0m";
+
+        System.err.format(ANSI_RED + msg + "\n" + ANSI_RESET);
+    }
 }
 
 class NotImplementedException extends UnsupportedOperationException {

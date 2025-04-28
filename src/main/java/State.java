@@ -1024,6 +1024,7 @@ public class State {
     }*/
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Agent agent) {
+        if (State.currentWorld == null) return false;
         Cell cell = State.currentWorld.cells[row][col];
         if (!cell.isFree() && !cell.isItMe(agent)) {
             return true;
@@ -1033,6 +1034,7 @@ public class State {
 
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Box box) {
+        if (State.currentWorld == null) return false;
         Cell cell = State.currentWorld.cells[row][col];
         if (!cell.isFree() && !cell.isItMe(box)) {
             return true;

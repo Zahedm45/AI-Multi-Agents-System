@@ -142,19 +142,17 @@ public class Main {
     }
 
 
-    public static ApplicableAction[][] search(State initialState, Frontier frontier) {
-        //System.err.format("Starting %s.\n", frontier.getName());
+    public static ApplicableAction[][] search(State initialState, String strategy) {
         switch (strategy) {
             case "-astar":
-                //return GraphSearch.search(initialState, frontier);
-                return new SerialOrdering(initialState).search();
-/*            case "-cbs":
-                return CBS.search(initialState, frontier);
-            case "-pop":
-                return new SerialOrdering(initialState, frontier).search();*/
-            case "-bfs":
+                ZobristHash.init(initialState);
+                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(initialState));
                 return GraphSearch.search(initialState, frontier);
+            case "-cso":
+                return new SerialOrdering(initialState).search();
             default:
+                System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
+                        "-greedy to set the search strategy.");
         }
         return null;
     }
@@ -174,7 +172,6 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State initState = Main.parseLevel(serverMessages);
-
 
 
         Test test = null;
@@ -202,34 +199,12 @@ public class Main {
         Frontier frontier;
         if (args.length > 0) {
             strategy = args[0].toLowerCase(Locale.ROOT);
-            switch (strategy) {
-                case "-bfs":
-                    frontier = new FrontierBFS();
-                    break;
-                case "-cbs":
-                    frontier = new FrontierCBS();
-                    break;
-                case "-pop":
-                    frontier = new FrontierPOP();
-                    break;
-                case "-astar":
-                    frontier = new FrontierBestFirst(new HeuristicAStar(initState));
-                    break;
-                default:
-                    frontier = new FrontierBFS();
-                    System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
-                            "-greedy to set the search strategy.");
-            }
-        } else {
-            frontier = new FrontierBFS();
-            System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or -greedy to " +
-                    "set the search strategy.");
         }
 
         // Search for a plan.
         ApplicableAction[][] plan;
         try {
-            plan = Main.search(initState, frontier);
+            plan = Main.search(initState, strategy);
         } catch (OutOfMemoryError ex) {
             System.err.println("Maximum memory usage exceeded.");
             plan = null;
