@@ -59,6 +59,8 @@ public class SerialOrdering {
         //ZobristHash.init(initState);
 
         // TODO when there is no goal, there is no need solve it
+
+        Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
         return extractPlan(staticValKeeper);
     }
 

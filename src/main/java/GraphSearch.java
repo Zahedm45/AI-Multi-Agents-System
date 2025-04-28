@@ -2,6 +2,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 
 public class GraphSearch {
+    static int totalExpended = 0;
+    static int totalFrontier = 0;
 
     public static ApplicableAction[][] search(State initialState, Frontier frontier) {
 
@@ -23,6 +25,8 @@ public class GraphSearch {
             State currState = frontier.pop();
             if (currState.isGoalState()) {
                 printSearchStatus(exploredStates, frontier);
+                totalExpended += exploredStates.size();
+                totalFrontier += frontier.size();
                 return currState.extractPlan();
             }
             exploredStates.add(currState);
@@ -39,11 +43,10 @@ public class GraphSearch {
         }
     }
 
-    private static long startTime = System.nanoTime();
 
-    private static void printSearchStatus(HashSet<State> expanded, Frontier frontier) {
+    static void printSearchStatus(HashSet<State> expanded, Frontier frontier) {
         String statusTemplate = "#Expanded: %,8d, #Frontier: %,8d, #Generated: %,8d, Time: %3.3f s\n%s\n";
-        double elapsedTime = (System.nanoTime() - startTime) / 1_000_000_000d;
+        double elapsedTime = (System.nanoTime() - Main.startTime) / 1_000_000_000d;
         System.err.format(statusTemplate, expanded.size(), frontier.size(), expanded.size() + frontier.size(),
                 elapsedTime, Memory.stringRep());
     }
