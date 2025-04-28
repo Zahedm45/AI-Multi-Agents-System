@@ -58,7 +58,8 @@ public class Util {
 
         }
 
-        return new State(newCells, newAgents, newBoxesByColor, s.parent, s.g(), jointAction, s.hashCode());
+
+        return new State(newCells, newAgents, newBoxesByColor, s.parent, s.g(), jointAction, -1);
 
     }
 

@@ -40,6 +40,12 @@ public class Assert {
 }
 
 
+class Print {
+    public static void print(String msg) {
+        System.err.format(msg + "\n");
+    }
+}
+
 class NotImplementedException extends UnsupportedOperationException {
 
 }

@@ -22,10 +22,18 @@ public class ZobristHash {
 
         // Build mapping from box char to index
         Map<Character, Integer> boxCharToIndex = new HashMap<>();
-        int boxIdx = 0;
+  /*      int boxIdx = 0;
         for (char ch : boxNamesSet) {
             boxCharToIndex.put(ch, boxIdx++);
+        }*/
+
+        List<Character> chars = new ArrayList<>(boxNamesSet);
+        Collections.sort(chars);            // fixed order
+        for (int idx = 0; idx < chars.size(); ++idx){
+            boxCharToIndex.put(chars.get(idx), idx);
         }
+
+
 
         Random rng = new Random(42);
 

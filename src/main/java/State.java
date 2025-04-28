@@ -37,7 +37,7 @@ public class State {
                  ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this(cells, agents, boxes, walls);
         State.addGoals(this, goals);
-        ZobristHash.init(this);
+        //ZobristHash.init(this);
     }
 
 
@@ -176,7 +176,7 @@ public class State {
             }
         }
 
-        ZobristHash.init(this);
+        //ZobristHash.init(this);
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
 
     }
