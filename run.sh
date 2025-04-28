@@ -1,8 +1,8 @@
 #!/bin/bash
 
 level="${1:-SAD1}"
-#strategy="${2:astar}"
-strategy="${2:cso}"
+#strategy="${2:-astar}"
+strategy="${2:-cso}"
 src_path="src/main/java"
 build_path="build"
 fastutil_jar="lib/fastutil-8.5.15.jar"

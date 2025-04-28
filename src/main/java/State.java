@@ -26,9 +26,7 @@ public class State {
     private static Goal[] boxGoals;
     private static Goal[] goals;
 
-    //static ArrayList<State> solvedSubGoalStates = new ArrayList<>(0);
     static State currentWorld;
-
     private static final Random RNG = new Random(1);
 
 
@@ -37,7 +35,6 @@ public class State {
                  ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this(cells, agents, boxes, walls);
         State.addGoals(this, goals);
-        //ZobristHash.init(this);
     }
 
 
@@ -104,7 +101,6 @@ public class State {
                             newAgents[k] = agent;
                         }
                     }
-
                 }
             }
         }
@@ -176,7 +172,6 @@ public class State {
             }
         }
 
-        //ZobristHash.init(this);
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
 
     }
@@ -340,7 +335,6 @@ public class State {
                     }
                 }
             }
-
             // Last permutation?
             if (done) {
                 break;
@@ -351,32 +345,6 @@ public class State {
         Collections.shuffle(expandedStates, State.RNG);
         return expandedStates;
     }
-/*
-    private boolean isConflicting(ApplicableAction[] jointAction) {
-        int agentLen = agents.length;
-*//*        Set<Coordinate> boxSources = new HashSet<>(agentLen);
-        Set<Coordinate> boxDests   = new HashSet<>(agentLen);
-        Set<Coordinate> agentDests = new HashSet<>(agentLen);*//*
-        Set<Coordinate> map = new HashSet<>(agentLen);
-
-
-        for (int i = 0; i < agentLen; i++) {
-            Action action = jointAction[i].action;
-            if (action.type == ActionType.NoOp) continue;
-
-            ActionWrapper actionWrapper = ActionWrapper.getActionWrapper(agents[i], action, cells);
-            if (!map.add(actionWrapper.agentDest)) return true;
-
-            if (action.type == ActionType.Push || action.type == ActionType.Pull) {
-                if (!map.add(actionWrapper.boxSrc)) return true;
-                if (!map.add(actionWrapper.boxDest)) return true;
-            }
-        }
-
-        return false;
-    }*/
-
-
 
     private boolean isConflicting(ApplicableAction[] jointAction) {
 
@@ -400,28 +368,6 @@ public class State {
                         action1.destCoords == action2.srcBoxCoords ||
                         action1.destCoords == action2.destCoords
                 ) return true;
-
-
-
-/*                if ((action1.action.type == ActionType.Pull || action1.action.type == ActionType.Push) &&
-                        (action2.action.type == ActionType.Pull || action2.action.type == ActionType.Push)) {
-                    if (action1.srcBoxCoords == action2.srcBoxCoords) {
-                        return true;
-                    }
-                }*/
-
-/*                if (action1.action.type == ActionType.Pull ||
-                        action1.action.type == ActionType.Push ||
-                        action2.action.type == ActionType.Pull ||
-                        action2.action.type == ActionType.Push) {
-
-                    if (action1.srcBoxCoords == action2.srcBoxCoords ||
-                            action1.srcBoxCoords == action2.destCoords
-                    ) {
-                        return true;
-                    }
-                }*/
-
 
             }
         }
@@ -472,12 +418,6 @@ public class State {
             boxDestRow = boxCurrRow + action.boxRowDelta;
             boxDestCol = boxCurrCol + action.boxColDelta;
 
-/*            if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
-                    State.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)
-            ) {
-                return null;
-            }*/
-
             if (State.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)) {
                 return null;
             }
@@ -506,22 +446,13 @@ public class State {
             // Checks if a box exists
             if (box != null) {
                 if (box.color() == agent.color()) {
-/*                    if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent) ||
-                            State.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, box)
-                    ) {
-                        return null;
-                    }*/
                     if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
                         return null;
                     }
-
                     return new ApplicableAction(action, destCell.coords(), box.coords());
                 }
             }
-
         }
-
-        // Unreachable:
         return null;
     }
 
@@ -682,61 +613,6 @@ public class State {
         return g;
     }
 
-    public int updateHash() {
-        final int prime = 31;
-        int result = 1;
-
-        // Unique values for cell types
-        final int wallHash = 131;
-        final int boxHash = 231;
-        final int agentHash = 331;
-        final int boxGoalHash = 431;
-        final int agentGoalHash = 531;
-
-        // TODO we need to also consider adding g value to hash.
-        for (int row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[0].length; col++) {
-                Cell cell = cells[row][col];
-
-                if (cell.coords() == null) {
-                    Assert.fail("Cell has null coordinates");
-                }
-                result = prime * result + cell.coords().hashCode();
-
-                if (cell.isGoalCell()) {
-                    if (cell.isAgentGoal()) {
-                        result = prime * result + agentGoalHash;
-                    } else if (cell.isBoxGoal()) {
-                        result = prime * result + boxGoalHash;
-                    }
-                }
-
-                // Handles non-free cells (walls, boxes, agents)
-                if (!cell.isFree()) {
-                    if (cell.isWall()) {
-                        result = prime * result + wallHash;
-
-                    } else if (cell.getBox() != null) {
-                        result = prime * result + boxHash;
-                    }
-                    if (cell.getAgent() != null) {
-                        result = prime * result + agentHash;
-                    }
-                }
-            }
-        }
-        return result;
-    }
-
-/*    @Override
-    public int hashCode() {
-        if (this.hash != -1) {
-            return this.hash;
-        }
-
-        this.hash = updateHash();
-        return this.hash;
-    }*/
 
     @Override
     public int hashCode() {
@@ -867,12 +743,7 @@ public class State {
 
     private void addBoxOnCurrentWorldState(Box box) {
         Cell destCell = cells[box.row()][box.col()];
-        if (Main.DEBUG && !destCell.isFree()) {
-            Box b = destCell.getBox();
-            if (b != null && b.color() != box.color()) Assert.fail("There is a box of different color");
-            Agent a = destCell.getAgent();
-            if(a != null && a.color() != box.color()) Assert.fail("There is an agent of different color");
-        }
+        if (Main.DEBUG) checkIfDestFree(destCell, box.color());
         destCell.setBox(box);
         boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
     }
@@ -892,12 +763,8 @@ public class State {
         for (int i = 0; i < newAgents.length; i++) {
             Agent agent = newAgents[i];
             Cell destCell = cells[agent.row()][agent.col()];
-            if (Main.DEBUG && !destCell.isFree()) {
-                Box b = destCell.getBox();
-                if (b != null && b.color() != agent.color()) Assert.fail("There is a box of different color");
-                Agent a = destCell.getAgent();
-                if(a != null && a.color() != agent.color()) Assert.fail("There is an agent of different color");
-            }
+            if (Main.DEBUG) checkIfDestFree(destCell, agent.color());
+
             destCell.setAgentToOnlyCurrentWorldState(agent);
 
         }
@@ -913,6 +780,15 @@ public class State {
         }
 
         this.agents = agentSet.toArray(new Agent[0]);
+    }
+
+    private void checkIfDestFree(Cell destCell, Color color) {
+        if (!destCell.isFree()) {
+            Box b = destCell.getBox();
+            if (b != null && b.color() != color) Assert.fail("There is a box of different color");
+            Agent a = destCell.getAgent();
+            if(a != null && a.color() != color) Assert.fail("There is an agent of different color");
+        }
     }
 
 
@@ -1011,18 +887,6 @@ public class State {
         return State.goalsByName.get(name);
     }
 
-/*    public static void initializeSets(Cell[][] cells) {
-        int size = 100;
-        IntOpenHashSet[][] sets = new IntOpenHashSet[cells.length][];
-        for (int row = 0; row < cells.length; row++) {
-            sets[row] = new IntOpenHashSet[cells[row].length];
-            for (int col = 0; col < cells[row].length; col++) {
-                sets[row][col] = new IntOpenHashSet(size);
-            }
-        }
-        State.sets = sets;
-    }*/
-
     public static boolean isConflictingInSubGoalStates(int row, int col, Agent agent) {
         if (State.currentWorld == null) return false;
         Cell cell = State.currentWorld.cells[row][col];
@@ -1043,13 +907,6 @@ public class State {
     }
 
     static void addStaticValues(StaticValKeeper valKeeper, State state) {
-/*        State.goalsByCoordinate = valKeeper.goalsByCoordinate;
-        State.goalsByName = valKeeper.goalsByName;
-        State.goalsByColor = valKeeper.goalsByColor;
-        State.agentGoals = valKeeper.agentGoals;
-        State.boxGoals = valKeeper.boxGoals;
-        State.goals = valKeeper.goals;*/
-
         ArrayList<Goal> goals = new ArrayList<>(Arrays.asList(valKeeper.goals));
         State.addGoals(state, goals);
     }

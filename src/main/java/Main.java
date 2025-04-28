@@ -199,6 +199,7 @@ public class Main {
         Frontier frontier;
         if (args.length > 0) {
             strategy = args[0].toLowerCase(Locale.ROOT);
+            Print.print(strategy);
         }
 
         // Search for a plan.
