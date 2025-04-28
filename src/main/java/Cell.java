@@ -38,12 +38,15 @@ public class Cell {
 
     /*---------------------------- Setter methods -------------------------------*/
     public void setBox(Box box) {
-        if (occupierObj == box) {
-            Assert.fail("Box " + box.name() +  " is already on Cell (" + row() + ", " + col() +").");
-            return;
-        }
-        if (occupierType != OccupierType.free) {
-            Assert.fail("Cell: " + row() + "," + col() + " not free.");
+        if (Main.DEBUG) {
+            if (occupierObj == box) {
+                Assert.fail("Box " + box.name() +  " is already on Cell (" + row() + ", " + col() +").");
+                return;
+            }
+            if (occupierType != OccupierType.free) {
+                Assert.fail("Box " + box.name() +  " wants to move to cell: " +
+                        row() + "," + col() + ", but it is occupied by " + occupierObj);
+            }
         }
         occupierType = OccupierType.box;
         // updates box's coordinate
@@ -126,6 +129,24 @@ public class Cell {
             setFree();
         }*/
         if (occupierObj == box) {
+            setFree();
+        } else {
+            if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by box.");
+        }
+    }
+
+
+    public void removeAgentWithHashNumCheck(Agent agent){
+        if (((Agent) occupierObj).number() == agent.number()) {
+            setFree();
+
+        } else {
+            if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by agent.");
+        }
+
+    }
+    public void removeBoxWithHashCheck(Box box){
+        if (occupierObj.hashCode() == box.hashCode()) {
             setFree();
         } else {
             if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by box.");

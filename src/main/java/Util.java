@@ -1,11 +1,8 @@
 import java.io.*;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
+import java.util.*;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.Locale;
 
 
 public class Util {
@@ -327,14 +324,35 @@ public class Util {
         return h;
     }
 
+    static Cell[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
+        Cell[][] cells = new Cell[rowSize][colSize];
+        for (int row = 0; row < rowSize; row++) {
+            for (int col = 0; col < colSize; col++) {
+                cells[row][col] = new Cell(new Coordinate(row, col));
+            }
+        }
+
+        // Add top and bottom borders
+        for (int col = 0; col < colSize; col++) {
+            walls.add(cells[0][col].coords());
+            walls.add(cells[rowSize - 1][ col].coords());
+        }
+
+        // Add left and right borders (excluding corners already added)
+        for (int row = 1; row < rowSize - 1; row++) {
+            walls.add(cells[row][0].coords());
+            walls.add(cells[row][colSize - 1].coords());
+        }
+
+        return cells;
+    }
+
+    static State createDummyState(int row, int col) {
+        ArrayList<Coordinate> walls = new ArrayList<>();
+        Cell[][] cells = Util.createCells(row, col, walls);
+        return new State(cells, new TreeSet<Agent>(), new ArrayList<Box>(), walls);
+    }
 
 
 }
 
-
-/*        StringBuilder str2 = new StringBuilder();
-        str2.append("Agents:\n");
-        for (Agent agent : state.getAgents()) {
-            str2.append(agent.toString());
-            str2.append("\n");
-        }*/

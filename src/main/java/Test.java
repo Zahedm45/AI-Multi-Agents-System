@@ -26,9 +26,13 @@ blue: 0, A
         this.s = s;
         this.testHelper = new TestHelper(this.s);
         this.testHelper2 = new TestHelper2(this.s);
+
+        State.currentWorld = Util.createDummyState(s.getCells().length, s.getCells()[0].length);
+
     }
 
     public void run() {
+
 
         // Tests based on actual levels.
         initStateTest();  // SAD1

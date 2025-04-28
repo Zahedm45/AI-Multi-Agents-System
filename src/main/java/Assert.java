@@ -24,6 +24,19 @@ public class Assert {
     public static void fail(String message) {
         throw new RuntimeException("\n" + message);
     }
+
+    public static void warn(String msg) {
+        String ANSI_RED = "\u001B[31m";
+        String ANSI_RESET = "\u001B[0m";
+
+        System.err.format(ANSI_RED + msg + "\n" + ANSI_RESET);
+    }
+
+    public static void succeeded(String msg) {
+        String ANSI_RED = "\u001B[32m";
+        String ANSI_RESET = "\u001B[0m";
+        System.err.format(ANSI_RED + msg + "\n" + ANSI_RESET);
+    }
 }
 
 

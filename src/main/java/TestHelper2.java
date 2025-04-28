@@ -379,7 +379,7 @@ public class TestHelper2 {
 
 
         Assert.equals(goals.length == agentGoals.length + boxGoals.length);
-        Assert.equals(goals.length == goalsByName.size());
+        //Assert.equals(goals.length == goalsByName.size());
         Assert.equals(goals.length == goalsByCoordinate.size());
 
 

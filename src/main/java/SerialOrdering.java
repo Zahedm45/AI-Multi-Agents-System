@@ -27,7 +27,7 @@ public class SerialOrdering {
                 State.goalsByColor(), State.agentGoals(), State.boxGoals(), State.goals()
         );
 
-        initState.printState("Original state");
+        //initState.printState("Original state");
 
         initColorWisedGoal();
         //State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
@@ -48,8 +48,12 @@ public class SerialOrdering {
             if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             State solvedState = applyPlan(currState, currPlan);
             //this.initState = solvedState;
-            State.updateCurrentWorld(solvedState);
-            solvedState.printState("Solved goal of color: " + currGoal.color);
+            //State.updateCurrentWorld(solvedState);
+            State.currentWorld.addAgentsAndBoxesFromCurrentWorldState(
+                    solvedState.getAgents(), solvedState.getAllBoxesByColor()
+            );
+            //solvedState.printState("Solved goal of color: " + currGoal.color);
+            Assert.succeeded("Solved goal of color: " + currGoal.color);
         }
 
         //ZobristHash.init(initState);
