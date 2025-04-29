@@ -1,4 +1,3 @@
-/*
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayDeque;
@@ -7,34 +6,34 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 public interface Frontier {
-    void add(StateToReplace stateToReplace);
+    void add(State state);
 
-    StateToReplace pop();
+    State pop();
 
     boolean isEmpty();
 
     int size();
 
-    boolean contains(StateToReplace stateToReplace);
+    boolean contains(State state);
 
     String getName();
 }
 
 class FrontierBFS implements Frontier {
-    private final ArrayDeque<StateToReplace> queue = new ArrayDeque<>(65536);
-    private final HashSet<StateToReplace> set = new HashSet<>(65536);
+    private final ArrayDeque<State> queue = new ArrayDeque<>(65536);
+    private final HashSet<State> set = new HashSet<>(65536);
 
     @Override
-    public void add(StateToReplace stateToReplace) {
-        this.queue.addLast(stateToReplace);
-        this.set.add(stateToReplace);
+    public void add(State state) {
+        this.queue.addLast(state);
+        this.set.add(state);
     }
 
     @Override
-    public StateToReplace pop() {
-        StateToReplace stateToReplace = this.queue.pollFirst();
-        this.set.remove(stateToReplace);
-        return stateToReplace;
+    public State pop() {
+        State state = this.queue.pollFirst();
+        this.set.remove(state);
+        return state;
     }
 
     @Override
@@ -48,8 +47,8 @@ class FrontierBFS implements Frontier {
     }
 
     @Override
-    public boolean contains(StateToReplace stateToReplace) {
-        return this.set.contains(stateToReplace);
+    public boolean contains(State state) {
+        return this.set.contains(state);
     }
 
     @Override
@@ -64,7 +63,7 @@ class FrontierBFS implements Frontier {
 
 class FrontierBestFirst implements Frontier {
 
-    private final PriorityQueue<StateToReplace> queue;
+    private final PriorityQueue<State> queue;
     //private final HashSet<State> set = new HashSet<>(65536);;
     private final IntOpenHashSet set = new IntOpenHashSet(65536);
 
@@ -78,27 +77,25 @@ class FrontierBestFirst implements Frontier {
     }
 
     @Override
-    public void add(StateToReplace stateToReplace) {
+    public void add(State state) {
 
-        if (set.add(stateToReplace.hashCode())) {
-            queue.add(stateToReplace);
-*/
+        if (set.add(state.hashCode())) {
+            queue.add(state);
 /*            int heuVal = heuristic.f(state); // this is for debugging
             System.err.format(heuVal + "");
-            state.printState();*//*
-
+            state.printState();*/
 
 
         }
     }
 
     @Override
-    public StateToReplace pop() {
-        StateToReplace stateToReplace = queue.poll();
-        if (stateToReplace != null) {
-            set.remove(stateToReplace.hashCode());
+    public State pop() {
+        State state = queue.poll();
+        if (state != null) {
+            set.remove(state.hashCode());
         }
-        return stateToReplace;
+        return state;
     }
 
     @Override
@@ -112,8 +109,8 @@ class FrontierBestFirst implements Frontier {
     }
 
     @Override
-    public boolean contains(StateToReplace stateToReplace) {
-        return set.contains(stateToReplace.hashCode());
+    public boolean contains(State state) {
+        return set.contains(state.hashCode());
     }
 
     @Override
@@ -194,4 +191,3 @@ class FrontierPOP implements Frontier {
     }
 }
 
-*/

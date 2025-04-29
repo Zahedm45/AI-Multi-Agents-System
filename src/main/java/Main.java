@@ -187,9 +187,8 @@ public class Main {
 
 
     public static ApplicableAction[][] search(State state, String strategy) {
-/*        switch (strategy) {
+        switch (strategy) {
             case "-astar":
-                ZobristHash.init(state);
                 Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
                 return GraphSearch.search(state, frontier);
             case "-cso":
@@ -197,7 +196,7 @@ public class Main {
             default:
                 System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
                         "-greedy to set the search strategy.");
-        }*/
+        }
         return null;
     }
 

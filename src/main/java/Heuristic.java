@@ -1,4 +1,3 @@
-/*
 import java.util.*;
 import java.util.BitSet;
 import java.util.Set;
@@ -8,15 +7,15 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
 
-public abstract class Heuristic implements Comparator<StateToReplace> {
+public abstract class Heuristic implements Comparator<State> {
     private static final int W_BOX_GOAL = 2;
 
-    public Heuristic(StateToReplace initialStateToReplace) {
+    public Heuristic(State initState) {
 
     }
 
 
-    public int h(final StateToReplace s) {
+    public int h(final State s) {
         int h = 0;
         Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
         BitSet usedAgents = new BitSet(s.agents().length);
@@ -81,17 +80,13 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
         }
 
 
-
         h += (s.agents().length - usedAgents.cardinality());
 
         return h;
     }
 
 
-
-
-
-    public int h3(State s) {
+/*    public int h3(State s) {
 
         Cell[][] cellToReplaces = s.cellToReplaces();
         int agentLen = s.agents().length;
@@ -250,34 +245,27 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
         }
 
         return h;
-    }
+    }*/
 
 
-
-    private void calcHeuristicValForBox() {
-
-    }
-
-    public abstract int f(StateToReplace s);
+    public abstract int f(State s);
 
     @Override
-    public int compare(StateToReplace s1, StateToReplace s2) {
+    public int compare(State s1, State s2) {
         return this.f(s1) - this.f(s2);
     }
-
-
 
 
 }
 
 class HeuristicAStar extends Heuristic {
 
-    public HeuristicAStar(StateToReplace initialStateToReplace) {
-        super(initialStateToReplace);
+    public HeuristicAStar(State state) {
+        super(state);
     }
 
     @Override
-    public int f(StateToReplace s) {
+    public int f(State s) {
         return s.g() + this.h(s);
     }
 
@@ -288,17 +276,16 @@ class HeuristicAStar extends Heuristic {
 }
 
 
-
 class HeuristicWeightedAStar extends Heuristic {
     private int w;
 
-    public HeuristicWeightedAStar(StateToReplace initialStateToReplace, int w) {
-        super(initialStateToReplace);
+    public HeuristicWeightedAStar(State state, int w) {
+        super(state);
         this.w = w;
     }
 
     @Override
-    public int f(StateToReplace s) {
+    public int f(State s) {
         return s.g() + this.w * this.h(s);
     }
 
@@ -309,15 +296,15 @@ class HeuristicWeightedAStar extends Heuristic {
 }
 
 
+class HeuristicGreedy extends Heuristic {
 
-class HeuristicGreedy
-        extends Heuristic {
-    public HeuristicGreedy(StateToReplace initialStateToReplace) {
-        super(initialStateToReplace);
+
+    public HeuristicGreedy(State state) {
+        super(state);
     }
 
     @Override
-    public int f(StateToReplace s) {
+    public int f(State s) {
         return this.h(s);
     }
 
@@ -326,4 +313,3 @@ class HeuristicGreedy
         return "greedy evaluation";
     }
 }
-*/
