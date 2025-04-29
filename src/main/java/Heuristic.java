@@ -5,20 +5,112 @@ import java.util.HashSet;
 
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 
 public abstract class Heuristic implements Comparator<State> {
-    private static final int W_BOX_GOAL = 2;
+    //private static final int W_BOX_GOAL = 2;
+    private static final int W_BOX_GOAL = 100;
 
     public Heuristic(State initState) {
 
     }
 
+
+    public static int h(final State s) {
+
+        int h = 0;
+        IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
+        BitSet usedAgents = new BitSet(State.agents.length);
+        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+
+        for (Goal goal : State.boxGoals) {
+
+            final int goalIdx = goal.flattenedIdx;  // flattened cell index
+            Int2IntMap distFromGoal = distances.get(goalIdx);  // outer row once
+
+            int bestCost = Integer.MAX_VALUE;
+            int bestBoxArrIdx = -1;   // index into State.boxes / State.boxPos
+            int bestAgentArrIdx = -1;   // index into State.agents / State.agentPos
+
+            /* ----- iterate over *every* box with the right letter -------------- */
+            for (int b = 0; b < State.boxes.length; b++) {
+                Box box = State.boxes[b];
+                if (box.name != goal.name) continue;
+                if (assignedBoxes.contains(b)) continue;  // box already tied to another goal
+
+                int boxIdx = s.boxPos[b];                       // where the box is now
+                int boxGoal = distFromGoal.get(boxIdx);
+                if (boxGoal == 0) {                             // already on goal
+                    bestCost = 0;
+                    bestBoxArrIdx = b;
+                    break;                                      // cannot improve
+                }
+                if (boxGoal == Integer.MAX_VALUE) continue;     // unreachable
+
+                /* ----- find the closest agent of matching colour --------------- */
+                int nearestAgentIdx = -1;
+                int nearestAgentDist = Integer.MAX_VALUE;
+
+                for (int a = 0; a < State.agents.length; a++) {
+                    Agent agent = State.agents[a];
+                    if (agent.color != box.color) continue;
+
+                    int agentIdx = s.agentPos[a];
+                    int d = distances.get(agentIdx).get(boxIdx);
+                    if (d < nearestAgentDist) {
+                        nearestAgentDist = d;
+                        nearestAgentIdx = a;
+                    }
+                }
+                if (nearestAgentIdx < 0) continue;  // no agent of that colour
+
+                int cost = W_BOX_GOAL * boxGoal + nearestAgentDist;
+
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    bestBoxArrIdx = b;
+                    bestAgentArrIdx = nearestAgentIdx;
+                }
+            }
+
+            if (bestBoxArrIdx < 0) {
+                throw new IllegalStateException("No suitable box found for goal " + goal);
+            }
+
+            /* commit best assignment for this goal */
+            assignedBoxes.add(bestBoxArrIdx);
+            if (bestAgentArrIdx >= 0) usedAgents.set(bestAgentArrIdx);
+            h += bestCost;
+        }
+
+
+
+        for (Goal goal : State.agentGoals) {
+            int agentArrIdx = Util.charToInt(goal.name);      // unchanged helper
+            int agentCell = s.agentPos[agentArrIdx];
+            int goalCell = goal.flattenedIdx;
+
+            h += distances.get(agentCell).get(goalCell);
+            usedAgents.set(agentArrIdx);
+        }
+
+
+        h += (State.agents.length - usedAgents.cardinality());
+
+        return h;
+    }
+
+
+
+
+
+
 /*    public int h(final State s) {
         return 0;
     }*/
 
-    public int h(final State s) {
+    /*public int h(final State s) {
         int h = 0;
         Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
 
@@ -98,7 +190,7 @@ public abstract class Heuristic implements Comparator<State> {
 
         h += (s.agents().length - usedAgents.cardinality());
         return h;
-    }
+    }*/
 
 
 /*    public int h3(State s) {

@@ -10,6 +10,7 @@ public class Goal {
     final int row;
     final int col;
     final char name;
+    final int flattenedIdx;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
     */
@@ -22,6 +23,7 @@ public class Goal {
         this.col = col;
         this.name = name;
         this.type = type;
+        this.flattenedIdx = Util.flattenedIdx(row, col);
     }
 
 /*    public Goal(Goal goal) {
