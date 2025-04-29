@@ -60,6 +60,7 @@ public class State {
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.parent = parent;
         this.g = parent.g + 1;
+        this.goalCompleted = parent.goalCompleted;
         //Print.warn(this.g + "");
 
 
@@ -74,6 +75,7 @@ public class State {
 
             int agentDestRow = agentCurrRow + action.agentRowDelta;
             int agentDestCol = agentCurrCol + action.agentColDelta;
+            Agent agent = State.agents[i];
 
             // Move
             if (action.type == ActionType.Move) {
@@ -81,13 +83,22 @@ public class State {
                 this.agentPos[i] = destFlatIds;
                 Goal goal = State.cells[destFlatIds].goal;
                 if (goal != null) {
-                    int agentNum = State.agents[i].number;
+
                     if (goal.type == GoalType.agent &&
-                            goal.name == Util.intToChar(agentNum)) {
+                            goal.name == Util.intToChar(agent.number)) {
                         goalCompleted++;
-                        this.printState("State");
+                        //his.printState("+: " + goalCompleted);
                     }
                 }
+
+                Goal goal2 = State.cells[agentCurrPosFlatIdx].goal;
+                if (goal2 != null) {
+                    if (goal2.name == Util.intToChar(agent.number)) {
+                        goalCompleted--;
+                        //this.printState("-: " + goalCompleted);
+                    }
+                }
+
                 hash = -1;
             }
 
@@ -139,15 +150,21 @@ public class State {
     }
 
     public boolean isGoalState(){
+        return goalCompleted == State.goals.length;
 /*        if (goalCompleted > 0) {
             return goalCompleted == State.goals.length;
         }*/
 
-        goalCompleted = 0;
-        BitSet agentBoxPosSet = agentBoxPosSet();
+/*        goalCompleted = 0;
         for (int i = 0; i < State.goals.length; i++) {
             Goal goal = State.goals[i];
             int flatIdx = Util.flattenedIdx(goal.row, goal.col);
+            for (int j = 0; j < this.boxPos.length; j++) {
+
+            }
+
+
+
             if (agentBoxPosSet.get(flatIdx)) {
                 goalCompleted++;
             }
@@ -157,7 +174,7 @@ public class State {
             this.printState("Is goal state");
             return true;
         }
-        return false;
+        return false;*/
     }
 
     public int g() {
@@ -410,17 +427,19 @@ public class State {
                 str.append(row % 10).append(" ");
             }
 
+
+            Agent agent = agentByCellIdx(idx);
+            Box box = boxByCellIdx(idx);
             Cell cell = State.cells[idx];
             if (cell != null) {
-                if (cell.goal != null) {
+                if (cell.goal != null && box == null && agent == null) {
                     str.append("\033[33m").append(cell.goal.name).append("\033[0m");
                 } else if (cell.wall) {
                     str.append("+");
                 }
             }
 
-            Agent agent = agentByCellIdx(idx);
-            Box box = boxByCellIdx(idx);
+
             if (agent != null && box != null) {
                 Assert.fail("Agent and box in one cell " + row + ", " + col);
             }
@@ -458,7 +477,7 @@ public class State {
         for (int i = 0; i < boxPos.length; i++) {
             result = 31 * result + boxPos[i];
         }
-        return hash;
+        return hash = result;
     }
 
     @Override

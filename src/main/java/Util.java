@@ -29,7 +29,7 @@ public class Util {
     }
 
     public static char intToChar(int num) {
-        if (num < 0 || num > 9) throw new IllegalArgumentException("int must be between 0 and 9");
+        if (num < 0 || num > 9) throw new IllegalArgumentException("int must be between 0 and 9, but got " + num);
         return (char) (num + '0');
     }
 

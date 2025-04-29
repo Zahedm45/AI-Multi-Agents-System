@@ -19,6 +19,7 @@ public class GraphSearch {
             }
 
             if (frontier.isEmpty()) {
+                printSearchStatus(exploredStates, frontier);
                 return null;
             }
 
