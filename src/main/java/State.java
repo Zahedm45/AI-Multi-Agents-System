@@ -16,6 +16,8 @@ public class State {
     static Agent[] agents;   // To access the Agent object, use the same index as agentPos
     static Box[] boxes;     // To access the Box object, use the same index as boxPos
     static Goal[] goals;
+    static Goal[] boxGoals;
+    static Goal[] agentGoals;
     private static final Random RNG = new Random(1);
 
 
@@ -24,7 +26,10 @@ public class State {
                  Cell[] cells,
                  Agent[] agents,
                  Box[] boxes,
-                 Goal[] goals) {
+                 Goal[] goals,
+                 Goal[] boxGoals,
+                 Goal[] agentGoals
+                 ) {
 
         this.agentPos = agentPos;
         this.boxPos = boxPos;
@@ -38,6 +43,8 @@ public class State {
         State.agents = agents;
         State.boxes = boxes;
         State.goals = goals;
+        State.boxGoals = boxGoals;
+        State.agentGoals = agentGoals;
         this.printState("Test");
     }
 

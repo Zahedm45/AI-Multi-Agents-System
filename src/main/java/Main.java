@@ -69,10 +69,10 @@ public class Main {
             line = serverMessages.readLine();
         }
 
-        numberOfCells = numRows * numCols;
+        Main.numberOfCells = Main.numRows * Main.numCols;
         /* ------------------------ Initialize an object of State ----------------------------- */
 
-        CellToReplace[][] cellToReplaces = new CellToReplace[numRows][numCols];
+        CellToReplace[][] cellToReplaces = new CellToReplace[Main.numRows][Main.numCols];
         for (int i = 0; i < cellToReplaces.length; i++) {
             for (int j = 0; j < cellToReplaces[i].length; j++) {
                 cellToReplaces[i][j] = new CellToReplace(new Coordinate(i, j));
@@ -89,7 +89,7 @@ public class Main {
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
                 //Coordinate newPos = new Coordinate(row, col);
-                Coordinate coords = cellToReplaces[row][col].coords();
+                //Coordinate coords = cellToReplaces[row][col].coords();
 
 
                 if ('0' <= c && c <= '9') {
@@ -117,7 +117,8 @@ public class Main {
 
 
         /* ------------------------ Reads the goal cellToReplaces ----------------------------- */
-        ArrayList<Goal> goals = new ArrayList<>();
+        ArrayList<Goal> agentGoalsList = new ArrayList<>();
+        ArrayList<Goal> boxGoalsList = new ArrayList<>();
         line = serverMessages.readLine();
         int row = 0;
         while (!line.startsWith("#")) {
@@ -125,32 +126,19 @@ public class Main {
                 char c = line.charAt(col);
                 if (('0' <= c && c <= '9')) {
                     Goal goal = new Goal(row, col, c, GoalType.agent);
-                    //state.addGoal(goal);
-                    goals.add(goal);
+                    agentGoalsList.add(goal);
 
                 } else if ('A' <= c && c <= 'Z') {
                     Goal goal = new Goal(row, col, c, GoalType.box);
-                    //state.addGoal(goal);
-                    goals.add(goal);
+                    boxGoalsList.add(goal);
                 }
             }
             ++row;
             line = serverMessages.readLine();
         }
-        Main.numOfTotalGoals = goals.size();
+        Main.numOfTotalGoals = agentGoalsList.size() + boxGoalsList.size();
         Main.numOfWalls = walls.size();
 
-
-  /*      for (row = 0; row < cellToReplaces.length; row++) {
-            for (int col = 0; col < cellToReplaces[row].length; col++) {
-                Cell cell1 = cellToReplaces[row][col];
-                if (cell1.)
-
-
-                Cell2 cell2 =
-                cell2s[row + col];
-            }
-        }*/
 
         List<Agent> agentList = new ArrayList<>(agents);
         Agent[] agentArr = new Agent[agentList.size()];
@@ -175,18 +163,36 @@ public class Main {
             cellArr[pos] = new Cell(true, null);
         }
 
-        for (Goal goal: goals) {
+
+        Goal[] boxGoals = new Goal[boxGoalsList.size()];
+        Goal[] goals = new Goal[boxGoalsList.size() + agentGoalsList.size()];
+
+        int counter = 0;
+        for (Goal goal: boxGoalsList) {
             int pos = Util.flattenedIdx(goal.row, goal.col);
             cellArr[pos] = new Cell(false, goal);
+            boxGoals[counter] = goal;
+            goals[counter] = goal;
+            counter++;
         }
+
+        Goal[] agentGoals = new Goal[agentGoalsList.size()];
+        for (int i = 0; i < agentGoalsList.size(); i++) {
+            Goal goal = agentGoalsList.get(i);
+            int pos = Util.flattenedIdx(goal.row, goal.col);
+            cellArr[pos] = new Cell(false, goal);
+            agentGoals[i] = goal;
+            goals[boxGoalsList.size() + i] = goal;
+        }
+
 
         for (int i = 0; i < cellArr.length; i++) {
             if (cellArr[i] == null) cellArr[i] = new Cell(false, null);
         }
 
-        Goal[] goalsArr = goals.toArray(new Goal[0]);
+        //Goal[] goalsArr = agentGoalsList.toArray(new Goal[0]);
 
-        return new State(agentPos, boxPos, cellArr, agentArr, boxArr, goalsArr);
+        return new State(agentPos, boxPos, cellArr, agentArr, boxArr, goals, boxGoals, agentGoals);
     }
 
 

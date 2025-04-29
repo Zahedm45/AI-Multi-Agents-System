@@ -17,9 +17,11 @@ public abstract class Heuristic implements Comparator<State> {
 
     public int h(final State s) {
         int h = 0;
-     /*   Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
-        BitSet usedAgents = new BitSet(s.agents().length);
-        Int2ObjectMap<Int2IntMap> distances = Main.distances2;
+        Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
+
+        BitSet usedAgents = new BitSet(s.agentPos.length);
+        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+
         Goal[] boxGoals = State.boxGoals();
         for (int i = 0; i < boxGoals.length; i++) {
             Goal goal = boxGoals[i];
@@ -81,7 +83,6 @@ public abstract class Heuristic implements Comparator<State> {
 
 
         h += (s.agents().length - usedAgents.cardinality());
-*/
         return h;
     }
 
