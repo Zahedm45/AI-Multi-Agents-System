@@ -180,19 +180,24 @@ public class Main {
             cellArr[pos] = new Cell(false, goal);
         }
 
+        for (int i = 0; i < cellArr.length; i++) {
+            if (cellArr[i] == null) cellArr[i] = new Cell(false, null);
+        }
+
         Goal[] goalsArr = goals.toArray(new Goal[0]);
 
         return new State(agentPos, boxPos, cellArr, agentArr, boxArr, goalsArr);
     }
 
 
-    public static ApplicableAction[][] search(State state, String strategy) {
+    public static Action[][] search(State state, String strategy) {
         switch (strategy) {
             case "-astar":
                 Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
                 return GraphSearch.search(state, frontier);
             case "-cso":
-                return new SerialOrdering(state).search();
+                //return new SerialOrdering(state).search();
+                return null;
             default:
                 System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
                         "-greedy to set the search strategy.");
@@ -244,7 +249,7 @@ public class Main {
         }
 
         // Search for a plan.
-        ApplicableAction[][] plan;
+        Action[][] plan;
         try {
             plan = Main.search(initStateToReplace, strategy);
         } catch (OutOfMemoryError ex) {
@@ -260,11 +265,11 @@ public class Main {
         } else {
             System.err.format("Found solution of length %,d.\n", plan.length);
 
-            for (ApplicableAction[] jointAction : plan) {
-                System.out.print(jointAction[0].action.name + "@" + jointAction[0].action.name);
+            for (Action[] jointAction : plan) {
+                System.out.print(jointAction[0].name + "@" + jointAction[0].name);
                 for (int action = 1; action < jointAction.length; ++action) {
                     System.out.print("|");
-                    System.out.print(jointAction[action].action.name);
+                    System.out.print(jointAction[action].name);
                 }
                 System.out.println();
                 // We must read the server's response to not fill up the stdin buffer and block the server.

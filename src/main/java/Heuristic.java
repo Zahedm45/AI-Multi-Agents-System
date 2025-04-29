@@ -17,10 +17,10 @@ public abstract class Heuristic implements Comparator<State> {
 
     public int h(final State s) {
         int h = 0;
-        Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
+     /*   Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
         BitSet usedAgents = new BitSet(s.agents().length);
         Int2ObjectMap<Int2IntMap> distances = Main.distances2;
-        Goal[] boxGoals = StateToReplace.boxGoals();
+        Goal[] boxGoals = State.boxGoals();
         for (int i = 0; i < boxGoals.length; i++) {
             Goal goal = boxGoals[i];
             Int2IntMap gRow = distances.get(goal.coords().hashCode()); // cache outer row once
@@ -70,7 +70,7 @@ public abstract class Heuristic implements Comparator<State> {
 
         }
 
-        Goal[] agentGoals = StateToReplace.agentGoals();
+        Goal[] agentGoals = State.agentGoals();
         for (int i = 0; i < agentGoals.length; i++) {
             Goal goal = agentGoals[i];
             final int idx = Util.charToInt(goal.name());
@@ -81,7 +81,7 @@ public abstract class Heuristic implements Comparator<State> {
 
 
         h += (s.agents().length - usedAgents.cardinality());
-
+*/
         return h;
     }
 
@@ -266,7 +266,7 @@ class HeuristicAStar extends Heuristic {
 
     @Override
     public int f(State s) {
-        return s.g() + this.h(s);
+        return s.g + this.h(s);
     }
 
     @Override
@@ -286,7 +286,7 @@ class HeuristicWeightedAStar extends Heuristic {
 
     @Override
     public int f(State s) {
-        return s.g() + this.w * this.h(s);
+        return s.g + this.w * this.h(s);
     }
 
     @Override

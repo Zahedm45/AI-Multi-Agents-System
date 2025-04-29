@@ -7,7 +7,7 @@ public class State {
     final int[] boxPos;     // This tells where a box is located in cells(flattened array)
     public final Action[] jointAction;
     public final State parent;
-    private final int g;
+    final int g;
     private int hash = -1;
     int goalCompleted = 0;
 
@@ -46,11 +46,12 @@ public class State {
         System.arraycopy(parent.agentPos, 0, this.agentPos, 0, parent.agentPos.length);
         this.boxPos = new int[parent.boxPos.length];
         System.arraycopy(parent.boxPos, 0, this.boxPos, 0, parent.boxPos.length);
-        this.jointAction = new Action[parent.jointAction.length];
-        System.arraycopy(parent.jointAction, 0, this.jointAction, 0, parent.jointAction.length);
 
+
+        this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.parent = parent;
         this.g = parent.g + 1;
+        this.goalCompleted = parent.goalCompleted;
 
 
         for (int i = 0; i < this.jointAction.length; i++) {
@@ -64,6 +65,7 @@ public class State {
             int agentDestRow = agentCurrRow + action.agentRowDelta;
             int agentDestCol = agentCurrCol + action.agentColDelta;
 
+            // Move
             if (action.type == ActionType.Move) {
                 int destFlatIds = Util.flattenedIdx(agentDestRow, agentDestCol);
                 this.agentPos[i] = destFlatIds;
@@ -76,11 +78,14 @@ public class State {
                     }
                 }
             }
+
+            // Push
+
+
+
         }
 
     }
-
-
 
     public Box boxByCellIdx(int index) {
         for (int i = 0; i < boxPos.length; i++) {
@@ -136,7 +141,7 @@ public class State {
         for (int i = 0; i < agentPos.length; i++) {
             int flattenedArrayIdx = agentPos[i];
             agentPosSet.set(flattenedArrayIdx);
-            Agent agent = State.agents[flattenedArrayIdx];
+            Agent agent = State.agents[i];
             agentMap.put(flattenedArrayIdx, agent);
             agentBoxPosSet.set(flattenedArrayIdx);
         }
@@ -208,7 +213,7 @@ public class State {
 
         // TODO consider avoiding the shuffling.
         Collections.shuffle(expandedStates, State.RNG);
-        return null;
+        return expandedStates;
     }
 
     public Boolean isApplicable(int agentIdx,

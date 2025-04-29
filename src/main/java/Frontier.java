@@ -122,17 +122,15 @@ class FrontierBestFirst implements Frontier {
 
 
 
-
-
 class FrontierCBS implements Frontier {
 
     @Override
-    public void add(StateToReplace stateToReplace) {
+    public void add(State state) {
         throw new NotImplementedException();
     }
 
     @Override
-    public StateToReplace pop() {
+    public State pop() {
         throw new NotImplementedException();
     }
 
@@ -147,7 +145,7 @@ class FrontierCBS implements Frontier {
     }
 
     @Override
-    public boolean contains(StateToReplace stateToReplace) {
+    public boolean contains(State state) {
         throw new NotImplementedException();
     }
 
@@ -161,12 +159,12 @@ class FrontierCBS implements Frontier {
 class FrontierPOP implements Frontier {
 
     @Override
-    public void add(StateToReplace stateToReplace) {
+    public void add(State stateToReplace) {
         throw new NotImplementedException();
     }
 
     @Override
-    public StateToReplace pop() {
+    public State pop() {
         throw new NotImplementedException();
     }
 
@@ -181,7 +179,7 @@ class FrontierPOP implements Frontier {
     }
 
     @Override
-    public boolean contains(StateToReplace stateToReplace) {
+    public boolean contains(State state) {
         throw new NotImplementedException();
     }
 
