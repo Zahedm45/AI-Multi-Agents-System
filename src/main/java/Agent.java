@@ -4,15 +4,15 @@ public class Agent implements Comparable<Agent> {
        can be used as an ID.
     */
     final int number;
-    final int row;
-    final int col;
+    final int ROW;
+    final int COL;
     final Color color;
 
     public Agent(int number, Color color, int row, int col) {
         this.number = number;
         this.color = color;
-        this.row = row;
-        this.col = col;
+        this.ROW = row;
+        this.COL = col;
     }
 
     // This is for deep-copy
@@ -20,8 +20,8 @@ public class Agent implements Comparable<Agent> {
         //this.coordinate = agent.coordinate;
         this.number = agent.number;
         this.color = agent.color;
-        this.row = agent.row;
-        this.col = agent.col;
+        this.ROW = agent.ROW;
+        this.COL = agent.COL;
     }
 
     @Override

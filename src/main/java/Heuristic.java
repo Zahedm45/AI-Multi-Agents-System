@@ -14,25 +14,35 @@ public abstract class Heuristic implements Comparator<State> {
 
     }
 
-    public int h(final State s) {
+/*    public int h(final State s) {
         return 0;
-    }
-  /*  public int h(final State s) {
+    }*/
+
+    public int h(final State s) {
         int h = 0;
         Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
 
         BitSet usedAgents = new BitSet(s.agentPos.length);
         Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
-        Goal[] boxGoals = State.boxGoals();
+        Goal[] boxGoals = State.boxGoals;
         for (int i = 0; i < boxGoals.length; i++) {
             Goal goal = boxGoals[i];
-            Int2IntMap gRow = distances.get(goal.coords().hashCode()); // cache outer row once
+            Int2IntMap gRow = distances.get(Util.flattenedIdx(goal.row, goal.col));
             int bestCost = Integer.MAX_VALUE;
             Box bestBox = null;
             int bestAgentIndex = -1;
+            int[] boxPos = s.boxPos;
 
-            ArrayList<Box> boxes = s.getBoxes(goal.name());
+            for (int j = 0; j < boxPos.length; j++) {
+                Box box = State.boxes[j];
+                if (assignedBoxes.contains(box)) continue;
+            }
+
+
+
+
+            Box[] boxes = s.getBoxes(goal.name());
             for (Box box : boxes) {
                 // skip if this box is already taken by another goal in this estimate
                 if (assignedBoxes.contains(box)) continue;
@@ -86,7 +96,7 @@ public abstract class Heuristic implements Comparator<State> {
 
         h += (s.agents().length - usedAgents.cardinality());
         return h;
-    }*/
+    }
 
 
 /*    public int h3(State s) {

@@ -145,7 +145,7 @@ public class Main {
         int[] agentPos = new int[agents.size()];
         for (int i = 0; i < agentList.size(); i++) {
             Agent agent = agentList.get(i);
-            agentPos[i] = Util.flattenedIdx(agent.row, agent.col);
+            agentPos[i] = Util.flattenedIdx(agent.ROW, agent.COL);
             agentArr[i] = agent;
         }
 
@@ -153,7 +153,7 @@ public class Main {
         Box[] boxArr = new Box[boxPos.length];
         for (int i = 0; i < boxPos.length; i++) {
             Box box = boxes.get(i);
-            boxPos[i] = Util.flattenedIdx(box.row, box.col);
+            boxPos[i] = Util.flattenedIdx(box.ROW, box.COL);
             boxArr[i] = box;
         }
 
