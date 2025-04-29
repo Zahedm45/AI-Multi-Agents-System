@@ -28,6 +28,7 @@ public class State {
         State.cells = cells;
         State.agents = agents;
         State.boxes = boxes;
+        this.printState("Test");
     }
 
     public State(State parent, ApplicableAction[] jointAction) {
@@ -166,10 +167,10 @@ public class State {
         return null;
     }
 
-    public void printState(String msg) {
+    public void printState2(String msg) {
         StringBuilder str = new StringBuilder();
         str.append("\n");
-        str.append(msg + "\n  ");
+        str.append(msg + "\n");
 
 /*        for (int i = 0; i < State.cells.length; i++) {
             str.append(i % 10);
@@ -181,6 +182,11 @@ public class State {
             int row = rowCol[0];
             int col = rowCol[1];
             Cell cell = State.cells[idx];
+            if (cell == null) {
+                str.append(" ");
+                continue;
+            }
+
             Goal goal = cell.goal;
             if (goal != null) {
                 str.append("\033[33m" + goal.name() + "\033[0m");
@@ -192,12 +198,8 @@ public class State {
             Box box = boxByCellIdx(idx);
             if (box != null) str.append(box.name);
             Agent agent = agentByCellIdx(idx);
-            if (agent != null) str.append(agent.number());
+            if (agent != null) str.append(agent.number);
             if (box != null && agent != null) Assert.fail("Agent and box in one cell " + row + ", " + col);
-
-            if (cell == null) {
-                str.append(" ");
-            }
 
             if (idx % Main.numCols == 0) {
                 str.append("\n");
@@ -207,4 +209,62 @@ public class State {
         str.append("\n");
         System.err.format(str.toString());
     }
+
+
+    public void printState(String msg) {
+        StringBuilder str = new StringBuilder();
+        str.append("\n");
+        str.append(msg).append("\n  ");
+
+        // Print column headers
+        for (int col = 0; col < Main.numCols; col++) {
+            str.append(col % 10);
+        }
+        str.append("\n");
+
+        for (int idx = 0; idx < State.cells.length; idx++) {
+            int[] rowCol = Util.unflattenedIdx(idx);
+            int row = rowCol[0];
+            int col = rowCol[1];
+
+            if (col == 0) {
+                str.append(row % 10).append(" ");
+            }
+
+            Cell cell = State.cells[idx];
+            if (cell != null) {
+                if (cell.goal != null) {
+                    str.append("\033[33m").append(cell.goal.name()).append("\033[0m");
+                } else if (cell.wall) {
+                    str.append("+");
+                }
+            }
+
+            Agent agent = agentByCellIdx(idx);
+            Box box = boxByCellIdx(idx);
+            if (agent != null && box != null) {
+                Assert.fail("Agent and box in one cell " + row + ", " + col);
+            }
+
+            if (agent != null) {
+                str.append(agent.number);
+            } else if (box != null) {
+                str.append(box.name);
+            } else if (cell == null) {
+                str.append(" ");
+            } else if (!cell.wall && cell.goal == null) str.append(" ");
+
+
+            // After last column, add newline
+            if ((idx + 1) % Main.numCols == 0) {
+                str.append("\n");
+            }
+        }
+
+        str.append("\n");
+        System.err.format(str.toString());
+    }
+
+
+
 }

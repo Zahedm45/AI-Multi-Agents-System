@@ -1,4 +1,3 @@
-/*
 import java.util.Objects;
 
 
@@ -50,28 +49,26 @@ public class CellToReplace {
         this.goalCell = cellToReplace.goalCell;
     }
 
-    */
-/*---------------------------- Setter methods -------------------------------*//*
-
+    /*---------------------------- Setter methods -------------------------------*/
     public void setBox(Box box) {
-        if (Main.DEBUG) {
+/*        if (Main.DEBUG) {
             if (occupierObj == box) {
-                Assert.fail("Box " + box.name() +  " is already on Cell (" + row() + ", " + col() +").");
+                Assert.fail("Box " + box.name +  " is already on Cell (" + row() + ", " + col() +").");
                 return;
             }
             if (occupierType != OccupierType.free) {
-                Assert.fail("Box " + box.name() +  " wants to move to cell: " +
+                Assert.fail("Box " + box.name +  " wants to move to cell: " +
                         row() + "," + col() + ", but it is occupied by " + occupierObj);
             }
         }
         occupierType = OccupierType.box;
         // updates box's coordinate
         box.setCoords(this.coordinate);
-        occupierObj = box;
+        occupierObj = box;*/
     }
 
     public void setAgent(Agent agent) {
-        if (occupierObj == agent) {
+/*        if (occupierObj == agent) {
             Assert.fail("Agent " + agent.number() +  " cannot be set on Cell (" + row() + ", " + col() +") since it is already on it.");
             return;
         }
@@ -83,28 +80,26 @@ public class CellToReplace {
         occupierType = OccupierType.agent;
         // updates agents coordinate
         agent.setCoords(this.coordinate);
-        occupierObj = agent;
+        occupierObj = agent;*/
     }
 
-    */
-/**
+    /**
      * This method should only be called for updating current world state as there will be
      * situation where agents and boxes bump into each other.
      * @param agent
-     *//*
-
+     */
     void setAgentToOnlyCurrentWorldState(Agent agent) {
-        occupierType = OccupierType.agent;
+/*        occupierType = OccupierType.agent;
         // updates agents coordinate
         agent.setCoords(this.coordinate);
-        occupierObj = agent;
+        occupierObj = agent;*/
     }
 
     void setBoxToOnlyCurrentWorldState(Box box) {
-        occupierType = OccupierType.box;
+/*        occupierType = OccupierType.box;
         // updates box's coordinate
         box.setCoords(this.coordinate);
-        occupierObj = box;
+        occupierObj = box;*/
     }
 
 
@@ -119,11 +114,9 @@ public class CellToReplace {
     }
 
 
-    */
-/***
+    /***
      * It marks the corresponding cell as a goal cell.
-     *//*
-
+     */
 
     public void setGoal(GoalType goalType) {
         if (occupierType == OccupierType.wall) {
@@ -133,10 +126,8 @@ public class CellToReplace {
     }
 
     public void removeAgent(Agent agent){
-*/
 /*        if (occupierType == OccupierType.agent) {
-            setFree();*//*
-
+            setFree();*/
         if (occupierObj == agent) {
             setFree();
 
@@ -147,11 +138,9 @@ public class CellToReplace {
     }
 
     public void removeBox(Box box){
-        */
-/*if (occupierType == OccupierType.box) {
+        /*if (occupierType == OccupierType.box) {
             setFree();
-        }*//*
-
+        }*/
         if (occupierObj == box) {
             setFree();
         } else {
@@ -161,12 +150,12 @@ public class CellToReplace {
 
 
     public void removeAgentWithHashNumCheck(Agent agent){
-        if (((Agent) occupierObj).number() == agent.number()) {
+/*        if (((Agent) occupierObj).number() == agent.number()) {
             setFree();
 
         } else {
             if (Main.DEBUG) Assert.fail(coordsToString() + "is not occupied by agent.");
-        }
+        }*/
 
     }
     public void removeBoxWithHashCheck(Box box){
@@ -178,13 +167,11 @@ public class CellToReplace {
     }
 
     void setFree() {
-*/
 /*
         TODO
         consider whehter it will makes sense to let not allow to make a cell
         free if it is occupied by a wall.
-*//*
-
+*/
         if (occupierType == OccupierType.wall) {
             Assert.fail("Trying to free a wall");
         }
@@ -200,9 +187,7 @@ public class CellToReplace {
     }
 
 
-    */
-/*---------------------------- Getter methods -------------------------------*//*
-
+    /*---------------------------- Getter methods -------------------------------*/
     public boolean isFree() {
         return occupierType == OccupierType.free;
     }
@@ -282,19 +267,21 @@ public class CellToReplace {
 
 
     public boolean isItMe(Agent agent1) {
-        Agent agent2 = getAgent();
+/*        Agent agent2 = getAgent();
         if (agent2 == null) return false;
-        return agent2.number() == agent1.number();
+        return agent2.number() == agent1.number();*/
+        return false;
     }
 
     public boolean isObjOnGoal(Goal goal) {
-        if (goal.type() == GoalType.agent && occupierType == OccupierType.agent) {
+/*        if (goal.type() == GoalType.agent && occupierType == OccupierType.agent) {
            return goal.coords() == ((Agent) occupierObj).coords();
         }
 
         if (goal.type() == GoalType.box && occupierType == OccupierType.box) {
             return goal.coords() == ((Box) occupierObj).coords();
         }
+        return false;*/
         return false;
     }
 
@@ -334,4 +321,3 @@ public class CellToReplace {
     }
 }
 
-*/

@@ -1,3 +1,4 @@
+/*
 import java.util.*;
 import java.util.BitSet;
 import java.util.Set;
@@ -90,7 +91,7 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
 
 
 
-/*    public int h3(State s) {
+    public int h3(State s) {
 
         Cell[][] cellToReplaces = s.cellToReplaces();
         int agentLen = s.agents().length;
@@ -164,10 +165,11 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
 
 
         return h;
-    }*/
+    }
 
 
-/*    public int h2(State s) {
+
+    public int h2(State s) {
         Cell[][] cellToReplaces = s.cellToReplaces();
         int agentLen = s.agents().length;
         HashSet<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
@@ -248,7 +250,8 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
         }
 
         return h;
-    }*/
+    }
+
 
 
     private void calcHeuristicValForBox() {
@@ -323,3 +326,4 @@ class HeuristicGreedy
         return "greedy evaluation";
     }
 }
+*/

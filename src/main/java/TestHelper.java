@@ -1,3 +1,4 @@
+/*
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.TreeSet;
@@ -84,7 +85,8 @@ public class TestHelper {
     }
 
 
-    /*
+    */
+/*
 
 7x13 it is similar to level AAA.
     +++++++++++++
@@ -95,7 +97,8 @@ public class TestHelper {
     +    2      +
     +++++++++++++
 
-     */
+     *//*
+
     void getExtendedStateTest() {
 
         ArrayList<Coordinate> walls = new ArrayList<>();
@@ -200,7 +203,8 @@ public class TestHelper {
     }
 
 
-        /*
+        */
+/*
 
 7x13 it is similar to level AAA.
     +++++++++++++
@@ -211,7 +215,8 @@ public class TestHelper {
     +           +
     +++++++++++++
 
-     */
+     *//*
+
 
     void getExtendedStateTestHelper2() {
 
@@ -233,7 +238,8 @@ public class TestHelper {
     }
 
 
-    /*
+    */
+/*
 7x13 it is similar to level AAA.
 +++++++++++++
 +    0      +
@@ -242,7 +248,8 @@ public class TestHelper {
 +    C      +
 +    2      +
 +++++++++++++
- */
+ *//*
+
     void stateConstructorTest() {
         ArrayList<Coordinate> walls = new ArrayList<>();
         CellToReplace[][] cellToReplaces = createCells(7, 13, walls);
@@ -431,6 +438,7 @@ public class TestHelper {
 
     void simpleHeuristicValueTest() {
         // TODO uncomment it
+*/
 /*        HashMap<Coordinate, Goal> dd1 = State.getGoalsByCoords();
         State s1 = Util.StateDeepCopy(this.s);
         HashMap<Coordinate, Goal> dd = State.getGoalsByCoords();
@@ -446,7 +454,9 @@ public class TestHelper {
         ArrayList<State> expanded1 = s1.getExpandedStates();
         // It 19 because g=1 and h=18
         Assert.equal(hAstar.f(expanded1.get(0)), 19);
-        Assert.equal(hAstar.f(expanded1.get(1)), 19);*/
+        Assert.equal(hAstar.f(expanded1.get(1)), 19);*//*
+
 
     }
 }
+*/

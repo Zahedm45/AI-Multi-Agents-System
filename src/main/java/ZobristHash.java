@@ -1,3 +1,4 @@
+/*
 import java.util.Random;
 
 public final class ZobristHash {
@@ -21,13 +22,19 @@ public final class ZobristHash {
         int rows = cellToReplaces.length;
         int cols = cellToReplaces[0].length;
 
-        /* Agent table  (exactly 10 rows) */
+        */
+/* Agent table  (exactly 10 rows) *//*
+
         agentHash = new long[MAX_AGENTS][rows][cols];
 
-        /* Box table   (26 rows for A..Z) */
+        */
+/* Box table   (26 rows for A..Z) *//*
+
         boxHash   = new long[LETTERS][rows][cols];
 
-        /* Fill both tables with repeatable randoms */
+        */
+/* Fill both tables with repeatable randoms *//*
+
         Random rng = new Random(42);
 
         for (int a = 0; a < MAX_AGENTS; ++a)
@@ -43,10 +50,13 @@ public final class ZobristHash {
         initialised = true;
     }
 
-    /* helper for State.hashCode() */
+    */
+/* helper for State.hashCode() *//*
+
     public static long rndForBox(char letter, int row, int col) {
         return boxHash[letterToIdx(letter)][row][col];
     }
 
     private ZobristHash() { }
 }
+*/

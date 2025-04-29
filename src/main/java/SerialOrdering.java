@@ -1,3 +1,4 @@
+/*
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.TreeSet;
@@ -176,7 +177,8 @@ public class SerialOrdering {
         return plan;
     }
 
-    /*void addToSet(State state) {
+    */
+/*void addToSet(State state) {
 
         Agent[] agents = state.getAgents();
         for (int i = 0; i < agents.length; i++) {
@@ -192,7 +194,8 @@ public class SerialOrdering {
                 State.sets[box.row()][box.col()].add(state.g());
             }
         }
-    }*/
+    }*//*
+
 
     ColorWisedGoal getSubGoal(Color color) {
         for (ColorWisedGoal colorWisedGoal : colorWisedGoals) {
@@ -218,13 +221,15 @@ class ColorWisedGoal {
         goals = new ArrayList<>();
     }
 
-    /***
+    */
+/***
      *
      * @param color
      * @param agents Each agent must a new instance of Agent
      * @param boxes Each box must a new instance of Box
      * @param goals
-     */
+     *//*
+
     public ColorWisedGoal(Color color, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Goal> goals) {
 
         if (Main.DEBUG) {
@@ -247,11 +252,13 @@ class ColorWisedGoal {
         this.agents.add(agent);
     }
 
-    /***
+    */
+/***
      * Equal contents check.
      * @param goal1
      * @return
-     */
+     *//*
+
     public boolean containsGoal(Goal goal1) {
         for (Goal goal2 : goals) {
             if (goal2.equals(goal1)) return true;
@@ -259,11 +266,13 @@ class ColorWisedGoal {
         return false;
     }
 
-    /***
+    */
+/***
      * Equal check.
      * @param agent
      * @return
-     */
+     *//*
+
     public boolean containsAgent(Agent agent) {
         for (Agent agent2: agents) {
             if (agent2.equals(agent)) return true;
@@ -279,3 +288,4 @@ class ColorWisedGoal {
     }
 
 }
+*/

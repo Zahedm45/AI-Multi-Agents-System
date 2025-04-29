@@ -218,7 +218,7 @@ public class Main {
         State initStateToReplace = Main.parseLevel(serverMessages);
 
 
-        Test test = null;
+/*        Test test = null;
         if (args.length > 0) {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
             if (lastArg.equals("-test")) {
@@ -235,11 +235,11 @@ public class Main {
             test.run();
 
             return;
-        }
+        }*/
 
 
         // Select search strategy.
-        Frontier frontier;
+        //Frontier frontier;
         if (args.length > 0) {
             strategy = args[0].toLowerCase(Locale.ROOT);
         }

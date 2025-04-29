@@ -24,7 +24,7 @@ public class Util {
     }
 
 
-
+/*
     static StateToReplace stateDeepCopy(StateToReplace parent) {
         CellToReplace[][] parentCellToReplaces = parent.cellToReplaces();
         CellToReplace[][] newCellToReplaces = new CellToReplace[parentCellToReplaces.length][];
@@ -76,7 +76,7 @@ public class Util {
 
 
     // This is for deep copy
-/*    public static State stateDeepCopy2(State s) {
+*//*    public static State stateDeepCopy2(State s) {
 
         Cell[][] oldCells = s.cellToReplaces();
         Cell[][] newCells = new Cell[s.cellToReplaces().length][];
@@ -125,7 +125,7 @@ public class Util {
 
         return new State(newCells, newAgents, newBoxesByColor, s.parent, s.g(), jointAction, -1);
 
-    }*/
+    }*//*
 
     public static boolean isStatesContainMove(ArrayList<StateToReplace> stateToReplaces, Action[] actions) {
         for (StateToReplace stateToReplace : stateToReplaces) {
@@ -372,11 +372,11 @@ public class Util {
 
 
 
-/*        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
+*//*        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
             writer.write(str.toString());
         } catch (IOException e) {
             e.printStackTrace();
-        }*/
+        }*//*
     }
 
     public static int combineHash(int g, int coordHash) {
@@ -416,7 +416,7 @@ public class Util {
         ArrayList<Coordinate> walls = new ArrayList<>();
         CellToReplace[][] cellToReplaces = Util.createCells(row, col, walls);
         return new StateToReplace(cellToReplaces, new TreeSet<Agent>(), new ArrayList<Box>(), walls);
-    }
+    }*/
 
 
 }

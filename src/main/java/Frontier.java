@@ -1,3 +1,4 @@
+/*
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayDeque;
@@ -81,9 +82,11 @@ class FrontierBestFirst implements Frontier {
 
         if (set.add(stateToReplace.hashCode())) {
             queue.add(stateToReplace);
+*/
 /*            int heuVal = heuristic.f(state); // this is for debugging
             System.err.format(heuVal + "");
-            state.printState();*/
+            state.printState();*//*
+
 
 
         }
@@ -191,3 +194,4 @@ class FrontierPOP implements Frontier {
     }
 }
 
+*/

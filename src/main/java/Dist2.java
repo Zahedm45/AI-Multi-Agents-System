@@ -1,13 +1,18 @@
+/*
 import it.unimi.dsi.fastutil.ints.*;
 
 import java.util.ArrayList;
 
-/** Same behaviour as DistFast, but the map keys are Coordinate.hashCode(). */
+*/
+/** Same behaviour as DistFast, but the map keys are Coordinate.hashCode(). *//*
+
 public class Dist2 {
 
-    /**
+    */
+/**
      * Build   hash(src)  ->  Int2IntMap{ hash(dst) -> distance }.
-     */
+     *//*
+
     public static Int2ObjectMap<Int2IntMap> computeShortestPath(CellToReplace[][] cellToReplaces) {
         final int rows   = cellToReplaces.length;
         final int cols   = cellToReplaces[0].length;
@@ -64,7 +69,9 @@ public class Dist2 {
         return dist;
     }
 
-    /* -------- one-liners you can call from the rest of your code ---------- */
+    */
+/* -------- one-liners you can call from the rest of your code ---------- *//*
+
 
     public static Integer shortestPath(Coordinate src, Coordinate dst, Int2ObjectMap<Int2IntMap> dist) {
         Int2IntMap fromSrc = dist.get(src.hashCode());
@@ -73,7 +80,9 @@ public class Dist2 {
         return d == Integer.MAX_VALUE ? null : d;          // null → unreachable
     }
 
-    /** Same but with already-flattened keys. */
+    */
+/** Same but with already-flattened keys. *//*
+
     public static Integer shortestPath(int srcHash, int dstHash, Int2ObjectMap<Int2IntMap> dist) {
         Int2IntMap fromSrc = dist.get(srcHash);
         if (fromSrc == null) return null;
@@ -124,3 +133,4 @@ public class Dist2 {
         return bestIdx;
     }
 }
+*/

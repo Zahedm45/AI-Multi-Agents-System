@@ -1,3 +1,4 @@
+/*
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,9 +27,11 @@ public class TestHelper2 {
 
 
         // Actions Push(E,E), Move(N), Push(S,E)
+*/
 /*        ApplicableAction[] jointAction = new ApplicableAction[3];
         jointAction[0] = new ApplicableAction(Action.PushE, destCoords);
-        jointAction[0] = new */
+        jointAction[0] = new *//*
+
     }
 
 
@@ -399,3 +402,4 @@ public class TestHelper2 {
 
 
 }
+*/

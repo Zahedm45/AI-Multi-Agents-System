@@ -1,3 +1,4 @@
+/*
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
@@ -5,6 +6,7 @@ import java.util.ArrayList;
 import java.util.TreeSet;
 
 public class Test {
+*/
 /*
 SAD1
 7x19
@@ -16,7 +18,8 @@ blue: 0, A
 +              ++A+
 +               +g+
 +++++++++++++++++++
-*/
+*//*
+
 
     int numTests = 0;
     int numPassedTests = 0;
@@ -429,3 +432,4 @@ blue: 0, A
 
     }
 }
+*/

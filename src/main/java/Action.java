@@ -119,7 +119,7 @@ class ActionWrapper {
 
 
 
-    public static ActionWrapper getActionWrapper(Agent agent, Action action, CellToReplace[][] cellToReplaces) {
+/*    public static ActionWrapper getActionWrapper(Agent agent, Action action, CellToReplace[][] cellToReplaces) {
         int agentDestRow = agent.row() + action.agentRowDelta;
         int agentDestCol = agent.col() + action.agentColDelta;
         CellToReplace agentDestCellToReplace = cellToReplaces[agentDestRow][agentDestCol];
@@ -152,7 +152,7 @@ class ActionWrapper {
                 throw new RuntimeException("Given action does match to any of the define action");
             }
         }
-    }
+    }*/
 
 
     @Override
