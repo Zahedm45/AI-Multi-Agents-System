@@ -1,6 +1,4 @@
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
 import java.util.*;
 
@@ -406,6 +404,35 @@ public class State {
 
         str.append("\n");
         System.err.format(str.toString());
+    }
+
+
+    @Override
+    public int hashCode() {
+        if (hash != -1) {
+            return hash;
+        }
+        int result = 17;
+        for (int i = 0; i < agentPos.length; i++) {
+            result = 31 * result + agentPos[i];
+        }
+
+        for (int i = 0; i < boxPos.length; i++) {
+            result = 31 * result + boxPos[i];
+        }
+
+        hash = 31 * result + goalCompleted;
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        State other = (State) obj;
+        return Arrays.equals(agentPos, other.agentPos) &&
+                Arrays.equals(boxPos, other.boxPos) &&
+                goalCompleted == other.goalCompleted;
     }
 
 
