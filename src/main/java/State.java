@@ -5,7 +5,7 @@ import java.util.*;
 
 
 public class State {
-    private final Cell[][] cells;
+    static Cell[][] cells;
     private Agent[] agents;
     // Boxes must be in same order as in it's parent
     private Box[] boxes;
@@ -45,14 +45,14 @@ public class State {
      * @param walls
      */
     public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Coordinate> walls) {
-        this.cells = cells;
+        State.cells = cells;
 
         // Adds agents
         this.agents = new Agent[agents.size()];
         int i = 0;
         for (Agent agent : agents) {
             this.agents[i] = agent;
-            this.cells[agent.row()][agent.col()].setAgent(agent);
+            State.cells[agent.row()][agent.col()].setAgent(agent);
             i++;
         }
 
@@ -84,7 +84,38 @@ public class State {
      * @param jointAction
      */
     public State(State parent, ApplicableAction[] jointAction) {
-        Cell[][] parentCells = parent.cells;
+        Cell[][] cells = State.cells;
+        for (int row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                cells[row][col].removeAgentAndBox();
+            }
+        }
+
+        Agent[] parentAgents = parent.agents;
+        Agent[] newAgents = new Agent[parent.agents.length];
+        for (int i = 0; i < parentAgents.length; i++) {
+            Agent agent = new Agent(parentAgents[i]);
+            newAgents[i] = agent;
+            cells[agent.row()][agent.col()].setAgent(agent);
+        }
+        this.agents = newAgents;
+
+
+        Box[] parentBoxes = parent.boxes;
+        Box[] boxes = new Box[parentBoxes.length];
+        for (int i = 0; i < parentBoxes.length; i++) {
+            Box box = new Box(parentBoxes[i]);
+            boxes[i] = box;
+            cells[box.row()][box.col()].setBox(box);
+        }
+        this.boxes = boxes;
+
+        State.cells = cells;
+
+
+
+
+/*        Cell[][] parentCells = parent.cells;
         Cell[][] newCells = new Cell[parentCells.length][];
 
         for (int i = 0; i < parentCells.length; i++) {
@@ -105,18 +136,19 @@ public class State {
             }
         }
 
-        this.cells = newCells;
+        this.cells = newCells;*/
 
-        Agent[] parentAgents = parent.agents;
+/*        Agent[] parentAgents = parent.agents;
         Agent[] newAgents = new Agent[parent.agents.length];
         for (int i = 0; i < parentAgents.length; i++) {
             Agent agent = new Agent(parentAgents[i]);
             newAgents[i] = agent;
             this.cells[agent.row()][agent.col()].setAgent(agent);
         }
-        this.agents = newAgents;
+        this.agents = newAgents;*/
 
 
+/*
         Box[] parentBoxes = parent.boxes;
         Box[] boxes = new Box[parentBoxes.length];
         for (int i = 0; i < parentBoxes.length; i++) {
@@ -125,6 +157,7 @@ public class State {
             this.cells[box.row()][box.col()].setBox(box);
         }
         this.boxes = boxes;
+*/
 
 
         if (Main.DEBUG) {
@@ -147,7 +180,7 @@ public class State {
             Action action = appAction.action;
             if (action.type == ActionType.NoOp) continue;
             Agent agent = this.agents[i];
-            Cell destCell = this.cells[appAction.destCoords.row()][appAction.destCoords.col()];
+            Cell destCell = State.cells[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
                 updateAgentCell(agent, destCell);
                 continue;
@@ -156,7 +189,7 @@ public class State {
             if (action.type == ActionType.Push) {
                 int boxCurrRow = agent.row() + action.agentRowDelta;
                 int boxCurrCol = agent.col() + action.agentColDelta;
-                Cell boxCurrCell = this.cells[boxCurrRow][boxCurrCol];
+                Cell boxCurrCell = cells[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
                 if (box == null && Main.DEBUG) {
                     this.printState("Statr constactor");
@@ -170,8 +203,8 @@ public class State {
             if (action.type == ActionType.Pull) {
                 int boxCurrRow = agent.row() - action.boxRowDelta;
                 int boxCurrCol = agent.col() - action.boxColDelta;
-                Box box = this.cells[boxCurrRow][boxCurrCol].getBox();
-                Cell agentCurrCell = this.cells[agent.row()][agent.col()];
+                Box box = cells[boxCurrRow][boxCurrCol].getBox();
+                Cell agentCurrCell = cells[agent.row()][agent.col()];
                 pull(agent, destCell, box, agentCurrCell);
             }
         }
@@ -193,7 +226,7 @@ public class State {
     public State(Cell[][] cells, Agent[] agents, Box[] boxes,
                  State parent, int g, ApplicableAction[] jointAction, int hash)
     {
-        this.cells = cells;
+        State.cells = cells;
         this.agents = agents;
         this.boxes = boxes;
         this.parent = parent;
@@ -211,7 +244,7 @@ public class State {
             Assert.fail("There is already an agent(" + destCell.getAgent().number() +  ") at " + destCell.coords() + ". New agent: " + agent.number());
         }
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
-        cells[agent.row()][agent.col()].removeAgent(agent);
+        State.cells[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgent(agent);
         hash = -1;
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
@@ -224,7 +257,7 @@ public class State {
             Assert.fail("There is already a box at " + destCell.coords());
         }
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
-        cells[box.row()][box.col()].removeBox(box);
+        State.cells[box.row()][box.col()].removeBox(box);
         destCell.setBox(box);
         hash = -1;
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
@@ -257,7 +290,7 @@ public class State {
 
     /*---------------------------- Getter methods ------------------------------*/
     public Cell[][] cells() {
-        return cells;
+        return State.cells;
     }
 
     public Agent[] agents() {
@@ -404,7 +437,7 @@ public class State {
             }
 
 
-            Cell destCell = cells[agentDestRow][agentDestCol];
+            Cell destCell = State.cells[agentDestRow][agentDestCol];
             if (destCell.isFree()) {
                 return new ApplicableAction(action, destCell.coords(), destCell.coords());
             }
@@ -415,7 +448,7 @@ public class State {
             boxCurrRow = agentDestRow;
             boxCurrCol = agentDestCol;
             // TODO If all level are not bordered by walls, we need to check for out of bound.
-            Box box = cells[boxCurrRow][boxCurrCol].getBox();
+            Box box = State.cells[boxCurrRow][boxCurrCol].getBox();
             if (box == null || box.color() != agent.color()) {
                 return null;
             }
@@ -426,7 +459,7 @@ public class State {
                 return null;
             }
 
-            Cell destCell = cells[boxDestRow][boxDestCol];
+            Cell destCell = State.cells[boxDestRow][boxDestCol];
             if (destCell.isFree()) {
                 return new ApplicableAction(action, destCell.coords(), box.coords());
             }
@@ -437,14 +470,14 @@ public class State {
 
             // TODO all levels contain borders of walls?
 
-            Cell destCell = cells[agentDestRow][agentDestCol];
+            Cell destCell = State.cells[agentDestRow][agentDestCol];
             if (!destCell.isFree()) {
                 return null;
             }
 
             boxCurrRow = agentCurrRow - action.boxRowDelta;
             boxCurrCol = agentCurrCol - action.boxColDelta;
-            Box box = cells[boxCurrRow][boxCurrCol].getBox();
+            Box box = State.cells[boxCurrRow][boxCurrCol].getBox();
 
 
             // Checks if a box exists
@@ -520,7 +553,7 @@ public class State {
         for (Goal goal: State.goalsByCoordinate.values()) {
 
             if (goal.type() == GoalType.box) {
-                Box box = cells[goal.coords().row()][goal.coords().col()].getBox();
+                Box box = State.cells[goal.coords().row()][goal.coords().col()].getBox();
                 if (box == null) continue;
 
                 if (box.name() == goal.name()) {
@@ -528,7 +561,7 @@ public class State {
                 }
 
             } else if (goal.type() == GoalType.agent) {
-                Agent agent = cells[goal.coords().row()][goal.coords().col()].getAgent();
+                Agent agent = State.cells[goal.coords().row()][goal.coords().col()].getAgent();
                 if (agent == null) continue;
 
                 if (agent.getNumberChar() == goal.name()) {
@@ -562,16 +595,16 @@ public class State {
         str.append("\n");
         str.append(msg + "\n  ");
 
-        for (int i = 0; i < cells[0].length; i++) {
+        for (int i = 0; i < State.cells[0].length; i++) {
             str.append(i % 10); // gets only the last digit of i
         }
         str.append("\n");
 
-        for (int row = 0; row < cells.length; row++) {
+        for (int row = 0; row < State.cells.length; row++) {
             str.append(row % 10 + " ");
 
-            for (int col = 0; col < cells[row].length; col++) {
-                Cell cell = cells[row][col];
+            for (int col = 0; col < State.cells[row].length; col++) {
+                Cell cell = State.cells[row][col];
 
                 if (cell.isGoalCell() && cell.isFree()) {
                     Goal goal = State.goalsByCoordinate.get(cell.coords());
@@ -604,7 +637,7 @@ public class State {
                     }
 
                     if (!found) {
-                        Assert.fail("Box exits in cell, but doesn't in variable BoxesByColor.");
+                        Assert.fail("Box exits in cell, but doesn't in variable boxes.");
                     }
 
 
@@ -713,7 +746,7 @@ public class State {
     void addAgentsAndBoxesInCurrentWorldState(Agent[] newAgents, Box[] newBoxes) {
         for (int i = 0; i < newAgents.length; i++) {
             Agent agent = newAgents[i];
-            Cell destCell = cells[agent.row()][agent.col()];
+            Cell destCell = State.cells[agent.row()][agent.col()];
             if (Main.DEBUG) checkIfDestFree(destCell, agent.color());
             destCell.setAgentToOnlyCurrentWorldState(agent);
 
@@ -724,7 +757,7 @@ public class State {
             for (Agent agent : this.agents) {
                 if (!agentSet.add(agent)) {
                     Assert.warn("Duplicate from old agents: " + agent);
-                    cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
+                    State.cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
                 }
             }
         }
@@ -742,7 +775,7 @@ public class State {
 
         while (i < newLen) {
             Box box = newBoxes[i - this.boxes.length];
-            Cell destCell = cells[box.row()][box.col()];
+            Cell destCell = State.cells[box.row()][box.col()];
             if (Main.DEBUG) checkIfDestFree(destCell, box.color());
             destCell.setBox(box);
             boxes[i] = box;

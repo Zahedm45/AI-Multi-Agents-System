@@ -153,7 +153,7 @@ public class Cell {
         }
     }
 
-    private void setFree() {
+    void setFree() {
 /*
         TODO
         consider whehter it will makes sense to let not allow to make a cell
@@ -166,6 +166,12 @@ public class Cell {
         occupierObj = null;
     }
 
+    void removeAgentAndBox() {
+        if (occupierType != OccupierType.wall) {
+            this.occupierType = OccupierType.free;
+            occupierObj = null;
+        }
+    }
 
 
     /*---------------------------- Getter methods -------------------------------*/
