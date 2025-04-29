@@ -2,15 +2,12 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 public class State {
     final int[] agentPos;   // This tells where an agent is located in cells(flattened array)
     final int[] boxPos;     // This tells where a box is located in cells(flattened array)
-    public final ApplicableAction[] jointAction;
+    public final Action[] jointAction;
     public final State parent;
     private final int g;
     private int hash = -1;
@@ -37,12 +34,12 @@ public class State {
         this.printState("Test");
     }
 
-    public State(State parent, ApplicableAction[] jointAction) {
+    public State(State parent, Action[] jointAction) {
         this.agentPos = new int[parent.agentPos.length];
         System.arraycopy(parent.agentPos, 0, this.agentPos, 0, parent.agentPos.length);
         this.boxPos = new int[parent.boxPos.length];
         System.arraycopy(parent.boxPos, 0, this.boxPos, 0, parent.boxPos.length);
-        this.jointAction = new ApplicableAction[parent.jointAction.length];
+        this.jointAction = new Action[parent.jointAction.length];
         System.arraycopy(parent.jointAction, 0, this.jointAction, 0, parent.jointAction.length);
 
         this.parent = parent;
@@ -91,6 +88,27 @@ public class State {
     }
 
 
+
+    public Box boxByCellIdx(int index) {
+        for (int i = 0; i < boxPos.length; i++) {
+            if (boxPos[i] == index) {
+                return State.boxes[i];
+            }
+        }
+        return null;
+    }
+
+    public Agent agentByCellIdx(int index) {
+        for (int i = 0; i < agentPos.length; i++) {
+            if (agentPos[i] == index) return State.agents[i];
+        }
+        return null;
+    }
+
+    public boolean isFreeCell(int flattenedIdx) {
+        return false;
+    }
+
     BitSet agentBoxPos() {
         BitSet agentBoxPosSet = new BitSet(boxPos.length + agentPos.length);
         for (int i = 0; i < agentPos.length; i++) {
@@ -136,7 +154,7 @@ public class State {
         int numActions = allActions.length;
 
         // Determine list of applicable actions for each individual agent.
-        Action[][] jointActions = new Action[agentLen][];
+        Action[][] applicableActions = new Action[agentLen][];
 
         for (int agentIdx = 0; agentIdx < agentLen; agentIdx++) {
             ArrayList<Action> agentActions = new ArrayList<>(numActions);
@@ -145,27 +163,17 @@ public class State {
                     agentActions.add(action);
                 }
             }
+
+            applicableActions[agentIdx] = agentActions.toArray(new Action[0]);
         }
 
 
-
-  /*
-        for (int i = 0; i < agentLen; i++) {
-            ArrayList<ApplicableAction> agentActions = new ArrayList<>(numActions);
-            Agent agent = agents[i];
-            for (Action action: allActions) {
-                ApplicableAction applicableAction = isApplicable(agent, action);
-                if (applicableAction != null) {
-                    agentActions.add(applicableAction);
-                }
-            }
-            applicableActions[i] = agentActions.toArray(new ApplicableAction[0]);
-        }
 
         // Iterate over joint actions, check conflict and generate child states.
-        ApplicableAction[] jointAction = new ApplicableAction[agentLen];
+        Action[] jointAction = new Action[agentLen];
         int[] actionsPermutation = new int[agentLen];
         ArrayList<State> expandedStates = new ArrayList<>(16);
+
         while (true) {
             for (int i = 0; i < agentLen; ++i) {
                 jointAction[i] = applicableActions[i][actionsPermutation[i]];
@@ -196,7 +204,6 @@ public class State {
 
         // TODO consider avoiding the shuffling.
         Collections.shuffle(expandedStates, State.RNG);
-        return expandedStates;*/
         return null;
     }
 
@@ -271,108 +278,8 @@ public class State {
         return false;
     }
 
-    public ApplicableAction isApplicable2(Agent agent, Action action) {
-        int agentCurrRow = agent.row();
-        int agentCurrCol = agent.col();
-        int agentDestRow, agentDestCol;
-
-        int boxCurrRow, boxCurrCol;
-        int boxDestRow, boxDestCol;
-
-        if (action.type == ActionType.NoOp) {
-            if (StateToReplace.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, agent)) {
-                return null;
-            }
-            return new ApplicableAction(action, agent.coords(), agent.coords());
-        }
-
-        agentDestRow = agentCurrRow + action.agentRowDelta;
-        agentDestCol = agentCurrCol + action.agentColDelta;
-
-        if (action.type == ActionType.Move) {
-            if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
-                return null;
-            }
 
 
-            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[agentDestRow][agentDestCol];
-            if (destCellToReplace.isFree()) {
-                return new ApplicableAction(action, destCellToReplace.coords(), destCellToReplace.coords());
-            }
-            return null;
-        }
-
-        if (action.type == ActionType.Push) {
-            boxCurrRow = agentDestRow;
-            boxCurrCol = agentDestCol;
-            // TODO If all level are not bordered by walls, we need to check for out of bound.
-            Box box = StateToReplace.cellToReplaces[boxCurrRow][boxCurrCol].getBox();
-            if (box == null || box.color() != agent.color()) {
-                return null;
-            }
-            boxDestRow = boxCurrRow + action.boxRowDelta;
-            boxDestCol = boxCurrCol + action.boxColDelta;
-
-            if (StateToReplace.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)) {
-                return null;
-            }
-
-            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[boxDestRow][boxDestCol];
-            if (destCellToReplace.isFree()) {
-                return new ApplicableAction(action, destCellToReplace.coords(), box.coords());
-            }
-            return null;
-        }
-
-        if (action.type == ActionType.Pull) {
-
-            // TODO all levels contain borders of walls?
-
-            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[agentDestRow][agentDestCol];
-            if (!destCellToReplace.isFree()) {
-                return null;
-            }
-
-            boxCurrRow = agentCurrRow - action.boxRowDelta;
-            boxCurrCol = agentCurrCol - action.boxColDelta;
-            Box box = StateToReplace.cellToReplaces[boxCurrRow][boxCurrCol].getBox();
-
-
-            // Checks if a box exists
-            if (box != null) {
-                if (box.color() == agent.color()) {
-                    if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
-                        return null;
-                    }
-                    return new ApplicableAction(action, destCellToReplace.coords(), box.coords());
-                }
-            }
-        }
-        return null;
-    }
-
-
-
-
-    public Box boxByCellIdx(int index) {
-        for (int i = 0; i < boxPos.length; i++) {
-            if (boxPos[i] == index) {
-                return State.boxes[i];
-            }
-        }
-        return null;
-    }
-
-    public Agent agentByCellIdx(int index) {
-        for (int i = 0; i < agentPos.length; i++) {
-            if (agentPos[i] == index) return State.agents[i];
-        }
-        return null;
-    }
-
-    public boolean isFreeCell(int flattenedIdx) {
-        return null;
-    }
 
     public void printState2(String msg) {
         StringBuilder str = new StringBuilder();
