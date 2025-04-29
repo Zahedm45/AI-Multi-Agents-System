@@ -37,6 +37,8 @@ public abstract class Heuristic implements Comparator<State> {
             for (int j = 0; j < boxPos.length; j++) {
                 Box box = State.boxes[j];
                 if (assignedBoxes.contains(box)) continue;
+
+                int boxGoal = gRow.get(box.coords().hashCode());
             }
 
 
