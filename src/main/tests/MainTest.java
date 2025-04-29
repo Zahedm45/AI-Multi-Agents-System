@@ -3,7 +3,6 @@ import org.junit.jupiter.api.Test;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import static org.junit.jupiter.api.Assertions.*;
 
 class MainTest {
     String serverPath = "/Users/zahed/Documents/Msc/2.semester/AI_and_MAS/Assignments/Programming-project/Source-code/ProgrammingProject/server.jar";
@@ -37,8 +36,8 @@ class MainTest {
         }
 
 
-        State init_state = Main.parseLevel(serverMessages);
-        System.out.println(init_state);
+        StateToReplace init_stateToReplace = Main.parseLevel(serverMessages);
+        System.out.println(init_stateToReplace);
     }
 
 }

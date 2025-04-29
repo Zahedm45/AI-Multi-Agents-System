@@ -2,7 +2,6 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.TreeSet;
 
 public class Test {
@@ -21,16 +20,16 @@ blue: 0, A
 
     int numTests = 0;
     int numPassedTests = 0;
-    State s;
+    StateToReplace s;
     TestHelper testHelper;
     TestHelper2 testHelper2;
 
-    public Test(State s) {
+    public Test(StateToReplace s) {
         this.s = s;
         this.testHelper = new TestHelper(this.s);
         this.testHelper2 = new TestHelper2(this.s);
 
-        State.currentWorld = Util.createDummyState(s.cells().length, s.cells()[0].length);
+        StateToReplace.currentWorld = Util.createDummyState(s.cells().length, s.cells()[0].length);
         ZobristHash.init(s);
 
     }
@@ -64,8 +63,8 @@ blue: 0, A
 
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
-        State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.cells();
+        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
+        Cell[][] cells = stateToReplace.cells();
 
         assert cells.length == 7 : "Num of col should be 6";
         assert cells[0].length == 19 : "Num of row should be 19";
@@ -89,9 +88,9 @@ blue: 0, A
         if (!Main.levelName.equals("AAA")) return;
         numTests++;
 
-        State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.cells();
-        Agent[] agents = state.agents();
+        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
+        Cell[][] cells = stateToReplace.cells();
+        Agent[] agents = stateToReplace.agents();
         // Agent 0
         Assert.equals(agents.length, 3);
         Assert.equals(agents[0].number(), 0);
@@ -107,20 +106,20 @@ blue: 0, A
 
         Assert.equals(agents[2].number(), 2);
 
-        Assert.equals(state.boxes().length, 4);
-        Assert.equals(state.getBoxes(Color.Red).size(), 1);
-        Assert.equals(state.getBoxes(Color.Blue).size(), 1);
-        Assert.equals(state.getBoxes(Color.Orange).size(), 2);
+        Assert.equals(stateToReplace.boxes().length, 4);
+        Assert.equals(stateToReplace.getBoxes(Color.Red).size(), 1);
+        Assert.equals(stateToReplace.getBoxes(Color.Blue).size(), 1);
+        Assert.equals(stateToReplace.getBoxes(Color.Orange).size(), 2);
 
-        Box boxA = state.getBoxes(Color.Blue).get(0);
+        Box boxA = stateToReplace.getBoxes(Color.Blue).get(0);
         Assert.equals(boxA.color(), Color.Blue);
         Assert.equals(boxA.row(), 3);
         Assert.equals(boxA.col(), 7);
         Assert.equals(boxA.name() == 'A', true);
 
 
-        Assert.equals(State.goalsByCoords().size(), 6);
-        Goal goalD = State.getGoal(cells[1][3].coords());
+        Assert.equals(StateToReplace.goalsByCoords().size(), 6);
+        Goal goalD = StateToReplace.getGoal(cells[1][3].coords());
         Assert.equals(goalD.coords() == cells[1][3].coords(), true);
         Assert.equals(goalD.name() == 'D', true);
 
@@ -137,8 +136,8 @@ blue: 0, A
         if (!Util.haveSamePrefix(Main.levelName, "SAD", 3)) return;
         numTests++;
 
-        State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.cells();
+        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
+        Cell[][] cells = stateToReplace.cells();
         Coordinate sourcePos = cells[0][0].coords();
         Int2IntMap innerHashMap = distances.get(sourcePos.hashCode());
         String wallMsg = "It has a wall, so it must be null";
@@ -176,101 +175,101 @@ blue: 0, A
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
 
-        State state = Util.stateDeepCopy(this.s);
-        TestHelper2.checkDataSync(state);
+        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
+        TestHelper2.checkDataSync(stateToReplace);
 
 
-        Agent agent = state.agent(0);
-        Cell[][] cells = state.cells();
+        Agent agent = stateToReplace.agent(0);
+        Cell[][] cells = stateToReplace.cells();
 
         // Move test
-        Assert.equals(state.isApplicable(agent, Action.MoveW), null);
-        Assert.equals(state.isApplicable(agent, Action.MoveN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.MoveW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.MoveN), null);
 
-        Assert.equals(state.isApplicable(agent, Action.MoveE) != null, true);
-        Assert.equals(state.isApplicable(agent, Action.MoveS) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.MoveE) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.MoveS) != null, true);
 
-        state.updateAgentCell(agent, cells[3][17]);
+        stateToReplace.updateAgentCell(agent, cells[3][17]);
         //state.printState();
-        Assert.equals(state.isApplicable(agent, Action.MoveS), null);
-        Assert.equals(state.isApplicable(agent, Action.MoveN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.MoveS), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.MoveN), null);
 
         // Push test
         //state.printState();
-        Assert.equals(state.isApplicable(agent, Action.PushW), null);
-        Assert.equals(state.isApplicable(agent, Action.PushE), null);
-        Assert.equals(state.isApplicable(agent, Action.PushN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushN), null);
 
-        ApplicableAction apAction = state.isApplicable(agent, Action.PushS);
+        ApplicableAction apAction = stateToReplace.isApplicable(agent, Action.PushS);
         Assert.equals(apAction != null, true);
         Assert.equals(apAction.destCoords, cells[5][17].coords());
 
-        Assert.equals(state.isApplicable(agent, Action.PushEN), null);
-        Assert.equals(state.isApplicable(agent, Action.PushES), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushEN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushES), null);
 
-        Assert.equals(state.isApplicable(agent, Action.PushWN), null);
-        Assert.equals(state.isApplicable(agent, Action.PushWS), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushWN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushWS), null);
 
-        Assert.equals(state.isApplicable(agent, Action.PushNE), null);
-        Assert.equals(state.isApplicable(agent, Action.PushNW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushNE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushNW), null);
 
-        Assert.equals(state.isApplicable(agent, Action.PushSE), null);
-        Assert.equals(state.isApplicable(agent, Action.PushSW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushSE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushSW), null);
 
         // Changes agent's position
         //Cell[][] cells = state.getCells();
-        state.updateAgentCell(agent, cells[3][8]);
+        stateToReplace.updateAgentCell(agent, cells[3][8]);
         //state.printState();
-        Assert.equals(state.isApplicable(agent, Action.PushW), null);
-        Assert.equals(state.isApplicable(agent, Action.PushE), null);
-        Assert.equals(state.isApplicable(agent, Action.PushN), null);
-        Assert.equals(state.isApplicable(agent, Action.PushS), null);
-        Assert.equals(state.isApplicable(agent, Action.PushNW), null);
-        Assert.equals(state.isApplicable(agent, Action.PushSW), null);
-        Assert.equals(state.isApplicable(agent, Action.PushEN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushS), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushNW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushSW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushEN), null);
 
 
 
         // Changes box's position
-        ArrayList<Box> blueColorBoxes = state.getBoxes(Color.Blue);
+        ArrayList<Box> blueColorBoxes = stateToReplace.getBoxes(Color.Blue);
         Assert.equals(blueColorBoxes.size(), 1);
         Box boxA = blueColorBoxes.get(0);
-        state.updateBoxCell(boxA, cells[3][9]);
+        stateToReplace.updateBoxCell(boxA, cells[3][9]);
         //state.printState();
 
-        Assert.equals(state.isApplicable(agent, Action.PushW), null);
-        Assert.equals(state.isApplicable(agent, Action.PushE) != null, true);
-        Assert.equals(state.isApplicable(agent, Action.PushN), null);
-        Assert.equals(state.isApplicable(agent, Action.PushS), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushE) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushS), null);
 
-        Assert.equals(state.isApplicable(agent, Action.PushEN) != null, true);
-        Assert.equals(state.isApplicable(agent, Action.PushES) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushEN) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushES) != null, true);
 
-        Assert.equals(state.isApplicable(agent, Action.PushWN), null);
-        Assert.equals(state.isApplicable(agent, Action.PushWS), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushWN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushWS), null);
 
-        Assert.equals(state.isApplicable(agent, Action.PushNE), null);
-        Assert.equals(state.isApplicable(agent, Action.PushNW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushNE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushNW), null);
 
-        Assert.equals(state.isApplicable(agent, Action.PushSE), null);
-        Assert.equals(state.isApplicable(agent, Action.PushSW), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushSE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PushSW), null);
 
 
         // Pull test
         //state.printState();
-        Assert.equals(state.isApplicable(agent, Action.PullW) != null, true);
-        Assert.equals(state.isApplicable(agent, Action.PullSW) != null, true);
-        Assert.equals(state.isApplicable(agent, Action.PullNW) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullW) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullSW) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullNW) != null, true);
 
-        Assert.equals(state.isApplicable(agent, Action.PullE), null);
-        Assert.equals(state.isApplicable(agent, Action.PullN), null);
-        Assert.equals(state.isApplicable(agent, Action.PullS), null);
-        Assert.equals(state.isApplicable(agent, Action.PullEN), null);
-        Assert.equals(state.isApplicable(agent, Action.PullES), null);
-        Assert.equals(state.isApplicable(agent, Action.PullWN), null);
-        Assert.equals(state.isApplicable(agent, Action.PullWS), null);
-        Assert.equals(state.isApplicable(agent, Action.PullNE), null);
-        Assert.equals(state.isApplicable(agent, Action.PullSE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullS), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullEN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullES), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullWN), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullWS), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullNE), null);
+        Assert.equals(stateToReplace.isApplicable(agent, Action.PullSE), null);
 
         System.err.println("\033[32m IsApplicable method test passed \033[0m");
         numPassedTests++;
@@ -280,33 +279,33 @@ blue: 0, A
         if (!Main.levelName.equals("AAA2")) return;
         numTests++;
 
-        State state = Util.stateDeepCopy(this.s);
+        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
 
-        Cell[][] cells = state.cells();
+        Cell[][] cells = stateToReplace.cells();
 
-        Agent agent0 = state.agent(0);
+        Agent agent0 = stateToReplace.agent(0);
 
-        ApplicableAction apAction = state.isApplicable(agent0, Action.PullW);
+        ApplicableAction apAction = stateToReplace.isApplicable(agent0, Action.PullW);
         Assert.equals(apAction != null, true);
         Assert.equals(apAction.destCoords == cells[agent0.row()][agent0.col()-1].coords(), true);
 
-        apAction = state.isApplicable(agent0, Action.PullSW);
+        apAction = stateToReplace.isApplicable(agent0, Action.PullSW);
         Assert.equals(apAction != null, true);
         Assert.equals(apAction.destCoords == cells[agent0.row() +1][agent0.col()].coords(), true);
 
 
-        Assert.equals(state.isApplicable(agent0, Action.PullNW) != null, true);
-        Assert.equals(state.isApplicable(agent0, Action.PullWN), null);
-        Assert.equals(state.isApplicable(agent0, Action.PullS), null);
-        Assert.equals(state.isApplicable(agent0, Action.PullSE), null);
+        Assert.equals(stateToReplace.isApplicable(agent0, Action.PullNW) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent0, Action.PullWN), null);
+        Assert.equals(stateToReplace.isApplicable(agent0, Action.PullS), null);
+        Assert.equals(stateToReplace.isApplicable(agent0, Action.PullSE), null);
 
-        Agent agent1 = state.agent(1);
-        Assert.equals(state.isApplicable(agent1, Action.PullE) != null, true);
-        Assert.equals(state.isApplicable(agent1, Action.PullNE) != null, true);
-        Assert.equals(state.isApplicable(agent1, Action.PullSE) != null, true);
+        Agent agent1 = stateToReplace.agent(1);
+        Assert.equals(stateToReplace.isApplicable(agent1, Action.PullE) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent1, Action.PullNE) != null, true);
+        Assert.equals(stateToReplace.isApplicable(agent1, Action.PullSE) != null, true);
 
-        Assert.equals(state.isApplicable(agent1, Action.PullWN), null);
-        Assert.equals(state.isApplicable(agent1, Action.PullN), null);
+        Assert.equals(stateToReplace.isApplicable(agent1, Action.PullWN), null);
+        Assert.equals(stateToReplace.isApplicable(agent1, Action.PullN), null);
 
 
         System.err.println("\033[32m IsApplicable2 method test passed \033[0m");
@@ -316,9 +315,9 @@ blue: 0, A
 
 
     public void cellTest() {
-        State state = Util.stateDeepCopy(this.s);
-        Cell[][] cells = state.cells();
-        Agent agent = state.agent(0);
+        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
+        Cell[][] cells = stateToReplace.cells();
+        Agent agent = stateToReplace.agent(0);
         Assert.equals(cells[0][0].getAgent(), agent);
     }
 
@@ -351,9 +350,9 @@ blue: 0, A
         ArrayList<Coordinate> walls = new ArrayList<>();
         walls.add(cells[0][0].coords());
 
-        State original = new State(cells, agents, boxes, walls, goals);
+        StateToReplace original = new StateToReplace(cells, agents, boxes, walls, goals);
         // Perform deep copy
-        State copy = Util.stateDeepCopy(original);
+        StateToReplace copy = Util.stateDeepCopy(original);
 
         // === VERIFY DEEP COPY ===
 

@@ -14,7 +14,7 @@ public final class ZobristHash {
         return ch - 'A';
     }
 
-    public static void init(State s) {
+    public static void init(StateToReplace s) {
         if (initialised) return;
 
         Cell[][] cells = s.cells();

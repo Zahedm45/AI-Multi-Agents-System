@@ -4,12 +4,12 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.*;
 
 
-public class State {
+public class StateToReplace {
     static Cell[][] cells;
     private Agent[] agents;
     // Boxes must be in same order as in it's parent
     private Box[] boxes;
-    public final State parent;
+    public final StateToReplace parent;
     private final int g; // Depth/cost
     public final ApplicableAction[] jointAction;
     private int hash = -1;
@@ -24,15 +24,15 @@ public class State {
     private static Goal[] boxGoals;
     private static Goal[] goals;
 
-    static State currentWorld;
+    static StateToReplace currentWorld;
     private static final Random RNG = new Random(1);
 
 
 
-    public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
-                 ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
+    public StateToReplace(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
+                          ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
         this(cells, agents, boxes, walls);
-        State.addGoals(this, goals);
+        StateToReplace.addGoals(this, goals);
     }
 
 
@@ -44,15 +44,15 @@ public class State {
      * @param boxes
      * @param walls
      */
-    public State(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Coordinate> walls) {
-        State.cells = cells;
+    public StateToReplace(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Coordinate> walls) {
+        StateToReplace.cells = cells;
 
         // Adds agents
         this.agents = new Agent[agents.size()];
         int i = 0;
         for (Agent agent : agents) {
             this.agents[i] = agent;
-            State.cells[agent.row()][agent.col()].setAgent(agent);
+            StateToReplace.cells[agent.row()][agent.col()].setAgent(agent);
             i++;
         }
 
@@ -83,8 +83,8 @@ public class State {
      * @param parent
      * @param jointAction
      */
-    public State(State parent, ApplicableAction[] jointAction) {
-        Cell[][] cells = State.cells;
+    public StateToReplace(StateToReplace parent, ApplicableAction[] jointAction) {
+        Cell[][] cells = StateToReplace.cells;
         for (int row = 0; row < cells.length; row++) {
             for (int col = 0; col < cells[row].length; col++) {
                 cells[row][col].removeAgentAndBox();
@@ -110,7 +110,7 @@ public class State {
         }
         this.boxes = boxes;
 
-        State.cells = cells;
+        StateToReplace.cells = cells;
 
 
 
@@ -180,7 +180,7 @@ public class State {
             Action action = appAction.action;
             if (action.type == ActionType.NoOp) continue;
             Agent agent = this.agents[i];
-            Cell destCell = State.cells[appAction.destCoords.row()][appAction.destCoords.col()];
+            Cell destCell = StateToReplace.cells[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
                 updateAgentCell(agent, destCell);
                 continue;
@@ -223,10 +223,10 @@ public class State {
      * @param jointAction
      * @param hash
      */
-    public State(Cell[][] cells, Agent[] agents, Box[] boxes,
-                 State parent, int g, ApplicableAction[] jointAction, int hash)
+    public StateToReplace(Cell[][] cells, Agent[] agents, Box[] boxes,
+                          StateToReplace parent, int g, ApplicableAction[] jointAction, int hash)
     {
-        State.cells = cells;
+        StateToReplace.cells = cells;
         this.agents = agents;
         this.boxes = boxes;
         this.parent = parent;
@@ -244,7 +244,7 @@ public class State {
             Assert.fail("There is already an agent(" + destCell.getAgent().number() +  ") at " + destCell.coords() + ". New agent: " + agent.number());
         }
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
-        State.cells[agent.row()][agent.col()].removeAgent(agent);
+        StateToReplace.cells[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgent(agent);
         hash = -1;
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
@@ -257,7 +257,7 @@ public class State {
             Assert.fail("There is already a box at " + destCell.coords());
         }
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
-        State.cells[box.row()][box.col()].removeBox(box);
+        StateToReplace.cells[box.row()][box.col()].removeBox(box);
         destCell.setBox(box);
         hash = -1;
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
@@ -290,7 +290,7 @@ public class State {
 
     /*---------------------------- Getter methods ------------------------------*/
     public Cell[][] cells() {
-        return State.cells;
+        return StateToReplace.cells;
     }
 
     public Agent[] agents() {
@@ -326,7 +326,7 @@ public class State {
         return false;
     }
 
-    public ArrayList<State> getExpandedStates() {
+    public ArrayList<StateToReplace> getExpandedStates() {
         int numOfAgents = this.agents.length;
         Action[] allActions = Action.values();
         int numActions = allActions.length;
@@ -349,14 +349,14 @@ public class State {
         // Iterate over joint actions, check conflict and generate child states.
         ApplicableAction[] jointAction = new ApplicableAction[numOfAgents];
         int[] actionsPermutation = new int[numOfAgents];
-        ArrayList<State> expandedStates = new ArrayList<>(16);
+        ArrayList<StateToReplace> expandedStateToReplaces = new ArrayList<>(16);
         while (true) {
             for (int i = 0; i < numOfAgents; ++i) {
                 jointAction[i] = applicableActions[i][actionsPermutation[i]];
             }
 
             if (!this.isConflicting(jointAction)) {
-                expandedStates.add(new State(this, jointAction));
+                expandedStateToReplaces.add(new StateToReplace(this, jointAction));
             }
 
             // Advance permutation
@@ -379,8 +379,8 @@ public class State {
         }
 
         // TODO consider avoiding the shuffling.
-        Collections.shuffle(expandedStates, State.RNG);
-        return expandedStates;
+        Collections.shuffle(expandedStateToReplaces, StateToReplace.RNG);
+        return expandedStateToReplaces;
     }
 
     private boolean isConflicting(ApplicableAction[] jointAction) {
@@ -422,7 +422,7 @@ public class State {
         int boxDestRow, boxDestCol;
 
         if (action.type == ActionType.NoOp) {
-            if (State.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, agent)) {
+            if (StateToReplace.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, agent)) {
                 return null;
             }
             return new ApplicableAction(action, agent.coords(), agent.coords());
@@ -432,12 +432,12 @@ public class State {
         agentDestCol = agentCurrCol + action.agentColDelta;
 
         if (action.type == ActionType.Move) {
-            if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
+            if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
                 return null;
             }
 
 
-            Cell destCell = State.cells[agentDestRow][agentDestCol];
+            Cell destCell = StateToReplace.cells[agentDestRow][agentDestCol];
             if (destCell.isFree()) {
                 return new ApplicableAction(action, destCell.coords(), destCell.coords());
             }
@@ -448,18 +448,18 @@ public class State {
             boxCurrRow = agentDestRow;
             boxCurrCol = agentDestCol;
             // TODO If all level are not bordered by walls, we need to check for out of bound.
-            Box box = State.cells[boxCurrRow][boxCurrCol].getBox();
+            Box box = StateToReplace.cells[boxCurrRow][boxCurrCol].getBox();
             if (box == null || box.color() != agent.color()) {
                 return null;
             }
             boxDestRow = boxCurrRow + action.boxRowDelta;
             boxDestCol = boxCurrCol + action.boxColDelta;
 
-            if (State.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)) {
+            if (StateToReplace.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)) {
                 return null;
             }
 
-            Cell destCell = State.cells[boxDestRow][boxDestCol];
+            Cell destCell = StateToReplace.cells[boxDestRow][boxDestCol];
             if (destCell.isFree()) {
                 return new ApplicableAction(action, destCell.coords(), box.coords());
             }
@@ -470,20 +470,20 @@ public class State {
 
             // TODO all levels contain borders of walls?
 
-            Cell destCell = State.cells[agentDestRow][agentDestCol];
+            Cell destCell = StateToReplace.cells[agentDestRow][agentDestCol];
             if (!destCell.isFree()) {
                 return null;
             }
 
             boxCurrRow = agentCurrRow - action.boxRowDelta;
             boxCurrCol = agentCurrCol - action.boxColDelta;
-            Box box = State.cells[boxCurrRow][boxCurrCol].getBox();
+            Box box = StateToReplace.cells[boxCurrRow][boxCurrCol].getBox();
 
 
             // Checks if a box exists
             if (box != null) {
                 if (box.color() == agent.color()) {
-                    if (State.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
+                    if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
                         return null;
                     }
                     return new ApplicableAction(action, destCell.coords(), box.coords());
@@ -550,10 +550,10 @@ public class State {
         // TODO Find a way to pre-compute the number of completed goal
         // TODO Need to test this method
         int counter = 0;
-        for (Goal goal: State.goalsByCoordinate.values()) {
+        for (Goal goal: StateToReplace.goalsByCoordinate.values()) {
 
             if (goal.type() == GoalType.box) {
-                Box box = State.cells[goal.coords().row()][goal.coords().col()].getBox();
+                Box box = StateToReplace.cells[goal.coords().row()][goal.coords().col()].getBox();
                 if (box == null) continue;
 
                 if (box.name() == goal.name()) {
@@ -561,7 +561,7 @@ public class State {
                 }
 
             } else if (goal.type() == GoalType.agent) {
-                Agent agent = State.cells[goal.coords().row()][goal.coords().col()].getAgent();
+                Agent agent = StateToReplace.cells[goal.coords().row()][goal.coords().col()].getAgent();
                 if (agent == null) continue;
 
                 if (agent.getNumberChar() == goal.name()) {
@@ -570,16 +570,16 @@ public class State {
             }
         }
 
-        return counter == State.goalsByCoordinate.size();
+        return counter == StateToReplace.goalsByCoordinate.size();
     }
 
 
     public ApplicableAction[][] extractPlan() {
         ApplicableAction[][] plan = new ApplicableAction[this.g][];
-        State state = this;
-        while (state.jointAction != null) {
-            plan[state.g - 1] = state.jointAction;
-            state = state.parent;
+        StateToReplace stateToReplace = this;
+        while (stateToReplace.jointAction != null) {
+            plan[stateToReplace.g - 1] = stateToReplace.jointAction;
+            stateToReplace = stateToReplace.parent;
         }
         return plan;
     }
@@ -595,19 +595,19 @@ public class State {
         str.append("\n");
         str.append(msg + "\n  ");
 
-        for (int i = 0; i < State.cells[0].length; i++) {
+        for (int i = 0; i < StateToReplace.cells[0].length; i++) {
             str.append(i % 10); // gets only the last digit of i
         }
         str.append("\n");
 
-        for (int row = 0; row < State.cells.length; row++) {
+        for (int row = 0; row < StateToReplace.cells.length; row++) {
             str.append(row % 10 + " ");
 
-            for (int col = 0; col < State.cells[row].length; col++) {
-                Cell cell = State.cells[row][col];
+            for (int col = 0; col < StateToReplace.cells[row].length; col++) {
+                Cell cell = StateToReplace.cells[row][col];
 
                 if (cell.isGoalCell() && cell.isFree()) {
-                    Goal goal = State.goalsByCoordinate.get(cell.coords());
+                    Goal goal = StateToReplace.goalsByCoordinate.get(cell.coords());
                     str.append("\033[33m" + goal.name() + "\033[0m");
                 }
 
@@ -690,7 +690,7 @@ public class State {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
 
-        State other = (State) obj;
+        StateToReplace other = (StateToReplace) obj;
 
         if (this.hashCode() != other.hashCode())
             return false;
@@ -746,7 +746,7 @@ public class State {
     void addAgentsAndBoxesInCurrentWorldState(Agent[] newAgents, Box[] newBoxes) {
         for (int i = 0; i < newAgents.length; i++) {
             Agent agent = newAgents[i];
-            Cell destCell = State.cells[agent.row()][agent.col()];
+            Cell destCell = StateToReplace.cells[agent.row()][agent.col()];
             if (Main.DEBUG) checkIfDestFree(destCell, agent.color());
             destCell.setAgentToOnlyCurrentWorldState(agent);
 
@@ -757,7 +757,7 @@ public class State {
             for (Agent agent : this.agents) {
                 if (!agentSet.add(agent)) {
                     Assert.warn("Duplicate from old agents: " + agent);
-                    State.cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
+                    StateToReplace.cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
                 }
             }
         }
@@ -775,7 +775,7 @@ public class State {
 
         while (i < newLen) {
             Box box = newBoxes[i - this.boxes.length];
-            Cell destCell = State.cells[box.row()][box.col()];
+            Cell destCell = StateToReplace.cells[box.row()][box.col()];
             if (Main.DEBUG) checkIfDestFree(destCell, box.color());
             destCell.setBox(box);
             boxes[i] = box;
@@ -796,9 +796,9 @@ public class State {
 
 
     void removeAgentsAndBoxesFromCurrentWorldState(Agent[] agentsToRemove, Box[] boxesToRemove) {
-        State state = State.currentWorld;
-        Cell[][] cells = state.cells();
-        Agent[] agents2 = state.agents;
+        StateToReplace stateToReplace = StateToReplace.currentWorld;
+        Cell[][] cells = stateToReplace.cells();
+        Agent[] agents2 = stateToReplace.agents;
         IntSet set = new IntOpenHashSet();
 
         for (int i = 0; i < agentsToRemove.length; i++) {
@@ -816,7 +816,7 @@ public class State {
             }
         }
 
-        State.currentWorld.agents = agentToStayList.toArray(new Agent[0]);
+        StateToReplace.currentWorld.agents = agentToStayList.toArray(new Agent[0]);
 
         // Boxes
         IntSet boxIdsToRemove = new IntOpenHashSet();
@@ -850,13 +850,13 @@ public class State {
 
     /*  -------------------------------------------- Static Methods ---------------------------------------------- */
 
-    public static void addGoals(State state, Goal[] goals) {
-        State.addGoals(state, new ArrayList<>(Arrays.asList(goals)));
+    public static void addGoals(StateToReplace stateToReplace, Goal[] goals) {
+        StateToReplace.addGoals(stateToReplace, new ArrayList<>(Arrays.asList(goals)));
     }
 
-    public static void addGoals(State state, ArrayList<Goal> goalsToAdd) {
+    public static void addGoals(StateToReplace stateToReplace, ArrayList<Goal> goalsToAdd) {
         int goalLen = goalsToAdd.size();
-        Cell[][] cells = state.cells();
+        Cell[][] cells = stateToReplace.cells();
         Goal[] goals = new Goal[goalLen];
         HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(goalLen, 1.0f);
         HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(goalLen, 1.0f);
@@ -873,13 +873,13 @@ public class State {
 
             if (goal.type() == GoalType.agent) {
                 agentGoalsList.add(goal);
-                Agent agent = state.agent(Util.charToInt(goal.name()));
+                Agent agent = stateToReplace.agent(Util.charToInt(goal.name()));
                 if (Main.DEBUG && agent == null) Assert.fail("Agent is null for goal: " + goal);
                 goalsByColorToAdd.computeIfAbsent(agent.color(), k -> new ArrayList<>()).add(goal);
 
             } else if (goal.type() == GoalType.box) {
                 boxGoalsList.add(goal);
-                Color color = state.getBoxColor(goal);
+                Color color = stateToReplace.getBoxColor(goal);
                 if (Main.DEBUG && color == null) Assert.fail("There is a box-goal without box. Goal: " + goal);
                 goalsByColorToAdd.computeIfAbsent(color, k -> new ArrayList<>()).add(goal);
 
@@ -894,57 +894,57 @@ public class State {
         Goal[] agentGoals = agentGoalsList.toArray(new Goal[0]);
         Goal[] boxGoals = boxGoalsList.toArray(new Goal[0]);
 
-        State.goals = goals;
-        State.goalsByCoordinate = goalsByCoordinate;
-        State.goalsByName = goalsByName;
-        State.agentGoals = agentGoals;
-        State.boxGoals = boxGoals;
-        State.goalsByColor = goalsByColorToAdd;
+        StateToReplace.goals = goals;
+        StateToReplace.goalsByCoordinate = goalsByCoordinate;
+        StateToReplace.goalsByName = goalsByName;
+        StateToReplace.agentGoals = agentGoals;
+        StateToReplace.boxGoals = boxGoals;
+        StateToReplace.goalsByColor = goalsByColorToAdd;
 
         // A simple test
-        if (Main.DEBUG) TestHelper2.addGoalsMethodTest(state);
+        if (Main.DEBUG) TestHelper2.addGoalsMethodTest(stateToReplace);
     }
 
     public static ArrayList<Goal> goals(Color color) {
-        return State.goalsByColor.get(color);
+        return StateToReplace.goalsByColor.get(color);
     }
     public static HashMap<Color, ArrayList<Goal>> goalsByColor() {
-        return State.goalsByColor;
+        return StateToReplace.goalsByColor;
     }
 
 
     public static Goal[] goals() {
-        return State.goals;
+        return StateToReplace.goals;
     }
 
     public static Goal[] agentGoals() {
-        return State.agentGoals;
+        return StateToReplace.agentGoals;
     }
 
     public static Goal[] boxGoals() {
-        return State.boxGoals;
+        return StateToReplace.boxGoals;
     }
 
 
     public static HashMap<Coordinate, Goal> goalsByCoords() {
-        return State.goalsByCoordinate;
+        return StateToReplace.goalsByCoordinate;
     }
 
     public static Goal getGoal(Coordinate coords) {
-        return State.goalsByCoordinate.get(coords);
+        return StateToReplace.goalsByCoordinate.get(coords);
     }
 
     public static HashMap<Character, ArrayList<Goal>> goalsByName() {
-        return State.goalsByName;
+        return StateToReplace.goalsByName;
     }
 
     public static ArrayList<Goal> getGoals(char name) {
-        return State.goalsByName.get(name);
+        return StateToReplace.goalsByName.get(name);
     }
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Agent agent) {
-        if (State.currentWorld == null) return false;
-        Cell cell = State.currentWorld.cells[row][col];
+        if (StateToReplace.currentWorld == null) return false;
+        Cell cell = StateToReplace.currentWorld.cells[row][col];
         if (!cell.isFree() && !cell.isItMe(agent)) {
             return true;
         }
@@ -953,17 +953,17 @@ public class State {
 
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Box box) {
-        if (State.currentWorld == null) return false;
-        Cell cell = State.currentWorld.cells[row][col];
+        if (StateToReplace.currentWorld == null) return false;
+        Cell cell = StateToReplace.currentWorld.cells[row][col];
         if (!cell.isFree() && !cell.isItMe(box)) {
             return true;
         }
         return false;
     }
 
-    static void addStaticValues(StaticValKeeper valKeeper, State state) {
+    static void addStaticValues(StaticValKeeper valKeeper, StateToReplace stateToReplace) {
         ArrayList<Goal> goals = new ArrayList<>(Arrays.asList(valKeeper.goals));
-        State.addGoals(state, goals);
+        StateToReplace.addGoals(stateToReplace, goals);
     }
 
 
@@ -1030,11 +1030,11 @@ class StaticValKeeper {
     }
 
     public StaticValKeeper() {
-        this.goalsByCoordinate = State.goalsByCoords();
-        this.goalsByName = State.goalsByName();
-        this.goalsByColor = State.goalsByColor();
-        this.agentGoals = State.agentGoals();
-        this.boxGoals = State.boxGoals();
-        this.goals = State.goals();
+        this.goalsByCoordinate = StateToReplace.goalsByCoords();
+        this.goalsByName = StateToReplace.goalsByName();
+        this.goalsByColor = StateToReplace.goalsByColor();
+        this.agentGoals = StateToReplace.agentGoals();
+        this.boxGoals = StateToReplace.boxGoals();
+        this.goals = StateToReplace.goals();
     }
 }

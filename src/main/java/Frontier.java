@@ -6,34 +6,34 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 public interface Frontier {
-    void add(State state);
+    void add(StateToReplace stateToReplace);
 
-    State pop();
+    StateToReplace pop();
 
     boolean isEmpty();
 
     int size();
 
-    boolean contains(State state);
+    boolean contains(StateToReplace stateToReplace);
 
     String getName();
 }
 
 class FrontierBFS implements Frontier {
-    private final ArrayDeque<State> queue = new ArrayDeque<>(65536);
-    private final HashSet<State> set = new HashSet<>(65536);
+    private final ArrayDeque<StateToReplace> queue = new ArrayDeque<>(65536);
+    private final HashSet<StateToReplace> set = new HashSet<>(65536);
 
     @Override
-    public void add(State state) {
-        this.queue.addLast(state);
-        this.set.add(state);
+    public void add(StateToReplace stateToReplace) {
+        this.queue.addLast(stateToReplace);
+        this.set.add(stateToReplace);
     }
 
     @Override
-    public State pop() {
-        State state = this.queue.pollFirst();
-        this.set.remove(state);
-        return state;
+    public StateToReplace pop() {
+        StateToReplace stateToReplace = this.queue.pollFirst();
+        this.set.remove(stateToReplace);
+        return stateToReplace;
     }
 
     @Override
@@ -47,8 +47,8 @@ class FrontierBFS implements Frontier {
     }
 
     @Override
-    public boolean contains(State state) {
-        return this.set.contains(state);
+    public boolean contains(StateToReplace stateToReplace) {
+        return this.set.contains(stateToReplace);
     }
 
     @Override
@@ -63,7 +63,7 @@ class FrontierBFS implements Frontier {
 
 class FrontierBestFirst implements Frontier {
 
-    private final PriorityQueue<State> queue;
+    private final PriorityQueue<StateToReplace> queue;
     //private final HashSet<State> set = new HashSet<>(65536);;
     private final IntOpenHashSet set = new IntOpenHashSet(65536);
 
@@ -77,10 +77,10 @@ class FrontierBestFirst implements Frontier {
     }
 
     @Override
-    public void add(State state) {
+    public void add(StateToReplace stateToReplace) {
 
-        if (set.add(state.hashCode())) {
-            queue.add(state);
+        if (set.add(stateToReplace.hashCode())) {
+            queue.add(stateToReplace);
 /*            int heuVal = heuristic.f(state); // this is for debugging
             System.err.format(heuVal + "");
             state.printState();*/
@@ -90,12 +90,12 @@ class FrontierBestFirst implements Frontier {
     }
 
     @Override
-    public State pop() {
-        State state = queue.poll();
-        if (state != null) {
-            set.remove(state.hashCode());
+    public StateToReplace pop() {
+        StateToReplace stateToReplace = queue.poll();
+        if (stateToReplace != null) {
+            set.remove(stateToReplace.hashCode());
         }
-        return state;
+        return stateToReplace;
     }
 
     @Override
@@ -109,8 +109,8 @@ class FrontierBestFirst implements Frontier {
     }
 
     @Override
-    public boolean contains(State state) {
-        return set.contains(state.hashCode());
+    public boolean contains(StateToReplace stateToReplace) {
+        return set.contains(stateToReplace.hashCode());
     }
 
     @Override
@@ -127,12 +127,12 @@ class FrontierBestFirst implements Frontier {
 class FrontierCBS implements Frontier {
 
     @Override
-    public void add(State state) {
+    public void add(StateToReplace stateToReplace) {
         throw new NotImplementedException();
     }
 
     @Override
-    public State pop() {
+    public StateToReplace pop() {
         throw new NotImplementedException();
     }
 
@@ -147,7 +147,7 @@ class FrontierCBS implements Frontier {
     }
 
     @Override
-    public boolean contains(State state) {
+    public boolean contains(StateToReplace stateToReplace) {
         throw new NotImplementedException();
     }
 
@@ -161,12 +161,12 @@ class FrontierCBS implements Frontier {
 class FrontierPOP implements Frontier {
 
     @Override
-    public void add(State state) {
+    public void add(StateToReplace stateToReplace) {
         throw new NotImplementedException();
     }
 
     @Override
-    public State pop() {
+    public StateToReplace pop() {
         throw new NotImplementedException();
     }
 
@@ -181,7 +181,7 @@ class FrontierPOP implements Frontier {
     }
 
     @Override
-    public boolean contains(State state) {
+    public boolean contains(StateToReplace stateToReplace) {
         throw new NotImplementedException();
     }
 

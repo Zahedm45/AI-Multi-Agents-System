@@ -13,8 +13,12 @@ public class Util {
         return s1.substring(0, n).equals(s2.substring(0, n));
     }
 
+    public static int flattenedIdx(int row, int col) {
+        return row * Main.numCols + col;
+    }
 
-    static State stateDeepCopy(State parent) {
+
+    static StateToReplace stateDeepCopy(StateToReplace parent) {
         Cell[][] parentCells = parent.cells();
         Cell[][] newCells = new Cell[parentCells.length][];
 
@@ -60,7 +64,7 @@ public class Util {
 
         }
 
-        return new State(newCells, newAgents, newBoxes, parent.parent, parent.g(), jointAction, -1);
+        return new StateToReplace(newCells, newAgents, newBoxes, parent.parent, parent.g(), jointAction, -1);
     }
 
 
@@ -116,9 +120,9 @@ public class Util {
 
     }*/
 
-    public static boolean isStatesContainMove(ArrayList<State> states, Action[] actions) {
-        for (State state : states) {
-            ApplicableAction[] jointActions = state.jointAction;
+    public static boolean isStatesContainMove(ArrayList<StateToReplace> stateToReplaces, Action[] actions) {
+        for (StateToReplace stateToReplace : stateToReplaces) {
+            ApplicableAction[] jointActions = stateToReplace.jointAction;
             if (jointActions.length != actions.length) return false;
             int counter = 0;
             for (int i = 0; i < jointActions.length; i++) {
@@ -216,13 +220,13 @@ public class Util {
     }
 
 
-    public static void printStateToFile(State state, String filename) {
-        Cell[][] cells = state.cells();
-        EnumMap<Color, ArrayList<Box>> boxesByColor = state.colorWiseBoxes();
+    public static void printStateToFile(StateToReplace stateToReplace, String filename) {
+        Cell[][] cells = stateToReplace.cells();
+        EnumMap<Color, ArrayList<Box>> boxesByColor = stateToReplace.colorWiseBoxes();
 
         HashMap<Color, String> map = new HashMap<>();
 
-        Agent[] agents = state.agents();
+        Agent[] agents = stateToReplace.agents();
         for (int i = 0; i < agents.length; i++) {
             Agent agent = agents[i];
             if (map.containsKey(agent.color())) {
@@ -322,7 +326,7 @@ public class Util {
 
 
                 if (cell.isGoalCell()) {
-                    Goal goal = State.getGoal(cell.coords());
+                    Goal goal = StateToReplace.getGoal(cell.coords());
                     str.append(goal.name());
 
                 } else {
@@ -336,13 +340,13 @@ public class Util {
 
         StringBuilder str2 = new StringBuilder();
         str2.append("Agents:\n");
-        for (Agent agent : state.agents()) {
+        for (Agent agent : stateToReplace.agents()) {
             str2.append(agent.toString());
             str2.append("\n");
         }
 
         str2.append("\nJoint actions: \n");
-        for (ApplicableAction appAction : state.jointAction) {
+        for (ApplicableAction appAction : stateToReplace.jointAction) {
             str2.append(appAction.action.name + ", ");
         }
 
@@ -401,10 +405,10 @@ public class Util {
         return cells;
     }
 
-    static State createDummyState(int row, int col) {
+    static StateToReplace createDummyState(int row, int col) {
         ArrayList<Coordinate> walls = new ArrayList<>();
         Cell[][] cells = Util.createCells(row, col, walls);
-        return new State(cells, new TreeSet<Agent>(), new ArrayList<Box>(), walls);
+        return new StateToReplace(cells, new TreeSet<Agent>(), new ArrayList<Box>(), walls);
     }
 
 

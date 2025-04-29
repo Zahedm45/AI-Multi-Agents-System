@@ -1,5 +1,18 @@
 import java.util.Objects;
 
+
+final class Cell2 {
+    final boolean wall;
+    final Goal goal;
+
+    public Cell2(boolean wall, Goal goal) {
+        this.wall = wall;
+        this.goal = goal;
+    }
+}
+
+
+
 enum OccupierType {
     free,
     wall,
@@ -305,3 +318,4 @@ public class Cell {
         return "Cell (" + col() + ", " + row() + ") ";
     }
 }
+

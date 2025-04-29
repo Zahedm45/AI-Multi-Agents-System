@@ -5,37 +5,37 @@ public class GraphSearch {
     static int totalExpended = 0;
     static int totalFrontier = 0;
 
-    public static ApplicableAction[][] search(State initialState, Frontier frontier) {
+    public static ApplicableAction[][] search(StateToReplace initialStateToReplace, Frontier frontier) {
 
         int iterations = 0;
-        frontier.add(initialState);
-        HashSet<State> exploredStates = new HashSet<>();
+        frontier.add(initialStateToReplace);
+        HashSet<StateToReplace> exploredStateToReplaces = new HashSet<>();
 
         while (true) {
 
             //Print a status message every 10000 iteration
             if (++iterations % 10000 == 0) {
-                printSearchStatus(exploredStates, frontier);
+                printSearchStatus(exploredStateToReplaces, frontier);
             }
 
             if (frontier.isEmpty()) {
                 return null;
             }
 
-            State currState = frontier.pop();
-            if (currState.isGoalState()) {
-                printSearchStatus(exploredStates, frontier);
-                totalExpended += exploredStates.size();
+            StateToReplace currStateToReplace = frontier.pop();
+            if (currStateToReplace.isGoalState()) {
+                printSearchStatus(exploredStateToReplaces, frontier);
+                totalExpended += exploredStateToReplaces.size();
                 totalFrontier += frontier.size();
-                return currState.extractPlan();
+                return currStateToReplace.extractPlan();
             }
-            exploredStates.add(currState);
+            exploredStateToReplaces.add(currStateToReplace);
 
-            ArrayList<State> states = currState.getExpandedStates();
-            for (State expandedState : states) {
-                if (!exploredStates.contains(expandedState)) {
-                    if (!frontier.contains(expandedState)) {
-                        frontier.add(expandedState);
+            ArrayList<StateToReplace> stateToReplaces = currStateToReplace.getExpandedStates();
+            for (StateToReplace expandedStateToReplace : stateToReplaces) {
+                if (!exploredStateToReplaces.contains(expandedStateToReplace)) {
+                    if (!frontier.contains(expandedStateToReplace)) {
+                        frontier.add(expandedStateToReplace);
                     }
                 }
             }
@@ -44,7 +44,7 @@ public class GraphSearch {
     }
 
 
-    static void printSearchStatus(HashSet<State> expanded, Frontier frontier) {
+    static void printSearchStatus(HashSet<StateToReplace> expanded, Frontier frontier) {
         String statusTemplate = "#Expanded: %,8d, #Frontier: %,8d, #Generated: %,8d, Time: %3.3f s\n%s\n";
         double elapsedTime = (System.nanoTime() - Main.startTime) / 1_000_000_000d;
         System.err.format(statusTemplate, expanded.size(), frontier.size(), expanded.size() + frontier.size(),

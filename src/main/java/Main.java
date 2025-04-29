@@ -29,7 +29,7 @@ public class Main {
     public static long startTime = System.nanoTime();
 
 
-    public static State parseLevel(BufferedReader serverMessages) throws IOException {
+    public static StateToReplace parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
         serverMessages.readLine(); // hospital
         // Read Level name
@@ -139,18 +139,59 @@ public class Main {
         }
         Main.numOfTotalGoals = goals.size();
         Main.numOfWalls = walls.size();
-        return new State(cells, agents, boxes, walls, goals);
+
+
+  /*      for (row = 0; row < cells.length; row++) {
+            for (int col = 0; col < cells[row].length; col++) {
+                Cell cell1 = cells[row][col];
+                if (cell1.)
+
+
+                Cell2 cell2 =
+                cell2s[row + col];
+            }
+        }*/
+
+        List<Agent> agentList = new ArrayList<>(agents);
+        int[] agentPos = new int[agents.size()];
+        for (int i = 0; i < agentPos.length; i++) {
+            Agent agent = agentList.get(i);
+            agentPos[i] = Util.flattenedIdx(agent.row(), agent.col());
+        }
+
+        int[] boxPos = new int[boxes.size()];
+        Box[] boxesArr = new Box[boxPos.length];
+        for (int i = 0; i < boxPos.length; i++) {
+            Box box = boxes.get(i);
+            boxPos[i] = Util.flattenedIdx(box.row(), box.col());
+            boxesArr[i] = box;
+        }
+
+        Cell2[] cell2s = new Cell2[numRows * numCols];
+        for (Coordinate coords : walls) {
+            int pos = Util.flattenedIdx(coords.row(), coords.col());
+            cell2s[pos] = new Cell2(true, null);
+        }
+
+        for (Goal goal: goals) {
+            int pos = Util.flattenedIdx(goal.coords().row(), goal.coords().col());
+            cell2s[pos] = new Cell2(false, goal);
+        }
+
+
+
+        return new State2(cells, agents, boxes, walls, goals);
     }
 
 
-    public static ApplicableAction[][] search(State initialState, String strategy) {
+    public static ApplicableAction[][] search(StateToReplace initialStateToReplace, String strategy) {
         switch (strategy) {
             case "-astar":
-                ZobristHash.init(initialState);
-                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(initialState));
-                return GraphSearch.search(initialState, frontier);
+                ZobristHash.init(initialStateToReplace);
+                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(initialStateToReplace));
+                return GraphSearch.search(initialStateToReplace, frontier);
             case "-cso":
-                return new SerialOrdering(initialState).search();
+                return new SerialOrdering(initialStateToReplace).search();
             default:
                 System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
                         "-greedy to set the search strategy.");
@@ -172,7 +213,7 @@ public class Main {
         BufferedReader serverMessages = new BufferedReader(
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
-        State initState = Main.parseLevel(serverMessages);
+        StateToReplace initStateToReplace = Main.parseLevel(serverMessages);
 
 
         Test test = null;
@@ -180,13 +221,13 @@ public class Main {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
             if (lastArg.equals("-test")) {
                 isTest = true;
-                test = new Test(Util.stateDeepCopy(initState));
+                test = new Test(Util.stateDeepCopy(initStateToReplace));
             }
         }
 
         //Main.distances = Dist.computeShortestPath(initState.cells());
         //Dist.convert();
-        Main.distances2 = Dist2.computeShortestPath(initState.cells());
+        Main.distances2 = Dist2.computeShortestPath(initStateToReplace.cells());
 
         if (isTest) {
             test.run();
@@ -204,7 +245,7 @@ public class Main {
         // Search for a plan.
         ApplicableAction[][] plan;
         try {
-            plan = Main.search(initState, strategy);
+            plan = Main.search(initStateToReplace, strategy);
         } catch (OutOfMemoryError ex) {
             System.err.println("Maximum memory usage exceeded.");
             plan = null;

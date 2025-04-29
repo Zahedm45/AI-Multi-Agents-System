@@ -1,20 +1,20 @@
 public class Box {
-    private Coordinate coordinate;
-    private final char name;
-    private final Color color;
+    final Coordinate startCoords;
+    final char name;
+    final Color color;
     // Hash is unique as it combines the starting coordinates.
     final int hash;
     //private Coordinate goalCoords;
 
-    public Box(Coordinate coords, char name, Color color) {
-        this.coordinate = coords;
+    public Box(Coordinate startCoords, char name, Color color) {
+        this.startCoords = startCoords;
         this.name = name;
         this.color = color;
-        this.hash = 31 * coords.hashCode() + 31 * name + color.hashCode();
+        this.hash = 31 * startCoords.hashCode() + 31 * name + color.hashCode();
     }
 
     public Box(Box box) {
-        this.coordinate = box.coordinate;
+        this.startCoords = box.startCoords;
         this.name = box.name;
         this.color = box.color;
         this.hash = box.hash;
@@ -30,12 +30,12 @@ public class Box {
     }*/
 
     public void setCoords(Coordinate coordinate) {
-        this.coordinate = coordinate;
+        //this.startCoords = coordinate;
     }
 
 
     public Coordinate coords() {
-        return coordinate;
+        return startCoords;
     }
 
     public char name() {
@@ -47,11 +47,11 @@ public class Box {
     }
 
     public int row() {
-        return coordinate.row();
+        return startCoords.row();
     }
 
     public int col() {
-        return coordinate.col();
+        return startCoords.col();
     }
 
 
@@ -80,7 +80,7 @@ public class Box {
         Box box = (Box) obj;
         return name == box.name &&
                 color == box.color &&
-                coordinate == box.coordinate;
+                startCoords == box.startCoords;
     }
 
     @Override
@@ -88,7 +88,7 @@ public class Box {
         return "Box{" +
                 "name=" + name +
                 ", color=" + color +
-                ", coordinate=" + coordinate +
+                ", coordinate=" + startCoords +
                 '}';
     }
 }

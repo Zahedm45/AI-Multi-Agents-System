@@ -1,10 +1,9 @@
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.TreeSet;
 
 public class SerialOrdering {
-    State initState;
+    StateToReplace initStateToReplace;
     public static ArrayList<Box> boxesWithoutGoalCell = new ArrayList<>(Main.MAX_NUM_BOXES);
     ArrayList<ColorWisedGoal> colorWisedGoals;
     ArrayList<ApplicableAction[]> jointActions = new ArrayList<>(100);
@@ -14,18 +13,18 @@ public class SerialOrdering {
 
 
 
-    public SerialOrdering(State initialState) {
-        this.initState = initialState;
-        colorWisedGoals = new ArrayList<>(this.initState.boxes().length);
-        this.initAgentSize = initState.agents().length;
+    public SerialOrdering(StateToReplace initialStateToReplace) {
+        this.initStateToReplace = initialStateToReplace;
+        colorWisedGoals = new ArrayList<>(this.initStateToReplace.boxes().length);
+        this.initAgentSize = initStateToReplace.agents().length;
     }
 
 
     public ApplicableAction[][] search() {
 
         StaticValKeeper staticValKeeper = new StaticValKeeper(
-                State.goalsByCoords(), State.goalsByName(),
-                State.goalsByColor(), State.agentGoals(), State.boxGoals(), State.goals()
+                StateToReplace.goalsByCoords(), StateToReplace.goalsByName(),
+                StateToReplace.goalsByColor(), StateToReplace.agentGoals(), StateToReplace.boxGoals(), StateToReplace.goals()
         );
 
         //initState.printState("Original state");
@@ -35,23 +34,23 @@ public class SerialOrdering {
         //State.solvedSubGoalStates.add(initState);
 
 
-        State.currentWorld = Util.stateDeepCopy(initState);;
+        StateToReplace.currentWorld = Util.stateDeepCopy(initStateToReplace);;
 
 
         for (ColorWisedGoal currGoal : colorWisedGoals) {
             if (currGoal.agents.size() == 0) continue;
             Print.print("Solving sub goal of color " + currGoal.color);
-            State currState = creatSubGoalState(currGoal);
-            ZobristHash.init(currState);
-            State.addGoals(currState, currGoal.goals);
-            State.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(currState.agents(), currState.boxes());
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(currState));
-            ApplicableAction[][] currPlan = GraphSearch.search(currState, frontier);
+            StateToReplace currStateToReplace = creatSubGoalState(currGoal);
+            ZobristHash.init(currStateToReplace);
+            StateToReplace.addGoals(currStateToReplace, currGoal.goals);
+            StateToReplace.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(currStateToReplace.agents(), currStateToReplace.boxes());
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(currStateToReplace));
+            ApplicableAction[][] currPlan = GraphSearch.search(currStateToReplace, frontier);
             if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
-            State solvedState = applyPlan(currState, currPlan);
+            StateToReplace solvedStateToReplace = applyPlan(currStateToReplace, currPlan);
             //this.initState = solvedState;
             //State.updateCurrentWorld(solvedState);
-            State.currentWorld.addAgentsAndBoxesInCurrentWorldState(solvedState.agents(), solvedState.boxes());
+            StateToReplace.currentWorld.addAgentsAndBoxesInCurrentWorldState(solvedStateToReplace.agents(), solvedStateToReplace.boxes());
             //solvedState.printState("Solved goal of color: " + currGoal.color);
             Assert.succeeded("Solved goal of color: " + currGoal.color);
         }
@@ -67,7 +66,7 @@ public class SerialOrdering {
 
     void initColorWisedGoal() {
         EnumMap<Color, ArrayList<Box>> boxMap = new EnumMap<>(Color.class);
-        Box[] boxes = initState.boxes();
+        Box[] boxes = initStateToReplace.boxes();
         for (int i = 0; i < boxes.length; i++) {
             Box box = boxes[i];
             boxMap.computeIfAbsent(box.color(), k -> new ArrayList<>(8)).add(new Box(box));
@@ -75,7 +74,7 @@ public class SerialOrdering {
 
 
         EnumMap<Color, TreeSet<Agent>> agentMap = new EnumMap<>(Color.class);
-        Agent[] agents = initState.agents();
+        Agent[] agents = initStateToReplace.agents();
         for (int i = 0; i < agents.length; i++) {
             Agent agent = agents[i];
             agentMap.computeIfAbsent(agent.color(), k -> new TreeSet<>()).add(new Agent(agent));
@@ -87,15 +86,15 @@ public class SerialOrdering {
                 continue;
             }
             ArrayList<Box> boxesToAdd = boxMap.get(color);
-            ArrayList<Goal> goals = State.goals(color);
+            ArrayList<Goal> goals = StateToReplace.goals(color);
             colorWisedGoals.add(new ColorWisedGoal(color, agentsToAdd, boxesToAdd, goals));
         }
 
     }
 
 
-    State creatSubGoalState(ColorWisedGoal subGoal) {
-        Cell[][] oldCells = initState.cells();
+    StateToReplace creatSubGoalState(ColorWisedGoal subGoal) {
+        Cell[][] oldCells = initStateToReplace.cells();
         Cell[][] newCells = new Cell[oldCells.length][];
         ArrayList<Coordinate> walls = new ArrayList<>(Main.numOfWalls);
 
@@ -114,21 +113,21 @@ public class SerialOrdering {
             newCells[goal.row()][goal.col()].setGoal(goal.type());
         }
 
-        return new State(newCells, subGoal.agents, subGoal.boxes, walls);
+        return new StateToReplace(newCells, subGoal.agents, subGoal.boxes, walls);
     }
 
 
 
 
-    State applyPlan(State state, ApplicableAction[][] plan) {
+    StateToReplace applyPlan(StateToReplace stateToReplace, ApplicableAction[][] plan) {
         for (int i = 0; i < plan.length; i++) {
             ApplicableAction[] currPlane = plan[i];
-            state = new State(state, currPlane);
+            stateToReplace = new StateToReplace(stateToReplace, currPlane);
 
             // Add to jointActions
             ApplicableAction[] joinActionToAdd = new ApplicableAction[initAgentSize];;
             for (int j = 0; j < currPlane.length; j++) {
-                int agentNum = state.agents()[j].number();
+                int agentNum = stateToReplace.agents()[j].number();
                 joinActionToAdd[agentNum] = currPlane[j];
             }
 
@@ -140,7 +139,7 @@ public class SerialOrdering {
             jointActions.add(joinActionToAdd);
         }
 
-        return state;
+        return stateToReplace;
     }
 
     ApplicableAction[][] extractPlan(StaticValKeeper initValues) {
@@ -166,14 +165,14 @@ public class SerialOrdering {
         }
 
 
-        State finalState = initState;
-        State.addStaticValues(initValues, initState);
+        StateToReplace finalStateToReplace = initStateToReplace;
+        StateToReplace.addStaticValues(initValues, initStateToReplace);
 
         for (int i = 0; i < plan.length; i++) {
-            finalState = new State(finalState, plan[i]);
+            finalStateToReplace = new StateToReplace(finalStateToReplace, plan[i]);
         }
 
-        initState = finalState;
+        initStateToReplace = finalStateToReplace;
         return plan;
     }
 
