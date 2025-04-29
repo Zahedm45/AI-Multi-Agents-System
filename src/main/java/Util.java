@@ -23,6 +23,7 @@ public class Util {
         return new int[]{row, col};
     }
 
+
     public int coordsHash(int row, int col) {
         return Main.numberOfCells * row + col;
     }

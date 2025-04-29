@@ -53,8 +53,6 @@ public class State {
         this.g = parent.g + 1;
         this.goalCompleted = parent.goalCompleted;
 
-        Print.warn(this.g + "");
-
         for (int i = 0; i < this.jointAction.length; i++) {
             Action action = this.jointAction[i];
             if (action.type == ActionType.NoOp) continue;
@@ -72,7 +70,7 @@ public class State {
                 this.agentPos[i] = destFlatIds;
                 Goal goal = State.cells[destFlatIds].goal;
                 if (goal != null) {
-                    int agentNum = State.agents[agentCurrPosFlatIdx].number;
+                    int agentNum = State.agents[i].number;
                     if (goal.type() == GoalType.agent &&
                             goal.name() == Util.intToChar(agentNum)) {
                         goalCompleted++;
@@ -350,7 +348,7 @@ public class State {
                         set.set(agentDestFlattenedIdx);
                         set.set(boxCurrPosFlattenedIdx);
 
-                    } else return false;
+                    } else return true;
             }
         }
 
