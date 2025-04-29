@@ -23,18 +23,16 @@ blue: 0, A
 
     int numTests = 0;
     int numPassedTests = 0;
-    StateToReplace s;
+    State s;
     TestHelper testHelper;
     TestHelper2 testHelper2;
 
-    public Test(StateToReplace s) {
+    public Test(State s) {
         this.s = s;
         this.testHelper = new TestHelper(this.s);
-        this.testHelper2 = new TestHelper2(this.s);
+        this.testHelper2 = new TestHelper2();
 
-        StateToReplace.currentWorld = Util.createDummyState(s.cellToReplaces().length, s.cellToReplaces()[0].length);
-        ZobristHash.init(s);
-
+//        State.currentWorld = Util.createDummyState(s.cellToReplaces().length, s.cellToReplaces()[0].length);
     }
 
     public void run() {
@@ -42,13 +40,23 @@ blue: 0, A
 
         // Tests based on actual levels.
         initStateTest();  // SAD1
+*/
+/*
         initStateTest2();  // AAA
         testShortestPathCalculation(Main.distances2);    // SAD
         isApplicableMethodTest();                       // SAD1
         isApplicableMethodTest2();                      // AAA2
         simpleHeuristicValueTest();                     // SAD1
+*//*
+
+*/
+/*
         testHelper2.serialOrderingTestOnLevelACG() ;
         TestHelper2.addGoalsMethodTest(s);
+*//*
+*/
+/*
+
 
 
         // Tests based on created levels.
@@ -57,6 +65,8 @@ blue: 0, A
         stateHashMethodTest();
         stateConstructorTest();
         testHelper2.serialOrderingTest();
+*//*
+
 
 
     }
@@ -66,8 +76,19 @@ blue: 0, A
 
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
-        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
-        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
+        State state = new State(this.s);
+
+
+        Assert.equals(state.agentPos.length == );
+
+        Cell[] cells = State.cells;
+
+
+
+
+
+
+        CellToReplace[][] cellToReplaces = state.cellToReplaces();
 
         assert cellToReplaces.length == 7 : "Num of col should be 6";
         assert cellToReplaces[0].length == 19 : "Num of row should be 19";

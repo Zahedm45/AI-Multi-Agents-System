@@ -7,7 +7,7 @@ public class State {
     final int[] boxPos;     // This tells where a box is located in cells(flattened array)
     public final Action[] jointAction;
     public final State parent;
-    final int g;
+    private int g;
     private int hash = -1;
     int goalCompleted = 0;
 
@@ -41,20 +41,31 @@ public class State {
         this.printState("Test");
     }
 
+    public State(State state) {
+        this.agentPos = new int[state.agentPos.length];
+        System.arraycopy(state.agentPos, 0, this.agentPos, 0, state.agentPos.length);
+        this.boxPos = new int[state.boxPos.length];
+        System.arraycopy(state.boxPos, 0, this.boxPos, 0, state.boxPos.length);
+        this.jointAction = Arrays.copyOf(state.jointAction, state.jointAction.length);
+        this.parent = state;
+        this.g = state.g;
+    }
+
     public State(State parent, Action[] jointAction) {
+
         this.agentPos = new int[parent.agentPos.length];
         System.arraycopy(parent.agentPos, 0, this.agentPos, 0, parent.agentPos.length);
         this.boxPos = new int[parent.boxPos.length];
         System.arraycopy(parent.boxPos, 0, this.boxPos, 0, parent.boxPos.length);
-
-
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.parent = parent;
         this.g = parent.g + 1;
+        //Print.warn(this.g + "");
 
 
-        for (int i = 0; i < this.jointAction.length; i++) {
-            Action action = this.jointAction[i];
+        // Apply the actions
+        for (int i = 0; i < jointAction.length; i++) {
+            Action action = jointAction[i];
             if (action.type == ActionType.NoOp) continue;
             int agentCurrPosFlatIdx = this.agentPos[i];
             int[] unflattenedIdx = Util.unflattenedIdx(agentCurrPosFlatIdx);
@@ -141,7 +152,16 @@ public class State {
                 goalCompleted++;
             }
         }
-        return goalCompleted == State.goals.length;
+
+        if (goalCompleted == State.goals.length)  {
+            this.printState("Is goal state");
+            return true;
+        }
+        return false;
+    }
+
+    public int g() {
+        return this.g;
     }
 
     public ArrayList<State> getExpandedStates() {

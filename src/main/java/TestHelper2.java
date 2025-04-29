@@ -1,4 +1,3 @@
-/*
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -6,7 +5,7 @@ import java.util.TreeSet;
 
 public class TestHelper2 {
 
-    StateToReplace s;
+   /* StateToReplace s;
 
     public TestHelper2(StateToReplace s) {
         this.s = s;
@@ -27,11 +26,9 @@ public class TestHelper2 {
 
 
         // Actions Push(E,E), Move(N), Push(S,E)
-*/
-/*        ApplicableAction[] jointAction = new ApplicableAction[3];
+*//*        ApplicableAction[] jointAction = new ApplicableAction[3];
         jointAction[0] = new ApplicableAction(Action.PushE, destCoords);
         jointAction[0] = new *//*
-
     }
 
 
@@ -400,6 +397,5 @@ public class TestHelper2 {
         return false;
     }
 
-
-}
 */
+}

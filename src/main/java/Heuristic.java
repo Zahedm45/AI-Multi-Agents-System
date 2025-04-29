@@ -266,7 +266,7 @@ class HeuristicAStar extends Heuristic {
 
     @Override
     public int f(State s) {
-        return s.g + this.h(s);
+        return s.g() + this.h(s);
     }
 
     @Override
@@ -286,7 +286,7 @@ class HeuristicWeightedAStar extends Heuristic {
 
     @Override
     public int f(State s) {
-        return s.g + this.w * this.h(s);
+        return s.g() + this.w * this.h(s);
     }
 
     @Override

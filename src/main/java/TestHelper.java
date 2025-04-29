@@ -1,15 +1,14 @@
-/*
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.TreeSet;
 
 public class TestHelper {
-    StateToReplace s;
+    State s;
 
-    public TestHelper(StateToReplace s) {
+    public TestHelper(State s) {
         this.s = s;
     }
-
+/*
     static CellToReplace[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
         CellToReplace[][] cellToReplaces = new CellToReplace[rowSize][colSize];
         for (int row = 0; row < rowSize; row++) {
@@ -33,7 +32,7 @@ public class TestHelper {
         return cellToReplaces;
     }
 
-    private StateToReplace createSimpleState() {
+    private State createSimpleState() {
         ArrayList<Coordinate> walls = new ArrayList<>();
         CellToReplace[][] cellToReplaces = createCells(4, 6, walls);
 
@@ -85,8 +84,7 @@ public class TestHelper {
     }
 
 
-    */
-/*
+    *//*
 
 7x13 it is similar to level AAA.
     +++++++++++++
@@ -98,7 +96,6 @@ public class TestHelper {
     +++++++++++++
 
      *//*
-
     void getExtendedStateTest() {
 
         ArrayList<Coordinate> walls = new ArrayList<>();
@@ -203,8 +200,7 @@ public class TestHelper {
     }
 
 
-        */
-/*
+        *//*
 
 7x13 it is similar to level AAA.
     +++++++++++++
@@ -216,7 +212,6 @@ public class TestHelper {
     +++++++++++++
 
      *//*
-
 
     void getExtendedStateTestHelper2() {
 
@@ -238,8 +233,7 @@ public class TestHelper {
     }
 
 
-    */
-/*
+    *//*
 7x13 it is similar to level AAA.
 +++++++++++++
 +    0      +
@@ -249,7 +243,6 @@ public class TestHelper {
 +    2      +
 +++++++++++++
  *//*
-
     void stateConstructorTest() {
         ArrayList<Coordinate> walls = new ArrayList<>();
         CellToReplace[][] cellToReplaces = createCells(7, 13, walls);
@@ -438,8 +431,7 @@ public class TestHelper {
 
     void simpleHeuristicValueTest() {
         // TODO uncomment it
-*/
-/*        HashMap<Coordinate, Goal> dd1 = State.getGoalsByCoords();
+*//*        HashMap<Coordinate, Goal> dd1 = State.getGoalsByCoords();
         State s1 = Util.StateDeepCopy(this.s);
         HashMap<Coordinate, Goal> dd = State.getGoalsByCoords();
 
@@ -456,7 +448,5 @@ public class TestHelper {
         Assert.equal(hAstar.f(expanded1.get(0)), 19);
         Assert.equal(hAstar.f(expanded1.get(1)), 19);*//*
 
-
-    }
+    }*/
 }
-*/
