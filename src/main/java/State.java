@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Random;
 
 public class State {
@@ -85,17 +86,45 @@ public class State {
     }
 
 
+    BitSet agentBoxPos() {
+        BitSet posOccupied = new BitSet(boxPos.length + agents.length);
+        for (int i = 0; i < agentPos.length; i++) {
+            posOccupied.set(agentPos[i]);
+        }
+
+        for (int i = 0; i < boxes.length; i++) {
+            posOccupied.set(boxPos[i]);
+        }
+        return posOccupied;
+    }
+
+
     public ArrayList<State> getExpandedStates() {
+        BitSet agentPosSet = new BitSet(agents.length);
+        for (int i = 0; i < agentPos.length; i++) {
+            agentPosSet.set(agentPos[i]);
+        }
+        BitSet boxPosSet = new BitSet(boxPos.length);
+        for (int i = 0; i < boxes.length; i++) {
+            boxPosSet.set(boxPos[i]);
+        }
+
+
         int agentLen = this.agentPos.length;
         Action[] allActions = Action.values();
         int numActions = allActions.length;
+        //BitSet agentBoxPos = agentBoxPos();
 
         // Determine list of applicable actions for each individual agent.
         Action[][] jointActions = new Action[agentLen][];
 
-        for (int i = 0; i < agentLen; i++) {
+        for (int agentIdx = 0; agentIdx < agentLen; agentIdx++) {
             ArrayList<Action> agentActions = new ArrayList<>(numActions);
-
+            for (Action action : allActions) {
+                if (isApplicable(agentIdx, action, agentPosSet, boxPosSet)) {
+                    agentActions.add(action);
+                }
+            }
         }
 
 
@@ -151,6 +180,150 @@ public class State {
         return null;
     }
 
+    public Boolean isApplicable(int agentIdx, Action action, BitSet agentPosSet, BitSet boxPosSet) {
+        int agentPosInF = agentPos[agentIdx];
+        int[] unflattenedIdx = Util.unflattenedIdx(agentPosInF);
+        int agentCurrRow = unflattenedIdx[0];
+        int agentCurrCol = unflattenedIdx[1];
+        int agentDestRow;
+        int agentDestCol;
+        int boxCurrRow;
+        int boxCurrCol;
+        int boxDestRow;
+        int boxDestCol;
+        if (action.type == ActionType.NoOp) {
+            // TODO
+/*            if (State.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, agent)) {
+                return null;
+            }*/
+            return true;
+        }
+
+        agentDestRow = agentCurrRow + action.agentRowDelta;
+        agentDestCol = agentCurrCol + action.agentColDelta;
+
+        if (action.type == ActionType.Move) {
+/*            if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
+                return null;
+            }*/
+
+            int destFlatIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
+            Cell destCell = cells[destFlatIdx];
+            if (!destCell.wall && !agentPosSet.get(destFlatIdx) && !boxPosSet.get(destFlatIdx)) {
+                return true;
+            }
+        }
+
+        if (action.type == ActionType.Push) {
+            boxCurrRow = agentDestRow;
+            boxCurrCol = agentDestCol;
+            // TODO If all level are not bordered by walls, we need to check for out of bound.
+            Box box = StateToReplace.cellToReplaces[boxCurrRow][boxCurrCol].getBox();
+
+            Box box = boxes[Util.flattenedIdx()];
+            if (box == null || box.color() != agent.color()) {
+                return null;
+            }
+            boxDestRow = boxCurrRow + action.boxRowDelta;
+            boxDestCol = boxCurrCol + action.boxColDelta;
+
+            if (StateToReplace.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)) {
+                return null;
+            }
+
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[boxDestRow][boxDestCol];
+            if (destCellToReplace.isFree()) {
+                return new ApplicableAction(action, destCellToReplace.coords(), box.coords());
+            }
+            return null;
+        }
+
+
+    }
+
+    public ApplicableAction isApplicable2(Agent agent, Action action) {
+        int agentCurrRow = agent.row();
+        int agentCurrCol = agent.col();
+        int agentDestRow, agentDestCol;
+
+        int boxCurrRow, boxCurrCol;
+        int boxDestRow, boxDestCol;
+
+        if (action.type == ActionType.NoOp) {
+            if (StateToReplace.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, agent)) {
+                return null;
+            }
+            return new ApplicableAction(action, agent.coords(), agent.coords());
+        }
+
+        agentDestRow = agentCurrRow + action.agentRowDelta;
+        agentDestCol = agentCurrCol + action.agentColDelta;
+
+        if (action.type == ActionType.Move) {
+            if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
+                return null;
+            }
+
+
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[agentDestRow][agentDestCol];
+            if (destCellToReplace.isFree()) {
+                return new ApplicableAction(action, destCellToReplace.coords(), destCellToReplace.coords());
+            }
+            return null;
+        }
+
+        if (action.type == ActionType.Push) {
+            boxCurrRow = agentDestRow;
+            boxCurrCol = agentDestCol;
+            // TODO If all level are not bordered by walls, we need to check for out of bound.
+            Box box = StateToReplace.cellToReplaces[boxCurrRow][boxCurrCol].getBox();
+            if (box == null || box.color() != agent.color()) {
+                return null;
+            }
+            boxDestRow = boxCurrRow + action.boxRowDelta;
+            boxDestCol = boxCurrCol + action.boxColDelta;
+
+            if (StateToReplace.isConflictingInSubGoalStates(boxDestRow, boxDestCol, box)) {
+                return null;
+            }
+
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[boxDestRow][boxDestCol];
+            if (destCellToReplace.isFree()) {
+                return new ApplicableAction(action, destCellToReplace.coords(), box.coords());
+            }
+            return null;
+        }
+
+        if (action.type == ActionType.Pull) {
+
+            // TODO all levels contain borders of walls?
+
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[agentDestRow][agentDestCol];
+            if (!destCellToReplace.isFree()) {
+                return null;
+            }
+
+            boxCurrRow = agentCurrRow - action.boxRowDelta;
+            boxCurrCol = agentCurrCol - action.boxColDelta;
+            Box box = StateToReplace.cellToReplaces[boxCurrRow][boxCurrCol].getBox();
+
+
+            // Checks if a box exists
+            if (box != null) {
+                if (box.color() == agent.color()) {
+                    if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
+                        return null;
+                    }
+                    return new ApplicableAction(action, destCellToReplace.coords(), box.coords());
+                }
+            }
+        }
+        return null;
+    }
+
+
+
+
     public Box boxByCellIdx(int index) {
         for (int i = 0; i < boxPos.length; i++) {
             if (boxPos[i] == index) {
@@ -165,6 +338,12 @@ public class State {
             if (agentPos[i] == index) return State.agents[i];
         }
         return null;
+    }
+
+    public boolean isFreeCell(int flattenedIdx) {
+        for (int i = 0; i < agentPos.length; i++) {
+            if (agents[])
+        }
     }
 
     public void printState2(String msg) {
