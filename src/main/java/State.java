@@ -11,15 +11,23 @@ public class State {
     public final State parent;
     private final int g;
     private int hash = -1;
+    int goalCompleted = 0;
 
 
     static Cell[] cells;
     static Agent[] agents;   // To access the Agent object, use the same index as agentPos
     static Box[] boxes;     // To access the Box object, use the same index as boxPos
+    static Goal[] goals;
     private static final Random RNG = new Random(1);
 
 
-    public State(int[] agentPos, int[] boxPos, Cell[] cells, Agent[] agents, Box[] boxes) {
+    public State(int[] agentPos,
+                 int[] boxPos,
+                 Cell[] cells,
+                 Agent[] agents,
+                 Box[] boxes,
+                 Goal[] goals) {
+
         this.agentPos = agentPos;
         this.boxPos = boxPos;
 
@@ -31,6 +39,7 @@ public class State {
         State.cells = cells;
         State.agents = agents;
         State.boxes = boxes;
+        State.goals = goals;
         this.printState("Test");
     }
 
@@ -46,45 +55,31 @@ public class State {
         this.g = parent.g + 1;
 
 
-
-        // Apply each action
-    /*    for (int i = 0; i < this.jointAction.length; i++) {
-            ApplicableAction appAction = this.jointAction[i];
-            Action action = appAction.action;
+        for (int i = 0; i < this.jointAction.length; i++) {
+            Action action = this.jointAction[i];
             if (action.type == ActionType.NoOp) continue;
+            int agentCurrPosFlatIdx = this.agentPos[i];
+            int[] unflattenedIdx = Util.unflattenedIdx(agentCurrPosFlatIdx);
+            int agentCurrRow = unflattenedIdx[0];
+            int agentCurrCol = unflattenedIdx[1];
 
-            Agent agent = this.agents[i];
-            Cell destCell = State.cellToReplaces[appAction.destCoords.row()][appAction.destCoords.col()];
+            int agentDestRow = agentCurrRow + action.agentRowDelta;
+            int agentDestCol = agentCurrCol + action.agentColDelta;
+
             if (action.type == ActionType.Move) {
-                updateAgentCell(agent, destCell);
-                continue;
-            }
-
-            if (action.type == ActionType.Push) {
-                int boxCurrRow = agent.row() + action.agentRowDelta;
-                int boxCurrCol = agent.col() + action.agentColDelta;
-                Cell boxCurrCell = cellToReplaces[boxCurrRow][boxCurrCol];
-                Box box = boxCurrCell.getBox();
-                if (box == null && Main.DEBUG) {
-                    this.printState("Statr constactor");
-                    System.err.format("Joint action " + Arrays.toString(jointAction));
-                    Assert.fail("Box is null");
+                int destFlatIds = Util.flattenedIdx(agentDestRow, agentDestCol);
+                this.agentPos[i] = destFlatIds;
+                Goal goal = State.cells[destFlatIds].goal;
+                if (goal != null) {
+                    int agentNum = State.agents[agentCurrPosFlatIdx].number;
+                    if (goal.type() == GoalType.agent &&
+                            goal.name() == Util.intToChar(agentNum)) {
+                        goalCompleted++;
+                    }
                 }
-                push(agent, boxCurrCell, box, destCell);
-                continue;
-            }
-
-            if (action.type == ActionType.Pull) {
-                int boxCurrRow = agent.row() - action.boxRowDelta;
-                int boxCurrCol = agent.col() - action.boxColDelta;
-                Box box = cellToReplaces[boxCurrRow][boxCurrCol].getBox();
-                Cell agentCurrCell = cellToReplaces[agent.row()][agent.col()];
-                pull(agent, destCell, box, agentCurrCell);
             }
         }
 
-        if (Main.DEBUG) TestHelper2.checkDataSync(this);
-*/
     }
 
 
@@ -105,9 +100,6 @@ public class State {
         return null;
     }
 
-    public boolean isFreeCell(int flattenedIdx) {
-        return false;
-    }
 
     BitSet agentBoxPos() {
         BitSet agentBoxPosSet = new BitSet(boxPos.length + agentPos.length);
@@ -121,6 +113,20 @@ public class State {
         return agentBoxPosSet;
     }
 
+    public Action[][] extractPlan() {
+        Action[][] plan = new Action[this.g][];
+        State state = this;
+        while (state.jointAction != null) {
+            plan[state.g - 1] = state.jointAction;
+            state = state.parent;
+        }
+        return plan;
+    }
+
+
+    public boolean isGoalState(){
+        return goalCompleted == State.goals.length;
+    }
 
     public ArrayList<State> getExpandedStates() {
         BitSet agentBoxPosSet = new BitSet(boxPos.length + agentPos.length);

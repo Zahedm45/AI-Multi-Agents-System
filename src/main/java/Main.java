@@ -180,9 +180,9 @@ public class Main {
             cellArr[pos] = new Cell(false, goal);
         }
 
+        Goal[] goalsArr = goals.toArray(new Goal[0]);
 
-
-        return new State(agentPos, boxPos, cellArr, agentArr, boxArr);
+        return new State(agentPos, boxPos, cellArr, agentArr, boxArr, goalsArr);
     }
 
 

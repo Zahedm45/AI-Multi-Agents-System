@@ -1,3 +1,4 @@
+/*
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 
@@ -36,14 +37,16 @@ public class StateToReplace {
     }
 
 
-    /***
+    */
+/***
      * No new instances will be create.
      * Remember to add goals separately (in cellToReplaces and static variables) and reset hash if needed.
      * @param cellToReplaces
      * @param agents
      * @param boxes
      * @param walls
-     */
+     *//*
+
     public StateToReplace(CellToReplace[][] cellToReplaces, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Coordinate> walls) {
         StateToReplace.cellToReplaces = cellToReplaces;
 
@@ -78,11 +81,13 @@ public class StateToReplace {
 
 
 
-    /***
+    */
+/***
      * This is for generating a new state which is the result of applying the joint-actions.
      * @param parent
      * @param jointAction
-     */
+     *//*
+
     public StateToReplace(StateToReplace parent, ApplicableAction[] jointAction) {
         CellToReplace[][] cellToReplaces = StateToReplace.cellToReplaces;
         for (int row = 0; row < cellToReplaces.length; row++) {
@@ -115,6 +120,7 @@ public class StateToReplace {
 
 
 
+*/
 /*        Cell[][] parentCells = parent.cellToReplaces;
         Cell[][] newCells = new Cell[parentCells.length][];
 
@@ -136,8 +142,10 @@ public class StateToReplace {
             }
         }
 
-        this.cellToReplaces = newCells;*/
+        this.cellToReplaces = newCells;*//*
 
+
+*/
 /*        Agent[] parentAgents = parent.agents;
         Agent[] newAgents = new Agent[parent.agents.length];
         for (int i = 0; i < parentAgents.length; i++) {
@@ -145,9 +153,11 @@ public class StateToReplace {
             newAgents[i] = agent;
             this.cellToReplaces[agent.row()][agent.col()].setAgent(agent);
         }
-        this.agents = newAgents;*/
+        this.agents = newAgents;*//*
 
 
+
+*/
 /*
         Box[] parentBoxes = parent.boxes;
         Box[] boxes = new Box[parentBoxes.length];
@@ -157,7 +167,8 @@ public class StateToReplace {
             this.cellToReplaces[box.row()][box.col()].setBox(box);
         }
         this.boxes = boxes;
-*/
+*//*
+
 
 
         if (Main.DEBUG) {
@@ -213,7 +224,8 @@ public class StateToReplace {
 
     }
 
-    /***
+    */
+/***
      * This is mainly for deep-copy used in Util
      * @param cellToReplaces
      * @param agents
@@ -222,7 +234,8 @@ public class StateToReplace {
      * @param g
      * @param jointAction
      * @param hash
-     */
+     *//*
+
     public StateToReplace(CellToReplace[][] cellToReplaces, Agent[] agents, Box[] boxes,
                           StateToReplace parent, int g, ApplicableAction[] jointAction, int hash)
     {
@@ -235,7 +248,9 @@ public class StateToReplace {
         this.hash = hash;
     }
 
-    /*---------------------------- Modifier methods -------------------------------*/
+    */
+/*---------------------------- Modifier methods -------------------------------*//*
+
 
     public void updateAgentCell(Agent agent, CellToReplace destCellToReplace) {
         if (destCellToReplace.getAgent() != null) {
@@ -288,7 +303,9 @@ public class StateToReplace {
 
 
 
-    /*---------------------------- Getter methods ------------------------------*/
+    */
+/*---------------------------- Getter methods ------------------------------*//*
+
     public CellToReplace[][] cellToReplaces() {
         return StateToReplace.cellToReplaces;
     }
@@ -520,12 +537,14 @@ public class StateToReplace {
     }
 
 
-    /**
+    */
+/**
      * This should not be used as there might be multiple boxes with the same color and name.
      * @param color
      * @param name
      * @return
-     */
+     *//*
+
     public ArrayList<Box> getBoxes(Color color, char name) {
         ArrayList<Box> boxesToReturn = new ArrayList<>();
         for (int i = 0; i < boxes.length; i++) {
@@ -680,7 +699,9 @@ public class StateToReplace {
             hashValue ^= ZobristHash.rndForBox(b.name(), b.row(), b.col());
         }
 
-        /* ───────── collapse 64-bit to 32-bit ───────── */
+        */
+/* ───────── collapse 64-bit to 32-bit ───────── *//*
+
         this.hash = (int) (hashValue ^ (hashValue >>> 32));
         return this.hash;
     }
@@ -695,7 +716,9 @@ public class StateToReplace {
         if (this.hashCode() != other.hashCode())
             return false;
 
-        /* ---------- agents ---------- */
+        */
+/* ---------- agents ---------- *//*
+
         if (this.agents.length != other.agents.length) return false;
 
         for (int i = 0; i < this.agents.length; i++) {
@@ -706,14 +729,18 @@ public class StateToReplace {
             }
         }
 
-        /* ---------- boxes ---------- */
+        */
+/* ---------- boxes ---------- *//*
+
         if (this.boxes.length != other.boxes.length) return false;
 
         for (int i = 0; i < this.boxes.length; i++) {
             Box b1 = this.boxes[i];
             Box b2 = other.boxes[i];
 
-            /* same letter AND same location */
+            */
+/* same letter AND same location *//*
+
             if (b1.name() != b2.name() || b1.coords() != b2.coords()) {
                 return false;
             }
@@ -723,6 +750,7 @@ public class StateToReplace {
 
 
 
+*/
 /*
     private void updateAgentCellOnCurrentWorldState(Agent agent, Cell destCell) {
         cellToReplaces[agent.row()][agent.col()].removeAgent(agent);
@@ -733,15 +761,18 @@ public class StateToReplace {
         cellToReplaces[box.row()][box.col()].removeBox(box);
         destCell.setBoxToOnlyCurrentWorldState(box);
     }
-*/
+*//*
 
+
+*/
 /*    private void addBoxOnCurrentWorldState(Box box) {
         Cell destCell = cellToReplaces[box.row()][box.col()];
         if (Main.DEBUG) checkIfDestFree(destCell, box.color());
         destCell.setBox(box);
 
         boxesByColor.computeIfAbsent(box.color(), k -> new ArrayList<>()).add(box);
-    }*/
+    }*//*
+
 
     void addAgentsAndBoxesInCurrentWorldState(Agent[] newAgents, Box[] newBoxes) {
         for (int i = 0; i < newAgents.length; i++) {
@@ -848,7 +879,9 @@ public class StateToReplace {
 
 
 
-    /*  -------------------------------------------- Static Methods ---------------------------------------------- */
+    */
+/*  -------------------------------------------- Static Methods ---------------------------------------------- *//*
+
 
     public static void addGoals(StateToReplace stateToReplace, Goal[] goals) {
         StateToReplace.addGoals(stateToReplace, new ArrayList<>(Arrays.asList(goals)));
@@ -969,7 +1002,8 @@ public class StateToReplace {
 
 
 
-    /*static void updateCurrentWorld(State newInfo) {
+    */
+/*static void updateCurrentWorld(State newInfo) {
         State state = State.currentWorld;
         Cell[][] cellToReplaces = state.getCells();
         Agent[] agents = state.agents;
@@ -1005,7 +1039,8 @@ public class StateToReplace {
                 }
             }
         });
-    }*/
+    }*//*
+
 }
 
 
@@ -1037,4 +1072,4 @@ class StaticValKeeper {
         this.boxGoals = StateToReplace.boxGoals();
         this.goals = StateToReplace.goals();
     }
-}
+}*/
