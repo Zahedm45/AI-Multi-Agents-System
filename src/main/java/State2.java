@@ -12,12 +12,12 @@ public class State2 {
     private int hash = -1;
 
 
-    static Cell2[] cells;
+    static Cell2[] cellToReplaces;
     static Box[] boxes;
     private static final Random RNG = new Random(1);
 
 
-    public State2(int[] agentPos, int[] boxPos, Cell2[] cells, Box[] boxes) {
+    public State2(int[] agentPos, int[] boxPos, Cell2[] cellToReplaces, Box[] boxes) {
         this.agentPos = agentPos;
         this.boxPos = boxPos;
 
@@ -26,7 +26,7 @@ public class State2 {
         this.jointAction = null;
 
         // static values
-        State2.cells = cells;
+        State2.cellToReplaces = cellToReplaces;
         State2.
     }
 
@@ -50,7 +50,7 @@ public class State2 {
             if (action.type == ActionType.NoOp) continue;
 
             Agent agent = this.agents[i];
-            Cell destCell = State.cells[appAction.destCoords.row()][appAction.destCoords.col()];
+            Cell destCell = State.cellToReplaces[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
                 updateAgentCell(agent, destCell);
                 continue;
@@ -59,7 +59,7 @@ public class State2 {
             if (action.type == ActionType.Push) {
                 int boxCurrRow = agent.row() + action.agentRowDelta;
                 int boxCurrCol = agent.col() + action.agentColDelta;
-                Cell boxCurrCell = cells[boxCurrRow][boxCurrCol];
+                Cell boxCurrCell = cellToReplaces[boxCurrRow][boxCurrCol];
                 Box box = boxCurrCell.getBox();
                 if (box == null && Main.DEBUG) {
                     this.printState("Statr constactor");
@@ -73,8 +73,8 @@ public class State2 {
             if (action.type == ActionType.Pull) {
                 int boxCurrRow = agent.row() - action.boxRowDelta;
                 int boxCurrCol = agent.col() - action.boxColDelta;
-                Box box = cells[boxCurrRow][boxCurrCol].getBox();
-                Cell agentCurrCell = cells[agent.row()][agent.col()];
+                Box box = cellToReplaces[boxCurrRow][boxCurrCol].getBox();
+                Cell agentCurrCell = cellToReplaces[agent.row()][agent.col()];
                 pull(agent, destCell, box, agentCurrCell);
             }
         }

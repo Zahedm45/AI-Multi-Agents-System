@@ -72,10 +72,10 @@ public class Main {
         numberOfCells = numRows * numCols;
         /* ------------------------ Initialize an object of State ----------------------------- */
 
-        Cell[][] cells = new Cell[numRows][numCols];
-        for (int i = 0; i < cells.length; i++) {
-            for (int j = 0; j < cells[i].length; j++) {
-                cells[i][j] = new Cell(new Coordinate(i, j));
+        CellToReplace[][] cellToReplaces = new CellToReplace[numRows][numCols];
+        for (int i = 0; i < cellToReplaces.length; i++) {
+            for (int j = 0; j < cellToReplaces[i].length; j++) {
+                cellToReplaces[i][j] = new CellToReplace(new Coordinate(i, j));
             }
         }
 
@@ -89,7 +89,7 @@ public class Main {
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
                 //Coordinate newPos = new Coordinate(row, col);
-                Coordinate coords = cells[row][col].coords();
+                Coordinate coords = cellToReplaces[row][col].coords();
 
 
                 if ('0' <= c && c <= '9') {
@@ -108,7 +108,7 @@ public class Main {
                     // Wall on cell
                     //state.addWall(row, col);
                     //walls.add(new Coordinate(row, col));
-                    walls.add(cells[row][col].coords());
+                    walls.add(cellToReplaces[row][col].coords());
 
                 }
             }
@@ -116,7 +116,7 @@ public class Main {
 
 
 
-        /* ------------------------ Reads the goal cells ----------------------------- */
+        /* ------------------------ Reads the goal cellToReplaces ----------------------------- */
         ArrayList<Goal> goals = new ArrayList<>();
         line = serverMessages.readLine();
         int row = 0;
@@ -124,12 +124,12 @@ public class Main {
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
                 if (('0' <= c && c <= '9')) {
-                    Goal goal = new Goal(cells[row][col].coords(), c, GoalType.agent);
+                    Goal goal = new Goal(cellToReplaces[row][col].coords(), c, GoalType.agent);
                     //state.addGoal(goal);
                     goals.add(goal);
 
                 } else if ('A' <= c && c <= 'Z') {
-                    Goal goal = new Goal(cells[row][col].coords(), c, GoalType.box);
+                    Goal goal = new Goal(cellToReplaces[row][col].coords(), c, GoalType.box);
                     //state.addGoal(goal);
                     goals.add(goal);
                 }
@@ -141,9 +141,9 @@ public class Main {
         Main.numOfWalls = walls.size();
 
 
-  /*      for (row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[row].length; col++) {
-                Cell cell1 = cells[row][col];
+  /*      for (row = 0; row < cellToReplaces.length; row++) {
+            for (int col = 0; col < cellToReplaces[row].length; col++) {
+                Cell cell1 = cellToReplaces[row][col];
                 if (cell1.)
 
 
@@ -180,7 +180,7 @@ public class Main {
 
 
 
-        return new State2(cells, agents, boxes, walls, goals);
+        return new State2(cellToReplaces, agents, boxes, walls, goals);
     }
 
 
@@ -225,9 +225,9 @@ public class Main {
             }
         }
 
-        //Main.distances = Dist.computeShortestPath(initState.cells());
+        //Main.distances = Dist.computeShortestPath(initState.cellToReplaces());
         //Dist.convert();
-        Main.distances2 = Dist2.computeShortestPath(initStateToReplace.cells());
+        Main.distances2 = Dist2.computeShortestPath(initStateToReplace.cellToReplaces());
 
         if (isTest) {
             test.run();

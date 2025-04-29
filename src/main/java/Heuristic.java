@@ -92,7 +92,7 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
 
 /*    public int h3(State s) {
 
-        Cell[][] cells = s.cells();
+        Cell[][] cellToReplaces = s.cellToReplaces();
         int agentLen = s.agents().length;
         HashSet<Box> set = new HashSet<>(Main.numOfBoxes, 1.0f);
         HashSet<Agent> agentsToMoveBox = new HashSet<>(agentLen, 1.0f);
@@ -107,7 +107,7 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
 
         for (Goal goal: goals) {
             Coordinate goalCoords = goal.coords();
-            //Cell goalCell = cells[goalCoords.row()][goalCoords.col()];
+            //Cell goalCell = cellToReplaces[goalCoords.row()][goalCoords.col()];
 
             int dist = 0;
             if (goal.type() == GoalType.box) {
@@ -168,7 +168,7 @@ public abstract class Heuristic implements Comparator<StateToReplace> {
 
 
 /*    public int h2(State s) {
-        Cell[][] cells = s.cells();
+        Cell[][] cellToReplaces = s.cellToReplaces();
         int agentLen = s.agents().length;
         HashSet<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
         HashSet<Coordinate> agentsUsed = new HashSet<>(agentLen, 1.0f);

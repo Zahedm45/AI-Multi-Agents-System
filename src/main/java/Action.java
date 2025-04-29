@@ -119,33 +119,33 @@ class ActionWrapper {
 
 
 
-    public static ActionWrapper getActionWrapper(Agent agent, Action action, Cell[][] cells) {
+    public static ActionWrapper getActionWrapper(Agent agent, Action action, CellToReplace[][] cellToReplaces) {
         int agentDestRow = agent.row() + action.agentRowDelta;
         int agentDestCol = agent.col() + action.agentColDelta;
-        Cell agentDestCell = cells[agentDestRow][agentDestCol];
+        CellToReplace agentDestCellToReplace = cellToReplaces[agentDestRow][agentDestCol];
 
         switch (action.type) {
             case NoOp -> {
                 return new ActionWrapper(agent.coords());
             }
             case Move -> {
-                return new ActionWrapper(agentDestCell.coords());
+                return new ActionWrapper(agentDestCellToReplace.coords());
             }
             case Push -> {
-                Box box = cells[agentDestRow][agentDestCol].getBox();
+                Box box = cellToReplaces[agentDestRow][agentDestCol].getBox();
                 if (box == null) {
                     Assert.fail("There is no box at coords " + agentDestRow + "," + agentDestCol);
                 }
                 int boxDestRow = agentDestRow + action.boxRowDelta;
                 int boxDestCol = agentDestCol + action.boxColDelta;
-                Cell boxDestCell = cells[boxDestRow][boxDestCol];
-                return new ActionWrapper(box.coords(), boxDestCell.coords(), agentDestCell.coords());
+                CellToReplace boxDestCellToReplace = cellToReplaces[boxDestRow][boxDestCol];
+                return new ActionWrapper(box.coords(), boxDestCellToReplace.coords(), agentDestCellToReplace.coords());
             }
             case Pull -> {
                 int boxCurrRow = agent.row() - action.boxRowDelta;
                 int boxCurrCol = agent.col() - action.boxColDelta;
-                Box box = cells[boxCurrRow][boxCurrCol].getBox();
-                return new ActionWrapper(box.coords(), agent.coords(), agentDestCell.coords());
+                Box box = cellToReplaces[boxCurrRow][boxCurrCol].getBox();
+                return new ActionWrapper(box.coords(), agent.coords(), agentDestCellToReplace.coords());
 
             }
             default -> {

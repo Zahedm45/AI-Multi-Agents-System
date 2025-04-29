@@ -29,7 +29,7 @@ blue: 0, A
         this.testHelper = new TestHelper(this.s);
         this.testHelper2 = new TestHelper2(this.s);
 
-        StateToReplace.currentWorld = Util.createDummyState(s.cells().length, s.cells()[0].length);
+        StateToReplace.currentWorld = Util.createDummyState(s.cellToReplaces().length, s.cellToReplaces()[0].length);
         ZobristHash.init(s);
 
     }
@@ -64,20 +64,20 @@ blue: 0, A
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
         StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
 
-        assert cells.length == 7 : "Num of col should be 6";
-        assert cells[0].length == 19 : "Num of row should be 19";
+        assert cellToReplaces.length == 7 : "Num of col should be 6";
+        assert cellToReplaces[0].length == 19 : "Num of row should be 19";
 
-        assert !cells[0][0].isFree() : "There should be a wall";
-        assert !cells[0][3].isFree() : "There should be a wall";
-        assert !cells[0][18].isFree() : "There should be a wall";
+        assert !cellToReplaces[0][0].isFree() : "There should be a wall";
+        assert !cellToReplaces[0][3].isFree() : "There should be a wall";
+        assert !cellToReplaces[0][18].isFree() : "There should be a wall";
 
-        assert !cells[1][1].isFree() : "There is an agent";
-        assert cells[1][1].getAgent().number() == 0;
-        assert cells[1][1].getAgent().color() == Color.Blue;
+        assert !cellToReplaces[1][1].isFree() : "There is an agent";
+        assert cellToReplaces[1][1].getAgent().number() == 0;
+        assert cellToReplaces[1][1].getAgent().color() == Color.Blue;
 
-        assert cells[2][4].isFree() : "It must be free";
+        assert cellToReplaces[2][4].isFree() : "It must be free";
 
         System.err.println("\033[32m Initialization of state test passed \033[0m");
         numPassedTests++;
@@ -89,7 +89,7 @@ blue: 0, A
         numTests++;
 
         StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
         Agent[] agents = stateToReplace.agents();
         // Agent 0
         Assert.equals(agents.length, 3);
@@ -119,8 +119,8 @@ blue: 0, A
 
 
         Assert.equals(StateToReplace.goalsByCoords().size(), 6);
-        Goal goalD = StateToReplace.getGoal(cells[1][3].coords());
-        Assert.equals(goalD.coords() == cells[1][3].coords(), true);
+        Goal goalD = StateToReplace.getGoal(cellToReplaces[1][3].coords());
+        Assert.equals(goalD.coords() == cellToReplaces[1][3].coords(), true);
         Assert.equals(goalD.name() == 'D', true);
 
 
@@ -137,32 +137,32 @@ blue: 0, A
         numTests++;
 
         StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
-        Cell[][] cells = stateToReplace.cells();
-        Coordinate sourcePos = cells[0][0].coords();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
+        Coordinate sourcePos = cellToReplaces[0][0].coords();
         Int2IntMap innerHashMap = distances.get(sourcePos.hashCode());
         String wallMsg = "It has a wall, so it must be null";
         Assert.equals(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[4][15].coords();
+        sourcePos = cellToReplaces[4][15].coords();
         innerHashMap = distances.get(sourcePos.hashCode());
         Assert.equals(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[6][18].coords();
+        sourcePos = cellToReplaces[6][18].coords();
         innerHashMap = distances.get(sourcePos.hashCode());
         Assert.equals(innerHashMap, null, wallMsg);
 
-        sourcePos = cells[5][17].coords();
-        Coordinate destPos = cells[1][1].coords();
+        sourcePos = cellToReplaces[5][17].coords();
+        Coordinate destPos = cellToReplaces[1][1].coords();
         Integer dis = Dist2.shortestPath(sourcePos, destPos, distances);
         Assert.equals(dis, 20, "Shortest path must be 20");
 
         Assert.equals(Main.distances2.get(sourcePos.hashCode()).get(destPos.hashCode()), 20);
 
 
-        dis = Dist2.shortestPath(cells[3][7].coords(), cells[1][1].coords(), distances);
+        dis = Dist2.shortestPath(cellToReplaces[3][7].coords(), cellToReplaces[1][1].coords(), distances);
         Assert.equals(dis, 8, "Shortest path must be 8");
 
-        dis = Dist2.shortestPath(cells[3][7].coords(), cells[5][17].coords(), distances);
+        dis = Dist2.shortestPath(cellToReplaces[3][7].coords(), cellToReplaces[5][17].coords(), distances);
         Assert.equals(dis, 12, "Shortest path must be 12");
 
         System.err.println("\033[32m Calculation of shortest path test passed \033[0m");
@@ -180,7 +180,7 @@ blue: 0, A
 
 
         Agent agent = stateToReplace.agent(0);
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
 
         // Move test
         Assert.equals(stateToReplace.isApplicable(agent, Action.MoveW), null);
@@ -189,7 +189,7 @@ blue: 0, A
         Assert.equals(stateToReplace.isApplicable(agent, Action.MoveE) != null, true);
         Assert.equals(stateToReplace.isApplicable(agent, Action.MoveS) != null, true);
 
-        stateToReplace.updateAgentCell(agent, cells[3][17]);
+        stateToReplace.updateAgentCell(agent, cellToReplaces[3][17]);
         //state.printState();
         Assert.equals(stateToReplace.isApplicable(agent, Action.MoveS), null);
         Assert.equals(stateToReplace.isApplicable(agent, Action.MoveN), null);
@@ -202,7 +202,7 @@ blue: 0, A
 
         ApplicableAction apAction = stateToReplace.isApplicable(agent, Action.PushS);
         Assert.equals(apAction != null, true);
-        Assert.equals(apAction.destCoords, cells[5][17].coords());
+        Assert.equals(apAction.destCoords, cellToReplaces[5][17].coords());
 
         Assert.equals(stateToReplace.isApplicable(agent, Action.PushEN), null);
         Assert.equals(stateToReplace.isApplicable(agent, Action.PushES), null);
@@ -217,8 +217,8 @@ blue: 0, A
         Assert.equals(stateToReplace.isApplicable(agent, Action.PushSW), null);
 
         // Changes agent's position
-        //Cell[][] cells = state.getCells();
-        stateToReplace.updateAgentCell(agent, cells[3][8]);
+        //Cell[][] cellToReplaces = state.getCells();
+        stateToReplace.updateAgentCell(agent, cellToReplaces[3][8]);
         //state.printState();
         Assert.equals(stateToReplace.isApplicable(agent, Action.PushW), null);
         Assert.equals(stateToReplace.isApplicable(agent, Action.PushE), null);
@@ -234,7 +234,7 @@ blue: 0, A
         ArrayList<Box> blueColorBoxes = stateToReplace.getBoxes(Color.Blue);
         Assert.equals(blueColorBoxes.size(), 1);
         Box boxA = blueColorBoxes.get(0);
-        stateToReplace.updateBoxCell(boxA, cells[3][9]);
+        stateToReplace.updateBoxCell(boxA, cellToReplaces[3][9]);
         //state.printState();
 
         Assert.equals(stateToReplace.isApplicable(agent, Action.PushW), null);
@@ -281,17 +281,17 @@ blue: 0, A
 
         StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
 
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
 
         Agent agent0 = stateToReplace.agent(0);
 
         ApplicableAction apAction = stateToReplace.isApplicable(agent0, Action.PullW);
         Assert.equals(apAction != null, true);
-        Assert.equals(apAction.destCoords == cells[agent0.row()][agent0.col()-1].coords(), true);
+        Assert.equals(apAction.destCoords == cellToReplaces[agent0.row()][agent0.col()-1].coords(), true);
 
         apAction = stateToReplace.isApplicable(agent0, Action.PullSW);
         Assert.equals(apAction != null, true);
-        Assert.equals(apAction.destCoords == cells[agent0.row() +1][agent0.col()].coords(), true);
+        Assert.equals(apAction.destCoords == cellToReplaces[agent0.row() +1][agent0.col()].coords(), true);
 
 
         Assert.equals(stateToReplace.isApplicable(agent0, Action.PullNW) != null, true);
@@ -316,49 +316,49 @@ blue: 0, A
 
     public void cellTest() {
         StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
         Agent agent = stateToReplace.agent(0);
-        Assert.equals(cells[0][0].getAgent(), agent);
+        Assert.equals(cellToReplaces[0][0].getAgent(), agent);
     }
 
 
     public void testDeepCopyOfState() {
         numTests++;
 
-        // Setup original cells
-        Cell[][] cells = new Cell[5][5];
+        // Setup original cellToReplaces
+        CellToReplace[][] cellToReplaces = new CellToReplace[5][5];
         for (int i = 0; i < 5; i++) {
             for (int j = 0; j < 5; j++) {
-                cells[i][j] = new Cell(new Coordinate(i, j));
+                cellToReplaces[i][j] = new CellToReplace(new Coordinate(i, j));
             }
         }
 
 
         // Add agent
         TreeSet<Agent> agents = new TreeSet<>();
-        agents.add(new Agent(cells[2][2].coords(), 0, Color.Blue));
+        agents.add(new Agent(cellToReplaces[2][2].coords(), 0, Color.Blue));
 
         // Add box
         ArrayList<Box> boxes = new ArrayList<>();
-        boxes.add(new Box(cells[1][1].coords(), 'A', Color.Blue));
+        boxes.add(new Box(cellToReplaces[1][1].coords(), 'A', Color.Blue));
 
         // Add goal
         ArrayList<Goal> goals = new ArrayList<>();
-        goals.add(new Goal(cells[4][4].coords(), 'A', GoalType.box));
+        goals.add(new Goal(cellToReplaces[4][4].coords(), 'A', GoalType.box));
 
         // Add wall
         ArrayList<Coordinate> walls = new ArrayList<>();
-        walls.add(cells[0][0].coords());
+        walls.add(cellToReplaces[0][0].coords());
 
-        StateToReplace original = new StateToReplace(cells, agents, boxes, walls, goals);
+        StateToReplace original = new StateToReplace(cellToReplaces, agents, boxes, walls, goals);
         // Perform deep copy
         StateToReplace copy = Util.stateDeepCopy(original);
 
         // === VERIFY DEEP COPY ===
 
-        // 1. Check that cells array is a new instance
-        Assert.equals(original.cells() != copy.cells(), true);
-        Assert.equals(original.cells()[1][1] != copy.cells()[1][1], true);
+        // 1. Check that cellToReplaces array is a new instance
+        Assert.equals(original.cellToReplaces() != copy.cellToReplaces(), true);
+        Assert.equals(original.cellToReplaces()[1][1] != copy.cellToReplaces()[1][1], true);
 
         // 2. Check that agent is deep-copied
         Agent originalAgent = original.agent(0);
@@ -369,16 +369,16 @@ blue: 0, A
         Assert.equals(originalAgent.coords() == copiedAgent.coords(), true); // Coordinate shadow copy
 
         // 3. Check that box is deep-copied
-        Box originalBox = original.cells()[1][1].getBox();
-        Box copiedBox = copy.cells()[1][1].getBox();
+        Box originalBox = original.cellToReplaces()[1][1].getBox();
+        Box copiedBox = copy.cellToReplaces()[1][1].getBox();
         Assert.equals(originalBox != copiedBox, true);
         Assert.equals(originalBox.name(), copiedBox.name());
         Assert.equals(originalBox.color(), copiedBox.color());
         Assert.equals(originalBox.coords() == copiedBox.coords(), true); // Coordinate shadow copy
 
         // 4. Check wall (cell type) copied
-        Assert.equals(copy.cells()[0][0].isWall(), true);
-        Assert.equals(original.cells()[0][0].isWall(), true);
+        Assert.equals(copy.cellToReplaces()[0][0].isWall(), true);
+        Assert.equals(original.cellToReplaces()[0][0].isWall(), true);
 
 
         System.err.println("\033[32m Creation of deep copy of State test passed \033[0m");

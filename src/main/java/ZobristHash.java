@@ -17,9 +17,9 @@ public final class ZobristHash {
     public static void init(StateToReplace s) {
         if (initialised) return;
 
-        Cell[][] cells = s.cells();
-        int rows = cells.length;
-        int cols = cells[0].length;
+        CellToReplace[][] cellToReplaces = s.cellToReplaces();
+        int rows = cellToReplaces.length;
+        int cols = cellToReplaces[0].length;
 
         /* Agent table  (exactly 10 rows) */
         agentHash = new long[MAX_AGENTS][rows][cols];

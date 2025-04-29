@@ -19,24 +19,24 @@ public class Util {
 
 
     static StateToReplace stateDeepCopy(StateToReplace parent) {
-        Cell[][] parentCells = parent.cells();
-        Cell[][] newCells = new Cell[parentCells.length][];
+        CellToReplace[][] parentCellToReplaces = parent.cellToReplaces();
+        CellToReplace[][] newCellToReplaces = new CellToReplace[parentCellToReplaces.length][];
 
-        for (int i = 0; i < parentCells.length; i++) {
-            Cell[] parentRow = parentCells[i];
-            Cell[] newRow = new Cell[parentRow.length];
-            newCells[i] = newRow;
+        for (int i = 0; i < parentCellToReplaces.length; i++) {
+            CellToReplace[] parentRow = parentCellToReplaces[i];
+            CellToReplace[] newRow = new CellToReplace[parentRow.length];
+            newCellToReplaces[i] = newRow;
 
             for (int j = 0; j < parentRow.length; j++) {
-                Cell parentCell = parentRow[j];
-                Cell cell = new Cell(parentCell.coords());
-                if (parentCell.isWall()) {
-                    cell.setWall();
+                CellToReplace parentCellToReplace = parentRow[j];
+                CellToReplace cellToReplace = new CellToReplace(parentCellToReplace.coords());
+                if (parentCellToReplace.isWall()) {
+                    cellToReplace.setWall();
 
-                } else if (parentCell.isGoalCell()) {
-                    cell.setGoal(parentCell.goalType());
+                } else if (parentCellToReplace.isGoalCell()) {
+                    cellToReplace.setGoal(parentCellToReplace.goalType());
                 }
-                newRow[j] = cell;
+                newRow[j] = cellToReplace;
             }
         }
 
@@ -46,7 +46,7 @@ public class Util {
         for (int i = 0; i < parentAgents.length; i++) {
             Agent agent = new Agent(parentAgents[i]);
             newAgents[i] = agent;
-            newCells[agent.row()][agent.col()].setAgent(agent);
+            newCellToReplaces[agent.row()][agent.col()].setAgent(agent);
         }
 
 
@@ -55,7 +55,7 @@ public class Util {
         for (int i = 0; i < parentBoxes.length; i++) {
             Box box = new Box(parentBoxes[i]);
             newBoxes[i] = box;
-            newCells[box.row()][box.col()].setBox(box);
+            newCellToReplaces[box.row()][box.col()].setBox(box);
         }
 
         ApplicableAction[] jointAction = null;
@@ -64,15 +64,15 @@ public class Util {
 
         }
 
-        return new StateToReplace(newCells, newAgents, newBoxes, parent.parent, parent.g(), jointAction, -1);
+        return new StateToReplace(newCellToReplaces, newAgents, newBoxes, parent.parent, parent.g(), jointAction, -1);
     }
 
 
     // This is for deep copy
 /*    public static State stateDeepCopy2(State s) {
 
-        Cell[][] oldCells = s.cells();
-        Cell[][] newCells = new Cell[s.cells().length][];
+        Cell[][] oldCells = s.cellToReplaces();
+        Cell[][] newCells = new Cell[s.cellToReplaces().length][];
         Agent[] newAgents = new Agent[s.agents().length];
 
         for (int i = 0; i < oldCells.length; i++) {
@@ -221,7 +221,7 @@ public class Util {
 
 
     public static void printStateToFile(StateToReplace stateToReplace, String filename) {
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
         EnumMap<Color, ArrayList<Box>> boxesByColor = stateToReplace.colorWiseBoxes();
 
         HashMap<Color, String> map = new HashMap<>();
@@ -273,20 +273,20 @@ public class Util {
 
         //str.append("\n");
         str.append("#initial\n");
-        for (int row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[row].length; col++) {
-                Cell cell = cells[row][col];
-                if (cell.isFree()) {
+        for (int row = 0; row < cellToReplaces.length; row++) {
+            for (int col = 0; col < cellToReplaces[row].length; col++) {
+                CellToReplace cellToReplace = cellToReplaces[row][col];
+                if (cellToReplace.isFree()) {
                     str.append(" ");
-                } else if (cell.getAgent() != null) {
-                    Agent agent = cell.getAgent();
-                    if (!agent.coords().equals(cell.coords())) {
+                } else if (cellToReplace.getAgent() != null) {
+                    Agent agent = cellToReplace.getAgent();
+                    if (!agent.coords().equals(cellToReplace.coords())) {
                         Assert.fail("Cell contains agent, but agent's coords doesn't match.");
                     }
                     str.append(agent.number());
-                } else if (cell.getBox() != null) {
-                    Box box = cell.getBox();
-                    if (!box.coords().equals(cell.coords())) {
+                } else if (cellToReplace.getBox() != null) {
+                    Box box = cellToReplace.getBox();
+                    if (!box.coords().equals(cellToReplace.coords())) {
                         Assert.fail("Cell contains box, but box's coords doesn't match.");
                     }
 
@@ -301,10 +301,10 @@ public class Util {
                     if (!found) {
                         Assert.fail("Box exists in cell but not in boxesByColor.");
                     }
-                } else if (cell.isWall()) {
+                } else if (cellToReplace.isWall()) {
                     str.append("+");
                 } else {
-                    if (!cell.isGoalCell()) {
+                    if (!cellToReplace.isGoalCell()) {
                         throw new RuntimeException("Cell is not free and doesn't contain any known object.");
                     }
                 }
@@ -313,20 +313,20 @@ public class Util {
         }
         str.append("#goal\n");
 
-        for (int row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[row].length; col++) {
-                Cell cell = cells[row][col];
-                if (cell.isWall()){
+        for (int row = 0; row < cellToReplaces.length; row++) {
+            for (int col = 0; col < cellToReplaces[row].length; col++) {
+                CellToReplace cellToReplace = cellToReplaces[row][col];
+                if (cellToReplace.isWall()){
                     str.append("+");
-                    Assert.equals(cell.getAgent(), null);
-                    Assert.equals(cell.getBox(), null);
-                    Assert.equals(cell.isGoalCell(), false);
+                    Assert.equals(cellToReplace.getAgent(), null);
+                    Assert.equals(cellToReplace.getBox(), null);
+                    Assert.equals(cellToReplace.isGoalCell(), false);
                     continue;
                 }
 
 
-                if (cell.isGoalCell()) {
-                    Goal goal = StateToReplace.getGoal(cell.coords());
+                if (cellToReplace.isGoalCell()) {
+                    Goal goal = StateToReplace.getGoal(cellToReplace.coords());
                     str.append(goal.name());
 
                 } else {
@@ -382,33 +382,33 @@ public class Util {
         return h;
     }
 
-    static Cell[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
-        Cell[][] cells = new Cell[rowSize][colSize];
+    static CellToReplace[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
+        CellToReplace[][] cellToReplaces = new CellToReplace[rowSize][colSize];
         for (int row = 0; row < rowSize; row++) {
             for (int col = 0; col < colSize; col++) {
-                cells[row][col] = new Cell(new Coordinate(row, col));
+                cellToReplaces[row][col] = new CellToReplace(new Coordinate(row, col));
             }
         }
 
         // Add top and bottom borders
         for (int col = 0; col < colSize; col++) {
-            walls.add(cells[0][col].coords());
-            walls.add(cells[rowSize - 1][ col].coords());
+            walls.add(cellToReplaces[0][col].coords());
+            walls.add(cellToReplaces[rowSize - 1][ col].coords());
         }
 
         // Add left and right borders (excluding corners already added)
         for (int row = 1; row < rowSize - 1; row++) {
-            walls.add(cells[row][0].coords());
-            walls.add(cells[row][colSize - 1].coords());
+            walls.add(cellToReplaces[row][0].coords());
+            walls.add(cellToReplaces[row][colSize - 1].coords());
         }
 
-        return cells;
+        return cellToReplaces;
     }
 
     static StateToReplace createDummyState(int row, int col) {
         ArrayList<Coordinate> walls = new ArrayList<>();
-        Cell[][] cells = Util.createCells(row, col, walls);
-        return new StateToReplace(cells, new TreeSet<Agent>(), new ArrayList<Box>(), walls);
+        CellToReplace[][] cellToReplaces = Util.createCells(row, col, walls);
+        return new StateToReplace(cellToReplaces, new TreeSet<Agent>(), new ArrayList<Box>(), walls);
     }
 
 

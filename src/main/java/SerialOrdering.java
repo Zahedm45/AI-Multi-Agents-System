@@ -94,26 +94,26 @@ public class SerialOrdering {
 
 
     StateToReplace creatSubGoalState(ColorWisedGoal subGoal) {
-        Cell[][] oldCells = initStateToReplace.cells();
-        Cell[][] newCells = new Cell[oldCells.length][];
+        CellToReplace[][] oldCellToReplaces = initStateToReplace.cellToReplaces();
+        CellToReplace[][] newCellToReplaces = new CellToReplace[oldCellToReplaces.length][];
         ArrayList<Coordinate> walls = new ArrayList<>(Main.numOfWalls);
 
-        for (int row = 0; row < oldCells.length; row++) {
-            newCells[row] = new Cell[oldCells[row].length];
-            for (int col = 0; col < oldCells[row].length; col++) {
-                Cell oldCell = oldCells[row][col];
-                newCells[row][col] = new Cell(oldCell.coords());
-                if (oldCell.isWall()) {
-                    walls.add(oldCell.coords());
+        for (int row = 0; row < oldCellToReplaces.length; row++) {
+            newCellToReplaces[row] = new CellToReplace[oldCellToReplaces[row].length];
+            for (int col = 0; col < oldCellToReplaces[row].length; col++) {
+                CellToReplace oldCellToReplace = oldCellToReplaces[row][col];
+                newCellToReplaces[row][col] = new CellToReplace(oldCellToReplace.coords());
+                if (oldCellToReplace.isWall()) {
+                    walls.add(oldCellToReplace.coords());
                 }
             }
         }
 
         for (Goal goal: subGoal.goals) {
-            newCells[goal.row()][goal.col()].setGoal(goal.type());
+            newCellToReplaces[goal.row()][goal.col()].setGoal(goal.type());
         }
 
-        return new StateToReplace(newCells, subGoal.agents, subGoal.boxes, walls);
+        return new StateToReplace(newCellToReplaces, subGoal.agents, subGoal.boxes, walls);
     }
 
 

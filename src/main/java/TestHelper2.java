@@ -120,19 +120,19 @@ public class TestHelper2 {
     void serialOrderingTest() {
         // TODO
         ArrayList<Coordinate> walls = new ArrayList<>();
-        Cell[][] cells = TestHelper.createCells(6, 6, walls);
+        CellToReplace[][] cellToReplaces = TestHelper.createCells(6, 6, walls);
 
         TreeSet<Agent> agents = new TreeSet<>();
-        agents.add(new Agent(cells[2][1].coords(), 0, Color.Red));
-        agents.add(new Agent(cells[2][2].coords(), 1, Color.Blue));
-        agents.add(new Agent(cells[1][2].coords(), 2, Color.Cyan));
+        agents.add(new Agent(cellToReplaces[2][1].coords(), 0, Color.Red));
+        agents.add(new Agent(cellToReplaces[2][2].coords(), 1, Color.Blue));
+        agents.add(new Agent(cellToReplaces[1][2].coords(), 2, Color.Cyan));
 
         ArrayList<Goal> goals = new ArrayList<>();
-        goals.add(new Goal(cells[1][1].coords(), '0', GoalType.agent));
-        goals.add(new Goal(cells[3][2].coords(), '1', GoalType.agent));
+        goals.add(new Goal(cellToReplaces[1][1].coords(), '0', GoalType.agent));
+        goals.add(new Goal(cellToReplaces[3][2].coords(), '1', GoalType.agent));
 
         ArrayList<Box> boxes = new ArrayList<>();
-        StateToReplace initStateToReplace = new StateToReplace(cells, agents, boxes, walls, goals);
+        StateToReplace initStateToReplace = new StateToReplace(cellToReplaces, agents, boxes, walls, goals);
         StaticValKeeper staticValKeeper = new StaticValKeeper();
         ZobristHash.initialised = false;
         ZobristHash.init(initStateToReplace);
@@ -210,8 +210,8 @@ public class TestHelper2 {
         Assert.equals(initStateToReplace == subGoalStateToReplace, false);
         Assert.equals(initHash == subGoalStateToReplace.hashCode(), false);
         Assert.equals(StateToReplace.goals().length, 2);
-        Assert.equals(initStateToReplace.cells()[1][1] == subGoalStateToReplace.cells()[1][1], false);
-        Assert.equals(initStateToReplace.cells()[2][1] == subGoalStateToReplace.cells()[2][1], false);
+        Assert.equals(initStateToReplace.cellToReplaces()[1][1] == subGoalStateToReplace.cellToReplaces()[1][1], false);
+        Assert.equals(initStateToReplace.cellToReplaces()[2][1] == subGoalStateToReplace.cellToReplaces()[2][1], false);
 
         Assert.equals(initStateToReplaceCopy.equals(initStateToReplace), true);
         cellsContentsCheck(subGoal, subGoalStateToReplace, initStateToReplace, StateToReplace.goalsByCoords());
@@ -229,48 +229,48 @@ public class TestHelper2 {
     }
 
     void cellsContentsCheck(ColorWisedGoal colorWisedGoal, StateToReplace subGoalStateToReplace, StateToReplace initStateToReplace, HashMap<Coordinate, Goal> initGoals) {
-        Cell[][] cells1 = initStateToReplace.cells();
-        Cell[][] cells2 = subGoalStateToReplace.cells();
+        CellToReplace[][] cells1 = initStateToReplace.cellToReplaces();
+        CellToReplace[][] cells2 = subGoalStateToReplace.cellToReplaces();
         Assert.equals(cells1.length == cells2.length, true);
 
         for (int row = 0; row < cells1.length; row++) {
             for (int col = 0; col < cells1[row].length; col++) {
-                Cell cell1 = cells1[row][col];
-                Cell cell2 = cells2[row][col];
-                Assert.equals(cell1 == cell2, false);
-                if ((cell1.isFree() || cell1.isWall()) && !cell1.isGoalCell() ) {
-                    Assert.equals(cell1.equals(cell2), true);
+                CellToReplace cellToReplace1 = cells1[row][col];
+                CellToReplace cellToReplace2 = cells2[row][col];
+                Assert.equals(cellToReplace1 == cellToReplace2, false);
+                if ((cellToReplace1.isFree() || cellToReplace1.isWall()) && !cellToReplace1.isGoalCell() ) {
+                    Assert.equals(cellToReplace1.equals(cellToReplace2), true);
                 }
 
-                if (cell1.isGoalCell()) {
-                    Goal goal = initGoals.get(cell1.coords());
+                if (cellToReplace1.isGoalCell()) {
+                    Goal goal = initGoals.get(cellToReplace1.coords());
                     if (colorWisedGoal.containsGoal(goal)) {
-                        Assert.equals(cell1.equals(cell2), true);
+                        Assert.equals(cellToReplace1.equals(cellToReplace2), true);
                     } else {
-                        Assert.equals(cell1.equals(cell2), false);
+                        Assert.equals(cellToReplace1.equals(cellToReplace2), false);
                     }
                 }
 
 
-                Agent agent1 = cell1.getAgent();
-                if (agent1 == null) Assert.equals(cell2.getAgent() == null, true);
+                Agent agent1 = cellToReplace1.getAgent();
+                if (agent1 == null) Assert.equals(cellToReplace2.getAgent() == null, true);
                 else {
-                    Agent agent2 = cell2.getAgent();
+                    Agent agent2 = cellToReplace2.getAgent();
                     if (colorWisedGoal.containsAgent(agent2)) {
-                        Assert.equals(cell1.equals(cell2), true, cell1.coords() + "");
-                        Assert.equals(cell1.equals(cell2), true);
+                        Assert.equals(cellToReplace1.equals(cellToReplace2), true, cellToReplace1.coords() + "");
+                        Assert.equals(cellToReplace1.equals(cellToReplace2), true);
                     }
-                    else Assert.equals(cell1.equals(cell2), false);
+                    else Assert.equals(cellToReplace1.equals(cellToReplace2), false);
                 }
 
-                Box box1 = cell1.getBox();
-                if (box1 == null) Assert.equals(cell2.getBox(), null);
+                Box box1 = cellToReplace1.getBox();
+                if (box1 == null) Assert.equals(cellToReplace2.getBox(), null);
                 else {
                     if (colorWisedGoal.containsBox(box1)) {
-                        Assert.equals(cell1.equals(cell2), true);
-                        Assert.equals(box1.equals(cell2.getBox()), true);
+                        Assert.equals(cellToReplace1.equals(cellToReplace2), true);
+                        Assert.equals(box1.equals(cellToReplace2.getBox()), true);
                     }
-                    else Assert.equals(cell1.equals(cell2), false);
+                    else Assert.equals(cellToReplace1.equals(cellToReplace2), false);
                 }
             }
         }
@@ -283,7 +283,7 @@ public class TestHelper2 {
         HashSet<Box> boxSet = new HashSet<>();
 
 
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
         Agent[] agents = stateToReplace.agents();
         for (int i = 0; i < agents.length; i++) {
             Agent agent1 = agents[i];
@@ -291,42 +291,42 @@ public class TestHelper2 {
                 Assert.fail("Agent is null");
                 stateToReplace.printState("Data sync check.");
             }
-            Cell cell = cells[agent1.row()][agent1.col()];
-            Agent agent2 = cell.getAgent();
+            CellToReplace cellToReplace = cellToReplaces[agent1.row()][agent1.col()];
+            Agent agent2 = cellToReplace.getAgent();
             if (agent1 != agent2) {
                 Assert.fail("Both agents must be the same.");
             }
 
-            Assert.equals(cell.getBox(), null);
-            Assert.equals(cell.isFree(), false);
-            Assert.equals(cell.isWall(), false);
-            Assert.equals(cell.occupierType(), OccupierType.agent);
+            Assert.equals(cellToReplace.getBox(), null);
+            Assert.equals(cellToReplace.isFree(), false);
+            Assert.equals(cellToReplace.isWall(), false);
+            Assert.equals(cellToReplace.occupierType(), OccupierType.agent);
             agentSet.add(agent1);
         }
 
         for (Box box1: stateToReplace.boxes()) {
-            Cell cell = cells[box1.row()][box1.col()];
-            Box box2 = cell.getBox();
+            CellToReplace cellToReplace = cellToReplaces[box1.row()][box1.col()];
+            Box box2 = cellToReplace.getBox();
             if (box1 != box2) {
                 Assert.fail("Both boxes must have to be the same.");
             }
-            Assert.equals(cell.getAgent(), null);
-            Assert.equals(cell.isFree(), false);
-            Assert.equals(cell.isWall(), false);
-            Assert.equals(cell.occupierType(), OccupierType.box);
+            Assert.equals(cellToReplace.getAgent(), null);
+            Assert.equals(cellToReplace.isFree(), false);
+            Assert.equals(cellToReplace.isWall(), false);
+            Assert.equals(cellToReplace.occupierType(), OccupierType.box);
             boxSet.add(box1);
 
         }
 
 
-        for (int row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[row].length; col++) {
-                Cell cell = cells[row][col];
-                Agent agent = cell.getAgent();
+        for (int row = 0; row < cellToReplaces.length; row++) {
+            for (int col = 0; col < cellToReplaces[row].length; col++) {
+                CellToReplace cellToReplace = cellToReplaces[row][col];
+                Agent agent = cellToReplace.getAgent();
                 if (agent != null) {
                     Assert.equals(agentSet.contains(agent), true);
                 }
-                Box box = cell.getBox();
+                Box box = cellToReplace.getBox();
                 if (box != null) {
                     Assert.equals(boxSet.contains(box), true);
                 }
@@ -371,13 +371,13 @@ public class TestHelper2 {
 
 
         int numOfGoalsInCells = 0;
-        Cell[][] cells = stateToReplace.cells();
-        for (int row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[row].length; col++) {
-                Cell cell = cells[row][col];
-                if (cell.isGoalCell()) {
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
+        for (int row = 0; row < cellToReplaces.length; row++) {
+            for (int col = 0; col < cellToReplaces[row].length; col++) {
+                CellToReplace cellToReplace = cellToReplaces[row][col];
+                if (cellToReplace.isGoalCell()) {
                     numOfGoalsInCells++;
-                    Goal goal1 = goalsByCoordinate.get(cell.coords());
+                    Goal goal1 = goalsByCoordinate.get(cellToReplace.coords());
                     //Assert.equal(goal != null, true);
                     Assert.equals(goal1 != null);
                 }

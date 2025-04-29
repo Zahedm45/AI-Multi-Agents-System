@@ -8,9 +8,9 @@ public class Dist2 {
     /**
      * Build   hash(src)  ->  Int2IntMap{ hash(dst) -> distance }.
      */
-    public static Int2ObjectMap<Int2IntMap> computeShortestPath(Cell[][] cells) {
-        final int rows   = cells.length;
-        final int cols   = cells[0].length;
+    public static Int2ObjectMap<Int2IntMap> computeShortestPath(CellToReplace[][] cellToReplaces) {
+        final int rows   = cellToReplaces.length;
+        final int cols   = cellToReplaces[0].length;
         final int total  = rows * cols;                   // capacity hint only
 
         Int2ObjectMap<Int2IntMap> dist = new Int2ObjectOpenHashMap<>(total + 3);
@@ -21,7 +21,7 @@ public class Dist2 {
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
 
-                Cell start = cells[r][c];
+                CellToReplace start = cellToReplaces[r][c];
                 if (start.isWall()) continue;
 
                 int startKey = start.coords().hashCode();
@@ -47,7 +47,7 @@ public class Dist2 {
                         int nc = curC + dC[k];
                         if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
 
-                        Cell neigh = cells[nr][nc];
+                        CellToReplace neigh = cellToReplaces[nr][nc];
                         if (neigh.isWall()) continue;
 
                         int neighKey = neigh.coords().hashCode();
@@ -98,7 +98,7 @@ public class Dist2 {
             }
         }
 
-        return dist -1; // -1 because agent just has reach to one the neighbouring cells
+        return dist -1; // -1 because agent just has reach to one the neighbouring cellToReplaces
     }
 
 

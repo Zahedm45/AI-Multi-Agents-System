@@ -20,33 +20,33 @@ enum OccupierType {
     agent
 }
 
-public class Cell {
+public class CellToReplace {
     private final Coordinate coordinate;
     private OccupierType occupierType = OccupierType.free;
     private Object occupierObj = null;
     private GoalType goalCell = GoalType.non;
 
 
-    public Cell(Coordinate coordinate) {
+    public CellToReplace(Coordinate coordinate) {
         this.coordinate = coordinate;
     }
 
 
-    public Cell(Cell cell) {
-        this.coordinate = cell.coordinate;
-        this.occupierType = cell.occupierType;
+    public CellToReplace(CellToReplace cellToReplace) {
+        this.coordinate = cellToReplace.coordinate;
+        this.occupierType = cellToReplace.occupierType;
 
         if (occupierType == OccupierType.agent) {
-            this.occupierObj = new Agent(cell.getAgent());
+            this.occupierObj = new Agent(cellToReplace.getAgent());
 
         } else if (occupierType == OccupierType.box) {
-            this.occupierObj = new Box(cell.getBox());
+            this.occupierObj = new Box(cellToReplace.getBox());
 
         } else if (occupierType == OccupierType.wall) {
             this.occupierObj = null;
         }
 
-        this.goalCell = cell.goalCell;
+        this.goalCell = cellToReplace.goalCell;
     }
 
     /*---------------------------- Setter methods -------------------------------*/
@@ -288,11 +288,11 @@ public class Cell {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        Cell cell = (Cell) o;
-        return coordinate == cell.coordinate &&
-                occupierType == cell.occupierType &&
-                goalCell == cell.goalCell &&
-                (Objects.equals(occupierObj, cell.occupierObj));
+        CellToReplace cellToReplace = (CellToReplace) o;
+        return coordinate == cellToReplace.coordinate &&
+                occupierType == cellToReplace.occupierType &&
+                goalCell == cellToReplace.goalCell &&
+                (Objects.equals(occupierObj, cellToReplace.occupierObj));
     }
 
     @Override

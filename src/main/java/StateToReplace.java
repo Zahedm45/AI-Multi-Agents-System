@@ -5,7 +5,7 @@ import java.util.*;
 
 
 public class StateToReplace {
-    static Cell[][] cells;
+    static CellToReplace[][] cellToReplaces;
     private Agent[] agents;
     // Boxes must be in same order as in it's parent
     private Box[] boxes;
@@ -29,30 +29,30 @@ public class StateToReplace {
 
 
 
-    public StateToReplace(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes,
+    public StateToReplace(CellToReplace[][] cellToReplaces, TreeSet<Agent> agents, ArrayList<Box> boxes,
                           ArrayList<Coordinate> walls, ArrayList<Goal> goals) {
-        this(cells, agents, boxes, walls);
+        this(cellToReplaces, agents, boxes, walls);
         StateToReplace.addGoals(this, goals);
     }
 
 
     /***
      * No new instances will be create.
-     * Remember to add goals separately (in cells and static variables) and reset hash if needed.
-     * @param cells
+     * Remember to add goals separately (in cellToReplaces and static variables) and reset hash if needed.
+     * @param cellToReplaces
      * @param agents
      * @param boxes
      * @param walls
      */
-    public StateToReplace(Cell[][] cells, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Coordinate> walls) {
-        StateToReplace.cells = cells;
+    public StateToReplace(CellToReplace[][] cellToReplaces, TreeSet<Agent> agents, ArrayList<Box> boxes, ArrayList<Coordinate> walls) {
+        StateToReplace.cellToReplaces = cellToReplaces;
 
         // Adds agents
         this.agents = new Agent[agents.size()];
         int i = 0;
         for (Agent agent : agents) {
             this.agents[i] = agent;
-            StateToReplace.cells[agent.row()][agent.col()].setAgent(agent);
+            StateToReplace.cellToReplaces[agent.row()][agent.col()].setAgent(agent);
             i++;
         }
 
@@ -61,14 +61,14 @@ public class StateToReplace {
         i = 0;
         for (Box box : boxes) {
             this.boxes[i] = box;
-            cells[box.row()][box.col()].setBox(box);
+            cellToReplaces[box.row()][box.col()].setBox(box);
             i++;
         }
 
 
         // Walls
         for (Coordinate cord : walls) {
-            cells[cord.row()][cord.col()].setWall();
+            cellToReplaces[cord.row()][cord.col()].setWall();
         }
 
         this.parent = null;
@@ -84,10 +84,10 @@ public class StateToReplace {
      * @param jointAction
      */
     public StateToReplace(StateToReplace parent, ApplicableAction[] jointAction) {
-        Cell[][] cells = StateToReplace.cells;
-        for (int row = 0; row < cells.length; row++) {
-            for (int col = 0; col < cells[row].length; col++) {
-                cells[row][col].removeAgentAndBox();
+        CellToReplace[][] cellToReplaces = StateToReplace.cellToReplaces;
+        for (int row = 0; row < cellToReplaces.length; row++) {
+            for (int col = 0; col < cellToReplaces[row].length; col++) {
+                cellToReplaces[row][col].removeAgentAndBox();
             }
         }
 
@@ -96,7 +96,7 @@ public class StateToReplace {
         for (int i = 0; i < parentAgents.length; i++) {
             Agent agent = new Agent(parentAgents[i]);
             newAgents[i] = agent;
-            cells[agent.row()][agent.col()].setAgent(agent);
+            cellToReplaces[agent.row()][agent.col()].setAgent(agent);
         }
         this.agents = newAgents;
 
@@ -106,16 +106,16 @@ public class StateToReplace {
         for (int i = 0; i < parentBoxes.length; i++) {
             Box box = new Box(parentBoxes[i]);
             boxes[i] = box;
-            cells[box.row()][box.col()].setBox(box);
+            cellToReplaces[box.row()][box.col()].setBox(box);
         }
         this.boxes = boxes;
 
-        StateToReplace.cells = cells;
+        StateToReplace.cellToReplaces = cellToReplaces;
 
 
 
 
-/*        Cell[][] parentCells = parent.cells;
+/*        Cell[][] parentCells = parent.cellToReplaces;
         Cell[][] newCells = new Cell[parentCells.length][];
 
         for (int i = 0; i < parentCells.length; i++) {
@@ -136,14 +136,14 @@ public class StateToReplace {
             }
         }
 
-        this.cells = newCells;*/
+        this.cellToReplaces = newCells;*/
 
 /*        Agent[] parentAgents = parent.agents;
         Agent[] newAgents = new Agent[parent.agents.length];
         for (int i = 0; i < parentAgents.length; i++) {
             Agent agent = new Agent(parentAgents[i]);
             newAgents[i] = agent;
-            this.cells[agent.row()][agent.col()].setAgent(agent);
+            this.cellToReplaces[agent.row()][agent.col()].setAgent(agent);
         }
         this.agents = newAgents;*/
 
@@ -154,7 +154,7 @@ public class StateToReplace {
         for (int i = 0; i < parentBoxes.length; i++) {
             Box box = new Box(parentBoxes[i]);
             boxes[i] = box;
-            this.cells[box.row()][box.col()].setBox(box);
+            this.cellToReplaces[box.row()][box.col()].setBox(box);
         }
         this.boxes = boxes;
 */
@@ -180,32 +180,32 @@ public class StateToReplace {
             Action action = appAction.action;
             if (action.type == ActionType.NoOp) continue;
             Agent agent = this.agents[i];
-            Cell destCell = StateToReplace.cells[appAction.destCoords.row()][appAction.destCoords.col()];
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[appAction.destCoords.row()][appAction.destCoords.col()];
             if (action.type == ActionType.Move) {
-                updateAgentCell(agent, destCell);
+                updateAgentCell(agent, destCellToReplace);
                 continue;
             }
 
             if (action.type == ActionType.Push) {
                 int boxCurrRow = agent.row() + action.agentRowDelta;
                 int boxCurrCol = agent.col() + action.agentColDelta;
-                Cell boxCurrCell = cells[boxCurrRow][boxCurrCol];
-                Box box = boxCurrCell.getBox();
+                CellToReplace boxCurrCellToReplace = cellToReplaces[boxCurrRow][boxCurrCol];
+                Box box = boxCurrCellToReplace.getBox();
                 if (box == null && Main.DEBUG) {
                     this.printState("Statr constactor");
                     System.err.format("Joint action " + Arrays.toString(jointAction));
                     Assert.fail("Box is null");
                 }
-                push(agent, boxCurrCell, box, destCell);
+                push(agent, boxCurrCellToReplace, box, destCellToReplace);
                 continue;
             }
 
             if (action.type == ActionType.Pull) {
                 int boxCurrRow = agent.row() - action.boxRowDelta;
                 int boxCurrCol = agent.col() - action.boxColDelta;
-                Box box = cells[boxCurrRow][boxCurrCol].getBox();
-                Cell agentCurrCell = cells[agent.row()][agent.col()];
-                pull(agent, destCell, box, agentCurrCell);
+                Box box = cellToReplaces[boxCurrRow][boxCurrCol].getBox();
+                CellToReplace agentCurrCellToReplace = cellToReplaces[agent.row()][agent.col()];
+                pull(agent, destCellToReplace, box, agentCurrCellToReplace);
             }
         }
 
@@ -215,7 +215,7 @@ public class StateToReplace {
 
     /***
      * This is mainly for deep-copy used in Util
-     * @param cells
+     * @param cellToReplaces
      * @param agents
      * @param boxes
      * @param parent
@@ -223,10 +223,10 @@ public class StateToReplace {
      * @param jointAction
      * @param hash
      */
-    public StateToReplace(Cell[][] cells, Agent[] agents, Box[] boxes,
+    public StateToReplace(CellToReplace[][] cellToReplaces, Agent[] agents, Box[] boxes,
                           StateToReplace parent, int g, ApplicableAction[] jointAction, int hash)
     {
-        StateToReplace.cells = cells;
+        StateToReplace.cellToReplaces = cellToReplaces;
         this.agents = agents;
         this.boxes = boxes;
         this.parent = parent;
@@ -237,47 +237,47 @@ public class StateToReplace {
 
     /*---------------------------- Modifier methods -------------------------------*/
 
-    public void updateAgentCell(Agent agent, Cell destCell) {
-        if (destCell.getAgent() != null) {
+    public void updateAgentCell(Agent agent, CellToReplace destCellToReplace) {
+        if (destCellToReplace.getAgent() != null) {
             System.err.format("G val "+ this.g + "\n");
             this.parent.printState("updateAgentCell");
-            Assert.fail("There is already an agent(" + destCell.getAgent().number() +  ") at " + destCell.coords() + ". New agent: " + agent.number());
+            Assert.fail("There is already an agent(" + destCellToReplace.getAgent().number() +  ") at " + destCellToReplace.coords() + ". New agent: " + agent.number());
         }
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
-        StateToReplace.cells[agent.row()][agent.col()].removeAgent(agent);
-        destCell.setAgent(agent);
+        StateToReplace.cellToReplaces[agent.row()][agent.col()].removeAgent(agent);
+        destCellToReplace.setAgent(agent);
         hash = -1;
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
     }
 
-    public void updateBoxCell(Box box, Cell destCell) {
-        if (destCell.getBox() != null) {
+    public void updateBoxCell(Box box, CellToReplace destCellToReplace) {
+        if (destCellToReplace.getBox() != null) {
             this.printState("updateBoxCell");
             Assert.warn(this.g + "");
-            Assert.fail("There is already a box at " + destCell.coords());
+            Assert.fail("There is already a box at " + destCellToReplace.coords());
         }
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
-        StateToReplace.cells[box.row()][box.col()].removeBox(box);
-        destCell.setBox(box);
+        StateToReplace.cellToReplaces[box.row()][box.col()].removeBox(box);
+        destCellToReplace.setBox(box);
         hash = -1;
         if (Main.DEBUG) TestHelper2.checkDataSync(this);
     }
 
 
-    public void push(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+    public void push(Agent agent, CellToReplace agentDestCellToReplace, Box box, CellToReplace boxDestCellToReplace) {
         if (box == null) {
             this.parent.printState("Update Box Cell");
         }
-        updateBoxCell(box, boxDestCell);
-        updateAgentCell(agent, agentDestCell);
+        updateBoxCell(box, boxDestCellToReplace);
+        updateAgentCell(agent, agentDestCellToReplace);
     }
 
-    public void pull(Agent agent, Cell agentDestCell, Box box, Cell boxDestCell) {
+    public void pull(Agent agent, CellToReplace agentDestCellToReplace, Box box, CellToReplace boxDestCellToReplace) {
         if (box == null) {
             this.parent.printState("Update Box Cell");
         }
-        updateAgentCell(agent, agentDestCell);
-        updateBoxCell(box, boxDestCell);
+        updateAgentCell(agent, agentDestCellToReplace);
+        updateBoxCell(box, boxDestCellToReplace);
     }
 
     private void hashUpdateNeeded() {
@@ -289,8 +289,8 @@ public class StateToReplace {
 
 
     /*---------------------------- Getter methods ------------------------------*/
-    public Cell[][] cells() {
-        return StateToReplace.cells;
+    public CellToReplace[][] cellToReplaces() {
+        return StateToReplace.cellToReplaces;
     }
 
     public Agent[] agents() {
@@ -437,9 +437,9 @@ public class StateToReplace {
             }
 
 
-            Cell destCell = StateToReplace.cells[agentDestRow][agentDestCol];
-            if (destCell.isFree()) {
-                return new ApplicableAction(action, destCell.coords(), destCell.coords());
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[agentDestRow][agentDestCol];
+            if (destCellToReplace.isFree()) {
+                return new ApplicableAction(action, destCellToReplace.coords(), destCellToReplace.coords());
             }
             return null;
         }
@@ -448,7 +448,7 @@ public class StateToReplace {
             boxCurrRow = agentDestRow;
             boxCurrCol = agentDestCol;
             // TODO If all level are not bordered by walls, we need to check for out of bound.
-            Box box = StateToReplace.cells[boxCurrRow][boxCurrCol].getBox();
+            Box box = StateToReplace.cellToReplaces[boxCurrRow][boxCurrCol].getBox();
             if (box == null || box.color() != agent.color()) {
                 return null;
             }
@@ -459,9 +459,9 @@ public class StateToReplace {
                 return null;
             }
 
-            Cell destCell = StateToReplace.cells[boxDestRow][boxDestCol];
-            if (destCell.isFree()) {
-                return new ApplicableAction(action, destCell.coords(), box.coords());
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[boxDestRow][boxDestCol];
+            if (destCellToReplace.isFree()) {
+                return new ApplicableAction(action, destCellToReplace.coords(), box.coords());
             }
             return null;
         }
@@ -470,14 +470,14 @@ public class StateToReplace {
 
             // TODO all levels contain borders of walls?
 
-            Cell destCell = StateToReplace.cells[agentDestRow][agentDestCol];
-            if (!destCell.isFree()) {
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[agentDestRow][agentDestCol];
+            if (!destCellToReplace.isFree()) {
                 return null;
             }
 
             boxCurrRow = agentCurrRow - action.boxRowDelta;
             boxCurrCol = agentCurrCol - action.boxColDelta;
-            Box box = StateToReplace.cells[boxCurrRow][boxCurrCol].getBox();
+            Box box = StateToReplace.cellToReplaces[boxCurrRow][boxCurrCol].getBox();
 
 
             // Checks if a box exists
@@ -486,7 +486,7 @@ public class StateToReplace {
                     if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
                         return null;
                     }
-                    return new ApplicableAction(action, destCell.coords(), box.coords());
+                    return new ApplicableAction(action, destCellToReplace.coords(), box.coords());
                 }
             }
         }
@@ -553,7 +553,7 @@ public class StateToReplace {
         for (Goal goal: StateToReplace.goalsByCoordinate.values()) {
 
             if (goal.type() == GoalType.box) {
-                Box box = StateToReplace.cells[goal.coords().row()][goal.coords().col()].getBox();
+                Box box = StateToReplace.cellToReplaces[goal.coords().row()][goal.coords().col()].getBox();
                 if (box == null) continue;
 
                 if (box.name() == goal.name()) {
@@ -561,7 +561,7 @@ public class StateToReplace {
                 }
 
             } else if (goal.type() == GoalType.agent) {
-                Agent agent = StateToReplace.cells[goal.coords().row()][goal.coords().col()].getAgent();
+                Agent agent = StateToReplace.cellToReplaces[goal.coords().row()][goal.coords().col()].getAgent();
                 if (agent == null) continue;
 
                 if (agent.getNumberChar() == goal.name()) {
@@ -595,35 +595,35 @@ public class StateToReplace {
         str.append("\n");
         str.append(msg + "\n  ");
 
-        for (int i = 0; i < StateToReplace.cells[0].length; i++) {
+        for (int i = 0; i < StateToReplace.cellToReplaces[0].length; i++) {
             str.append(i % 10); // gets only the last digit of i
         }
         str.append("\n");
 
-        for (int row = 0; row < StateToReplace.cells.length; row++) {
+        for (int row = 0; row < StateToReplace.cellToReplaces.length; row++) {
             str.append(row % 10 + " ");
 
-            for (int col = 0; col < StateToReplace.cells[row].length; col++) {
-                Cell cell = StateToReplace.cells[row][col];
+            for (int col = 0; col < StateToReplace.cellToReplaces[row].length; col++) {
+                CellToReplace cellToReplace = StateToReplace.cellToReplaces[row][col];
 
-                if (cell.isGoalCell() && cell.isFree()) {
-                    Goal goal = StateToReplace.goalsByCoordinate.get(cell.coords());
+                if (cellToReplace.isGoalCell() && cellToReplace.isFree()) {
+                    Goal goal = StateToReplace.goalsByCoordinate.get(cellToReplace.coords());
                     str.append("\033[33m" + goal.name() + "\033[0m");
                 }
 
-                if (cell.isFree() && !cell.isGoalCell()) {
+                if (cellToReplace.isFree() && !cellToReplace.isGoalCell()) {
                     str.append(" ");
 
-                } else if (cell.getAgent() != null) {
-                    Agent agent = cell.getAgent();
-                    if (agent.coords() != cell.coords()) {
+                } else if (cellToReplace.getAgent() != null) {
+                    Agent agent = cellToReplace.getAgent();
+                    if (agent.coords() != cellToReplace.coords()) {
                         Assert.fail("Cell contains agent, but agent's coords doesn't refer to this cell.");
                     }
                     str.append(agent.number());
 
-                } else if (cell.getBox() != null) {
-                    Box box = cell.getBox();
-                    if (box.coords() != cell.coords()) {
+                } else if (cellToReplace.getBox() != null) {
+                    Box box = cellToReplace.getBox();
+                    if (box.coords() != cellToReplace.coords()) {
                         Assert.fail("Cell contains box, but box's coords doesn't refer to this cell.");
                     }
 
@@ -641,10 +641,10 @@ public class StateToReplace {
                     }
 
 
-                } else if (cell.isWall()) {
+                } else if (cellToReplace.isWall()) {
                     str.append("+");
                 } else {
-                    if (!cell.isGoalCell()) {
+                    if (!cellToReplace.isGoalCell()) {
                         throw new RuntimeException("Cell is not free, but one of the mentioned object either");
                     }
                 }
@@ -725,18 +725,18 @@ public class StateToReplace {
 
 /*
     private void updateAgentCellOnCurrentWorldState(Agent agent, Cell destCell) {
-        cells[agent.row()][agent.col()].removeAgent(agent);
+        cellToReplaces[agent.row()][agent.col()].removeAgent(agent);
         destCell.setAgentToOnlyCurrentWorldState(agent);
     }
 
     private void updateBoxCellOnCurrentWorldState(Box box, Cell destCell) {
-        cells[box.row()][box.col()].removeBox(box);
+        cellToReplaces[box.row()][box.col()].removeBox(box);
         destCell.setBoxToOnlyCurrentWorldState(box);
     }
 */
 
 /*    private void addBoxOnCurrentWorldState(Box box) {
-        Cell destCell = cells[box.row()][box.col()];
+        Cell destCell = cellToReplaces[box.row()][box.col()];
         if (Main.DEBUG) checkIfDestFree(destCell, box.color());
         destCell.setBox(box);
 
@@ -746,9 +746,9 @@ public class StateToReplace {
     void addAgentsAndBoxesInCurrentWorldState(Agent[] newAgents, Box[] newBoxes) {
         for (int i = 0; i < newAgents.length; i++) {
             Agent agent = newAgents[i];
-            Cell destCell = StateToReplace.cells[agent.row()][agent.col()];
-            if (Main.DEBUG) checkIfDestFree(destCell, agent.color());
-            destCell.setAgentToOnlyCurrentWorldState(agent);
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[agent.row()][agent.col()];
+            if (Main.DEBUG) checkIfDestFree(destCellToReplace, agent.color());
+            destCellToReplace.setAgentToOnlyCurrentWorldState(agent);
 
         }
 
@@ -757,7 +757,7 @@ public class StateToReplace {
             for (Agent agent : this.agents) {
                 if (!agentSet.add(agent)) {
                     Assert.warn("Duplicate from old agents: " + agent);
-                    StateToReplace.cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
+                    StateToReplace.cellToReplaces[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
                 }
             }
         }
@@ -775,9 +775,9 @@ public class StateToReplace {
 
         while (i < newLen) {
             Box box = newBoxes[i - this.boxes.length];
-            Cell destCell = StateToReplace.cells[box.row()][box.col()];
-            if (Main.DEBUG) checkIfDestFree(destCell, box.color());
-            destCell.setBox(box);
+            CellToReplace destCellToReplace = StateToReplace.cellToReplaces[box.row()][box.col()];
+            if (Main.DEBUG) checkIfDestFree(destCellToReplace, box.color());
+            destCellToReplace.setBox(box);
             boxes[i] = box;
             i++;
         }
@@ -785,11 +785,11 @@ public class StateToReplace {
         this.boxes = boxes;
     }
 
-    private void checkIfDestFree(Cell destCell, Color color) {
-        if (!destCell.isFree()) {
-            Box b = destCell.getBox();
+    private void checkIfDestFree(CellToReplace destCellToReplace, Color color) {
+        if (!destCellToReplace.isFree()) {
+            Box b = destCellToReplace.getBox();
             if (b != null && b.color() != color) Assert.fail("There is a box of different color");
-            Agent a = destCell.getAgent();
+            Agent a = destCellToReplace.getAgent();
             if(a != null && a.color() != color) Assert.fail("There is an agent of different color");
         }
     }
@@ -797,7 +797,7 @@ public class StateToReplace {
 
     void removeAgentsAndBoxesFromCurrentWorldState(Agent[] agentsToRemove, Box[] boxesToRemove) {
         StateToReplace stateToReplace = StateToReplace.currentWorld;
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
         Agent[] agents2 = stateToReplace.agents;
         IntSet set = new IntOpenHashSet();
 
@@ -810,7 +810,7 @@ public class StateToReplace {
             Agent agent = agents2[i];
             if (set.contains(agent.number())) {
                 // TODO remove will not allow if they are not the same reference
-                cells[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
+                cellToReplaces[agent.row()][agent.col()].removeAgentWithHashNumCheck(agent);
             } else {
                 agentToStayList.add(agent);
             }
@@ -828,7 +828,7 @@ public class StateToReplace {
         for (int i = 0; i < this.boxes.length; i++) {
             Box box = this.boxes[i];
             if (boxIdsToRemove.contains(box.hash)) {
-                cells[box.row()][box.col()].removeBoxWithHashCheck(box);
+                cellToReplaces[box.row()][box.col()].removeBoxWithHashCheck(box);
                 this.boxes[i] = null;
                 counter++;
             }
@@ -856,7 +856,7 @@ public class StateToReplace {
 
     public static void addGoals(StateToReplace stateToReplace, ArrayList<Goal> goalsToAdd) {
         int goalLen = goalsToAdd.size();
-        Cell[][] cells = stateToReplace.cells();
+        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
         Goal[] goals = new Goal[goalLen];
         HashMap<Coordinate, Goal> goalsByCoordinate = new HashMap<>(goalLen, 1.0f);
         HashMap<Character, ArrayList<Goal>> goalsByName = new HashMap<>(goalLen, 1.0f);
@@ -888,7 +888,7 @@ public class StateToReplace {
             }
 
             // Marks the cell as an agent-goal cell
-            cells[goal.coords().row()][goal.coords().col()].setGoal(goal.type());
+            cellToReplaces[goal.coords().row()][goal.coords().col()].setGoal(goal.type());
         }
 
         Goal[] agentGoals = agentGoalsList.toArray(new Goal[0]);
@@ -944,8 +944,8 @@ public class StateToReplace {
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Agent agent) {
         if (StateToReplace.currentWorld == null) return false;
-        Cell cell = StateToReplace.currentWorld.cells[row][col];
-        if (!cell.isFree() && !cell.isItMe(agent)) {
+        CellToReplace cellToReplace = StateToReplace.currentWorld.cellToReplaces[row][col];
+        if (!cellToReplace.isFree() && !cellToReplace.isItMe(agent)) {
             return true;
         }
         return false;
@@ -954,8 +954,8 @@ public class StateToReplace {
 
     public static boolean isConflictingInSubGoalStates(int row, int col, Box box) {
         if (StateToReplace.currentWorld == null) return false;
-        Cell cell = StateToReplace.currentWorld.cells[row][col];
-        if (!cell.isFree() && !cell.isItMe(box)) {
+        CellToReplace cellToReplace = StateToReplace.currentWorld.cellToReplaces[row][col];
+        if (!cellToReplace.isFree() && !cellToReplace.isItMe(box)) {
             return true;
         }
         return false;
@@ -971,7 +971,7 @@ public class StateToReplace {
 
     /*static void updateCurrentWorld(State newInfo) {
         State state = State.currentWorld;
-        Cell[][] cells = state.getCells();
+        Cell[][] cellToReplaces = state.getCells();
         Agent[] agents = state.agents;
 
         Int2ObjectOpenHashMap<Agent> agentMap = new Int2ObjectOpenHashMap<>();
@@ -983,7 +983,7 @@ public class StateToReplace {
         for (Agent newAgent : newInfo.agents) {
             Agent oldAgent = agentMap.get(newAgent.number());
             if (oldAgent != null) {
-                state.updateAgentCellOnCurrentWorldState(oldAgent, cells[newAgent.row()][newAgent.col()]);
+                state.updateAgentCellOnCurrentWorldState(oldAgent, cellToReplaces[newAgent.row()][newAgent.col()]);
             }
         }
 
@@ -1001,7 +1001,7 @@ public class StateToReplace {
             for (Box newBox : newBoxes) {
                 Box oldBox = oldBoxMap.get(newBox.hashCode());
                 if (oldBox != null) {
-                    state.updateBoxCellOnCurrentWorldState(oldBox, cells[newBox.row()][newBox.col()]);
+                    state.updateBoxCellOnCurrentWorldState(oldBox, cellToReplaces[newBox.row()][newBox.col()]);
                 }
             }
         });
