@@ -14,8 +14,10 @@ public abstract class Heuristic implements Comparator<State> {
 
     }
 
-
     public int h(final State s) {
+        return 0;
+    }
+  /*  public int h(final State s) {
         int h = 0;
         Set<Box> assignedBoxes = new HashSet<>(Main.numOfBoxes, 1.0f);
 
@@ -84,7 +86,7 @@ public abstract class Heuristic implements Comparator<State> {
 
         h += (s.agents().length - usedAgents.cardinality());
         return h;
-    }
+    }*/
 
 
 /*    public int h3(State s) {
