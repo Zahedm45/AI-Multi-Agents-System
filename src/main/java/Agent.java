@@ -1,22 +1,27 @@
 public class Agent implements Comparable<Agent> {
-    private Coordinate coordinate;
+    //private Coordinate coordinate;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
     */
-    private final int number;
-    private final Color color;
+    final int number;
+    final int row;
+    final int col;
+    final Color color;
 
-    public Agent(Coordinate coords, int number, Color color) {
-        this.coordinate = coords;
+    public Agent(int number, Color color, int row, int col) {
         this.number = number;
         this.color = color;
+        this.row = row;
+        this.col = col;
     }
 
     // This is for deep-copy
     public Agent(Agent agent) {
-        this.coordinate = agent.coordinate;
+        //this.coordinate = agent.coordinate;
         this.number = agent.number;
         this.color = agent.color;
+        this.row = agent.row;
+        this.col = agent.col;
     }
 
     @Override
@@ -24,14 +29,14 @@ public class Agent implements Comparable<Agent> {
         return Integer.compare(this.number, other.number);
     }
 
-
+/*
     public void setCoords(Coordinate coordinate) {
         this.coordinate = coordinate;
     }
 
-/*    public void setNumber(char number) {
+*//*    public void setNumber(char number) {
         this.number = number;
-    }*/
+    }*//*
 
     public int number() {
         return number;
@@ -54,9 +59,9 @@ public class Agent implements Comparable<Agent> {
         return coordinate.col();
     }
 
-/*    public char getNameId() {
+*//*    public char getNameId() {
         return number;
-    }*/
+    }*//*
 
     public Color color() {
         return color;
@@ -90,5 +95,5 @@ public class Agent implements Comparable<Agent> {
                 ", color=" + color +
                 ", coordinate=" + coordinate +
                 '}';
-    }
+    }*/
 }

@@ -17,6 +17,13 @@ public class Util {
         return row * Main.numCols + col;
     }
 
+    public static int[] unflattenedIdx(int index) {
+        int row = index / Main.numCols;
+        int col = index % Main.numCols;
+        return new int[]{row, col};
+    }
+
+
 
     static StateToReplace stateDeepCopy(StateToReplace parent) {
         CellToReplace[][] parentCellToReplaces = parent.cellToReplaces();

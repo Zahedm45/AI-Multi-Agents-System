@@ -29,7 +29,7 @@ public class Main {
     public static long startTime = System.nanoTime();
 
 
-    public static StateToReplace parseLevel(BufferedReader serverMessages) throws IOException {
+    public static State parseLevel(BufferedReader serverMessages) throws IOException {
         serverMessages.readLine(); // #domain
         serverMessages.readLine(); // hospital
         // Read Level name
@@ -96,12 +96,12 @@ public class Main {
                     // Agent on cell
                     //state.addAgent(new Agent(coords, c, agentColors[c - '0']));
                     int intVal = c - '0';
-                    agents.add(new Agent(coords, intVal, agentColors[intVal]));
+                    agents.add(new Agent(intVal, agentColors[intVal], row, col));
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
                     //state.addBox(new Box(coords, c, boxColors[c - 'A']));
-                    boxes.add(new Box(coords, c, boxColors[c - 'A']));
+                    boxes.add(new Box(c, boxColors[c - 'A'], row, col));
                     Main.numOfBoxes++;
 
                 } else if (c == '+') {
@@ -153,49 +153,51 @@ public class Main {
         }*/
 
         List<Agent> agentList = new ArrayList<>(agents);
+        Agent[] agentArr = new Agent[agentList.size()];
         int[] agentPos = new int[agents.size()];
-        for (int i = 0; i < agentPos.length; i++) {
+        for (int i = 0; i < agentList.size(); i++) {
             Agent agent = agentList.get(i);
-            agentPos[i] = Util.flattenedIdx(agent.row(), agent.col());
+            agentPos[i] = Util.flattenedIdx(agent.row, agent.col);
+            agentArr[i] = agent;
         }
 
         int[] boxPos = new int[boxes.size()];
-        Box[] boxesArr = new Box[boxPos.length];
+        Box[] boxArr = new Box[boxPos.length];
         for (int i = 0; i < boxPos.length; i++) {
             Box box = boxes.get(i);
-            boxPos[i] = Util.flattenedIdx(box.row(), box.col());
-            boxesArr[i] = box;
+            boxPos[i] = Util.flattenedIdx(box.row, box.col);
+            boxArr[i] = box;
         }
 
-        Cell2[] cell2s = new Cell2[numRows * numCols];
+        Cell[] cellArr = new Cell[numRows * numCols];
         for (Coordinate coords : walls) {
             int pos = Util.flattenedIdx(coords.row(), coords.col());
-            cell2s[pos] = new Cell2(true, null);
+            cellArr[pos] = new Cell(true, null);
         }
 
         for (Goal goal: goals) {
             int pos = Util.flattenedIdx(goal.coords().row(), goal.coords().col());
-            cell2s[pos] = new Cell2(false, goal);
+            cellArr[pos] = new Cell(false, goal);
         }
 
 
 
-        return new State2(cellToReplaces, agents, boxes, walls, goals);
+        return new State(agentPos, boxPos, cellArr, agentArr, boxArr);
     }
 
 
-    public static ApplicableAction[][] search(StateToReplace initialStateToReplace, String strategy) {
-        switch (strategy) {
+    public static ApplicableAction[][] search(State state, String strategy) {
+/*        switch (strategy) {
             case "-astar":
-                ZobristHash.init(initialStateToReplace);
-                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(initialStateToReplace));
-                return GraphSearch.search(initialStateToReplace, frontier);
+                ZobristHash.init(state);
+                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
+                return GraphSearch.search(state, frontier);
             case "-cso":
-                return new SerialOrdering(initialStateToReplace).search();
+                return new SerialOrdering(state).search();
             default:
                 System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
                         "-greedy to set the search strategy.");
-        }
+        }*/
         return null;
     }
 
@@ -213,7 +215,7 @@ public class Main {
         BufferedReader serverMessages = new BufferedReader(
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
-        StateToReplace initStateToReplace = Main.parseLevel(serverMessages);
+        State initStateToReplace = Main.parseLevel(serverMessages);
 
 
         Test test = null;
@@ -221,13 +223,13 @@ public class Main {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
             if (lastArg.equals("-test")) {
                 isTest = true;
-                test = new Test(Util.stateDeepCopy(initStateToReplace));
+                //test = new Test(Util.stateDeepCopy(initStateToReplace));
             }
         }
 
         //Main.distances = Dist.computeShortestPath(initState.cellToReplaces());
         //Dist.convert();
-        Main.distances2 = Dist2.computeShortestPath(initStateToReplace.cellToReplaces());
+        //Main.distances2 = Dist2.computeShortestPath(initStateToReplace.cellToReplaces());
 
         if (isTest) {
             test.run();

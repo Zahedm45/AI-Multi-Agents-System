@@ -1,23 +1,22 @@
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Random;
 
-public class State2 {
-    final int[] agentPos;
-    final int[] boxPos;
+public class State {
+    final int[] agentPos;   // This tells where an agent is located in cells
+    final int[] boxPos;     // This tells where a box is located in cells
     public final ApplicableAction[] jointAction;
-    public final State2 parent;
+    public final State parent;
     private final int g;
     private int hash = -1;
 
 
-    static Cell2[] cellToReplaces;
-    static Box[] boxes;
+    static Cell[] cells;
+    static Agent[] agents;
+    static Box[] boxes;     // To access the Box object, use the same index as boxPos
     private static final Random RNG = new Random(1);
 
 
-    public State2(int[] agentPos, int[] boxPos, Cell2[] cellToReplaces, Box[] boxes) {
+    public State(int[] agentPos, int[] boxPos, Cell[] cells, Agent[] agents, Box[] boxes) {
         this.agentPos = agentPos;
         this.boxPos = boxPos;
 
@@ -26,11 +25,12 @@ public class State2 {
         this.jointAction = null;
 
         // static values
-        State2.cellToReplaces = cellToReplaces;
-        State2.
+        State.cells = cells;
+        State.agents = agents;
+        State.boxes = boxes;
     }
 
-    public State2(State2 parent, ApplicableAction[] jointAction) {
+    public State(State parent, ApplicableAction[] jointAction) {
         this.agentPos = new int[parent.agentPos.length];
         System.arraycopy(parent.agentPos, 0, this.agentPos, 0, parent.agentPos.length);
         this.boxPos = new int[parent.boxPos.length];
@@ -84,7 +84,7 @@ public class State2 {
     }
 
 
-    public ArrayList<State2> getExpandedStates() {
+    public ArrayList<State> getExpandedStates() {
         int agentLen = this.agentPos.length;
         Action[] allActions = Action.values();
         int numActions = allActions.length;
@@ -96,6 +96,7 @@ public class State2 {
             ArrayList<Action> agentActions = new ArrayList<>(numActions);
 
         }
+
 
 
   /*
@@ -147,5 +148,63 @@ public class State2 {
         Collections.shuffle(expandedStates, State.RNG);
         return expandedStates;*/
         return null;
+    }
+
+    public Box boxByCellIdx(int index) {
+        for (int i = 0; i < boxPos.length; i++) {
+            if (boxPos[i] == index) {
+                return State.boxes[i];
+            }
+        }
+        return null;
+    }
+
+    public Agent agentByCellIdx(int index) {
+        for (int i = 0; i < agentPos.length; i++) {
+            if (agentPos[i] == index) return State.agents[i];
+        }
+        return null;
+    }
+
+    public void printState(String msg) {
+        StringBuilder str = new StringBuilder();
+        str.append("\n");
+        str.append(msg + "\n  ");
+
+/*        for (int i = 0; i < State.cells.length; i++) {
+            str.append(i % 10);
+        }
+        str.append("\n");*/
+
+        for (int idx = 0; idx < State.cells.length; idx++) {
+            int[] rowCol = Util.unflattenedIdx(idx);
+            int row = rowCol[0];
+            int col = rowCol[1];
+            Cell cell = State.cells[idx];
+            Goal goal = cell.goal;
+            if (goal != null) {
+                str.append("\033[33m" + goal.name() + "\033[0m");
+            }
+            if (cell.wall) {
+                str.append("+");
+            }
+
+            Box box = boxByCellIdx(idx);
+            if (box != null) str.append(box.name);
+            Agent agent = agentByCellIdx(idx);
+            if (agent != null) str.append(agent.number());
+            if (box != null && agent != null) Assert.fail("Agent and box in one cell " + row + ", " + col);
+
+            if (cell == null) {
+                str.append(" ");
+            }
+
+            if (idx % Main.numCols == 0) {
+                str.append("\n");
+            }
+        }
+
+        str.append("\n");
+        System.err.format(str.toString());
     }
 }

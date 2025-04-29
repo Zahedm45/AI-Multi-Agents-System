@@ -1,24 +1,33 @@
 public class Box {
-    final Coordinate startCoords;
+    //final Coordinate startCoords;
     final char name;
     final Color color;
+    final int row;
+    final int col;
     // Hash is unique as it combines the starting coordinates.
     final int hash;
     //private Coordinate goalCoords;
 
-    public Box(Coordinate startCoords, char name, Color color) {
-        this.startCoords = startCoords;
+    public Box(char name, Color color, int row, int col) {
         this.name = name;
         this.color = color;
-        this.hash = 31 * startCoords.hashCode() + 31 * name + color.hashCode();
+        this.row = row;
+        this.col = col;
+        int coords = Main.numberOfCells * row + col;
+        this.hash = 31 * coords + 31 * name + color.hashCode();
     }
 
     public Box(Box box) {
-        this.startCoords = box.startCoords;
+        //this.startCoords = box.startCoords;
         this.name = box.name;
         this.color = box.color;
         this.hash = box.hash;
+
+        this.row = 0;
+        this.col = 0;
     }
+
+
 
 /*    @Override
     public int compareTo(Box other) {
@@ -29,7 +38,7 @@ public class Box {
         return Integer.compare(this.coordinate.hashCode(), other.coordinate.hashCode());
     }*/
 
-    public void setCoords(Coordinate coordinate) {
+/*    public void setCoords(Coordinate coordinate) {
         //this.startCoords = coordinate;
     }
 
@@ -38,13 +47,6 @@ public class Box {
         return startCoords;
     }
 
-    public char name() {
-        return name;
-    }
-
-    public Color color() {
-        return color;
-    }
 
     public int row() {
         return startCoords.row();
@@ -55,7 +57,7 @@ public class Box {
     }
 
 
-/*    public void setGoalCoords(Coordinate goalCoords) {
+*//*    public void setGoalCoords(Coordinate goalCoords) {
         if (this.goalCoords != null){
             Assert.fail("Goal coordinates is not null");
             return;
@@ -64,7 +66,7 @@ public class Box {
     }
     public Coordinate goalCoords() {
         return goalCoords;
-    }*/
+    }*//*
 
     @Override
     public int hashCode() {
@@ -90,5 +92,5 @@ public class Box {
                 ", color=" + color +
                 ", coordinate=" + startCoords +
                 '}';
-    }
+    }*/
 }

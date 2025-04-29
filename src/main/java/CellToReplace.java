@@ -1,11 +1,12 @@
+/*
 import java.util.Objects;
 
 
-final class Cell2 {
+final class Cell {
     final boolean wall;
     final Goal goal;
 
-    public Cell2(boolean wall, Goal goal) {
+    public Cell(boolean wall, Goal goal) {
         this.wall = wall;
         this.goal = goal;
     }
@@ -49,7 +50,9 @@ public class CellToReplace {
         this.goalCell = cellToReplace.goalCell;
     }
 
-    /*---------------------------- Setter methods -------------------------------*/
+    */
+/*---------------------------- Setter methods -------------------------------*//*
+
     public void setBox(Box box) {
         if (Main.DEBUG) {
             if (occupierObj == box) {
@@ -83,11 +86,13 @@ public class CellToReplace {
         occupierObj = agent;
     }
 
-    /**
+    */
+/**
      * This method should only be called for updating current world state as there will be
      * situation where agents and boxes bump into each other.
      * @param agent
-     */
+     *//*
+
     void setAgentToOnlyCurrentWorldState(Agent agent) {
         occupierType = OccupierType.agent;
         // updates agents coordinate
@@ -114,9 +119,11 @@ public class CellToReplace {
     }
 
 
-    /***
+    */
+/***
      * It marks the corresponding cell as a goal cell.
-     */
+     *//*
+
 
     public void setGoal(GoalType goalType) {
         if (occupierType == OccupierType.wall) {
@@ -126,8 +133,10 @@ public class CellToReplace {
     }
 
     public void removeAgent(Agent agent){
+*/
 /*        if (occupierType == OccupierType.agent) {
-            setFree();*/
+            setFree();*//*
+
         if (occupierObj == agent) {
             setFree();
 
@@ -138,9 +147,11 @@ public class CellToReplace {
     }
 
     public void removeBox(Box box){
-        /*if (occupierType == OccupierType.box) {
+        */
+/*if (occupierType == OccupierType.box) {
             setFree();
-        }*/
+        }*//*
+
         if (occupierObj == box) {
             setFree();
         } else {
@@ -167,11 +178,13 @@ public class CellToReplace {
     }
 
     void setFree() {
+*/
 /*
         TODO
         consider whehter it will makes sense to let not allow to make a cell
         free if it is occupied by a wall.
-*/
+*//*
+
         if (occupierType == OccupierType.wall) {
             Assert.fail("Trying to free a wall");
         }
@@ -187,7 +200,9 @@ public class CellToReplace {
     }
 
 
-    /*---------------------------- Getter methods -------------------------------*/
+    */
+/*---------------------------- Getter methods -------------------------------*//*
+
     public boolean isFree() {
         return occupierType == OccupierType.free;
     }
@@ -319,3 +334,4 @@ public class CellToReplace {
     }
 }
 
+*/
