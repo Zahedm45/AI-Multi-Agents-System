@@ -51,7 +51,7 @@ public class State {
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.parent = parent;
         this.g = parent.g + 1;
-        this.goalCompleted = parent.goalCompleted;
+
 
         for (int i = 0; i < this.jointAction.length; i++) {
             Action action = this.jointAction[i];
@@ -71,11 +71,13 @@ public class State {
                 Goal goal = State.cells[destFlatIds].goal;
                 if (goal != null) {
                     int agentNum = State.agents[i].number;
-                    if (goal.type() == GoalType.agent &&
-                            goal.name() == Util.intToChar(agentNum)) {
+                    if (goal.type == GoalType.agent &&
+                            goal.name == Util.intToChar(agentNum)) {
                         goalCompleted++;
+                        this.printState("State");
                     }
                 }
+                hash = -1;
             }
 
             // Push
@@ -102,19 +104,6 @@ public class State {
         return null;
     }
 
-
-    BitSet agentBoxPos() {
-        BitSet agentBoxPosSet = new BitSet(boxPos.length + agentPos.length);
-        for (int i = 0; i < agentPos.length; i++) {
-            agentBoxPosSet.set(agentPos[i]);
-        }
-
-        for (int i = 0; i < boxPos.length; i++) {
-            agentBoxPosSet.set(boxPos[i]);
-        }
-        return agentBoxPosSet;
-    }
-
     public Action[][] extractPlan() {
         Action[][] plan = new Action[this.g][];
         State state = this;
@@ -126,7 +115,32 @@ public class State {
     }
 
 
+    public BitSet agentBoxPosSet() {
+        BitSet set = new BitSet(agents.length + boxPos.length);
+        for (int i = 0; i < boxPos.length; i++) {
+            set.set(boxPos[i]);
+        }
+
+        for (int i = 0; i < agentPos.length; i++) {
+            set.set(agentPos[i]);
+        }
+        return set;
+    }
+
     public boolean isGoalState(){
+/*        if (goalCompleted > 0) {
+            return goalCompleted == State.goals.length;
+        }*/
+
+        goalCompleted = 0;
+        BitSet agentBoxPosSet = agentBoxPosSet();
+        for (int i = 0; i < State.goals.length; i++) {
+            Goal goal = State.goals[i];
+            int flatIdx = Util.flattenedIdx(goal.row, goal.col);
+            if (agentBoxPosSet.get(flatIdx)) {
+                goalCompleted++;
+            }
+        }
         return goalCompleted == State.goals.length;
     }
 
@@ -379,7 +393,7 @@ public class State {
             Cell cell = State.cells[idx];
             if (cell != null) {
                 if (cell.goal != null) {
-                    str.append("\033[33m").append(cell.goal.name()).append("\033[0m");
+                    str.append("\033[33m").append(cell.goal.name).append("\033[0m");
                 } else if (cell.wall) {
                     str.append("+");
                 }
@@ -424,8 +438,6 @@ public class State {
         for (int i = 0; i < boxPos.length; i++) {
             result = 31 * result + boxPos[i];
         }
-
-        hash = 31 * result + goalCompleted;
         return hash;
     }
 

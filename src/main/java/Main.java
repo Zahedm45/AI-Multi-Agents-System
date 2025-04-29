@@ -124,12 +124,12 @@ public class Main {
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
                 if (('0' <= c && c <= '9')) {
-                    Goal goal = new Goal(cellToReplaces[row][col].coords(), c, GoalType.agent);
+                    Goal goal = new Goal(row, col, c, GoalType.agent);
                     //state.addGoal(goal);
                     goals.add(goal);
 
                 } else if ('A' <= c && c <= 'Z') {
-                    Goal goal = new Goal(cellToReplaces[row][col].coords(), c, GoalType.box);
+                    Goal goal = new Goal(row, col, c, GoalType.box);
                     //state.addGoal(goal);
                     goals.add(goal);
                 }
@@ -176,7 +176,7 @@ public class Main {
         }
 
         for (Goal goal: goals) {
-            int pos = Util.flattenedIdx(goal.coords().row(), goal.coords().col());
+            int pos = Util.flattenedIdx(goal.row, goal.col);
             cellArr[pos] = new Cell(false, goal);
         }
 
