@@ -219,28 +219,21 @@ public class State {
         int boxDestCol;
         if (action.type == ActionType.NoOp) {
             // TODO
-/*            if (State.isConflictingInSubGoalStates(agentCurrRow, agentCurrCol, agent)) {
-                return null;
-            }*/
             return true;
         }
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
         agentDestCol = agentCurrCol + action.agentColDelta;
+        int agentDestFlatIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
 
         if (action.type == ActionType.Move) {
-/*            if (StateToReplace.isConflictingInSubGoalStates(agentDestRow, agentDestCol, agent)) {
-                return null;
-            }*/
-
-            int destFlatIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
-            Cell destCell = State.cells[destFlatIdx];
-            if (!destCell.wall && !agentBoxPosSet.get(destFlatIdx)) {
+            Cell destCell = State.cells[agentDestFlatIdx];
+            if (!destCell.wall && !agentBoxPosSet.get(agentDestFlatIdx)) {
                 return true;
             }
         }
 
-        Agent agent = State.agents[agentFlattenedIdx];
+        Agent agent = State.agents[agentIdx];
 
         if (action.type == ActionType.Push) {
             boxCurrRow = agentDestRow;
@@ -251,14 +244,31 @@ public class State {
                 return false;
             }
 
+
             boxDestRow = boxCurrRow + action.boxRowDelta;
             boxDestCol = boxCurrCol + action.boxColDelta;
             int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
-            if (!State.cells[boxDestFlatIdx].wall) return true;
+            if (State.cells[boxDestFlatIdx].wall) return false;
+            if (!agentBoxPosSet.get(boxDestFlatIdx)) return true;
 
         }
 
+        if (action.type == ActionType.Pull) {
+            Cell destCell = State.cells[agentDestFlatIdx];
+            if (destCell.wall) return false;
+            if (agentBoxPosSet.get(agentDestFlatIdx)) return false;
 
+
+            boxCurrRow = agentCurrRow - action.boxRowDelta;
+            boxCurrCol = agentCurrCol - action.boxColDelta;
+            int boxCurrFlattenedIdx = Util.flattenedIdx(boxCurrRow, boxCurrCol);
+            Box box = boxMap.get(boxCurrFlattenedIdx);
+            if (box != null) {
+                if (box.color == agent.color) return true;
+            }
+
+        }
+        return false;
     }
 
     public ApplicableAction isApplicable2(Agent agent, Action action) {
@@ -361,9 +371,7 @@ public class State {
     }
 
     public boolean isFreeCell(int flattenedIdx) {
-        for (int i = 0; i < agentPos.length; i++) {
-            if (agents[])
-        }
+        return null;
     }
 
     public void printState2(String msg) {
