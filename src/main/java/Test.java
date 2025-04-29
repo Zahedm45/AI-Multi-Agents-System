@@ -1,4 +1,3 @@
-/*
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
@@ -6,8 +5,8 @@ import java.util.ArrayList;
 import java.util.TreeSet;
 
 public class Test {
-*/
-/*
+
+    /*
 SAD1
 7x19
 blue: 0, A
@@ -18,7 +17,7 @@ blue: 0, A
 +              ++A+
 +               +g+
 +++++++++++++++++++
-*//*
+*/
 
 
     int numTests = 0;
@@ -39,47 +38,43 @@ blue: 0, A
 
 
         // Tests based on actual levels.
-        initStateTest();  // SAD1
-*/
-/*
-        initStateTest2();  // AAA
-        testShortestPathCalculation(Main.distances2);    // SAD
-        isApplicableMethodTest();                       // SAD1
+/*        initStateTest();  // SAD1
+        initStateTest2();  // AAA*/
+        testShortestPathCalculation(Main.distances);    // SAD
+/*        isApplicableMethodTest();                       // SAD1
         isApplicableMethodTest2();                      // AAA2
-        simpleHeuristicValueTest();                     // SAD1
-*//*
+        simpleHeuristicValueTest();     */                // SAD1
 
-*/
+
 /*
         testHelper2.serialOrderingTestOnLevelACG() ;
         TestHelper2.addGoalsMethodTest(s);
-*//*
 */
-/*
+
 
 
 
         // Tests based on created levels.
-        testDeepCopyOfState();
+/*        testDeepCopyOfState();
         getExtendedStateTest();
         stateHashMethodTest();
-        stateConstructorTest();
-        testHelper2.serialOrderingTest();
-*//*
+        stateConstructorTest();*/
+        //testHelper2.serialOrderingTest();
+
 
 
 
     }
 
     // Test on level SAD1
-    public void initStateTest() {
+/*    public void initStateTest() {
 
         if (!Main.levelName.equals("SAD1")) return;
         numTests++;
         State state = new State(this.s);
 
 
-        Assert.equals(state.agentPos.length == );
+        Assert.equals(state.agentPos);
 
         Cell[] cells = State.cells;
 
@@ -151,7 +146,7 @@ blue: 0, A
 
         numPassedTests++;
         System.err.println("\033[32m Initialization of state test2 passed \033[0m");
-    }
+    }*/
 
     // Test on level SAD
     public void testShortestPathCalculation(
@@ -160,40 +155,26 @@ blue: 0, A
         if (!Util.haveSamePrefix(Main.levelName, "SAD", 3)) return;
         numTests++;
 
-        StateToReplace stateToReplace = Util.stateDeepCopy(this.s);
-        CellToReplace[][] cellToReplaces = stateToReplace.cellToReplaces();
-        Coordinate sourcePos = cellToReplaces[0][0].coords();
-        Int2IntMap innerHashMap = distances.get(sourcePos.hashCode());
-        String wallMsg = "It has a wall, so it must be null";
-        Assert.equals(innerHashMap, null, wallMsg);
+        State state = new State(this.s);
+        Cell[] cells = State.cells;
+        int srsCell = Util.flattenedIdx(1, 1);
+        int destCell = Util.flattenedIdx(5, 17);
+        Assert.equals(distances.get(srsCell).get(destCell), 20);
 
-        sourcePos = cellToReplaces[4][15].coords();
-        innerHashMap = distances.get(sourcePos.hashCode());
-        Assert.equals(innerHashMap, null, wallMsg);
+        srsCell = Util.flattenedIdx(3, 4);
+        destCell = Util.flattenedIdx(5, 17);
+        Assert.equals(distances.get(srsCell).get(destCell), 15);
+        Assert.equals(distances.get(destCell).get(srsCell), 15);
 
-        sourcePos = cellToReplaces[6][18].coords();
-        innerHashMap = distances.get(sourcePos.hashCode());
-        Assert.equals(innerHashMap, null, wallMsg);
-
-        sourcePos = cellToReplaces[5][17].coords();
-        Coordinate destPos = cellToReplaces[1][1].coords();
-        Integer dis = Dist2.shortestPath(sourcePos, destPos, distances);
-        Assert.equals(dis, 20, "Shortest path must be 20");
-
-        Assert.equals(Main.distances2.get(sourcePos.hashCode()).get(destPos.hashCode()), 20);
-
-
-        dis = Dist2.shortestPath(cellToReplaces[3][7].coords(), cellToReplaces[1][1].coords(), distances);
-        Assert.equals(dis, 8, "Shortest path must be 8");
-
-        dis = Dist2.shortestPath(cellToReplaces[3][7].coords(), cellToReplaces[5][17].coords(), distances);
-        Assert.equals(dis, 12, "Shortest path must be 12");
+        srsCell = Util.flattenedIdx(5, 1);
+        destCell = Util.flattenedIdx(5, 17);
+        Assert.equals(distances.get(destCell).get(srsCell), 20);
 
         System.err.println("\033[32m Calculation of shortest path test passed \033[0m");
         numPassedTests++;
     }
 
-
+/*
     // Test on level SAD1
     public void isApplicableMethodTest() {
         if (!Main.levelName.equals("SAD1")) return;
@@ -438,11 +419,7 @@ blue: 0, A
         System.err.println("\033[32m Simple heuristic value test passed \033[0m");
         numPassedTests++;
     }
-
-
-    public void dd() {
-        testHelper2.dd();
-    }
+    */
 
     public void printTestResults() {
         if (numTests == numPassedTests) {
@@ -453,4 +430,3 @@ blue: 0, A
 
     }
 }
-*/

@@ -46,7 +46,10 @@ public class State {
         System.arraycopy(state.agentPos, 0, this.agentPos, 0, state.agentPos.length);
         this.boxPos = new int[state.boxPos.length];
         System.arraycopy(state.boxPos, 0, this.boxPos, 0, state.boxPos.length);
-        this.jointAction = Arrays.copyOf(state.jointAction, state.jointAction.length);
+        if (state.jointAction == null) this.jointAction = null;
+        else {
+            this.jointAction = Arrays.copyOf(state.jointAction, state.jointAction.length);
+        }
         this.parent = state;
         this.g = state.g;
     }

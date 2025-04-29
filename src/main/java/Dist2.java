@@ -1,22 +1,16 @@
-/*
+
 import it.unimi.dsi.fastutil.ints.*;
 
 import java.util.ArrayList;
 
-*/
-/** Same behaviour as DistFast, but the map keys are Coordinate.hashCode(). *//*
 
 public class Dist2 {
 
-    */
-/**
-     * Build   hash(src)  ->  Int2IntMap{ hash(dst) -> distance }.
-     *//*
 
     public static Int2ObjectMap<Int2IntMap> computeShortestPath(CellToReplace[][] cellToReplaces) {
         final int rows   = cellToReplaces.length;
         final int cols   = cellToReplaces[0].length;
-        final int total  = rows * cols;                   // capacity hint only
+        final int total  = rows * cols;
 
         Int2ObjectMap<Int2IntMap> dist = new Int2ObjectOpenHashMap<>(total + 3);
 
@@ -69,8 +63,6 @@ public class Dist2 {
         return dist;
     }
 
-    */
-/* -------- one-liners you can call from the rest of your code ---------- *//*
 
 
     public static Integer shortestPath(Coordinate src, Coordinate dst, Int2ObjectMap<Int2IntMap> dist) {
@@ -80,8 +72,8 @@ public class Dist2 {
         return d == Integer.MAX_VALUE ? null : d;          // null → unreachable
     }
 
-    */
-/** Same but with already-flattened keys. *//*
+
+/** Same but with already-flattened keys. */
 
     public static Integer shortestPath(int srcHash, int dstHash, Int2ObjectMap<Int2IntMap> dist) {
         Int2IntMap fromSrc = dist.get(srcHash);
@@ -91,7 +83,7 @@ public class Dist2 {
     }
 
 
-    public static int minDistAmongAgents(ArrayList<Agent> agents, Coordinate destCoords, Agent[] agentWrapper) {
+   /* public static int minDistAmongAgents(ArrayList<Agent> agents, Coordinate destCoords, Agent[] agentWrapper) {
         if (agents.size() == 0) {
             Assert.fail("No agents were given. Probably there exists a box(s) without a corresponding agent.");
         }
@@ -108,10 +100,10 @@ public class Dist2 {
         }
 
         return dist -1; // -1 because agent just has reach to one the neighbouring cellToReplaces
-    }
+    }*/
 
 
-    public static int minDistIdx(ArrayList<Agent> agents, Coordinate target, Int2ObjectMap<Int2IntMap> distMap) {
+    /*public static int minDistIdx(ArrayList<Agent> agents, Coordinate target, Int2ObjectMap<Int2IntMap> distMap) {
         int bestIdx = -1;
         int minDist = Integer.MAX_VALUE;
         int targetId = target.hashCode();
@@ -131,6 +123,5 @@ public class Dist2 {
         }
 
         return bestIdx;
-    }
+    }*/
 }
-*/

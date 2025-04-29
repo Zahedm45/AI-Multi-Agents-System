@@ -10,7 +10,7 @@ import java.util.*;
 public class Main {
 
     //public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
-    public static Int2ObjectMap<Int2IntMap> distances2;
+    public static Int2ObjectMap<Int2IntMap> distances;
 
     public final static int MAX_NUM_AGENTS = 10;
     public final static int MAX_NUM_BOXES = 26;
@@ -219,31 +219,26 @@ public class Main {
         BufferedReader serverMessages = new BufferedReader(
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
-        State initStateToReplace = Main.parseLevel(serverMessages);
+        State state = Main.parseLevel(serverMessages);
 
 
-/*        Test test = null;
+        Test test = null;
         if (args.length > 0) {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
             if (lastArg.equals("-test")) {
                 isTest = true;
-                //test = new Test(Util.stateDeepCopy(initStateToReplace));
+                test = new Test(state);
             }
         }
 
-        //Main.distances = Dist.computeShortestPath(initState.cellToReplaces());
-        //Dist.convert();
-        //Main.distances2 = Dist2.computeShortestPath(initStateToReplace.cellToReplaces());
-
+        distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
         if (isTest) {
             test.run();
-
             return;
-        }*/
+        }
 
 
         // Select search strategy.
-        //Frontier frontier;
         if (args.length > 0) {
             strategy = args[0].toLowerCase(Locale.ROOT);
         }
@@ -251,7 +246,7 @@ public class Main {
         // Search for a plan.
         Action[][] plan;
         try {
-            plan = Main.search(initStateToReplace, strategy);
+            plan = Main.search(state, strategy);
         } catch (OutOfMemoryError ex) {
             System.err.println("Maximum memory usage exceeded.");
             plan = null;
