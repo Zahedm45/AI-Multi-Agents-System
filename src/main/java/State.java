@@ -283,26 +283,34 @@ public class State {
 
 
     private boolean isConflicting(Action[] jointAction) {
+        int agentCurrPosFlattenedIdx;
+        int[] unflattenedIdx;
+        int agentCurrRow;
+        int agentCurrCol;
+        int agentDestRow;
+        int agentDestCol;
+        int agentDestFlattenedIdx;
 
-        BitSet set = new BitSet(jointAction.length);
+        BitSet set = new BitSet(jointAction.length * agentPos.length);
         for (int i = 0; i < jointAction.length; i++) {
             Action action = jointAction[i];
-            int agentCurrPosFlattenedIdx = agentPos[i];
-            int[] unflattenedIdx = Util.unflattenedIdx(agentCurrPosFlattenedIdx);
-            int agentCurrRow = unflattenedIdx[0];
-            int agentCurrCol = unflattenedIdx[1];
-            int agentDestRow = agentCurrRow + action.agentRowDelta;
-            int agentDestCol = agentCurrCol + action.agentColDelta;
-            int agentDestFlattenedIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
+            agentCurrPosFlattenedIdx = agentPos[i];
+            unflattenedIdx = Util.unflattenedIdx(agentCurrPosFlattenedIdx);
+            agentCurrRow = unflattenedIdx[0];
+            agentCurrCol = unflattenedIdx[1];
+            agentDestRow = agentCurrRow + action.agentRowDelta;
+            agentDestCol = agentCurrCol + action.agentColDelta;
+            agentDestFlattenedIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
 
             // Push: agentCurPos, agentDest, boxDest
             // Pull: agentCurPos, agentDest, boxCurrPos
 
             switch (action.type) {
                 case NoOp:
+                    //set.set(agentCurrPosFlattenedIdx);
                     break;
                 case Move:
-                    if (set.get(agentDestFlattenedIdx)) {
+                    if (!set.get(agentDestFlattenedIdx)) {
                         set.set(agentDestFlattenedIdx);
                     } else return true;
                     break;
@@ -312,9 +320,9 @@ public class State {
                     int boxDestCol = agentDestCol + action.boxColDelta;
                     int boxDestFlattenedIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
 
-                    if (set.get(agentCurrPosFlattenedIdx) &&
-                            set.get(agentDestFlattenedIdx) &&
-                            set.get(boxDestFlattenedIdx)) {
+                    if (!set.get(agentCurrPosFlattenedIdx) &&
+                            !set.get(agentDestFlattenedIdx) &&
+                            !set.get(boxDestFlattenedIdx)) {
                         set.set(agentCurrPosFlattenedIdx);
                         set.set(agentDestFlattenedIdx);
                         set.set(boxDestFlattenedIdx);
@@ -325,46 +333,17 @@ public class State {
                     int boxCurrRow = agentCurrRow - action.boxRowDelta;
                     int boxCurrCol = agentCurrCol - action.boxColDelta;
                     int boxCurrPosFlattenedIdx = Util.flattenedIdx(boxCurrRow, boxCurrCol);
-                    if (set.get(agentCurrPosFlattenedIdx) &&
-                            set.get(agentDestFlattenedIdx) &&
-                            set.get(boxCurrPosFlattenedIdx)) {
+                    if (!set.get(agentCurrPosFlattenedIdx) &&
+                            !set.get(agentDestFlattenedIdx) &&
+                            !set.get(boxCurrPosFlattenedIdx)) {
                         set.set(agentCurrPosFlattenedIdx);
                         set.set(agentDestFlattenedIdx);
                         set.set(boxCurrPosFlattenedIdx);
 
                     } else return false;
             }
-
         }
 
-
-
-
-        for (int i = 0; i < jointAction.length; i++) {
-            Action action1 = jointAction[i];
-            if (action1.type == ActionType.NoOp) continue;
-
-            for (int j = i +1; j < jointAction.length; j++) {
-                Action action2 = jointAction[j];
-                if (action2.type == ActionType.NoOp) continue;
-
-                if (action1.type == ActionType.Move && action2.type == ActionType.Move) {
-
-
-                    if (action1.destCoords == action2.destCoords) {
-                        return true;
-                    }
-                    continue;
-                }
-
-                if (action1.srcBoxCoords == action2.srcBoxCoords ||
-                        action1.srcBoxCoords == action2.destCoords ||
-                        action1.destCoords == action2.srcBoxCoords ||
-                        action1.destCoords == action2.destCoords
-                ) return true;
-
-            }
-        }
         return false;
     }
 
