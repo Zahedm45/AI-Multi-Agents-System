@@ -53,6 +53,7 @@ public class State {
         this.g = parent.g + 1;
         this.goalCompleted = parent.goalCompleted;
 
+        Print.warn(this.g + "");
 
         for (int i = 0; i < this.jointAction.length; i++) {
             Action action = this.jointAction[i];
