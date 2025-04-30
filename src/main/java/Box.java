@@ -90,3 +90,13 @@ public class Box {
                 '}';
     }*/
 }
+
+class BoxWithPos {
+    final Box box;
+    final int flatIdx;
+
+    public BoxWithPos(Box box, int flatIdx) {
+        this.box = box;
+        this.flatIdx = flatIdx;
+    }
+}

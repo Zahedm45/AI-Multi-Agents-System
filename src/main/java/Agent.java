@@ -100,3 +100,26 @@ public class Agent implements Comparable<Agent> {
                 '}';
     }*/
 }
+
+
+class AgentWithPos implements Comparable<AgentWithPos> {
+    final Agent agent;
+    final int flatIdx;
+
+    public AgentWithPos(Agent agent, int flatIdx) {
+        this.agent = agent;
+        this.flatIdx = flatIdx;
+    }
+
+
+
+    @Override
+    public int compareTo(AgentWithPos other) {
+        int cmp = Integer.compare(this.agent.number, other.agent.number);
+        if (cmp != 0) return cmp;
+        Assert.fail("Adding two agents with the same number.");
+        return Integer.compare(this.flatIdx, other.flatIdx);
+    }
+
+
+}

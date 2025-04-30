@@ -51,6 +51,7 @@ public class State {
         State.boxGoals = boxGoals;
         State.agentGoals = agentGoals;
 
+
         // TODO double check if boxes in variables 'boxes' and boxPos are in the same order.
         // TODO also do for agents and agentPos
     }
@@ -584,4 +585,16 @@ class StaticValueKeeper {
         this.boxGoals = boxGoals;
         this.agentGoals = agentGoals;
     }
+
+
+    public StaticValueKeeper() {
+        this.cells = State.cells;
+        this.agents = State.agents;
+        this.boxes = State.boxes;
+        this.goals = State.goals;
+        this.boxGoals = State.boxGoals;
+        this.agentGoals = State.agentGoals;
+    }
+
+
 }
