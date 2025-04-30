@@ -61,6 +61,39 @@ public class SerialOrdering {
     }
 
 
+    void search2(State state) {
+        goalByColor = splitGoalsByColor();
+
+
+        ArrayList<Agent> agentsWithoutGoal = new ArrayList<>();
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agents.length; i++) {
+            if (goalByColor.get(agents[i].color) == null) {
+                agentsWithoutGoal.add(agents[i]);
+            }
+        }
+
+
+        ArrayList<Agent> agentsWithoutGoalAndBox = new ArrayList<>();
+        Box[] boxes = State.boxes;
+        for (Agent agent : agentsWithoutGoal) {
+            for (int i = 0; i < boxes.length; i++) {
+                if (agent.color == boxes[i].color) {
+                    agentsWithoutGoalAndBox.add(agent);
+                }
+            }
+        }
+
+
+        Goal[] goals = State.goals;
+
+
+
+
+
+
+    }
+
     void initColorWisedGoal() {
         EnumMap<Color, ArrayList<Goal>> goalByColor = new EnumMap<>(Color.class);
         Goal[] goals = State.goals;
@@ -170,6 +203,31 @@ public class SerialOrdering {
             if (color == colorWisedGoal.color) return colorWisedGoal;
         }
         return null;
+    }
+
+
+    EnumMap<Color, ArrayList<Goal>> splitGoalsByColor() {
+        EnumMap<Color, ArrayList<Goal>> goalByColor = new EnumMap<>(Color.class);
+        Goal[] goals = State.goals;
+        Agent[] agents = State.agents;
+        Box[] boxes = State.boxes;
+        /*  Maps all goals by color   */
+        for (int i = 0; i < goals.length; i++) {
+            Goal goal = goals[i];
+            for (int j = 0; j < agents.length; j++) {
+                if (agents[j].numChar == goal.name) {
+                    goalByColor.computeIfAbsent(agents[j].color, k -> new ArrayList<>()).add(goal);
+                    break;
+                }
+            }
+            for (int j = 0; j < boxes.length; j++) {
+                if (boxes[j].name == goal.name) {
+                    goalByColor.computeIfAbsent(boxes[j].color, k -> new ArrayList<>()).add(goal);
+                }
+            }
+        }
+
+        return goalByColor;
     }
 
 }
