@@ -9,8 +9,8 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 
 public abstract class Heuristic implements Comparator<State> {
-    //private static final int W_BOX_GOAL = 2;
-    private static final int W_BOX_GOAL = 100;
+    private static final int W_BOX_GOAL = 2;
+    //private static final int W_BOX_GOAL = 100;
 
     public Heuristic(State initState) {
 
