@@ -28,7 +28,8 @@ class CurrentWorldCell {
     }
 
     public boolean isFree() {
-        return isFree;
+        if (box == null && agent == null && !wall) return true;
+        return false;
     }
 
     /* ---------------- Setter ----------------- */

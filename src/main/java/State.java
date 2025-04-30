@@ -1,5 +1,6 @@
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntListIterator;
 
 import java.util.*;
 
@@ -29,9 +30,10 @@ public class State {
 
     /**
      * This is mainly for creating an initial state in Main.
+     *
      * @param agentPos
-     * @param boxPos Position of boxes in the flattened array. Variables boxPos and boxes must contain the same
-     *               boxes in the same order.
+     * @param boxPos     Position of boxes in the flattened array. Variables boxPos and boxes must contain the same
+     *                   boxes in the same order.
      * @param cells
      * @param agents
      * @param boxes
@@ -66,6 +68,7 @@ public class State {
     /**
      * This for creating an instance of State, without the static values. But must be set those
      * values separately before running any algorithm on this state.
+     *
      * @param agentPos
      * @param boxPos
      */
@@ -79,6 +82,7 @@ public class State {
 
     /**
      * For deep copy (for test purpose)
+     *
      * @param state
      */
     public State(State state) {
@@ -96,6 +100,7 @@ public class State {
 
     /**
      * This will be use for creating successor states.
+     *
      * @param parent
      * @param jointAction
      */
@@ -112,7 +117,7 @@ public class State {
 
         int agentCurrPosFlatIdx;
         int[] unflattenedIdx;
-        int agentCurrRow ;
+        int agentCurrRow;
         int agentCurrCol;
         int agentDestRow;
         int agentDestCol;
@@ -148,7 +153,7 @@ public class State {
                 int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
                 int boxIdx = boxIndexAt(agentDestFlatIdx);
                 if (boxIdx < 0)
-                    Assert.fail("Push: no box in front of agent "+  i);
+                    Assert.fail("Push: no box in front of agent " + i);
                 this.boxPos[boxIdx] = boxDestFlatIdx;
                 continue;
             }
@@ -160,7 +165,7 @@ public class State {
                 int boxCurrCol = agentCurrCol - action.boxColDelta;
                 int boxCurrPosFlat = Util.flattenedIdx(boxCurrRow, boxCurrCol);
                 int boxIdx = boxIndexAt(boxCurrPosFlat);
-                if (boxIdx < 0) Assert.fail("Pull: no box to pull for agent "+ i);
+                if (boxIdx < 0) Assert.fail("Pull: no box to pull for agent " + i);
 
                 this.boxPos[boxIdx] = agentCurrPosFlatIdx;
             }
@@ -173,7 +178,7 @@ public class State {
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
         int i = 0;
-        for (AgentWithPos agentWithPos: agentsWithPos) {
+        for (AgentWithPos agentWithPos : agentsWithPos) {
             agents[i] = agentWithPos.agent;
             agentPos[i] = agentWithPos.flatIdx;
             i++;
@@ -185,7 +190,7 @@ public class State {
         i = 0;
         int[] boxPos = new int[boxesWithPos.size()];
         Box[] boxes = new Box[boxesWithPos.size()];
-        for (BoxWithPos boxWithPos: boxesWithPos) {
+        for (BoxWithPos boxWithPos : boxesWithPos) {
             boxes[i] = boxWithPos.box;
             boxPos[i] = boxWithPos.flatIdx;
             i++;
@@ -233,8 +238,10 @@ public class State {
         return null;
     }
 
-    /** index of the box currently standing on cellIdx,
-     *  or –1 when no box is on that cell         */
+    /**
+     * index of the box currently standing on cellIdx,
+     * or –1 when no box is on that cell
+     */
     private int boxIndexAt(int cellIdx) {
         for (int b = 0; b < this.boxPos.length; b++)
             if (this.boxPos[b] == cellIdx) return b;
@@ -265,7 +272,7 @@ public class State {
         return set;
     }
 
-    public boolean isGoalState(){
+    public boolean isGoalState() {
         int counter = 0;
         for (int i = 0; i < this.agentPos.length; i++) {
             Goal goal = State.cells[this.agentPos[i]].goal();
@@ -330,14 +337,13 @@ public class State {
         for (int agentIdx = 0; agentIdx < agentLen; agentIdx++) {
             ArrayList<Action> agentActions = new ArrayList<>(numActions);
             for (Action action : allActions) {
-                if (isApplicable(agentIdx, action,agentBoxPosSet, agentMap, boxMap)) {
+                if (isApplicable(agentIdx, action, agentBoxPosSet, agentMap, boxMap)) {
                     agentActions.add(action);
                 }
             }
 
             applicableActions[agentIdx] = agentActions.toArray(new Action[0]);
         }
-
 
 
         // Iterate over joint actions, check conflict and generate child states.
@@ -452,9 +458,6 @@ public class State {
     }
 
 
-
-
-
     private boolean isConflicting(Action[] jointAction) {
         int agentCurrPosFlattenedIdx;
         int[] unflattenedIdx;
@@ -500,7 +503,7 @@ public class State {
                         set.set(agentDestFlattenedIdx);
                         set.set(boxDestFlattenedIdx);
                     } else return true;
-                   break;
+                    break;
 
                 case Pull:
                     int boxCurrRow = agentCurrRow - action.boxRowDelta;
@@ -526,9 +529,6 @@ public class State {
         if (State.currentWorld[destFlatIds].isFree()) return false;
         return true;
     }
-
-
-
 
 
     public void printState(String msg) {
@@ -656,6 +656,7 @@ public class State {
 
     /**
      * Add agents and boxes with updated positions.
+     *
      * @param agentPos
      * @param agents
      * @param boxPos
@@ -679,8 +680,55 @@ public class State {
 
     static void removeAgentsBoxesInCurrentWord(Agent[] agents, Box[] boxes) {
         CurrentWorldCell[] cells = State.currentWorld;
-        IntArrayList set = State.agentsBoxesIdxInCW;
-        for (int flatIdx : set) {
+        IntListIterator iter = State.agentsBoxesIdxInCW.iterator();
+
+        while (iter.hasNext()) {
+            int flatIdx = iter.nextInt();
+            CurrentWorldCell cell = cells[flatIdx];
+
+            if (cell.wall) {
+                Assert.fail("There is a wall");
+            }
+
+            boolean removed = false;
+
+            Agent a1 = cell.agent();
+            if (a1 != null) {
+                for (Agent a2 : agents) {
+                    if (a1.number == a2.number) {
+                        cell.setAgent(null);
+                        removed = true;
+                        break;
+                    }
+                }
+            }
+
+            Box b1 = cell.box();
+            if (b1 != null) {
+                for (Box b2 : boxes) {
+                    if (b1.hash == b2.hash) {
+                        cell.setBox(null);
+                        removed = true;
+                        break;
+                    }
+                }
+            }
+
+            if (removed) {
+                iter.remove();
+            }
+        }
+    }
+
+
+
+    static void removeAgentsBoxesInCurrentWord2(Agent[] agents, Box[] boxes) {
+        CurrentWorldCell[] cells = State.currentWorld;
+        //IntArrayList set = State.agentsBoxesIdxInCW;
+
+        IntListIterator iter = State.agentsBoxesIdxInCW.iterator();
+        while (iter.hasNext()) {
+            int flatIdx = iter.nextInt();
             CurrentWorldCell cell = cells[flatIdx];
             if (cell.wall) Assert.fail("There is a wall");
 
@@ -691,21 +739,25 @@ public class State {
                     Agent a2 = agents[i];
                     if (a1.number == a2.number) {
                         cell.setAgent(null);
+                        iter.remove();
                         break;
                     }
                 }
-            }  else if (b1 != null) {
+            } else if (b1 != null) {
 
                 for (int i = 0; i < boxes.length; i++) {
                     Box b2 = boxes[i];
                     if (b1.hash == b2.hash) {
                         cell.setBox(null);
+                        iter.remove();
                         break;
                     }
                 }
             }
         }
+
     }
+
 
 }
 
