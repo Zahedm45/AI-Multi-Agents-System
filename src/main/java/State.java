@@ -414,8 +414,8 @@ public class State {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (!destCell.wall && !agentBoxPosSet.get(agentDestFlatIdx)) {
                 if (isConflictingInCurrentWorld(agentDestFlatIdx)) {
-                    return true;
-                }
+                    return false;
+                } else return true;
             }
         }
 

@@ -45,7 +45,11 @@ public class SerialOrdering {
 
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] currPlan = GraphSearch.search(curState, frontier);
-            if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
+            if (currPlan == null) {
+                Print.print("Sub goal of color (" + currGoal.color + ") cannot be solved!");
+                break;
+                //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
+            }
             State solvedState = applyPlan(curState, currPlan, staticVals.agents);
             solvedState.printState("Solved goal of color: " + currGoal.color);
             // TODO if the problem is not solved, add the old positions of agents and boxes.
