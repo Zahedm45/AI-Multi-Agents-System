@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.TreeSet;
 
@@ -17,7 +18,9 @@ public class SerialOrdering {
     }
 
 
-    public Action[][] search() {
+    public Action[][] search2() {
+        //search2();
+
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
         initColorWisedGoal();
         State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
@@ -61,38 +64,6 @@ public class SerialOrdering {
     }
 
 
-    void search2(State state) {
-        goalByColor = splitGoalsByColor();
-
-
-        ArrayList<Agent> agentsWithoutGoal = new ArrayList<>();
-        Agent[] agents = State.agents;
-        for (int i = 0; i < agents.length; i++) {
-            if (goalByColor.get(agents[i].color) == null) {
-                agentsWithoutGoal.add(agents[i]);
-            }
-        }
-
-
-        ArrayList<Agent> agentsWithoutGoalAndBox = new ArrayList<>();
-        Box[] boxes = State.boxes;
-        for (Agent agent : agentsWithoutGoal) {
-            for (int i = 0; i < boxes.length; i++) {
-                if (agent.color == boxes[i].color) {
-                    agentsWithoutGoalAndBox.add(agent);
-                }
-            }
-        }
-
-
-        Goal[] goals = State.goals;
-
-
-
-
-
-
-    }
 
     void initColorWisedGoal() {
         EnumMap<Color, ArrayList<Goal>> goalByColor = new EnumMap<>(Color.class);
@@ -230,6 +201,127 @@ public class SerialOrdering {
         return goalByColor;
     }
 
+
+    ArrayList<Agent> getAgentsWithoutGoals() {
+        ArrayList<Agent> agentsWithoutGoal = new ArrayList<>();
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agents.length; i++) {
+            if (goalByColor.get(agents[i].color) == null) {
+                agentsWithoutGoal.add(agents[i]);
+            }
+        }
+        return agentsWithoutGoal;
+    }
+
+
+    void search() {
+        initColorWisedGoal();
+        //ArrayList<Goal> goalsWithoutBlockingPath = new ArrayList<>();
+        for (ColorWisedGoal cwg : colorWisedGoals) {
+            if (cwg.boxes.isEmpty()) {
+                for (Goal goal: cwg.goals) {
+                    if (!isBlockingPath(goal.row, goal.col)) {
+                        if (cwg.goalsWithoutBlockingPath == null) {
+                            cwg.goalsWithoutBlockingPath = new ArrayList<>(cwg.goals.size());
+                        }
+                        cwg.goalsWithoutBlockingPath.add(goal);
+                    }
+
+                }
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        /*
+        goalByColor = splitGoalsByColor();
+        ArrayList<Agent> agentsWithoutGoal = getAgentsWithoutGoals();
+
+        ArrayList<Agent> agentsWithoutGoalAndBox = new ArrayList<>();
+        ArrayList<Agent> agentsWithoutBox = new ArrayList<>();
+        Box[] boxes = State.boxes;
+        for (Agent agent : agentsWithoutGoal) {
+            for (int i = 0; i < boxes.length; i++) {
+                if (agent.color == boxes[i].color) {
+                    agentsWithoutGoalAndBox.add(agent);
+                    agentsWithoutBox.add(agent);
+                }
+            }
+        }*/
+
+/*
+
+        //BitSet posSet = state.getAgentBoxPosSet();
+        ArrayList<Goal> goalsWithoutBlockingPath = new ArrayList<>();
+        Goal[] boxGoals = State.boxGoals;
+        for (int i = 0; i < boxGoals.length; i++) {
+            Goal boxGoal = boxGoals[i];
+            if (!isBlockingPath(boxGoal.row, boxGoal.col)) {
+                goalsWithoutBlockingPath.add(boxGoal);
+            }
+        }
+
+        Goal[] agentGoals = State.agentGoals;
+        for (int i = 0; i < agentGoals.length; i++) {
+            Goal goal = agentGoals[i];
+            for (Agent agent : agentsWithoutBox) {
+                if (goal.name == agent.numChar) {
+                    if (!isBlockingPath(goal.row, goal.col)) {
+                        goalsWithoutBlockingPath.add(goal);
+                        break;
+                    }
+                }
+            }
+
+        }
+*/
+
+        System.out.println();
+    }
+
+
+
+
+    public boolean isBlockingPath(int row, int col) {
+        int wallCount = 0;
+        Cell[] cells = State.cells;
+        int flatIdx = Util.flattenedIdx(row - 1, col);
+        boolean up = cells[flatIdx].wall;
+
+        flatIdx = Util.flattenedIdx(row + 1, col);
+        boolean down = cells[flatIdx].wall;
+
+        flatIdx = Util.flattenedIdx(row, col - 1);
+        boolean left = cells[flatIdx].wall;
+
+        flatIdx = Util.flattenedIdx(row, col + 1);
+        boolean right = cells[flatIdx].wall;
+
+        if (up) wallCount++;
+        if (down) wallCount++;
+        if (left) wallCount++;
+        if (right) wallCount++;
+
+        // If 3 or more sides are walls, it's not blocking — it's just enclosed
+        if (wallCount >= 3) return false;
+
+        // Blockage occurs when walls are directly opposite
+        if ((up && down) || (left && right)) return true;
+
+        return false;
+    }
+
+
 }
 
 
@@ -240,6 +332,7 @@ class ColorWisedGoal {
     final ArrayList<Goal> goals;
     State state;                    // State that belongs these agents and boxes.
     StaticValueKeeper staticValues;
+    ArrayList<Goal> goalsWithoutBlockingPath;
 
     public ColorWisedGoal(Color color) {
         this.color = color;

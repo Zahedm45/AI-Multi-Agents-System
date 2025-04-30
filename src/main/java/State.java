@@ -260,7 +260,7 @@ public class State {
     }
 
 
-    public BitSet agentBoxPosSet() {
+    public BitSet getAgentBoxPosSet() {
         BitSet set = new BitSet(agents.length + boxPos.length);
         for (int i = 0; i < boxPos.length; i++) {
             set.set(boxPos[i]);

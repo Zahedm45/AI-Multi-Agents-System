@@ -17,7 +17,7 @@ public abstract class Heuristic implements Comparator<State> {
     }
 
 
-    public static int h(State s) {
+    public int h(State s) {
 
         int h = 0;
         IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
