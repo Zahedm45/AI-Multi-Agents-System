@@ -54,6 +54,12 @@ public class State {
     }
 
 
+/*    public State(TreeSet<Agent> agents, ArrayList<Box> boxes, Cell[] cells, ArrayList<Goal> goals, int agentGoalSize) {
+
+    }*/
+
+
+
     /**
      * This for creating an instance of State, without the static values. But must be set those
      * values separately before running any algorithm on this state.
