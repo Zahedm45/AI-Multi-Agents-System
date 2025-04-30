@@ -7,7 +7,7 @@ public class Agent implements Comparable<Agent> {
     final int ROW;
     final int COL;
     final Color color;
-    final int numChar;
+    final char numChar;
 
     public Agent(int number, Color color, int row, int col) {
         this.number = number;

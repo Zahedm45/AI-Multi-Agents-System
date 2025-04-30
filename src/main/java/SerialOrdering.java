@@ -1,4 +1,3 @@
-/*
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.TreeSet;
@@ -64,20 +63,30 @@ public class SerialOrdering {
     void initColorWisedGoal() {
         EnumMap<Color, ArrayList<Goal>> goalByColor = new EnumMap<>(Color.class);
         Goal[] goals = State.goals;
+        Agent[] agents = State.agents;
+        Box[] boxes = State.boxes;
         for (int i = 0; i < goals.length; i++) {
-            for (int j = 0; j < ; j++) {
-
+            Goal goal = goals[i];
+            for (int j = 0; j < agents.length; j++) {
+                if (agents[j].numChar == goal.name) {
+                    goalByColor.computeIfAbsent(agents[j].color, k -> new ArrayList<>()).add(goal);
+                    break;
+                }
+            }
+            for (int j = 0; j < boxes.length; j++) {
+                if (boxes[j].name == goal.name) {
+                    goalByColor.computeIfAbsent(boxes[j].color, k -> new ArrayList<>()).add(goal);
+                }
             }
         }
-
-
+        SerialOrdering.goalByColor = goalByColor;
 
 
         EnumMap<Color, ArrayList<BoxWithPos>> boxMap = new EnumMap<>(Color.class);
         int[] boxPos = initState.boxPos;
         for (int i = 0; i < boxPos.length; i++) {
             int flatIdx = boxPos[i];
-            Box box = State.boxes[i];
+            Box box = boxes[i];
             BoxWithPos boxWithPos = new BoxWithPos(box, flatIdx);
             boxMap.computeIfAbsent(box.color, k -> new ArrayList<>(8)).add(boxWithPos);
         }
@@ -86,69 +95,24 @@ public class SerialOrdering {
         int[] agentPos = initState.agentPos;
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
-            Agent agent = State.agents[i];
+            Agent agent = agents[i];
             agentMap.computeIfAbsent(agent.color, k -> new TreeSet<>()).add(new AgentWithPos(agent, flatIdx));
         }
 
 
         for (Color color: Color.values()) {
-            TreeSet<AgentWithPos> agents = agentMap.get(color);
-            if (agents == null || agents.isEmpty()) {
+            TreeSet<AgentWithPos> agentList = agentMap.get(color);
+            if (agentList == null || agentList.isEmpty()) {
                 continue;
             }
-            ArrayList<BoxWithPos> boxesToAdd = boxMap.get(color);
-            ArrayList<Goal> goals = StateToReplace.goals(color);
-
-        }
-
-
-        for (Color color : Color.values()) {
-            TreeSet<Agent> agentsToAdd = agentMap.get(color);
-            if (agentsToAdd == null || agentsToAdd.isEmpty()) {
-                continue;
-            }
-            ArrayList<Box> boxesToAdd = boxMap.get(color);
-            ArrayList<Goal> goals = StateToReplace.goals(color);
-            colorWisedGoals.add(new ColorWisedGoal(color, agentsToAdd, boxesToAdd, goals));
+            ArrayList<BoxWithPos> boxList = boxMap.get(color);
+            ArrayList<Goal> goalList = goalByColor.get(color);
+            colorWisedGoals.add(new ColorWisedGoal(color, agentList, boxList, goalList));
         }
 
     }
 
 
-
-
-    void initColorWisedGoal() {
-        EnumMap<Color, ArrayList<Box>> boxMap = new EnumMap<>(Color.class);
-
-
-
-
-
-        Box[] boxes = initState.boxes();
-        for (int i = 0; i < boxes.length; i++) {
-            Box box = boxes[i];
-            boxMap.computeIfAbsent(box.color(), k -> new ArrayList<>(8)).add(new Box(box));
-        }
-
-
-        EnumMap<Color, TreeSet<Agent>> agentMap = new EnumMap<>(Color.class);
-        Agent[] agents = initState.agents();
-        for (int i = 0; i < agents.length; i++) {
-            Agent agent = agents[i];
-            agentMap.computeIfAbsent(agent.color(), k -> new TreeSet<>()).add(new Agent(agent));
-        }
-
-        for (Color color : Color.values()) {
-            TreeSet<Agent> agentsToAdd = agentMap.get(color);
-            if (agentsToAdd == null || agentsToAdd.isEmpty()) {
-                continue;
-            }
-            ArrayList<Box> boxesToAdd = boxMap.get(color);
-            ArrayList<Goal> goals = StateToReplace.goals(color);
-            colorWisedGoals.add(new ColorWisedGoal(color, agentsToAdd, boxesToAdd, goals));
-        }
-
-    }
 
 
     StateToReplace creatSubGoalState(ColorWisedGoal subGoal) {
@@ -265,7 +229,7 @@ void addToSet(State state) {
 
 class ColorWisedGoal {
     final Color color;
-    final TreeSet<Agent> agents;
+    final TreeSet<AgentWithPos> agents;
     final ArrayList<BoxWithPos> boxes;
     final ArrayList<Goal> goals;
 
@@ -278,7 +242,7 @@ class ColorWisedGoal {
     }
 
 
-    public ColorWisedGoal(Color color, TreeSet<Agent> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
+    public ColorWisedGoal(Color color, TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
 
         if (Main.DEBUG) {
             if (agents == null) System.err.println("No agents for color " + color);
@@ -296,10 +260,10 @@ class ColorWisedGoal {
         this.goals = goals;
     }
 
-    public void addAgent(Agent agent) {
+ /*   public void addAgent(Agent agent) {
         this.agents.add(agent);
     }
-
+*/
 
 
     public boolean containsGoal(Goal goal1) {
@@ -310,12 +274,12 @@ class ColorWisedGoal {
     }
 
 
-    public boolean containsAgent(Agent agent) {
+/*    public boolean containsAgent(Agent agent) {
         for (Agent agent2: agents) {
             if (agent2.equals(agent)) return true;
         }
         return false;
-    }
+    }*/
 
     public boolean containsBox(BoxWithPos b) {
         for (BoxWithPos box: boxes) {
@@ -325,4 +289,3 @@ class ColorWisedGoal {
     }
 
 }
-*/
