@@ -111,15 +111,25 @@ class AgentWithPos implements Comparable<AgentWithPos> {
         this.flatIdx = flatIdx;
     }
 
-
-
+    // For sorting
     @Override
     public int compareTo(AgentWithPos other) {
-        int cmp = Integer.compare(this.agent.number, other.agent.number);
-        if (cmp != 0) return cmp;
-        Assert.fail("Adding two agents with the same number.");
-        return Integer.compare(this.flatIdx, other.flatIdx);
+        return Integer.compare(this.agent.number, other.agent.number);
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        AgentWithPos that = (AgentWithPos) o;
+        return this.agent.number == that.agent.number;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(agent.number);
+    }
+
 
 
 }

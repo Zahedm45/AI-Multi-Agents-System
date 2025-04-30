@@ -54,6 +54,10 @@ class Cell {
     public Goal getGoal() {
         return goal;
     }
+
+    public void setGoal(Goal goal) {
+        this.goal = goal;
+    }
 }
 
 

@@ -202,8 +202,7 @@ public class Main {
                 Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
                 return GraphSearch.search(state, frontier);
             case "-cso":
-                //return new SerialOrdering(state).search();
-                return null;
+                return new SerialOrdering(state).search();
             default:
                 System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
                         "-greedy to set the search strategy.");

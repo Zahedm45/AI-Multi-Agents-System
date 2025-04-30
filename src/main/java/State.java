@@ -166,17 +166,52 @@ public class State {
 
     }
 
-    public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos, ArrayList<Goal> goals, Cell[] cells) {
+    public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos, ArrayList<Goal> goalList, Cell[] cells) {
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
-
         int i = 0;
-        for (AgentWithPos agent: agentsWithPos) {
-            agents[i] = agent.agent;
-            agentPos[i] = agent.flatIdx;
+        for (AgentWithPos agentWithPos: agentsWithPos) {
+            agents[i] = agentWithPos.agent;
+            agentPos[i] = agentWithPos.flatIdx;
+            i++;
+        }
+        this.agentPos = agentPos;
+        State.agents = agents;
+
+
+        i = 0;
+        int[] boxPos = new int[boxesWithPos.size()];
+        Box[] boxes = new Box[boxesWithPos.size()];
+        for (BoxWithPos boxWithPos: boxesWithPos) {
+            boxes[i] = boxWithPos.box;
+            boxPos[i] = boxWithPos.flatIdx;
+            i++;
+        }
+        this.boxPos = boxPos;
+        State.boxes = boxes;
+
+
+        i = 0;
+        ArrayList<Goal> agentGoals = new ArrayList<>(goalList.size());
+        ArrayList<Goal> boxGoals = new ArrayList<>(goalList.size());
+        Goal[] goals = new Goal[goalList.size()];
+        for (Goal goal : goalList) {
+            cells[goal.flattenedIdx].setGoal(goal);
+            goals[i] = goal;
+            if (goal.type == GoalType.agent) agentGoals.add(goal);
+            else if (goal.type == GoalType.box) boxGoals.add(goal);
+            else Assert.fail("Goals with not known type.");
             i++;
         }
 
+        State.goals = goals;
+        State.agentGoals = agentGoals.toArray(new Goal[0]);
+        State.boxGoals = boxGoals.toArray(new Goal[0]);
+
+
+        this.jointAction = null;
+        this.parent = null;
+        this.g = 0;
     }
 
     public Box boxByCellIdx(int index) {
