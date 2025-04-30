@@ -66,6 +66,7 @@ blue: 0, A
 
     }
 
+
     // Test on level SAD1
 /*    public void initStateTest() {
 

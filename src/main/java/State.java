@@ -50,7 +50,9 @@ public class State {
         State.goals = goals;
         State.boxGoals = boxGoals;
         State.agentGoals = agentGoals;
-        this.printState("Test");
+
+        // TODO double check if boxes in variables 'boxes' and boxPos are in the same order.
+        // TODO also do for agents and agentPos
     }
 
 
