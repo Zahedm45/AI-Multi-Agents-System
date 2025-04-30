@@ -407,7 +407,9 @@ public class State {
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (!destCell.wall && !agentBoxPosSet.get(agentDestFlatIdx)) {
-                return true;
+                if (isConflictingInCurrentWorld(agentDestFlatIdx)) {
+                    return true;
+                }
             }
         }
 
@@ -517,6 +519,16 @@ public class State {
 
         return false;
     }
+
+
+    private boolean isConflictingInCurrentWorld(int destFlatIds) {
+        if (State.currentWorld == null) return false;
+        if (State.currentWorld[destFlatIds].isFree()) return false;
+        return true;
+    }
+
+
+
 
 
     public void printState(String msg) {

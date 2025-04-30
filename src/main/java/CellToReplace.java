@@ -5,12 +5,14 @@ class CurrentWorldCell {
     private Box box;
     final boolean wall;
     private Goal goal;
+    private boolean isFree;
 
 
 
     public CurrentWorldCell(Cell cell) {
         this.wall = cell.wall;
         this.goal = cell.goal();
+        if (this.wall) isFree = false;
     }
 
     public Agent agent() {
@@ -25,9 +27,15 @@ class CurrentWorldCell {
         return goal;
     }
 
+    public boolean isFree() {
+        return isFree;
+    }
+
+    /* ---------------- Setter ----------------- */
 
     public void setAgent(Agent agent) {
         this.agent = agent;
+        if (this.agent == null) isFree = true;
         if (Main.DEBUG) {
             Assert.equals(box == null);
         }
@@ -35,10 +43,14 @@ class CurrentWorldCell {
 
     public void setBox(Box box) {
         this.box = box;
+        if (this.box == null) isFree = true;
+
         if (Main.DEBUG) {
             Assert.equals(agent == null);
         }
     }
+
+
 
     public void setGoal(Goal goal) {
         this.goal = goal;
