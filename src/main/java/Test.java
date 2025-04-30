@@ -23,12 +23,12 @@ blue: 0, A
     int numTests = 0;
     int numPassedTests = 0;
     State s;
-    TestHelper testHelper;
+    //TestHelper testHelper;
     TestHelper2 testHelper2;
 
     public Test(State s) {
         this.s = s;
-        this.testHelper = new TestHelper(this.s);
+        //this.testHelper = new TestHelper(this.s);
         this.testHelper2 = new TestHelper2();
 
 //        State.currentWorld = Util.createDummyState(s.cellToReplaces().length, s.cellToReplaces()[0].length);
