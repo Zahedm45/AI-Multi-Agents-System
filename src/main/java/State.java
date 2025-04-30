@@ -74,18 +74,15 @@ public class State {
         //Print.warn(this.g + "");
 
 
-
         int agentCurrPosFlatIdx;
         int[] unflattenedIdx;
         int agentCurrRow ;
         int agentCurrCol;
         int agentDestRow;
         int agentDestCol;
-        int boxCurrRow;
-        int boxCurrCol;
+        int agentDestFlatIdx;
         int boxDestRow;
         int boxDestCol;
-        // Apply the actions
         for (int i = 0; i < jointAction.length; i++) {
             Action action = jointAction[i];
             if (action.type == ActionType.NoOp) continue;
@@ -96,13 +93,11 @@ public class State {
 
             agentDestRow = agentCurrRow + action.agentRowDelta;
             agentDestCol = agentCurrCol + action.agentColDelta;
-            Agent agent = State.agents[i];
-
+            agentDestFlatIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
             // Move
             if (action.type == ActionType.Move) {
-                int destFlatIds = Util.flattenedIdx(agentDestRow, agentDestCol);
-                this.agentPos[i] = destFlatIds;
-                hash = -1;
+                this.agentPos[i] = agentDestFlatIdx;
+                continue;
             }
 
             // Push: agentCurPos, agentDest, boxDest
@@ -110,21 +105,33 @@ public class State {
 
             // Push
             if (action.type == ActionType.Push) {
-                boxCurrRow = agentDestRow;
-                boxCurrCol = agentDestCol;
-                int boxCurrFlatIdx = Util.flattenedIdx(boxCurrRow, boxCurrCol);
-                Goal BoxCurrPosGoal = State.cells[boxCurrFlatIdx].goal;
+                this.agentPos[i] = agentDestFlatIdx;
 
-
-                boxDestRow = boxCurrRow + action.boxRowDelta;
-                boxDestCol = boxCurrCol + action.boxColDelta;
+                boxDestRow = agentDestRow + action.boxRowDelta;
+                boxDestCol = agentDestCol + action.boxColDelta;
                 int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
-                this.boxPos[i] = boxDestFlatIdx;
+                int boxIdx = boxIndexAt(agentDestFlatIdx);
+                if (boxIdx < 0)
+                    Assert.fail("Push: no box in front of agent "+  i);
+                this.boxPos[boxIdx] = boxDestFlatIdx;
+                continue;
             }
 
+            if (action.type == ActionType.Pull) {
+                this.agentPos[i] = agentDestFlatIdx;
+
+                int boxCurrRow = agentCurrRow - action.boxRowDelta;
+                int boxCurrCol = agentCurrCol - action.boxColDelta;
+                int boxCurrPosFlat = Util.flattenedIdx(boxCurrRow, boxCurrCol);
+                int boxIdx = boxIndexAt(boxCurrPosFlat);
+                if (boxIdx < 0) Assert.fail("Pull: no box to pull for agent "+ i);
+
+                this.boxPos[boxIdx] = agentCurrPosFlatIdx;
+            }
 
         }
 
+        hash = -1;
     }
 
     public Box boxByCellIdx(int index) {
@@ -142,6 +149,15 @@ public class State {
         }
         return null;
     }
+
+    /** index of the box currently standing on cellIdx,
+     *  or –1 when no box is on that cell         */
+    private int boxIndexAt(int cellIdx) {
+        for (int b = 0; b < this.boxPos.length; b++)
+            if (this.boxPos[b] == cellIdx) return b;
+        return -1;
+    }
+
 
     public Action[][] extractPlan() {
         Action[][] plan = new Action[this.g][];
