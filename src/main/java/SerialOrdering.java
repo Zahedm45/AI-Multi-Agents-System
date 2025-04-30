@@ -54,7 +54,7 @@ public class SerialOrdering {
 
 
 
-        return null;
+        return extractPlan(initStaticValues);
 
 
       /*  for (ColorWisedGoal currGoal : colorWisedGoals) {
@@ -172,7 +172,6 @@ public class SerialOrdering {
             Action[] joinActionToAdd = new Action[initAgentSize];
 
 
-
             for (int j = 0; j < currPlane.length; j++) {
                 int agentNum = agents[j].number;
                 joinActionToAdd[agentNum] = currPlane[j];
@@ -189,7 +188,55 @@ public class SerialOrdering {
         return state;
     }
 
-/*    ApplicableAction[][] extractPlan(StaticValKeeper initValues) {
+
+
+
+    Action[][] extractPlan(StaticValueKeeper initValues) {
+        Action[][] plan = new Action[jointActions.size()][];
+
+        for (int i = 0; i < jointActions.size(); i++) {
+            Action[] jointAction = jointActions.get(i);
+
+
+            for (int j = 0; j < initAgentSize; j++) {
+                if (jointAction[j] == null) {
+                    jointAction[j] = Action.NoOp;
+                }
+            }
+            plan[i] = jointAction;
+        }
+
+/*        // TODO remove it
+        for (int i = 0; i < jointActions.size(); i++) {
+            ApplicableAction[] ja = jointActions.get(i);
+            for (int j = 0; j < initAgentSize; j++) {
+                if (ja[j] == null) {
+                    Assert.fail("");
+                }
+            }
+        }*/
+
+
+        State finalState = initState;
+        State.setStaticValues(initValues);
+
+        for (int i = 0; i < plan.length; i++) {
+            finalState = new State(finalState, plan[i]);
+        }
+
+        initState = finalState;
+        return plan;
+    }
+
+
+
+
+
+
+/*    ApplicableAction[][] extractPlan2(StaticValueKeeper initValues) {
+
+
+
         ApplicableAction[][] plan = new ApplicableAction[jointActions.size()][];
         for (int i = 0; i < jointActions.size(); i++) {
             ApplicableAction[] jointAction = jointActions.get(i);
@@ -239,7 +286,7 @@ public class SerialOrdering {
                 State.sets[box.row()][box.col()].add(state.g());
             }
         }
-    }
+    }*/
 
 
     ColorWisedGoal getSubGoal(Color color) {
@@ -247,7 +294,7 @@ public class SerialOrdering {
             if (color == colorWisedGoal.color) return colorWisedGoal;
         }
         return null;
-    }*/
+    }
 
 }
 
