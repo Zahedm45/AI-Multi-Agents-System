@@ -1,7 +1,44 @@
 import java.util.Objects;
 
+class CurrentWorldCell {
+    private Agent agent;
+    private Box box;
+    final boolean wall = false;
+    private Goal goal;
 
-final class Cell {
+
+
+    public CurrentWorldCell(Cell cell) {
+
+    }
+
+    public Agent agent() {
+        return agent;
+    }
+
+    public Box box() {
+        return box;
+    }
+
+    public Goal goal() {
+        return goal;
+    }
+
+
+    public void setAgent(Agent agent) {
+        this.agent = agent;
+    }
+
+    public void setBox(Box box) {
+        this.box = box;
+    }
+
+    public void setGoal(Goal goal) {
+        this.goal = goal;
+    }
+}
+
+class Cell {
     final boolean wall;
     final Goal goal;
 

@@ -6,12 +6,8 @@ public class SerialOrdering {
     State initState;
     int initAgentSize;
     ArrayList<ColorWisedGoal> colorWisedGoals;
-    ArrayList<ApplicableAction[]> jointActions = new ArrayList<>(100);
-    Coordinate coords = new Coordinate(-1, -1); // a dummy coordinates
-    ApplicableAction dummyAction = new ApplicableAction(Action.NoOp, coords, coords);
+    ArrayList<Action[]> jointActions = new ArrayList<>(200);
     static EnumMap<Color, ArrayList<Goal>> goalByColor;
-
-
 
 
     public SerialOrdering(State initialState) {
@@ -23,14 +19,8 @@ public class SerialOrdering {
 
     public ApplicableAction[][] search() {
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
-
-
         initColorWisedGoal();
-        //State.solvedSubGoalStates = new ArrayList<>(colorWisedGoals.size());
-        //State.solvedSubGoalStates.add(initState);
-
-
-        StateToReplace.currentWorld = Util.stateDeepCopy(initState);;
+        State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
 
 
         for (ColorWisedGoal currGoal : colorWisedGoals) {
@@ -100,7 +90,7 @@ public class SerialOrdering {
         }
 
 
-        for (Color color: Color.values()) {
+        for (Color color : Color.values()) {
             TreeSet<AgentWithPos> agentList = agentMap.get(color);
             if (agentList == null || agentList.isEmpty()) {
                 continue;
@@ -113,9 +103,37 @@ public class SerialOrdering {
     }
 
 
+    State creatSubGoalState(ColorWisedGoal subGoal, Cell[] cells) {
+            Cell[] cellsWithoutGoals = new Cell[cells.length];
+        for (int i = 0; i < cellsWithoutGoals.length; i++) {
+            cellsWithoutGoals[i] = new Cell(cells[i].wall, null);
+        }
 
 
-    StateToReplace creatSubGoalState(ColorWisedGoal subGoal) {
+        State state = new State(subGoal.agents, subGoal.boxes, subGoal.goals, Cell[] cells);
+
+
+        for (int row = 0; row < oldCellToReplaces.length; row++) {
+            newCellToReplaces[row] = new CellToReplace[oldCellToReplaces[row].length];
+            for (int col = 0; col < oldCellToReplaces[row].length; col++) {
+                CellToReplace oldCellToReplace = oldCellToReplaces[row][col];
+                newCellToReplaces[row][col] = new CellToReplace(oldCellToReplace.coords());
+                if (oldCellToReplace.isWall()) {
+                    walls.add(oldCellToReplace.coords());
+                }
+            }
+        }
+
+        for (Goal goal : subGoal.goals) {
+            newCellToReplaces[goal.row()][goal.col()].setGoal(goal.type());
+        }
+
+        return new StateToReplace(newCellToReplaces, subGoal.agents, subGoal.boxes, walls);
+    }
+
+
+
+    State creatSubGoalState2(ColorWisedGoal subGoal) {
         CellToReplace[][] oldCellToReplaces = initState.cellToReplaces();
         CellToReplace[][] newCellToReplaces = new CellToReplace[oldCellToReplaces.length][];
         ArrayList<Coordinate> walls = new ArrayList<>(Main.numOfWalls);
@@ -131,14 +149,12 @@ public class SerialOrdering {
             }
         }
 
-        for (Goal goal: subGoal.goals) {
+        for (Goal goal : subGoal.goals) {
             newCellToReplaces[goal.row()][goal.col()].setGoal(goal.type());
         }
 
         return new StateToReplace(newCellToReplaces, subGoal.agents, subGoal.boxes, walls);
     }
-
-
 
 
     StateToReplace applyPlan(StateToReplace stateToReplace, ApplicableAction[][] plan) {
@@ -147,7 +163,8 @@ public class SerialOrdering {
             stateToReplace = new StateToReplace(stateToReplace, currPlane);
 
             // Add to jointActions
-            ApplicableAction[] joinActionToAdd = new ApplicableAction[initAgentSize];;
+            ApplicableAction[] joinActionToAdd = new ApplicableAction[initAgentSize];
+            ;
             for (int j = 0; j < currPlane.length; j++) {
                 int agentNum = stateToReplace.agents()[j].number();
                 joinActionToAdd[agentNum] = currPlane[j];
@@ -198,7 +215,7 @@ public class SerialOrdering {
         return plan;
     }
 
-void addToSet(State state) {
+    void addToSet(State state) {
 
         Agent[] agents = state.getAgents();
         for (int i = 0; i < agents.length; i++) {
@@ -210,7 +227,7 @@ void addToSet(State state) {
 
         HashMap<Color, ArrayList<Box>> boxesByColor = state.getAllBoxesByColor();
         for (ArrayList<Box> boxes : boxesByColor.values()) {
-            for (Box box: boxes) {
+            for (Box box : boxes) {
                 State.sets[box.row()][box.col()].add(state.g());
             }
         }
@@ -282,7 +299,7 @@ class ColorWisedGoal {
     }*/
 
     public boolean containsBox(BoxWithPos b) {
-        for (BoxWithPos box: boxes) {
+        for (BoxWithPos box : boxes) {
             if (box.equals(b)) return true;
         }
         return false;

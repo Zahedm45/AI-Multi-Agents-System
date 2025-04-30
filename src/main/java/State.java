@@ -9,9 +9,9 @@ public class State {
     public final State parent;
     private final int g;
     private int hash = -1;
-    //int goalCompleted = 0;
 
 
+    /* Nothing in these variables changes except references */
     static Cell[] cells;
     static Agent[] agents;   // To access the Agent object, use the same index as agentPos
     static Box[] boxes;     // To access the Box object, use the same index as boxPos
@@ -19,6 +19,9 @@ public class State {
     static Goal[] boxGoals;
     static Goal[] agentGoals;
     private static final Random RNG = new Random(1);
+
+    //
+    static CurrentWorldCell[] currentWorld;
 
 
     /**
@@ -55,12 +58,6 @@ public class State {
         // TODO double check if boxes in variables 'boxes' and boxPos are in the same order.
         // TODO also do for agents and agentPos
     }
-
-
-/*    public State(TreeSet<Agent> agents, ArrayList<Box> boxes, Cell[] cells, ArrayList<Goal> goals, int agentGoalSize) {
-
-    }*/
-
 
 
     /**
@@ -166,6 +163,10 @@ public class State {
             }
 
         }
+
+    }
+
+    public State(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
 
     }
 
@@ -556,7 +557,7 @@ public class State {
 
 
 
-    /* --------------------------------- Static methods -------------------------------    */
+    /* -------------------------------------- Static methods --------------------------------------    */
 
     static void addStaticValues(StaticValueKeeper values) {
         State.cells = values.cells;
@@ -565,6 +566,32 @@ public class State {
         State.goals = values.goals;
         State.boxGoals = values.boxGoals;
         State.agentGoals = values.agentGoals;
+    }
+
+
+    static void initCurrentWorld(int[] agentPos, int[] boxPos, Agent[] agents, Box[] boxes, Cell[] cells) {
+        CurrentWorldCell[] currentWorld = new CurrentWorldCell[cells.length];
+        for (int i = 0; i < cells.length; i++) {
+            currentWorld[i] = new CurrentWorldCell(cells[i]);
+        }
+
+
+        int flatIdx;
+        for (int i = 0; i < agentPos.length; i++) {
+            flatIdx = agentPos[i];
+            Agent agent = agents[i];
+            currentWorld[flatIdx].setAgent(agent);
+        }
+
+        for (int i = 0; i < boxes.length; i++) {
+            flatIdx = boxPos[i];
+            Box box = boxes[i];
+            currentWorld[flatIdx].setBox(box);
+        }
+    }
+
+    static void removeAgentsBoxesFromCurrentWord() {
+
     }
 
 }
