@@ -5,10 +5,10 @@ public class GraphSearch {
     static int totalExpended = 0;
     static int totalFrontier = 0;
 
-    public static Action[][] search(State initialStateToReplace, Frontier frontier) {
+    public static Action[][] search(State state, Frontier frontier) {
 
         int iterations = 0;
-        frontier.add(initialStateToReplace);
+        frontier.add(state);
         HashSet<State> exploredStates = new HashSet<>();
 
         while (true) {

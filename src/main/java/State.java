@@ -1,4 +1,5 @@
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 
 import java.util.*;
 
@@ -21,7 +22,8 @@ public class State {
     private static final Random RNG = new Random(1);
 
     //
-    static CurrentWorldCell[] currentWorld;
+    private static CurrentWorldCell[] currentWorld;
+    private static IntArrayList agentsBoxesIdxInCW = new IntArrayList();
 
 
     /**
@@ -619,22 +621,30 @@ public class State {
             currentWorld[i] = new CurrentWorldCell(cells[i]);
         }
 
-
+        IntArrayList agentsBoxesIdxInCW = new IntArrayList();
         int flatIdx;
         for (int i = 0; i < agentPos.length; i++) {
             flatIdx = agentPos[i];
             Agent agent = agents[i];
             currentWorld[flatIdx].setAgent(agent);
+            agentsBoxesIdxInCW.add(flatIdx);
         }
 
         for (int i = 0; i < boxes.length; i++) {
             flatIdx = boxPos[i];
             Box box = boxes[i];
             currentWorld[flatIdx].setBox(box);
+            agentsBoxesIdxInCW.add(flatIdx);
         }
+        State.currentWorld = currentWorld;
     }
 
-    static void removeAgentsBoxesFromCurrentWord() {
+
+    static void removeAgentsBoxesFromCurrentWord(int[] agentPos, Agent[] agents, int[] boxPos, Box[] boxes) {
+        for (int i = 0; i < agentPos.length; i++) {
+            int flatIdx = agentPos[i];
+            State.currentWorld[flatIdx].setAgent(agents[i]);
+        }
 
     }
 

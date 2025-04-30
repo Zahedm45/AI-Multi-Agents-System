@@ -36,6 +36,7 @@ class CurrentWorldCell {
     public void setGoal(Goal goal) {
         this.goal = goal;
     }
+
 }
 
 class Cell {

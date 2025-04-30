@@ -37,6 +37,15 @@ public class SerialOrdering {
 
         for (ColorWisedGoal currGoal: colorWisedGoals) {
             if (currGoal.agents.size() == 0) continue;
+            State curState = currGoal.state;
+            StaticValueKeeper staticVals = currGoal.staticValues;
+            State.removeAgentsBoxesFromCurrentWord(curState.agentPos, staticVals.agents,
+                    curState.boxPos, staticVals.boxes);
+
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] currPlan = GraphSearch.search(curState, frontier);
+            if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
+
 
         }
 
