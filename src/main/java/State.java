@@ -546,4 +546,34 @@ public class State {
 
 
 
+
+    /* --------------------------------- Static methods -------------------------------    */
+
+    static void addStaticValues(StaticValueKeeper values) {
+        State.cells = values.cells;
+        State.agents = values.agents;
+        State.boxes = values.boxes;
+        State.goals = values.goals;
+        State.boxGoals = values.boxGoals;
+        State.agentGoals = values.agentGoals;
+    }
+
+}
+
+class StaticValueKeeper {
+    final Cell[] cells;
+    final Agent[] agents;
+    final Box[] boxes;
+    final Goal[] goals;
+    final Goal[] boxGoals;
+    final Goal[] agentGoals;
+
+    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals, Goal[] agentGoals) {
+        this.cells = cells;
+        this.agents = agents;
+        this.boxes = boxes;
+        this.goals = goals;
+        this.boxGoals = boxGoals;
+        this.agentGoals = agentGoals;
+    }
 }
