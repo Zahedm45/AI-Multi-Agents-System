@@ -7,12 +7,14 @@ public class Agent implements Comparable<Agent> {
     final int ROW;
     final int COL;
     final Color color;
+    final int numChar;
 
     public Agent(int number, Color color, int row, int col) {
         this.number = number;
         this.color = color;
         this.ROW = row;
         this.COL = col;
+        this.numChar = Util.intToChar(number);
     }
 
     // This is for deep-copy
@@ -22,6 +24,7 @@ public class Agent implements Comparable<Agent> {
         this.color = agent.color;
         this.ROW = agent.ROW;
         this.COL = agent.COL;
+        this.numChar = agent.numChar;
     }
 
     @Override
