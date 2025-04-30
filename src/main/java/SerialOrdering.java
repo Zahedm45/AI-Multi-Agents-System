@@ -37,16 +37,19 @@ public class SerialOrdering {
 
         for (ColorWisedGoal currGoal: colorWisedGoals) {
             if (currGoal.agents.size() == 0) continue;
+            Print.print("Solving sub goal of color " + currGoal.color);
             State curState = currGoal.state;
             StaticValueKeeper staticVals = currGoal.staticValues;
-            State.removeAgentsBoxesFromCurrentWord(curState.agentPos, staticVals.agents,
-                    curState.boxPos, staticVals.boxes);
+            State.setStaticValues(staticVals);
+            State.removeAgentsBoxesInCurrentWord(staticVals.agents, staticVals.boxes);
 
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] currPlan = GraphSearch.search(curState, frontier);
             if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
-
-
+            State solvedState = applyPlan(curState, currPlan, staticVals.agents);
+            solvedState.printState("Solved goal of color: " + currGoal.color);
+            // TODO if the problem is not solved, add the old positions of agents and boxes.
+            State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
         }
 
 
@@ -159,32 +162,34 @@ public class SerialOrdering {
 
 
 
-/*    State applyPlan(State state, ApplicableAction[][] plan) {
+    State applyPlan(State state, Action[][] plan, Agent[] agents) {
+
         for (int i = 0; i < plan.length; i++) {
-            ApplicableAction[] currPlane = plan[i];
-            state = new StateToReplace(state, currPlane);
+            Action[] currPlane = plan[i];
+            state = new State(state, currPlane);
 
             // Add to jointActions
-            ApplicableAction[] joinActionToAdd = new ApplicableAction[initAgentSize];
-            ;
+            Action[] joinActionToAdd = new Action[initAgentSize];
+
+
+
             for (int j = 0; j < currPlane.length; j++) {
-                int agentNum = state.agents()[j].number();
+                int agentNum = agents[j].number;
                 joinActionToAdd[agentNum] = currPlane[j];
             }
 
-            for (int j = 0; j < initAgentSize; j++) {
+/*            for (int j = 0; j < initAgentSize; j++) {
                 if (joinActionToAdd[j] == null) {
-                    joinActionToAdd[j] = dummyAction;
+                    joinActionToAdd[j] = Action.NoOp;
                 }
-            }
+            }*/
             jointActions.add(joinActionToAdd);
         }
 
         return state;
-    }*/
+    }
 
-/*
-    ApplicableAction[][] extractPlan(StaticValKeeper initValues) {
+/*    ApplicableAction[][] extractPlan(StaticValKeeper initValues) {
         ApplicableAction[][] plan = new ApplicableAction[jointActions.size()][];
         for (int i = 0; i < jointActions.size(); i++) {
             ApplicableAction[] jointAction = jointActions.get(i);
@@ -236,14 +241,13 @@ public class SerialOrdering {
         }
     }
 
-*/
 
     ColorWisedGoal getSubGoal(Color color) {
         for (ColorWisedGoal colorWisedGoal : colorWisedGoals) {
             if (color == colorWisedGoal.color) return colorWisedGoal;
         }
         return null;
-    }
+    }*/
 
 }
 

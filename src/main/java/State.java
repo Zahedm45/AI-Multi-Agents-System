@@ -23,6 +23,7 @@ public class State {
 
     //
     private static CurrentWorldCell[] currentWorld;
+    // This keeps the positions of boxes and agents in the current world.
     private static IntArrayList agentsBoxesIdxInCW = new IntArrayList();
 
 
@@ -605,7 +606,7 @@ public class State {
 
     /* -------------------------------------- Static methods --------------------------------------    */
 
-    static void addStaticValues(StaticValueKeeper values) {
+    static void setStaticValues(StaticValueKeeper values) {
         State.cells = values.cells;
         State.agents = values.agents;
         State.boxes = values.boxes;
@@ -637,15 +638,61 @@ public class State {
             agentsBoxesIdxInCW.add(flatIdx);
         }
         State.currentWorld = currentWorld;
+        State.agentsBoxesIdxInCW = agentsBoxesIdxInCW;
     }
 
 
-    static void removeAgentsBoxesFromCurrentWord(int[] agentPos, Agent[] agents, int[] boxPos, Box[] boxes) {
+    /**
+     * Add agents and boxes with updated positions.
+     * @param agentPos
+     * @param agents
+     * @param boxPos
+     * @param boxes
+     */
+    static void addAgentsBoxesFromCurrentWord(int[] agentPos, Agent[] agents, int[] boxPos, Box[] boxes) {
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
             State.currentWorld[flatIdx].setAgent(agents[i]);
+            State.agentsBoxesIdxInCW.add(flatIdx);
         }
 
+        for (int i = 0; i < boxPos.length; i++) {
+            int flatIdx = boxPos[i];
+            State.currentWorld[flatIdx].setBox(boxes[i]);
+            State.agentsBoxesIdxInCW.add(flatIdx);
+        }
+
+    }
+
+
+    static void removeAgentsBoxesInCurrentWord(Agent[] agents, Box[] boxes) {
+        CurrentWorldCell[] cells = State.currentWorld;
+        IntArrayList set = State.agentsBoxesIdxInCW;
+        for (int flatIdx : set) {
+            CurrentWorldCell cell = cells[flatIdx];
+            if (cell.wall) Assert.fail("There is a wall");
+
+            Agent a1 = cell.agent();
+            Box b1 = cell.box();
+            if (a1 != null) {
+                for (int i = 0; i < agents.length; i++) {
+                    Agent a2 = agents[i];
+                    if (a1.number == a2.number) {
+                        cell.setAgent(null);
+                        break;
+                    }
+                }
+            }  else if (b1 != null) {
+
+                for (int i = 0; i < boxes.length; i++) {
+                    Box b2 = boxes[i];
+                    if (b1.hash == b2.hash) {
+                        cell.setBox(null);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
 }

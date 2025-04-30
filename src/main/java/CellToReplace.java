@@ -3,13 +3,14 @@ import java.util.Objects;
 class CurrentWorldCell {
     private Agent agent;
     private Box box;
-    final boolean wall = false;
+    final boolean wall;
     private Goal goal;
 
 
 
     public CurrentWorldCell(Cell cell) {
-
+        this.wall = cell.wall;
+        this.goal = cell.goal();
     }
 
     public Agent agent() {
@@ -27,10 +28,16 @@ class CurrentWorldCell {
 
     public void setAgent(Agent agent) {
         this.agent = agent;
+        if (Main.DEBUG) {
+            Assert.equals(box == null);
+        }
     }
 
     public void setBox(Box box) {
         this.box = box;
+        if (Main.DEBUG) {
+            Assert.equals(agent == null);
+        }
     }
 
     public void setGoal(Goal goal) {
