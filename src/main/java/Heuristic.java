@@ -87,12 +87,17 @@ public abstract class Heuristic implements Comparator<State> {
 
 
         for (Goal goal : State.agentGoals) {
-            int agentArrIdx = Util.charToInt(goal.name);      // unchanged helper
-            int agentCell = s.agentPos[agentArrIdx];
-            int goalCell = goal.flattenedIdx;
-
-            h += distances.get(agentCell).get(goalCell);
-            usedAgents.set(agentArrIdx);
+            for (int i = 0; i < s.agentPos.length; i++) {
+                Agent agent = State.agents[i];
+                if (agent.numChar == goal.name) {
+                    int flatIdx = s.agentPos[i];
+                    int goalCell = goal.flattenedIdx;
+                    h += distances.get(flatIdx).get(goalCell);
+                    usedAgents.set(flatIdx);
+                    break;
+                }
+            }
+            //Assert.fail("No agent found for goal: " + goal);
         }
 
 
