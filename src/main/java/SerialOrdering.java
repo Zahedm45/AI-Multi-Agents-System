@@ -22,6 +22,18 @@ public class SerialOrdering {
         initColorWisedGoal();
         State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
 
+        Cell[] cells = State.cells;
+        Cell[] cellsWithoutGoals = new Cell[cells.length];
+        for (int i = 0; i < cellsWithoutGoals.length; i++) {
+            cellsWithoutGoals[i] = new Cell(cells[i].wall, null);
+        }
+
+        for (ColorWisedGoal subGoal : colorWisedGoals) {
+            State subState = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
+
+        }
+
+
 
         for (ColorWisedGoal currGoal : colorWisedGoals) {
             if (currGoal.agents.size() == 0) continue;
@@ -55,6 +67,7 @@ public class SerialOrdering {
         Goal[] goals = State.goals;
         Agent[] agents = State.agents;
         Box[] boxes = State.boxes;
+        /*  Maps all goals by color   */
         for (int i = 0; i < goals.length; i++) {
             Goal goal = goals[i];
             for (int j = 0; j < agents.length; j++) {
@@ -71,7 +84,7 @@ public class SerialOrdering {
         }
         SerialOrdering.goalByColor = goalByColor;
 
-
+        /* ------  Maps all boxes by color -----  */
         EnumMap<Color, ArrayList<BoxWithPos>> boxMap = new EnumMap<>(Color.class);
         int[] boxPos = initState.boxPos;
         for (int i = 0; i < boxPos.length; i++) {
@@ -81,6 +94,7 @@ public class SerialOrdering {
             boxMap.computeIfAbsent(box.color, k -> new ArrayList<>(8)).add(boxWithPos);
         }
 
+        /* ------  Maps all agents by color -----  */
         EnumMap<Color, TreeSet<AgentWithPos>> agentMap = new EnumMap<>(Color.class);
         int[] agentPos = initState.agentPos;
         for (int i = 0; i < agentPos.length; i++) {
@@ -104,13 +118,6 @@ public class SerialOrdering {
 
 
     State creatSubGoalState(ColorWisedGoal subGoal, Cell[] cells) {
-            Cell[] cellsWithoutGoals = new Cell[cells.length];
-        for (int i = 0; i < cellsWithoutGoals.length; i++) {
-            cellsWithoutGoals[i] = new Cell(cells[i].wall, null);
-        }
-
-
-        State state = new State(subGoal.agents, subGoal.boxes, subGoal.goals, Cell[] cells);
 
 
         for (int row = 0; row < oldCellToReplaces.length; row++) {
@@ -249,6 +256,8 @@ class ColorWisedGoal {
     final TreeSet<AgentWithPos> agents;
     final ArrayList<BoxWithPos> boxes;
     final ArrayList<Goal> goals;
+    State state;                    // State that belongs these agents and boxes.
+    StaticValueKeeper staticValues;
 
     public ColorWisedGoal(Color color) {
         this.color = color;

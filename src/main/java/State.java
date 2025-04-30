@@ -166,7 +166,16 @@ public class State {
 
     }
 
-    public State(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
+    public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos, ArrayList<Goal> goals, Cell[] cells) {
+        int[] agentPos = new int[agentsWithPos.size()];
+        Agent[] agents = new Agent[agentsWithPos.size()];
+
+        int i = 0;
+        for (AgentWithPos agent: agentsWithPos) {
+            agents[i] = agent.agent;
+            agentPos[i] = agent.flatIdx;
+            i++;
+        }
 
     }
 
@@ -221,7 +230,7 @@ public class State {
     public boolean isGoalState(){
         int counter = 0;
         for (int i = 0; i < this.agentPos.length; i++) {
-            Goal goal = State.cells[this.agentPos[i]].goal;
+            Goal goal = State.cells[this.agentPos[i]].goal();
             if (goal != null) {
                 if (goal.type == GoalType.agent && goal.name == State.agents[i].numChar) {
                     counter++;
@@ -230,7 +239,7 @@ public class State {
         }
 
         for (int i = 0; i < this.boxPos.length; i++) {
-            Goal goal = State.cells[this.boxPos[i]].goal;
+            Goal goal = State.cells[this.boxPos[i]].goal();
             if (goal != null) {
                 if (goal.type == GoalType.box && goal.name == State.boxes[i].name) {
                     counter++;
@@ -497,8 +506,8 @@ public class State {
             Box box = boxByCellIdx(idx);
             Cell cell = State.cells[idx];
             if (cell != null) {
-                if (cell.goal != null && box == null && agent == null) {
-                    str.append("\033[33m").append(cell.goal.name).append("\033[0m");
+                if (cell.goal() != null && box == null && agent == null) {
+                    str.append("\033[33m").append(cell.goal().name).append("\033[0m");
                 } else if (cell.wall) {
                     str.append("+");
                 }
@@ -515,7 +524,7 @@ public class State {
                 str.append(box.name);
             } else if (cell == null) {
                 str.append(" ");
-            } else if (!cell.wall && cell.goal == null) str.append(" ");
+            } else if (!cell.wall && cell.goal() == null) str.append(" ");
 
 
             // After last column, add newline

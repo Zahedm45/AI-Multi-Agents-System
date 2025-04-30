@@ -40,11 +40,19 @@ class CurrentWorldCell {
 
 class Cell {
     final boolean wall;
-    final Goal goal;
+    private Goal goal;  // Goal only be changed when reusing the flattened array of cell for different sub-goals
 
     public Cell(boolean wall, Goal goal) {
         this.wall = wall;
         this.goal = goal;
+    }
+
+    public Goal goal() {
+        return goal;
+    }
+
+    public Goal getGoal() {
+        return goal;
     }
 }
 
