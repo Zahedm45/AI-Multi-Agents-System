@@ -56,34 +56,8 @@ public class SerialOrdering {
             State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
         }
 
-
-
         return extractPlan(initStaticValues);
-
-
-      /*  for (ColorWisedGoal currGoal : colorWisedGoals) {
-
-            Print.print("Solving sub goal of color " + currGoal.color);
-            StateToReplace currStateToReplace = creatSubGoalState(currGoal);
-            ZobristHash.init(currStateToReplace);
-            StateToReplace.addGoals(currStateToReplace, currGoal.goals);
-            StateToReplace.currentWorld.removeAgentsAndBoxesFromCurrentWorldState(currStateToReplace.agents(), currStateToReplace.boxes());
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(currStateToReplace));
-            ApplicableAction[][] currPlan = GraphSearch.search(currStateToReplace, frontier);
-            if (currPlan == null) Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
-            StateToReplace solvedStateToReplace = applyPlan(currStateToReplace, currPlan);
-            //this.initState = solvedState;
-            //State.updateCurrentWorld(solvedState);
-            StateToReplace.currentWorld.addAgentsAndBoxesInCurrentWorldState(solvedStateToReplace.agents(), solvedStateToReplace.boxes());
-            //solvedState.printState("Solved goal of color: " + currGoal.color);
-            Assert.succeeded("Solved goal of color: " + currGoal.color);
-        }
-*/
-
         // TODO when there is no goal, there is no need solve it
-
-        //Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
-        //return extractPlan(staticValKeeper);
     }
 
 
@@ -142,30 +116,6 @@ public class SerialOrdering {
     }
 
 
-   /* State creatSubGoalState(ColorWisedGoal subGoal, Cell[] cells) {
-
-
-        for (int row = 0; row < oldCellToReplaces.length; row++) {
-            newCellToReplaces[row] = new CellToReplace[oldCellToReplaces[row].length];
-            for (int col = 0; col < oldCellToReplaces[row].length; col++) {
-                CellToReplace oldCellToReplace = oldCellToReplaces[row][col];
-                newCellToReplaces[row][col] = new CellToReplace(oldCellToReplace.coords());
-                if (oldCellToReplace.isWall()) {
-                    walls.add(oldCellToReplace.coords());
-                }
-            }
-        }
-
-        for (Goal goal : subGoal.goals) {
-            newCellToReplaces[goal.row()][goal.col()].setGoal(goal.type());
-        }
-
-        return new StateToReplace(newCellToReplaces, subGoal.agents, subGoal.boxes, walls);
-    }*/
-
-
-
-
     State applyPlan(State state, Action[][] plan, Agent[] agents) {
 
         for (int i = 0; i < plan.length; i++) {
@@ -181,11 +131,6 @@ public class SerialOrdering {
                 joinActionToAdd[agentNum] = currPlane[j];
             }
 
-/*            for (int j = 0; j < initAgentSize; j++) {
-                if (joinActionToAdd[j] == null) {
-                    joinActionToAdd[j] = Action.NoOp;
-                }
-            }*/
             jointActions.add(joinActionToAdd);
         }
 
@@ -200,8 +145,6 @@ public class SerialOrdering {
 
         for (int i = 0; i < jointActions.size(); i++) {
             Action[] jointAction = jointActions.get(i);
-
-
             for (int j = 0; j < initAgentSize; j++) {
                 if (jointAction[j] == null) {
                     jointAction[j] = Action.NoOp;
@@ -209,17 +152,6 @@ public class SerialOrdering {
             }
             plan[i] = jointAction;
         }
-
-/*        // TODO remove it
-        for (int i = 0; i < jointActions.size(); i++) {
-            ApplicableAction[] ja = jointActions.get(i);
-            for (int j = 0; j < initAgentSize; j++) {
-                if (ja[j] == null) {
-                    Assert.fail("");
-                }
-            }
-        }*/
-
 
         State finalState = initState;
         State.setStaticValues(initValues);
@@ -231,66 +163,6 @@ public class SerialOrdering {
         initState = finalState;
         return plan;
     }
-
-
-
-
-
-
-/*    ApplicableAction[][] extractPlan2(StaticValueKeeper initValues) {
-
-
-
-        ApplicableAction[][] plan = new ApplicableAction[jointActions.size()][];
-        for (int i = 0; i < jointActions.size(); i++) {
-            ApplicableAction[] jointAction = jointActions.get(i);
-            for (int j = 0; j < initAgentSize; j++) {
-                if (jointAction[j] == null) {
-                    jointAction[j] = new ApplicableAction(Action.NoOp, coords, coords);
-                }
-            }
-            plan[i] = jointAction;
-        }
-
-        // TODO remove it
-        for (int i = 0; i < jointActions.size(); i++) {
-            ApplicableAction[] ja = jointActions.get(i);
-            for (int j = 0; j < initAgentSize; j++) {
-                if (ja[j] == null) {
-                    Assert.fail("");
-                }
-            }
-        }
-
-
-        StateToReplace finalStateToReplace = initState;
-        StateToReplace.addStaticValues(initValues, initState);
-
-        for (int i = 0; i < plan.length; i++) {
-            finalStateToReplace = new StateToReplace(finalStateToReplace, plan[i]);
-        }
-
-        initState = finalStateToReplace;
-        return plan;
-    }
-
-    void addToSet(State state) {
-
-        Agent[] agents = state.getAgents();
-        for (int i = 0; i < agents.length; i++) {
-            Agent agent = agents[i];
-            //State.sets[agent.row()][agent.col()].add(state.g());
-            State.sets[agent.row()][agent.col()].add(state.g() + 1);
-        }
-
-
-        HashMap<Color, ArrayList<Box>> boxesByColor = state.getAllBoxesByColor();
-        for (ArrayList<Box> boxes : boxesByColor.values()) {
-            for (Box box : boxes) {
-                State.sets[box.row()][box.col()].add(state.g());
-            }
-        }
-    }*/
 
 
     ColorWisedGoal getSubGoal(Color color) {
@@ -338,10 +210,6 @@ class ColorWisedGoal {
         this.goals = goals;
     }
 
- /*   public void addAgent(Agent agent) {
-        this.agents.add(agent);
-    }
-*/
 
 
     public boolean containsGoal(Goal goal1) {
