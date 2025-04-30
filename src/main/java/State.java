@@ -7,9 +7,9 @@ public class State {
     final int[] boxPos;     // This tells where a box is located in cells(flattened array)
     public final Action[] jointAction;
     public final State parent;
-    private int g;
+    private final int g;
     private int hash = -1;
-    int goalCompleted = 0;
+    //int goalCompleted = 0;
 
 
     static Cell[] cells;
@@ -21,15 +21,20 @@ public class State {
     private static final Random RNG = new Random(1);
 
 
-    public State(int[] agentPos,
-                 int[] boxPos,
-                 Cell[] cells,
-                 Agent[] agents,
-                 Box[] boxes,
-                 Goal[] goals,
-                 Goal[] boxGoals,
-                 Goal[] agentGoals
-                 ) {
+    /**
+     * This is mainly for creating an initial state in Main.
+     * @param agentPos
+     * @param boxPos Position of boxes in the flattened array. Variables boxPos and boxes must contain the same
+     *               boxes in the same order.
+     * @param cells
+     * @param agents
+     * @param boxes
+     * @param goals
+     * @param boxGoals
+     * @param agentGoals
+     */
+    public State(int[] agentPos, int[] boxPos, Cell[] cells, Agent[] agents,
+                 Box[] boxes, Goal[] goals, Goal[] boxGoals, Goal[] agentGoals) {
 
         this.agentPos = agentPos;
         this.boxPos = boxPos;
@@ -48,6 +53,25 @@ public class State {
         this.printState("Test");
     }
 
+
+    /**
+     * This for creating an instance of State, without the static values. But must be set those
+     * values separately before running any algorithm on this state.
+     * @param agentPos
+     * @param boxPos
+     */
+    public State(int[] agentPos, int[] boxPos) {
+        this.agentPos = agentPos;
+        this.boxPos = boxPos;
+        this.parent = null;
+        this.g = 0;
+        this.jointAction = null;
+    }
+
+    /**
+     * For deep copy (for test purpose)
+     * @param state
+     */
     public State(State state) {
         this.agentPos = new int[state.agentPos.length];
         System.arraycopy(state.agentPos, 0, this.agentPos, 0, state.agentPos.length);
@@ -61,6 +85,11 @@ public class State {
         this.g = state.g;
     }
 
+    /**
+     * This will be use for creating successor states.
+     * @param parent
+     * @param jointAction
+     */
     public State(State parent, Action[] jointAction) {
 
         this.agentPos = new int[parent.agentPos.length];
@@ -70,9 +99,7 @@ public class State {
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.parent = parent;
         this.g = parent.g + 1;
-        this.goalCompleted = parent.goalCompleted;
-        //Print.warn(this.g + "");
-
+        //this.goalCompleted = parent.goalCompleted;
 
         int agentCurrPosFlatIdx;
         int[] unflattenedIdx;
@@ -131,7 +158,6 @@ public class State {
 
         }
 
-        hash = -1;
     }
 
     public Box boxByCellIdx(int index) {
@@ -515,8 +541,7 @@ public class State {
         if (obj == null || getClass() != obj.getClass()) return false;
         State other = (State) obj;
         return Arrays.equals(agentPos, other.agentPos) &&
-                Arrays.equals(boxPos, other.boxPos) &&
-                goalCompleted == other.goalCompleted;
+                Arrays.equals(boxPos, other.boxPos);
     }
 
 

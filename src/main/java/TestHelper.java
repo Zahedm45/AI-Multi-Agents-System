@@ -8,7 +8,6 @@ public class TestHelper {
     public TestHelper(State s) {
         this.s = s;
     }
-/*
     static CellToReplace[][] createCells(int rowSize, int colSize, ArrayList<Coordinate> walls) {
         CellToReplace[][] cellToReplaces = new CellToReplace[rowSize][colSize];
         for (int row = 0; row < rowSize; row++) {
@@ -37,18 +36,18 @@ public class TestHelper {
         CellToReplace[][] cellToReplaces = createCells(4, 6, walls);
 
         TreeSet<Agent> agents = new TreeSet<>();
-        agents.add(new Agent(cellToReplaces[2][3].coords(), 0, Color.Red));
-        agents.add(new Agent(cellToReplaces[1][4].coords(), 1, Color.Red));
+        agents.add(new Agent( 0, Color.Red, 2, 3));
+        agents.add(new Agent(1, Color.Red, 1, 4));
 
 
         ArrayList<Goal> goals = new ArrayList<>();
-        goals.add(new Goal(cellToReplaces[1][1].coords(), 'A', GoalType.box));
+        goals.add(new Goal(1, 1, 'A', GoalType.box));
 
         ArrayList<Box> boxes = new ArrayList<>();
-        boxes.add(new Box(cellToReplaces[2][2].coords(), 'A', Color.Red));
-        boxes.add(new Box(cellToReplaces[2][4].coords(), 'B', Color.Red));
+        boxes.add(new Box('A', Color.Red, 2, 2));
+        boxes.add(new Box('B', Color.Red, 2, 4));
 
-        return new StateToReplace(cellToReplaces, agents, boxes, walls, goals);
+        return new State(cellToReplaces, agents, boxes, walls, goals);
     }
 
     void stateHashMethodTest() {
@@ -84,7 +83,7 @@ public class TestHelper {
     }
 
 
-    *//*
+
 
 7x13 it is similar to level AAA.
     +++++++++++++
@@ -95,7 +94,7 @@ public class TestHelper {
     +    2      +
     +++++++++++++
 
-     *//*
+
     void getExtendedStateTest() {
 
         ArrayList<Coordinate> walls = new ArrayList<>();
@@ -200,7 +199,7 @@ public class TestHelper {
     }
 
 
-        *//*
+
 
 7x13 it is similar to level AAA.
     +++++++++++++
@@ -211,7 +210,7 @@ public class TestHelper {
     +           +
     +++++++++++++
 
-     *//*
+
 
     void getExtendedStateTestHelper2() {
 
@@ -233,7 +232,7 @@ public class TestHelper {
     }
 
 
-    *//*
+
 7x13 it is similar to level AAA.
 +++++++++++++
 +    0      +
@@ -242,7 +241,7 @@ public class TestHelper {
 +    C      +
 +    2      +
 +++++++++++++
- *//*
+
     void stateConstructorTest() {
         ArrayList<Coordinate> walls = new ArrayList<>();
         CellToReplace[][] cellToReplaces = createCells(7, 13, walls);
@@ -431,7 +430,8 @@ public class TestHelper {
 
     void simpleHeuristicValueTest() {
         // TODO uncomment it
-*//*        HashMap<Coordinate, Goal> dd1 = State.getGoalsByCoords();
+
+        HashMap<Coordinate, Goal> dd1 = State.getGoalsByCoords();
         State s1 = Util.StateDeepCopy(this.s);
         HashMap<Coordinate, Goal> dd = State.getGoalsByCoords();
 
@@ -446,7 +446,8 @@ public class TestHelper {
         ArrayList<State> expanded1 = s1.getExpandedStates();
         // It 19 because g=1 and h=18
         Assert.equal(hAstar.f(expanded1.get(0)), 19);
-        Assert.equal(hAstar.f(expanded1.get(1)), 19);*//*
+        Assert.equal(hAstar.f(expanded1.get(1)), 19);
 
-    }*/
+    }
+
 }
