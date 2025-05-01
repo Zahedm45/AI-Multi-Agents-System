@@ -34,9 +34,19 @@ public class SerialOrdering {
         ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
 
         for (TaskByGoal task : tasks) {
+            if (task.goal == null) {
+                Print.warn("Skipping task without a goal: " + task);
+                continue;
+            }
             boolean retVal = solvingGoalBlocksOthers(cells, task, tasks);
-            if (retVal) pathBlockingGoals.add(task);
-            else nonPathBlockingGoals.add(task);
+            if (retVal) {
+                pathBlockingGoals.add(task);
+                Print.warn("Goal: " + task.letter + " blocks others.");
+            }
+            else {
+                nonPathBlockingGoals.add(task);
+                Print.succeeded("Goal: " + task.letter + " does not block others.");
+            }
         }
 
         // Work to do.
@@ -53,6 +63,7 @@ public class SerialOrdering {
         boolean blocksOthers = false;
 
         for (TaskByGoal task : restTasks) {
+            if (task.goal == null) continue;
             if (task.goal.flattenedIdx == solvedTask.goal.flattenedIdx) continue;
             Goal goal = task.goal;
 
