@@ -1,8 +1,6 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.TreeSet;
+import java.util.*;
 
 public class SerialOrdering {
     State initState;
@@ -57,6 +55,7 @@ public class SerialOrdering {
         }
 
         ArrayList<TaskByGoal> tasksThatCanBeSolved = new ArrayList<>(State.goals.length);
+        ArrayList<TaskByGoal> tasksThatCannotBeSolved = new ArrayList<>(State.goals.length);
 
         // The aim: find the independence goals
         for (TaskByGoal task: tasks) {
@@ -70,6 +69,7 @@ public class SerialOrdering {
 
             if (currPlan == null) {
                 // Can not be solved
+                tasksThatCannotBeSolved.add(task);
                 Print.warn("Goal: " + task.letter + " cannot be solved.");
                 continue;
             }
@@ -79,9 +79,6 @@ public class SerialOrdering {
             task.setWallsOnPos();
             tasksThatCanBeSolved.add(task);
         }
-
-
-
 
 
 
@@ -136,6 +133,45 @@ public class SerialOrdering {
         return extractPlan(initStaticValues);
         // TODO when there is no goal, there is no need solve it
     }
+
+
+
+    private boolean isReachable(int startRow, int startCol, int goalRow, int goalCol) {
+
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+        Queue<int[]> queue = new LinkedList<>();
+        boolean[][] visited = new boolean[numRows][numCols];
+
+        queue.add(new int[]{startRow, startCol});
+        visited[startRow][startCol] = true;
+
+        while (!queue.isEmpty()) {
+            int[] pos = queue.poll();
+            int row = pos[0], col = pos[1];
+
+            if (row == goalRow && col == goalCol) return true;
+
+            for (int[] d : new int[][]{{-1,0}, {1,0}, {0,-1}, {0,1}}) {
+                int newRow = row + d[0], newCol = col + d[1];
+                if (newRow >= 0 && newRow < numRows &&
+                        newCol >= 0 && newCol < numCols &&
+                        !visited[newRow][newCol]) {
+
+                    int idx = Util.flattenedIdx(newRow, newCol);
+                    if (!State.cells[idx].wall()) {
+                        queue.add(new int[]{newRow, newCol});
+                        visited[newRow][newCol] = true;
+                    }
+                }
+            }
+        }
+
+        return false; // No path found
+    }
+
+
+
 
 
 
