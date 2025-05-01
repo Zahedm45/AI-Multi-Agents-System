@@ -117,7 +117,7 @@ public class SerialOrdering {
             Print.succeeded("Solved goals: currGoal.goals");
             solvedState.printState("Solved state");
             // TODO if the problem is not solved, add the old positions of agents and boxes.
-            State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
+            State.addAgentsBoxesInCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
         }
 
         return extractPlan(initStaticValues);
@@ -239,7 +239,7 @@ public class SerialOrdering {
             State solvedState = applyPlan(curState, currPlan, staticVals.agents);
             solvedState.printState("Solved goal of color: " + currGoal.color);
             // TODO if the problem is not solved, add the old positions of agents and boxes.
-            State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
+            State.addAgentsBoxesInCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
         }
 
         return extractPlan(initStaticValues);

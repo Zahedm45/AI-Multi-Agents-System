@@ -664,7 +664,7 @@ public class State {
      * @param boxPos
      * @param boxes
      */
-    static void addAgentsBoxesFromCurrentWord(int[] agentPos, Agent[] agents, int[] boxPos, Box[] boxes) {
+    static void addAgentsBoxesInCurrentWord(int[] agentPos, Agent[] agents, int[] boxPos, Box[] boxes) {
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
             State.currentWorld[flatIdx].setAgent(agents[i]);
