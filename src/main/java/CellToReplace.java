@@ -92,6 +92,14 @@ class Cell {
     public boolean wall() {
         return this.wall;
     }
+
+    @Override
+    public String toString() {
+        return "Cell{" +
+                "wall=" + wall +
+                ", goal=" + goal +
+                '}';
+    }
 }
 
 

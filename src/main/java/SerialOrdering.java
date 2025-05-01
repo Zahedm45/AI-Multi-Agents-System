@@ -35,7 +35,7 @@ public class SerialOrdering {
 
         for (TaskByGoal task : tasks) {
             if (task.goal == null) {
-                Print.warn("Skipping task without a goal: " + task);
+                Print.print("Skipping task without a goal: " + task);
                 continue;
             }
             boolean retVal = solvingGoalBlocksOthers(cells, task, tasks);
@@ -79,6 +79,10 @@ public class SerialOrdering {
                     int regionGoal = regionIds[goalIdxOther];
 
                     if (regionStart == -1 || regionGoal == -1 || regionStart != regionGoal) {
+                        Print.warn("Box disconnected: startIdx=" + startIdx +
+                                ", regionStart=" + regionStart +
+                                ", goalIdx=" + goalIdxOther +
+                                ", regionGoal=" + regionGoal);
                         counter++;
                     }
                 }
@@ -99,7 +103,12 @@ public class SerialOrdering {
                     int regionGoal = regionIds[goalIdxOther];
 
                     if (regionStart == -1 || regionGoal == -1 || regionStart != regionGoal) {
+                        Print.warn("Agent disconnected: startIdx=" + startIdx +
+                                ", regionStart=" + regionStart +
+                                ", goalIdx=" + goalIdxOther +
+                                ", regionGoal=" + regionGoal);
                         counter++;
+
                     }
                 }
 
@@ -112,6 +121,9 @@ public class SerialOrdering {
         }
 
 
+        if (solvedTask.letter == '1') {
+            System.out.println();
+        }
         cells[goalIdx].removeWall();
         return blocksOthers;
     }
