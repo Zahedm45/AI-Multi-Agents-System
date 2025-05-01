@@ -718,4 +718,14 @@ class TaskByGoal {
         }
         boxes.add(box);
     }
+
+    @Override
+    public String toString() {
+        return "TaskByGoal{" +
+                "letter=" + letter +
+                ", goal=" + goal +
+                ", agents=" + agents +
+                ", boxes=" + boxes +
+                '}';
+    }
 }
