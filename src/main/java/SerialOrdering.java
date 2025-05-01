@@ -1,4 +1,6 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
+import it.unimi.dsi.fastutil.chars.CharSet;
 
 import java.util.*;
 
@@ -63,17 +65,27 @@ public class SerialOrdering {
             cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
         }
 
-        for (SubGoal subGoal : subGoals) {
+/*        for (SubGoal subGoal : subGoals) {
             State subState = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
             subGoal.state = subState;
             subGoal.staticValues = new StaticValueKeeper();
-        }
+        }*/
 
+        //nt[] agentNewPos = new int[10];
 
+        Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
         for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
             Print.print("Solving sub goal of color " + currGoal.goals);
-            State curState = currGoal.state;
+
+            currGoal.updatePlayerPosIfMatched(agentNewPos);
+
+            // Creates state
+            State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
+            currGoal.state = curState;
+            currGoal.staticValues = new StaticValueKeeper();
+
+
             StaticValueKeeper staticVals = currGoal.staticValues;
             State.setStaticValues(staticVals);
             State.removeAgentsBoxesInCurrentWord(staticVals.agents, staticVals.boxes);
@@ -86,6 +98,13 @@ public class SerialOrdering {
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             }
             State solvedState = applyPlan(curState, currPlan, staticVals.agents);
+            int[] agentPos = solvedState.agentPos;
+            Agent[] agents = State.agents;
+            for (int i = 0; i < agentPos.length; i++) {
+                int flatIdx = agentPos[i];
+                Agent agent = agents[i];
+                agentNewPos.put(agent.numChar, new AgentWithPos(agent, flatIdx));
+            }
             solvedState.printState("Solved goal of color: " + currGoal.goals);
             // TODO if the problem is not solved, add the old positions of agents and boxes.
             State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
@@ -722,6 +741,27 @@ class SubGoal {
             agents.addAll(task.agents());
             boxes.addAll(task.boxes());
         }
+    }
+
+    public void updatePlayerPosIfMatched(Char2ObjectOpenHashMap<AgentWithPos> agentNewPos) {
+        CharSet charSet = new CharOpenHashSet();
+        for (AgentWithPos a : this.agents) {
+            charSet.add(a.agent.numChar);
+        }
+
+        TreeSet<AgentWithPos> newAgentList = null;
+        for (AgentWithPos a: agentNewPos.values()) {
+            if (charSet.contains(a.agent.numChar)) {
+                if (newAgentList == null) newAgentList = new TreeSet<>();
+                newAgentList.add(a);
+            }
+        }
+
+        if (newAgentList != null) {
+            newAgentList.addAll(this.agents);
+            this.agents = newAgentList;
+        }
+
     }
 }
 
