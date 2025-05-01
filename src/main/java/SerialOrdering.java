@@ -1,5 +1,4 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -217,10 +216,10 @@ public class SerialOrdering {
     }
 
 
-    private void initTasksByGoals(Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName,
-                                  EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor,
-                                  EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
-                                  State state, AgentsAndBoxesWithoutGoal val) {
+    private ArrayList<TaskByGoal> initTasksByGoals(Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName,
+                                                   EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor,
+                                                   EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
+                                                   State state, AgentsAndBoxesWithoutGoal val) {
 
         Goal[] goals = State.goals;
         ArrayList<TaskByGoal> tasksByGoals = new ArrayList<>(goals.length);
@@ -230,6 +229,7 @@ public class SerialOrdering {
             Goal goal = boxGoals[i];
             // If there are multiple boxes for this goal, all boxes will be the same color.
             ArrayList<BoxWithPos> boxesOfThisGoal = boxesByName.get(goal.name);
+            if (boxesOfThisGoal == null) Assert.fail("There is a box-goal without box.");
             TreeSet<AgentWithPos> agentsOfThisBoxColor = agentsByColor.get(boxesOfThisGoal.get(0).box.color);
             TaskByGoal taskByGoal = new TaskByGoal(goal.name, goal, agentsOfThisBoxColor, boxesOfThisGoal);
             tasksByGoals.add(taskByGoal);
@@ -241,26 +241,20 @@ public class SerialOrdering {
             tasksByGoals.add(boxesAgentsNoGoals);
         }
 
+        Char2ObjectOpenHashMap<AgentWithPos> agentsByName = val.agentByName;
+
         Goal[] agentGoals = State.agentGoals;
-        Agent[] agents = State.agents;
         for (int i = 0; i < agentGoals.length; i++) {
             Goal goal = agentGoals[i];
-            Agent agent;
-            for (int j = 0; j < agents.length; j++) {
-                agent = agents[j];
-                if (agent.numChar == goal.name) {
-                    int flatIdx = state.agentPos[j];
-                    AgentWithPos agentWithPos = new AgentWithPos(agent, flatIdx);
-                    TreeSet<AgentWithPos> agentsToAdd = new TreeSet<>();
-                    agentsToAdd.add(agentWithPos);
-                    TaskByGoal taskByGoal = new TaskByGoal(goal.name, goal, agentsToAdd, null);
-                    tasksByGoals.add(taskByGoal);
-                }
-            }
+            AgentWithPos agentWithPos = agentsByName.get(goal.name);
+            if (agentWithPos == null) Assert.fail("There is an agent-goal without agent");
+            TreeSet<AgentWithPos> agentsToAdd = new TreeSet<>();
+            agentsToAdd.add(agentWithPos);
+            TaskByGoal taskByGoal = new TaskByGoal(goal.name, goal, agentsToAdd, null);
+            tasksByGoals.add(taskByGoal);
         }
 
-
-        System.out.println();
+        return tasksByGoals;
     }
 /*
 
@@ -310,10 +304,10 @@ public class SerialOrdering {
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
         AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
 
-        Goal[] goals = State.goals;
+
         initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
-
+        Goal[] goals = State.goals;
         for (int i = 0; i < goals.length; i++) {
 
         }
