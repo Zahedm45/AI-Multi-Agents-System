@@ -224,11 +224,14 @@ public class SerialOrdering {
         ColorWisedGoal subgoal2 = new ColorWisedGoal(Color.Blue);
         for (ColorWisedGoal cwg : colorWisedGoals) {
             if (cwg.boxes == null || cwg.boxes.isEmpty()) {
+                boolean agentsAdded = false;
                 for (Goal goal: cwg.goals) {
                     if (!isBlockingPath(goal.row, goal.col)) {
                         subgoal.goals.add(goal);
-                        if (subgoal.agents == null || subgoal.agents.isEmpty()) {
-                            subgoal.agents = cwg.agents;
+                        for (AgentWithPos agentWithPos : cwg.agents) {
+                            if (goal.name == agentWithPos.agent.numChar) {
+                                subgoal.agents.add(agentWithPos);
+                            }
                         }
                     }
                 }
@@ -250,7 +253,7 @@ public class SerialOrdering {
 
 
 
-        State subState = new State(subgoal.agents, subgoal.boxes, subgoal.goalsWithoutBlockingPath, cellsWithoutGoals);
+        State subState = new State(subgoal.agents, subgoal.boxes, subgoal.goals, cellsWithoutGoals);
         subgoal.state = subState;
         subgoal.staticValues = new StaticValueKeeper();
 
@@ -428,6 +431,36 @@ class ColorWisedGoal {
             if (box.equals(b)) return true;
         }
         return false;
+    }
+
+}
+
+
+class SubGoal {
+    TreeSet<AgentWithPos> agents;
+    final ArrayList<BoxWithPos> boxes;
+    final ArrayList<Goal> goals;
+    State state;                    // State that belongs these agents and boxes.
+    StaticValueKeeper staticValues;
+
+
+    public SubGoal() {
+        // TODO give an initial size
+        agents = new TreeSet<>();
+        boxes = new ArrayList<>();
+        goals = new ArrayList<>();
+    }
+
+
+    public SubGoal(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
+
+        if (agents == null) agents = new TreeSet<>();
+        if (boxes == null) boxes = new ArrayList<>(0);
+        if (goals == null) goals = new ArrayList<>(0);
+
+        this.agents = agents;
+        this.boxes = boxes;
+        this.goals = goals;
     }
 
 }

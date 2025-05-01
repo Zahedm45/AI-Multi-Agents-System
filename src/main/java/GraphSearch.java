@@ -29,7 +29,12 @@ public class GraphSearch {
                 totalExpended += exploredStates.size();
                 totalFrontier += frontier.size();
                 return currState.extractPlan();
-            }
+
+            } /*else if () {
+
+            }*/
+
+
             exploredStates.add(currState);
 
             ArrayList<State> states = currState.getExpandedStates();

@@ -138,5 +138,8 @@ class AgentWithPos implements Comparable<AgentWithPos> {
     }
 
 
-
+    @Override
+    public String toString() {
+        return "{" + agent + ", flatIdx=" + flatIdx + '}';
+    }
 }
