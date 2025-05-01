@@ -29,7 +29,7 @@ public class SerialOrdering {
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
         ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
-        Cell[] cells = Util.makeDuplicateCell(State.cells);
+        Cell[] duplicateCell = Util.makeDuplicateCell(State.cells);
         ArrayList<TaskByGoal> nonPathBlockingGoals= new ArrayList<>(State.goals.length);
         ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
 
@@ -38,7 +38,7 @@ public class SerialOrdering {
                 Print.print("Skipping task without a goal: " + task);
                 continue;
             }
-            boolean retVal = solvingGoalBlocksOthers(cells, task, tasks);
+            boolean retVal = solvingGoalBlocksOthers(duplicateCell, task, tasks);
             if (retVal) {
                 pathBlockingGoals.add(task);
                 Print.warn("Goal: " + task.letter + " blocks others.");
@@ -49,8 +49,49 @@ public class SerialOrdering {
             }
         }
 
-        // Work to do.
-        return null;
+        SubGoal subGoal1 = new SubGoal(nonPathBlockingGoals);
+        SubGoal subGoal2 = new SubGoal(pathBlockingGoals);
+        ArrayList<SubGoal> subGoals = new ArrayList<>(2);
+        subGoals.add(subGoal1);
+        subGoals.add(subGoal2);
+
+
+        State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
+        Cell[] cells = State.cells;
+        Cell[] cellsWithoutGoals = new Cell[cells.length];
+        for (int i = 0; i < cellsWithoutGoals.length; i++) {
+            cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
+        }
+
+        for (SubGoal subGoal : subGoals) {
+            State subState = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
+            subGoal.state = subState;
+            subGoal.staticValues = new StaticValueKeeper();
+        }
+
+
+        for (SubGoal currGoal: subGoals) {
+            if (currGoal.agents.size() == 0) continue;
+            Print.print("Solving sub goal of color " + currGoal.goals);
+            State curState = currGoal.state;
+            StaticValueKeeper staticVals = currGoal.staticValues;
+            State.setStaticValues(staticVals);
+            State.removeAgentsBoxesInCurrentWord(staticVals.agents, staticVals.boxes);
+
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] currPlan = GraphSearch.search(curState, frontier);
+            if (currPlan == null) {
+                Print.print("Sub goal (" + currGoal.goals + ") cannot be solved!");
+                break;
+                //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
+            }
+            State solvedState = applyPlan(curState, currPlan, staticVals.agents);
+            solvedState.printState("Solved goal of color: " + currGoal.goals);
+            // TODO if the problem is not solved, add the old positions of agents and boxes.
+            State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
+        }
+
+        return extractPlan(initStaticValues);
 
     }
 
@@ -671,6 +712,17 @@ class SubGoal {
         this.goals = goals;
     }
 
+    public SubGoal(ArrayList<TaskByGoal> nonPathBlockingGoals) {
+        agents = new TreeSet<>();
+        boxes = new ArrayList<>(8);
+        goals = new ArrayList<>(8);
+
+        for (TaskByGoal task : nonPathBlockingGoals) {
+            this.goals.add(task.goal);
+            agents.addAll(task.agents());
+            boxes.addAll(task.boxes());
+        }
+    }
 }
 
 
