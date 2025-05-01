@@ -53,7 +53,25 @@ public class SerialOrdering {
 
 
         // The aim: find the independence goals
+        for (TaskByGoal task: tasks) {
+            task.removeWallsOnPos();
+            StaticValueKeeper staticVals = task.staticValues;
+            State.setStaticValues(staticVals);
+            State curState = task.state;
 
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] currPlan = GraphSearch.search(curState, frontier);
+
+            if (currPlan == null) {
+                // Can not be solved
+                Print.print("Goal: " + task.letter + " cannot be solved.");
+                continue;
+            }
+
+            Print.print("Goal: " + task.letter + " can be solved without blocking paths");
+            //State solvedState = applyPlan(curState, currPlan, staticVals.agents);
+            task.setWallsOnPos();
+        }
 
 
 
@@ -591,6 +609,25 @@ class TaskByGoal {
         this.goal = goal;
         this.agents = agents;
         this.boxes = boxes;
+    }
+
+    public void setWallsOnPos() {
+        for (AgentWithPos agent : agents) {
+            staticValues.cells[agent.flatIdx].setWall();
+        }
+        for (BoxWithPos box: boxes) {
+            staticValues.cells[box.flatIdx].setWall();
+        }
+    }
+
+
+    public void removeWallsOnPos() {
+        for (AgentWithPos agent : agents) {
+            staticValues.cells[agent.flatIdx].removeWall();
+        }
+        for (BoxWithPos box: boxes) {
+            staticValues.cells[box.flatIdx].removeWall();
+        }
     }
 
     public TreeSet<AgentWithPos> agents() {
