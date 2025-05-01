@@ -39,6 +39,15 @@ public class Util {
     }
 
 
+    public static Cell[] makeDuplicateCell(Cell[] oldCells) {
+        Cell[] newCells = new Cell[oldCells.length];
+        for (int i = 0; i < newCells.length; i++) {
+            newCells[i] = new Cell(oldCells[i].wall(), oldCells[i].goal());
+        }
+        return newCells;
+    }
+
+
 /*
     static StateToReplace stateDeepCopy(StateToReplace parent) {
         CellToReplace[][] parentCellToReplaces = parent.cellToReplaces();

@@ -20,7 +20,54 @@ public class SerialOrdering {
     }
 
 
-    public Action[][] search2() {
+    public Action[][] search() {
+        BoxByColorAndName boxesByColorAndName = State.boxesByColorAndName(initState, State.boxes);
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = boxesByColorAndName.boxesByName;
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = boxesByColorAndName.boxesByColor;
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
+        AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
+
+        StaticValueKeeper initStaticValues = new StaticValueKeeper();
+        ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
+
+        Cell[] cellc = Util.makeDuplicateCell(State.cells);
+        // Replaces agents with walls
+        int[] agentPos = initState.agentPos;
+        for (int i = 0; i < agentPos.length; i++) {
+            cellc[agentPos[i]].setWall();
+        }
+        // Replaces boxes with walls
+        int[] boxPos = initState.boxPos;
+        for (int i = 0; i < boxPos.length; i++) {
+            cellc[boxPos[i]].setWall();
+        }
+
+
+        for (TaskByGoal task : tasks) {
+            // This just to match the constructor parameters
+            ArrayList<Goal> goals = new ArrayList<>(1);
+            goals.add(task.goal);
+            task.state = new State(task.agents(), task.boxes(), goals, cellc);
+            task.staticValues = new StaticValueKeeper();
+        }
+
+
+        // The aim: find the independence goals
+
+
+
+
+
+
+
+
+
+
+        return null;
+
+    }
+
+    public Action[][] searchmain() {
         //search2();
 
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
@@ -296,151 +343,6 @@ public class SerialOrdering {
 */
 
 
-
-    public Action[][] search() {
-        BoxByColorAndName boxesByColorAndName = State.boxesByColorAndName(initState, State.boxes);
-        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = boxesByColorAndName.boxesByName;
-        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = boxesByColorAndName.boxesByColor;
-        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
-        AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
-
-
-        initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
-
-        Goal[] goals = State.goals;
-        for (int i = 0; i < goals.length; i++) {
-
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        //initColorWisedGoal();
-        //initTasksByGoals();
-
-        // Set the initial state as the current world.
-        //State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
-
-        // Initializes cells without any goals.
-        Cell[] initCells = State.cells;
-        Cell[] newCells = new Cell[initCells.length];
-        for (int i = 0; i < newCells.length; i++) {
-            newCells[i] = new Cell(initCells[i].wall(), initCells[i].goal());
-        }
-
-        int[] agentPos = initState.agentPos;
-        for (int i = 0; i < agentPos.length; i++) {
-            int flatIdx = agentPos[i];
-            newCells[flatIdx].setWall();
-        }
-        int[] boxes = initState.boxPos;
-        for (int i = 0; i < boxes.length; i++) {
-            int flatIdx = boxes[i];
-            newCells[flatIdx].wall();
-        }
-
-
-        for (TaskByGoal taskByGoal : tasksByGoals.values()) {
-            int goalFlatIdx = taskByGoal.goal.flattenedIdx;
-
-
-
-        }
-
-
-
-
-
-
-/*
-
-        StaticValueKeeper initStaticValues = new StaticValueKeeper();
-        initColorWisedGoal();
-
-        */
-/* This list will holds a list of goals the do not block paths and their corresponding
-         agents and boxes *//*
-
-
-        SubGoal subGoal1 = new SubGoal();
-        SubGoal subGoal2 = new SubGoal();
-        for (ColorWisedGoal cwg : colorWisedGoals) {
-            if (cwg.boxes == null || cwg.boxes.isEmpty()) {
-                for (Goal goal: cwg.goals) {
-                    if (!isBlockingPath(goal.row, goal.col)) {
-                        subGoal1.goals.add(goal);
-                        for (AgentWithPos agentWithPos : cwg.agents) {
-                            if (goal.name == agentWithPos.agent.numChar) {
-                                subGoal1.agents.add(agentWithPos);
-                            }
-                        }
-                    } else {
-                        // TODO is there any goal in that part that is blocked
-                    }
-                }
-            } else {
-                subGoal2.goals.addAll(cwg.goals);
-                subGoal2.agents = cwg.agents;
-            }
-        }
-
-        ArrayList<SubGoal> subGoals = new ArrayList<>(2);
-        subGoals.add(subGoal1);
-        subGoals.add(subGoal2);
-
-
-
-
-        for (SubGoal subGoal : subGoals) {
-            subGoal.state = new State(subGoal.agents, subGoal.boxes, subGoal.goals, newCells);
-            subGoal.staticValues = new StaticValueKeeper();
-        }
-
-
-
-        for (SubGoal currGoal: subGoals) {
-            if (currGoal.agents.size() == 0) continue;
-            Print.print("Solving sub goal of goals " + currGoal.goals);
-            State curState = currGoal.state;
-            StaticValueKeeper staticVals = currGoal.staticValues;
-            State.setStaticValues(staticVals);
-            State.removeAgentsBoxesInCurrentWord(staticVals.agents, staticVals.boxes);
-
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            Action[][] currPlan = GraphSearch.search(curState, frontier);
-            if (currPlan == null) {
-                Print.print("Sub goal of color (" + currGoal.goals + ") cannot be solved!");
-                break;
-                //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
-            }
-            State solvedState = applyPlan(curState, currPlan, staticVals.agents);
-            solvedState.printState("Solved goal of color: " + currGoal.goals);
-            // TODO if the problem is not solved, add the old positions of agents and boxes.
-            State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
-        }
-*/
-
-        //return extractPlan(initStaticValues);
-        return null;
-
-    }
 
 
 
