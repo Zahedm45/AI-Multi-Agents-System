@@ -369,6 +369,25 @@ public class SerialOrdering {
         // If 3 or more sides are walls, it's not blocking — it's just enclosed
         if (wallCount >= 3) return false;
 
+        if (up && right) {
+            // check is diagonal to down left cell free
+            flatIdx = Util.flattenedIdx(row + 1, col - 1);
+            if (cells[flatIdx].wall) return true;
+        }
+
+        if (up && left) {
+            flatIdx = Util.flattenedIdx(row + 1, col + 1);
+            if (cells[flatIdx].wall) return true;
+        }
+
+        if (down && right) {
+            // check is diagonal to down left cell free
+            flatIdx = Util.flattenedIdx(row + 1, col - 1);
+            if (cells[flatIdx].wall) return true;
+        }
+
+
+
         // Blockage occurs when walls are directly opposite
         if ((up && down) || (left && right)) return true;
 
