@@ -25,6 +25,19 @@ public class SerialOrdering {
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
         AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
 
+
+
+        RegionLabelling regionLabelling = new RegionLabelling();
+        //State.cells[Util.flattenedIdx(3, 14)].setWall();
+
+        int[] regionsIds = regionLabelling.labelRegions(State.cells, Main.numRows, Main.numCols);
+        Assert.equals(regionsIds[1] == regionsIds[2]);
+
+        int startFlatIdx = Util.flattenedIdx(1, 3);;
+        int goalFlatIdx = Util.flattenedIdx(3, 17);
+        Print.print(regionsIds[startFlatIdx] + " Start");
+        Print.print(regionsIds[goalFlatIdx] + " Goal");
+
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
         ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
