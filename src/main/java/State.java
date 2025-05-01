@@ -761,9 +761,8 @@ public class State {
 
 
 
-    public static EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor(State state) {
+    public static EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor(State state, Box[] boxes) {
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = new EnumMap<>(Color.class);
-        Box[] boxes = State.boxes;
         int[] boxPos = state.boxPos;
         if (boxes.length != boxPos.length) {
             Assert.fail("boxes and boxPos must have the same length");
@@ -779,8 +778,7 @@ public class State {
     }
 
 
-    public static Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName(State state) {
-        Box[] boxes = State.boxes;
+    public static Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName(State state, Box[] boxes) {
         int[] boxPos = state.boxPos;
         if (boxes.length != boxPos.length) {
             Assert.fail("Boxes and boxPos are not the same size.");
@@ -797,8 +795,7 @@ public class State {
     }
 
 
-    public static BoxByColorAndName boxesByColorAndName(State state) {
-        Box[] boxes = State.boxes;
+    public static BoxByColorAndName boxesByColorAndName(State state, Box[] boxes) {
         int[] boxPos = state.boxPos;
         if (boxes.length != boxPos.length) {
             Assert.fail("Boxes and boxPos are not the same size.");
@@ -817,16 +814,28 @@ public class State {
     }
 
 
-    public static void agentsByColor(State state) {
-        EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor = new EnumMap<>(Color.class);
+    public static EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor(State state, Agent[] agents) {
+        int[] agentPos = state.agentPos;
+        if (agents.length != agentPos.length) {
+            Assert.fail("agents and agentPos are not the same size.");
+        }
 
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = new EnumMap<>(Color.class);
+        for (int i = 0; i < agentPos.length; i++) {
+            int flatIdx = agentPos[i];
+            Agent agent = agents[i];
+            AgentWithPos agentWithPos = new AgentWithPos(agent, flatIdx);
+            agentsByColor.computeIfAbsent(agent.color, k -> new TreeSet<>()).add(agentWithPos);
+        }
+
+        return agentsByColor;
     }
 
 
-    public static void goalsByName(State state) {
+ /*   public static void goalsByName(State state) {
         EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor = new EnumMap<>(Color.class);
 
-    }
+    }*/
 }
 
 class StaticValueKeeper {
