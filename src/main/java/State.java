@@ -1,4 +1,6 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
+import it.unimi.dsi.fastutil.chars.CharSet;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntListIterator;
@@ -831,6 +833,25 @@ public class State {
         return agentsByColor;
     }
 
+    public static ArrayList<BoxWithPos> boxesWithoutGoal(State state, Box[] boxes, Goal[] goals) {
+
+        CharSet charSet = new CharOpenHashSet();
+        for (int i = 0; i < goals.length; i++) {
+            charSet.add(goals[i].name);
+        }
+
+
+        ArrayList<BoxWithPos> boxesWithoutGoal = new ArrayList<>(8);
+        int[] boxPos = state.boxPos;
+        for (int i = 0; i < boxes.length; i++) {
+            if (!charSet.contains(boxes[i].name)) {
+                int flatIdx = boxPos[i];
+                boxesWithoutGoal.add(new BoxWithPos(boxes[i], flatIdx));
+            }
+        }
+
+        return boxesWithoutGoal;
+    }
 
  /*   public static void goalsByName(State state) {
         EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor = new EnumMap<>(Color.class);

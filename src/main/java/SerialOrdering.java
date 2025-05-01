@@ -217,6 +217,38 @@ public class SerialOrdering {
     }
 
 
+    private void initTasksByGoals(Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName,
+                                  EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor,
+                                  EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
+                                  State state) {
+
+        Goal[] goals = State.goals;
+        ArrayList<TaskByGoal> tasksByGoals = new ArrayList<>(goals.length);
+
+        Goal[] boxGoals = State.boxGoals;
+        for (int i = 0; i < boxGoals.length; i++) {
+            Goal goal = boxGoals[i];
+            // If there are multiple boxes for this goal, all boxes will be the same color.
+            ArrayList<BoxWithPos> boxesOfThisGoal = boxesByName.get(goal.name);
+            TreeSet<AgentWithPos> agentsOfThisBoxColor = agentsByColor.get(boxesOfThisGoal.get(0).box.color);
+            TaskByGoal taskByGoal = new TaskByGoal(goal.name, goal, agentsOfThisBoxColor, boxesOfThisGoal);
+            tasksByGoals.add(taskByGoal);
+        }
+
+
+        Goal[] agentGoals = State.agentGoals;
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agentGoals.length; i++) {
+            Goal goal = agentGoals[i];
+            Agent agent = agents[i];
+
+        }
+
+
+
+    }
+/*
+
     void initTasksByGoals() {
         Goal[] goals = State.goals;
         Char2ObjectOpenHashMap<TaskByGoal> tasksByGoals = new Char2ObjectOpenHashMap<>(goals.length);
@@ -252,12 +284,45 @@ public class SerialOrdering {
 
         SerialOrdering.tasksByGoals = tasksByGoals;
     }
+*/
 
 
 
     public Action[][] search() {
-        initColorWisedGoal();
-        initTasksByGoals();
+        BoxByColorAndName boxesByColorAndName = State.boxesByColorAndName(initState, State.boxes);
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = boxesByColorAndName.boxesByName;
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = boxesByColorAndName.boxesByColor;
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
+        Goal[] goals = State.goals;
+        initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState);
+
+
+        for (int i = 0; i < goals.length; i++) {
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        //initColorWisedGoal();
+        //initTasksByGoals();
 
         // Set the initial state as the current world.
         //State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
@@ -606,6 +671,13 @@ class TaskByGoal {
     public TaskByGoal(char letter) {
         // TODO give an initial size
         this.letter = letter;
+    }
+
+    public TaskByGoal(char letter, Goal goal, TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes) {
+        this.letter = letter;
+        this.goal = goal;
+        this.agents = agents;
+        this.boxes = boxes;
     }
 
     public TreeSet<AgentWithPos> agents() {
