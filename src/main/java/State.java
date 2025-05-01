@@ -833,13 +833,12 @@ public class State {
         return agentsByColor;
     }
 
-    public static ArrayList<BoxWithPos> boxesWithoutGoal(State state, Box[] boxes, Goal[] goals) {
+    public static AgentsAndBoxesWithoutGoal boxesWithoutGoal(State state, Box[] boxes, Agent[] agents, Goal[] goals) {
 
         CharSet charSet = new CharOpenHashSet();
         for (int i = 0; i < goals.length; i++) {
             charSet.add(goals[i].name);
         }
-
 
         ArrayList<BoxWithPos> boxesWithoutGoal = new ArrayList<>(8);
         int[] boxPos = state.boxPos;
@@ -850,7 +849,15 @@ public class State {
             }
         }
 
-        return boxesWithoutGoal;
+        TreeSet<AgentWithPos> agentsWithoutGoal = new TreeSet<>();
+        for (int i = 0; i < agents.length; i++) {
+            if (!charSet.contains(agents[i].numChar)) {
+                int flatIdx = state.agentPos[i];
+                agentsWithoutGoal.add(new AgentWithPos(agents[i], flatIdx));
+            }
+        }
+
+        return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal);
     }
 
  /*   public static void goalsByName(State state) {

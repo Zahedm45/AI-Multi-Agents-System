@@ -2,6 +2,7 @@ import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.TreeSet;
 
 public class Box {
     final char name;
@@ -116,3 +117,27 @@ class BoxByColorAndName {
         this.boxesByName = boxesByName;
     }
 }
+
+class AgentsAndBoxesWithoutGoal {
+    final ArrayList<BoxWithPos> boxesWithoutGoal;
+    final TreeSet<AgentWithPos> agentsWithoutGoal;
+
+    public AgentsAndBoxesWithoutGoal(ArrayList<BoxWithPos> boxesWithoutGoal,
+                                  TreeSet<AgentWithPos> agentsWithoutGoal) {
+
+        this.boxesWithoutGoal = boxesWithoutGoal;
+        this.agentsWithoutGoal = agentsWithoutGoal;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+

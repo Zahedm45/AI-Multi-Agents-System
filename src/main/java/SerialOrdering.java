@@ -220,7 +220,7 @@ public class SerialOrdering {
     private void initTasksByGoals(Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName,
                                   EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor,
                                   EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
-                                  State state) {
+                                  State state, AgentsAndBoxesWithoutGoal val) {
 
         Goal[] goals = State.goals;
         ArrayList<TaskByGoal> tasksByGoals = new ArrayList<>(goals.length);
@@ -293,8 +293,10 @@ public class SerialOrdering {
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = boxesByColorAndName.boxesByName;
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = boxesByColorAndName.boxesByColor;
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
+        AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
+
         Goal[] goals = State.goals;
-        initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState);
+        initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
 
         for (int i = 0; i < goals.length; i++) {
