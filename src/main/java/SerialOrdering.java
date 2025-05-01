@@ -56,7 +56,7 @@ public class SerialOrdering {
             task.staticValues = new StaticValueKeeper();
         }
 
-
+        ArrayList<TaskByGoal> tasksThatCanBeSolved = new ArrayList<>(State.goals.length);
 
         // The aim: find the independence goals
         for (TaskByGoal task: tasks) {
@@ -77,6 +77,7 @@ public class SerialOrdering {
             Print.succeeded("Goal: " + task.letter + " can be solved.");
             //State solvedState = applyPlan(curState, currPlan, staticVals.agents);
             task.setWallsOnPos();
+            tasksThatCanBeSolved.add(task);
         }
 
 
