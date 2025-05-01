@@ -848,21 +848,23 @@ public class State {
             }
         }
 
+        Char2ObjectOpenHashMap<AgentWithPos> agentByName = new Char2ObjectOpenHashMap<>(agents.length);
         TreeSet<AgentWithPos> agentsWithoutGoal = new TreeSet<>();
         for (int i = 0; i < agents.length; i++) {
+            Agent agent = agents[i];
+            int flatIdx = state.agentPos[i];
+            AgentWithPos agentWithPos = new AgentWithPos(agent, flatIdx);
             if (!charSet.contains(agents[i].numChar)) {
-                int flatIdx = state.agentPos[i];
-                agentsWithoutGoal.add(new AgentWithPos(agents[i], flatIdx));
+                agentsWithoutGoal.add(agentWithPos);
             }
+            agentByName.put(agent.numChar, agentWithPos);
         }
 
-        return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal);
+        return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal, agentByName);
     }
 
- /*   public static void goalsByName(State state) {
-        EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor = new EnumMap<>(Color.class);
 
-    }*/
+
 }
 
 class StaticValueKeeper {

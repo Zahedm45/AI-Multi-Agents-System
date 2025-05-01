@@ -109,8 +109,8 @@ class BoxWithPos {
 }
 
 class BoxByColorAndName {
-    EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
-    Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
+    final EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
+    final Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
 
     public BoxByColorAndName(EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor,
                              Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName) {
@@ -122,12 +122,16 @@ class BoxByColorAndName {
 class AgentsAndBoxesWithoutGoal {
     final ArrayList<BoxWithPos> boxesWithoutGoal;
     final TreeSet<AgentWithPos> agentsWithoutGoal;
+    final Char2ObjectOpenHashMap<AgentWithPos> agentByName;
 
     public AgentsAndBoxesWithoutGoal(ArrayList<BoxWithPos> boxesWithoutGoal,
-                                  TreeSet<AgentWithPos> agentsWithoutGoal) {
+                                  TreeSet<AgentWithPos> agentsWithoutGoal,
+                                     Char2ObjectOpenHashMap<AgentWithPos> agentByName
+                                     ) {
 
         this.boxesWithoutGoal = boxesWithoutGoal;
         this.agentsWithoutGoal = agentsWithoutGoal;
+        this.agentByName = agentByName;
     }
 }
 
