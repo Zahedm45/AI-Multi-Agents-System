@@ -45,11 +45,17 @@ public class SerialOrdering {
 
         for (TaskByGoal task : tasks) {
             // This just to match the constructor parameters
-            ArrayList<Goal> goals = new ArrayList<>(1);
-            goals.add(task.goal);
+            ArrayList<Goal> goals;
+            if (task.goal != null) {
+                goals = new ArrayList<>(1);
+                goals.add(task.goal);
+            }
+            else goals = new ArrayList<>(0);
+
             task.state = new State(task.agents(), task.boxes(), goals, cellc);
             task.staticValues = new StaticValueKeeper();
         }
+
 
 
         // The aim: find the independence goals
@@ -64,11 +70,11 @@ public class SerialOrdering {
 
             if (currPlan == null) {
                 // Can not be solved
-                Print.print("Goal: " + task.letter + " cannot be solved.");
+                Print.warn("Goal: " + task.letter + " cannot be solved.");
                 continue;
             }
 
-            Print.print("Goal: " + task.letter + " can be solved without blocking paths");
+            Print.succeeded("Goal: " + task.letter + " can be solved.");
             //State solvedState = applyPlan(curState, currPlan, staticVals.agents);
             task.setWallsOnPos();
         }
@@ -607,6 +613,9 @@ class TaskByGoal {
     public TaskByGoal(char letter, Goal goal, TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes) {
         this.letter = letter;
         this.goal = goal;
+
+        if (agents == null) agents = new TreeSet<>();
+        if (boxes == null) boxes = new ArrayList<>(0);
         this.agents = agents;
         this.boxes = boxes;
     }

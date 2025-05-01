@@ -59,6 +59,12 @@ class Print {
         System.err.format(statusTemplate, expandedSize, frontierSize, expandedSize + frontierSize,
                 elapsedTime, Memory.stringRep());
     }
+
+    public static void succeeded(String msg) {
+        String ANSI_RED = "\u001B[32m";
+        String ANSI_RESET = "\u001B[0m";
+        System.err.format(ANSI_RED + msg + "\n" + ANSI_RESET);
+    }
 }
 
 class NotImplementedException extends UnsupportedOperationException {
