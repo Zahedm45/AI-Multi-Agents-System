@@ -1,3 +1,6 @@
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.TreeSet;
@@ -8,6 +11,7 @@ public class SerialOrdering {
     ArrayList<ColorWisedGoal> colorWisedGoals;
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     static EnumMap<Color, ArrayList<Goal>> goalByColor;
+    static Char2ObjectOpenHashMap<TaskByGoal> tasksByGoals;
 
 
     public SerialOrdering(State initialState) {
@@ -212,10 +216,49 @@ public class SerialOrdering {
         return agentsWithoutGoal;
     }
 
-    public Action[][] search() {
 
-
+    void initTasksByGoals() {
         Goal[] goals = State.goals;
+        Char2ObjectOpenHashMap<TaskByGoal> tasksByGoals = new Char2ObjectOpenHashMap<>(goals.length);
+
+        int[] boxPos = initState.boxPos;
+        Box[] boxes = State.boxes;
+        for (int i = 0; i < boxes.length; i++) {
+            Box box = boxes[i];
+            TaskByGoal taskByGoal = tasksByGoals.get(box.name);
+            if (taskByGoal == null) {
+                taskByGoal = new TaskByGoal(box.name);
+                tasksByGoals.put(box.name, taskByGoal);
+            }
+
+            int flatIdx = boxPos[i];
+            taskByGoal.addBox(new BoxWithPos(box, flatIdx));
+        }
+
+
+        int[] agentPos = initState.agentPos;
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agents.length; i++) {
+            Agent agent = agents[i];
+            TaskByGoal taskByGoal = tasksByGoals.get(agent.numChar);
+            if (taskByGoal == null) {
+                taskByGoal = new TaskByGoal(agent.numChar);
+                tasksByGoals.put(agent.numChar, taskByGoal);
+            }
+            int flatIdx = agentPos[i];
+            taskByGoal.addAgent(new AgentWithPos(agent, flatIdx));
+        }
+
+        SerialOrdering.tasksByGoals = tasksByGoals;
+    }
+
+
+
+    public Action[][] search() {
+        initTasksByGoals();
+
+
+
 
 
 
@@ -525,19 +568,40 @@ class SubGoal {
 }
 
 
-class GoalWiseSubGoal {
-    final Goal goal;
-    TreeSet<AgentWithPos> agents;
-    ArrayList<BoxWithPos> boxes;
+class TaskByGoal {
+    char letter;
+    Goal goal;
+    private TreeSet<AgentWithPos> agents;
+    private ArrayList<BoxWithPos> boxes;
     // State that belongs these agents and boxes.
     State state;
     StaticValueKeeper staticValues;
 
 
-    public GoalWiseSubGoal(Goal goal) {
-        this.goal = goal;
-        agents = new TreeSet<>();
-        boxes = new ArrayList<>();
+    public TaskByGoal(char letter) {
         // TODO give an initial size
+        this.letter = letter;
+    }
+
+    public TreeSet<AgentWithPos> agents() {
+        return agents;
+    }
+
+    public ArrayList<BoxWithPos> boxes() {
+        return boxes;
+    }
+
+    public void addAgent(AgentWithPos agent) {
+        if (this.agents == null) {
+            this.agents = new TreeSet<>();
+        }
+        this.agents.add(agent);
+    }
+
+    public void addBox(BoxWithPos box) {
+        if (this.boxes == null) {
+            boxes = new ArrayList<>();
+        }
+        boxes.add(box);
     }
 }
