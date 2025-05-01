@@ -31,7 +31,7 @@ public class SerialOrdering {
         Cell[] cells = State.cells;
         Cell[] cellsWithoutGoals = new Cell[cells.length];
         for (int i = 0; i < cellsWithoutGoals.length; i++) {
-            cellsWithoutGoals[i] = new Cell(cells[i].wall, null);
+            cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
         }
 
         for (ColorWisedGoal subGoal : colorWisedGoals) {
@@ -257,6 +257,22 @@ public class SerialOrdering {
     public Action[][] search() {
         initTasksByGoals();
 
+        // Set the initial state as the current world.
+        //State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
+
+        // Initializes cells without any goals.
+        Cell[] cells = State.cells;
+        Cell[] newCells = new Cell[cells.length];
+        for (int i = 0; i < newCells.length; i++) {
+            newCells[i] = new Cell(cells[i].wall(), cells[i].goal());
+        }
+
+
+        for (TaskByGoal taskByGoal : tasksByGoals.values()) {
+            cells[taskByGoal.goal.flattenedIdx].;
+
+
+        }
 
 
 
@@ -296,20 +312,11 @@ public class SerialOrdering {
         subGoals.add(subGoal1);
         subGoals.add(subGoal2);
 
-        // Set the initial state as the current world.
-        State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
-
-        // Initializes cells without any goals.
-        Cell[] cells = State.cells;
-        Cell[] cellsWithoutGoals = new Cell[cells.length];
-        for (int i = 0; i < cellsWithoutGoals.length; i++) {
-            cellsWithoutGoals[i] = new Cell(cells[i].wall, null);
-        }
 
 
 
         for (SubGoal subGoal : subGoals) {
-            subGoal.state = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
+            subGoal.state = new State(subGoal.agents, subGoal.boxes, subGoal.goals, newCells);
             subGoal.staticValues = new StaticValueKeeper();
         }
 
@@ -427,16 +434,16 @@ public class SerialOrdering {
         int wallCount = 0;
         Cell[] cells = State.cells;
         int flatIdx = Util.flattenedIdx(row - 1, col);
-        boolean up = cells[flatIdx].wall;
+        boolean up = cells[flatIdx].wall();
 
         flatIdx = Util.flattenedIdx(row + 1, col);
-        boolean down = cells[flatIdx].wall;
+        boolean down = cells[flatIdx].wall();
 
         flatIdx = Util.flattenedIdx(row, col - 1);
-        boolean left = cells[flatIdx].wall;
+        boolean left = cells[flatIdx].wall();
 
         flatIdx = Util.flattenedIdx(row, col + 1);
-        boolean right = cells[flatIdx].wall;
+        boolean right = cells[flatIdx].wall();
 
         if (up) wallCount++;
         if (down) wallCount++;
@@ -449,18 +456,18 @@ public class SerialOrdering {
         if (up && right) {
             // check is diagonal to down left cell free
             flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].wall) return true;
+            if (cells[flatIdx].wall()) return true;
         }
 
         if (up && left) {
             flatIdx = Util.flattenedIdx(row + 1, col + 1);
-            if (cells[flatIdx].wall) return true;
+            if (cells[flatIdx].wall()) return true;
         }
 
         if (down && right) {
             // check is diagonal to down left cell free
             flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].wall) return true;
+            if (cells[flatIdx].wall()) return true;
         }
 
 

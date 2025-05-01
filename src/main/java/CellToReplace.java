@@ -10,7 +10,7 @@ class CurrentWorldCell {
 
 
     public CurrentWorldCell(Cell cell) {
-        this.wall = cell.wall;
+        this.wall = cell.wall();
         this.goal = cell.goal();
         if (this.wall) isFree = false;
     }
@@ -60,7 +60,7 @@ class CurrentWorldCell {
 }
 
 class Cell {
-    final boolean wall;
+    private boolean wall;
     private Goal goal;  // Goal only be changed when reusing the flattened array of cell for different sub-goals
 
     public Cell(boolean wall, Goal goal) {
@@ -78,6 +78,19 @@ class Cell {
 
     public void setGoal(Goal goal) {
         this.goal = goal;
+    }
+
+
+    public void setWall() {
+        this.wall = true;
+    }
+
+    public void removeWall() {
+        this.wall = false;
+    }
+
+    public boolean wall() {
+        return this.wall;
     }
 }
 

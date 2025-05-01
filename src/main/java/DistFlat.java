@@ -12,7 +12,7 @@ public final class DistFlat {
 
         for (int startIdx = 0; startIdx < total; startIdx++) {
 
-            if (cells[startIdx].wall) continue;
+            if (cells[startIdx].wall()) continue;
 
             Int2IntOpenHashMap distFromStart = new Int2IntOpenHashMap();
             distFromStart.defaultReturnValue(Integer.MAX_VALUE);
@@ -57,7 +57,7 @@ public final class DistFlat {
                                         int baseDist) {
 
         if (visited.contains(nIdx)) return;
-        if (cells[nIdx].wall)       return;
+        if (cells[nIdx].wall())       return;
 
         visited.add(nIdx);
         distFromStart.put(nIdx, baseDist + 1);
