@@ -26,81 +26,87 @@ public class SerialOrdering {
         AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
 
 
-
-        RegionLabelling regionLabelling = new RegionLabelling();
-        //State.cells[Util.flattenedIdx(3, 14)].setWall();
-
-        int[] regionsIds = regionLabelling.labelRegions(State.cells, Main.numRows, Main.numCols);
-        Assert.equals(regionsIds[1] == regionsIds[2]);
-
-        int startFlatIdx = Util.flattenedIdx(1, 3);;
-        int goalFlatIdx = Util.flattenedIdx(3, 17);
-        Print.print(regionsIds[startFlatIdx] + " Start");
-        Print.print(regionsIds[goalFlatIdx] + " Goal");
-
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
         ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
-        Cell[] cellc = Util.makeDuplicateCell(State.cells);
-        // Replaces agents with walls
-        int[] agentPos = initState.agentPos;
-        for (int i = 0; i < agentPos.length; i++) {
-            cellc[agentPos[i]].setWall();
-        }
-        // Replaces boxes with walls
-        int[] boxPos = initState.boxPos;
-        for (int i = 0; i < boxPos.length; i++) {
-            cellc[boxPos[i]].setWall();
-        }
-
+        Cell[] cells = Util.makeDuplicateCell(State.cells);
+        ArrayList<TaskByGoal> nonPathBlockingGoals= new ArrayList<>(State.goals.length);
+        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
 
         for (TaskByGoal task : tasks) {
-            // This just to match the constructor parameters
-            ArrayList<Goal> goals;
-            if (task.goal != null) {
-                goals = new ArrayList<>(1);
-                goals.add(task.goal);
-            }
-            else goals = new ArrayList<>(0);
-
-            task.state = new State(task.agents(), task.boxes(), goals, cellc);
-            task.staticValues = new StaticValueKeeper();
+            boolean retVal = solvingGoalBlocksOthers(cells, task, tasks);
+            if (retVal) pathBlockingGoals.add(task);
+            else nonPathBlockingGoals.add(task);
         }
 
-        ArrayList<TaskByGoal> tasksThatCanBeSolved = new ArrayList<>(State.goals.length);
-        ArrayList<TaskByGoal> tasksThatCannotBeSolved = new ArrayList<>(State.goals.length);
-
-        // The aim: find the independence goals
-        for (TaskByGoal task: tasks) {
-            task.removeWallsOnPos();
-            StaticValueKeeper staticVals = task.staticValues;
-            State.setStaticValues(staticVals);
-            State curState = task.state;
-
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            Action[][] currPlan = GraphSearch.search(curState, frontier);
-
-            if (currPlan == null) {
-                // Can not be solved
-                tasksThatCannotBeSolved.add(task);
-                Print.warn("Goal: " + task.letter + " cannot be solved.");
-                continue;
-            }
-
-            Print.succeeded("Goal: " + task.letter + " can be solved.");
-            //State solvedState = applyPlan(curState, currPlan, staticVals.agents);
-            task.setWallsOnPos();
-            tasksThatCanBeSolved.add(task);
-        }
-
-
-
-
-
-
+        // Work to do.
         return null;
 
     }
+
+    public boolean solvingGoalBlocksOthers(Cell[] cells, TaskByGoal solvedTask,  ArrayList<TaskByGoal> restTasks) {
+
+        int goalIdx = solvedTask.goal.flattenedIdx;
+        cells[goalIdx].setWall();
+        int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
+
+        boolean blocksOthers = false;
+
+        for (TaskByGoal task : restTasks) {
+            if (task.goal.flattenedIdx == solvedTask.goal.flattenedIdx) continue;
+            Goal goal = task.goal;
+
+            // TODO For later: adjacent boxes, agents, and goals do not neet to be checked.
+            if (goal.type == GoalType.box) {
+                int counter = 0;
+                ArrayList<BoxWithPos> boxes = task.boxes();
+                for (BoxWithPos box : boxes) {
+                    int startIdx = box.flatIdx;
+                    int goalIdxOther = goal.flattenedIdx;
+
+                    int regionStart = regionIds[startIdx];
+                    int regionGoal = regionIds[goalIdxOther];
+
+                    if (regionStart == -1 || regionGoal == -1 || regionStart != regionGoal) {
+                        counter++;
+                    }
+                }
+
+                if (boxes.size() == counter) {
+                    blocksOthers = true;
+                    break;
+                }
+
+            } else if (goal.type == GoalType.agent) {
+                int counter = 0;
+                TreeSet<AgentWithPos> agents = task.agents();
+                for (AgentWithPos agent: agents) {
+                    int startIdx = agent.flatIdx;
+                    int goalIdxOther = goal.flattenedIdx;
+
+                    int regionStart = regionIds[startIdx];
+                    int regionGoal = regionIds[goalIdxOther];
+
+                    if (regionStart == -1 || regionGoal == -1 || regionStart != regionGoal) {
+                        counter++;
+                    }
+                }
+
+                if (agents.size() == counter) {
+                    blocksOthers = true;
+                    break;
+                }
+
+            }
+        }
+
+
+        cells[goalIdx].removeWall();
+        return blocksOthers;
+    }
+
+
+
 
     public Action[][] searchmain() {
         //search2();
@@ -721,3 +727,63 @@ class TaskByGoal {
                 '}';
     }
 }
+
+
+
+
+
+
+      /*  // Replaces agents with walls
+        int[] agentPos = initState.agentPos;
+        for (int i = 0; i < agentPos.length; i++) {
+            cellc[agentPos[i]].setWall();
+        }
+        // Replaces boxes with walls
+        int[] boxPos = initState.boxPos;
+        for (int i = 0; i < boxPos.length; i++) {
+            cellc[boxPos[i]].setWall();
+        }
+
+
+        for (TaskByGoal task : tasks) {
+            // This just to match the constructor parameters
+            ArrayList<Goal> goals;
+            if (task.goal != null) {
+                goals = new ArrayList<>(1);
+                goals.add(task.goal);
+            }
+            else goals = new ArrayList<>(0);
+
+            task.state = new State(task.agents(), task.boxes(), goals, cellc);
+            task.staticValues = new StaticValueKeeper();
+        }
+
+        ArrayList<TaskByGoal> nonPathBlockingGoals= new ArrayList<>(State.goals.length);
+        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
+
+        // The aim: find the independence goals
+        for (TaskByGoal task: tasks) {
+            task.removeWallsOnPos();
+            StaticValueKeeper staticVals = task.staticValues;
+            State.setStaticValues(staticVals);
+            State curState = task.state;
+            int[] regionsIds = regionLabelling.labelRegions(State.cells, Main.numRows, Main.numCols);
+
+
+
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] currPlan = GraphSearch.search(curState, frontier);
+
+            if (currPlan == null) {
+                // Can not be solved
+                tasksThatCannotBeSolved.add(task);
+                Print.warn("Goal: " + task.letter + " cannot be solved.");
+                continue;
+            }
+
+            Print.succeeded("Goal: " + task.letter + " can be solved.");
+            //State solvedState = applyPlan(curState, currPlan, staticVals.agents);
+            task.setWallsOnPos();
+            tasksThatCanBeSolved.add(task);
+        }
+*/

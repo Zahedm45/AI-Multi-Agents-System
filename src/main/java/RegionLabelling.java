@@ -4,13 +4,7 @@ import java.util.Queue;
 
 public class RegionLabelling {
 
-    Cell[] cells; // flattened grid
-    int numRows = Main.numRows;
-    int numCols = Main.numCols;
-    int[] regionIds = new int[numRows * numCols];
-
-
-    public int[] labelRegions(Cell[] cells, int numRows, int numCols) {
+    public static int[] labelRegions(Cell[] cells, int numRows, int numCols) {
         int[] regionIds = new int[numRows * numCols];
         Arrays.fill(regionIds, -1); // -1 means unreachable/unvisited
 
@@ -29,8 +23,8 @@ public class RegionLabelling {
         return regionIds;
     }
 
-    private void floodFill(Cell[] cells, int[] regionIds, int numRows, int numCols,
-                           int startRow, int startCol, int regionId) {
+    private static void floodFill(Cell[] cells, int[] regionIds, int numRows, int numCols,
+                                  int startRow, int startCol, int regionId) {
 
         Queue<int[]> queue = new LinkedList<>();
         queue.add(new int[]{startRow, startCol});
