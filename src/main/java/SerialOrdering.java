@@ -217,29 +217,33 @@ public class SerialOrdering {
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
         initColorWisedGoal();
 
+        /* This list will holds a list of goals the do not block paths and their corresponding
+         agents and boxes */
 
-
-        // This list will holds a list of goals the do not block paths and their corresponding agents and boxes
-        ColorWisedGoal subgoal = new ColorWisedGoal(Color.Blue);
-        ColorWisedGoal subgoal2 = new ColorWisedGoal(Color.Blue);
+        SubGoal subGoal1 = new SubGoal();
+        SubGoal subGoal2 = new SubGoal();
         for (ColorWisedGoal cwg : colorWisedGoals) {
             if (cwg.boxes == null || cwg.boxes.isEmpty()) {
-                boolean agentsAdded = false;
+
                 for (Goal goal: cwg.goals) {
                     if (!isBlockingPath(goal.row, goal.col)) {
-                        subgoal.goals.add(goal);
+                        subGoal1.goals.add(goal);
                         for (AgentWithPos agentWithPos : cwg.agents) {
                             if (goal.name == agentWithPos.agent.numChar) {
-                                subgoal.agents.add(agentWithPos);
+                                subGoal1.agents.add(agentWithPos);
                             }
                         }
                     }
                 }
             } else {
-                subgoal2.goals.addAll(cwg.goals);
-                subgoal2.agents = cwg.agents;
+                subGoal2.goals.addAll(cwg.goals);
+                subGoal2.agents = cwg.agents;
             }
         }
+
+        ArrayList<SubGoal> subGoals = new ArrayList<>(2);
+        subGoals.add(subGoal1);
+        subGoals.add(subGoal2);
 
         // Set the initial state as the current world.
         State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
@@ -253,15 +257,16 @@ public class SerialOrdering {
 
 
 
-        State subState = new State(subgoal.agents, subgoal.boxes, subgoal.goals, cellsWithoutGoals);
-        subgoal.state = subState;
-        subgoal.staticValues = new StaticValueKeeper();
+        for (SubGoal subGoal : subGoals) {
+            subGoal.state = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
+            subGoal.staticValues = new StaticValueKeeper();
+        }
 
 
 
-        for (ColorWisedGoal currGoal: colorWisedGoals) {
+        for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
-            Print.print("Solving sub goal of color " + currGoal.color);
+            Print.print("Solving sub goal of goals " + currGoal.goals);
             State curState = currGoal.state;
             StaticValueKeeper staticVals = currGoal.staticValues;
             State.setStaticValues(staticVals);
@@ -270,12 +275,12 @@ public class SerialOrdering {
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] currPlan = GraphSearch.search(curState, frontier);
             if (currPlan == null) {
-                Print.print("Sub goal of color (" + currGoal.color + ") cannot be solved!");
+                Print.print("Sub goal of color (" + currGoal.goals + ") cannot be solved!");
                 break;
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             }
             State solvedState = applyPlan(curState, currPlan, staticVals.agents);
-            solvedState.printState("Solved goal of color: " + currGoal.color);
+            solvedState.printState("Solved goal of color: " + currGoal.goals);
             // TODO if the problem is not solved, add the old positions of agents and boxes.
             State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
         }
