@@ -224,7 +224,6 @@ public class SerialOrdering {
         SubGoal subGoal2 = new SubGoal();
         for (ColorWisedGoal cwg : colorWisedGoals) {
             if (cwg.boxes == null || cwg.boxes.isEmpty()) {
-
                 for (Goal goal: cwg.goals) {
                     if (!isBlockingPath(goal.row, goal.col)) {
                         subGoal1.goals.add(goal);
@@ -233,6 +232,8 @@ public class SerialOrdering {
                                 subGoal1.agents.add(agentWithPos);
                             }
                         }
+                    } else {
+                        // TODO is there any goal in that part that is blocked
                     }
                 }
             } else {
