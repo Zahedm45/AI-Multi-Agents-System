@@ -66,13 +66,6 @@ public class SerialOrdering {
             cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
         }
 
-/*        for (SubGoal subGoal : subGoals) {
-            State subState = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
-            subGoal.state = subState;
-            subGoal.staticValues = new StaticValueKeeper();
-        }*/
-
-        //nt[] agentNewPos = new int[10];
 
         Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
         Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();
