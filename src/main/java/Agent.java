@@ -32,6 +32,13 @@ public class Agent implements Comparable<Agent> {
         return Integer.compare(this.number, other.number);
     }
 
+    @Override
+    public String toString() {
+        return "Agent{" +
+                "number=" + number +
+                ", color=" + color +'}';
+    }
+
 /*
     public void setCoords(Coordinate coordinate) {
         this.coordinate = coordinate;
