@@ -251,7 +251,6 @@ public class State {
         return -1;
     }
 
-
     public Action[][] extractPlan() {
         Action[][] plan = new Action[this.g][];
         State state = this;

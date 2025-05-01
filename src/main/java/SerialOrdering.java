@@ -245,12 +245,22 @@ public class SerialOrdering {
         Agent[] agents = State.agents;
         for (int i = 0; i < agentGoals.length; i++) {
             Goal goal = agentGoals[i];
-            Agent agent = agents[i];
-
+            Agent agent;
+            for (int j = 0; j < agents.length; j++) {
+                agent = agents[j];
+                if (agent.numChar == goal.name) {
+                    int flatIdx = state.agentPos[j];
+                    AgentWithPos agentWithPos = new AgentWithPos(agent, flatIdx);
+                    TreeSet<AgentWithPos> agentsToAdd = new TreeSet<>();
+                    agentsToAdd.add(agentWithPos);
+                    TaskByGoal taskByGoal = new TaskByGoal(goal.name, goal, agentsToAdd, null);
+                    tasksByGoals.add(taskByGoal);
+                }
+            }
         }
 
 
-
+        System.out.println();
     }
 /*
 

@@ -29,6 +29,14 @@ public class Box {
         this.COL = 0;
     }
 
+    @Override
+    public String toString() {
+        return "Box{" +
+                "name=" + name +
+                ", color=" + color +
+                '}';
+    }
+
 
 
 /*    @Override
@@ -87,14 +95,7 @@ public class Box {
                 startCoords == box.startCoords;
     }
 
-    @Override
-    public String toString() {
-        return "Box{" +
-                "name=" + name +
-                ", color=" + color +
-                ", coordinate=" + startCoords +
-                '}';
-    }*/
+*/
 }
 
 class BoxWithPos {
