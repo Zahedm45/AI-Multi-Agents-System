@@ -1,6 +1,7 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import it.unimi.dsi.fastutil.chars.CharSet;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import java.util.*;
 
@@ -74,11 +75,15 @@ public class SerialOrdering {
         //nt[] agentNewPos = new int[10];
 
         Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
+        Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();
+
+
         for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
             Print.print("Solving goals: " + currGoal.goals);
 
             currGoal.updatePlayerPosIfMatched(agentNewPos);
+            currGoal.updateBoxPosIfMatched(boxNewPos);
 
             // Creates state
             State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
@@ -105,6 +110,16 @@ public class SerialOrdering {
                 Agent agent = agents[i];
                 agentNewPos.put(agent.numChar, new AgentWithPos(agent, flatIdx));
             }
+
+            int[] boxPos = solvedState.boxPos;
+            Box[] boxes = State.boxes;
+            for (int i = 0; i < boxPos.length; i++) {
+                int flatIdx = boxPos[i];
+                Box box = boxes[i];
+                boxNewPos.put(box.hash, new BoxWithPos(box, flatIdx));
+            }
+
+
             Print.succeeded("Solved goals: currGoal.goals");
             solvedState.printState("Solved state");
             // TODO if the problem is not solved, add the old positions of agents and boxes.
@@ -707,7 +722,7 @@ class ColorWisedGoal {
 
 class SubGoal {
     TreeSet<AgentWithPos> agents;
-    final ArrayList<BoxWithPos> boxes;
+    ArrayList<BoxWithPos> boxes;
     final ArrayList<Goal> goals;
     State state;                    // State that belongs these agents and boxes.
     StaticValueKeeper staticValues;
@@ -763,6 +778,19 @@ class SubGoal {
             this.agents = newAgentList;
         }
 
+    }
+
+    public void updateBoxPosIfMatched(Int2ObjectOpenHashMap<BoxWithPos> boxNewPos) {
+        ArrayList<BoxWithPos> newBoxes = new ArrayList<>();
+        for (BoxWithPos oldB: this.boxes) {
+            BoxWithPos newB = boxNewPos.get(oldB.box.hash);
+            if (newB != null) {
+                newBoxes.add(newB);
+
+            } else newBoxes.add(oldB);
+        }
+
+        this.boxes = newBoxes;
     }
 }
 
