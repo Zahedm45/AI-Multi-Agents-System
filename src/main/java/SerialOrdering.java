@@ -89,6 +89,7 @@ public class SerialOrdering {
             State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
             currGoal.state = curState;
             currGoal.staticValues = new StaticValueKeeper();
+            curState.printState("Current state to be solved: ");
 
 
             StaticValueKeeper staticVals = currGoal.staticValues;
