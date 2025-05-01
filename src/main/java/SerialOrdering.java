@@ -76,7 +76,7 @@ public class SerialOrdering {
         Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
         for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
-            Print.print("Solving sub goal of color " + currGoal.goals);
+            Print.print("Solving goals: " + currGoal.goals);
 
             currGoal.updatePlayerPosIfMatched(agentNewPos);
 
@@ -93,7 +93,7 @@ public class SerialOrdering {
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] currPlan = GraphSearch.search(curState, frontier);
             if (currPlan == null) {
-                Print.print("Sub goal (" + currGoal.goals + ") cannot be solved!");
+                Print.warn("Goals (" + currGoal.goals + ") cannot be solved!");
                 break;
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             }
@@ -105,7 +105,8 @@ public class SerialOrdering {
                 Agent agent = agents[i];
                 agentNewPos.put(agent.numChar, new AgentWithPos(agent, flatIdx));
             }
-            solvedState.printState("Solved goal of color: " + currGoal.goals);
+            Print.succeeded("Solved goals: currGoal.goals");
+            solvedState.printState("Solved state");
             // TODO if the problem is not solved, add the old positions of agents and boxes.
             State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
         }
