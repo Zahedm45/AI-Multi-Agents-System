@@ -1,3 +1,4 @@
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntListIterator;
@@ -759,6 +760,73 @@ public class State {
     }
 
 
+
+    public static EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor(State state) {
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = new EnumMap<>(Color.class);
+        Box[] boxes = State.boxes;
+        int[] boxPos = state.boxPos;
+        if (boxes.length != boxPos.length) {
+            Assert.fail("boxes and boxPos must have the same length");
+        }
+
+        for (int i = 0; i < boxPos.length; i++) {
+            int flatIdx = boxPos[i];
+            Box box = boxes[i];
+            BoxWithPos boxWithPos = new BoxWithPos(box, flatIdx);
+            boxesByColor.computeIfAbsent(box.color, k -> new ArrayList<>()).add(boxWithPos);
+        }
+        return boxesByColor;
+    }
+
+
+    public static Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName(State state) {
+        Box[] boxes = State.boxes;
+        int[] boxPos = state.boxPos;
+        if (boxes.length != boxPos.length) {
+            Assert.fail("Boxes and boxPos are not the same size.");
+        }
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = new Char2ObjectOpenHashMap<>(boxes.length);
+        for (int i = 0; i < boxes.length; i++) {
+            int flatIdx = boxPos[i];
+            Box box = boxes[i];
+            BoxWithPos boxWithPos = new BoxWithPos(box, flatIdx);
+            boxesByName.computeIfAbsent(box.name, k -> new ArrayList<>()).add(boxWithPos);
+        }
+
+        return boxesByName;
+    }
+
+
+    public static BoxByColorAndName boxesByColorAndName(State state) {
+        Box[] boxes = State.boxes;
+        int[] boxPos = state.boxPos;
+        if (boxes.length != boxPos.length) {
+            Assert.fail("Boxes and boxPos are not the same size.");
+        }
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = new EnumMap<>(Color.class);
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = new Char2ObjectOpenHashMap<>(boxes.length);
+        for (int i = 0; i < boxes.length; i++) {
+            int flatIdx = boxPos[i];
+            Box box = boxes[i];
+            BoxWithPos boxWithPos = new BoxWithPos(box, flatIdx);
+            boxesByColor.computeIfAbsent(box.color, k -> new ArrayList<>()).add(boxWithPos);
+            boxesByName.computeIfAbsent(box.name, k -> new ArrayList<>()).add(boxWithPos);
+
+        }
+        return new BoxByColorAndName(boxesByColor, boxesByName);
+    }
+
+
+    public static void agentsByColor(State state) {
+        EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor = new EnumMap<>(Color.class);
+
+    }
+
+
+    public static void goalsByName(State state) {
+        EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor = new EnumMap<>(Color.class);
+
+    }
 }
 
 class StaticValueKeeper {

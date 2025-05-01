@@ -228,6 +228,7 @@ public class SerialOrdering {
             TaskByGoal taskByGoal = tasksByGoals.get(box.name);
             if (taskByGoal == null) {
                 taskByGoal = new TaskByGoal(box.name);
+                taskByGoal.addAgent(colorWisedGoals.add(box.color));
                 tasksByGoals.put(box.name, taskByGoal);
             }
 
@@ -255,21 +256,34 @@ public class SerialOrdering {
 
 
     public Action[][] search() {
+        initColorWisedGoal();
         initTasksByGoals();
 
         // Set the initial state as the current world.
         //State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
 
         // Initializes cells without any goals.
-        Cell[] cells = State.cells;
-        Cell[] newCells = new Cell[cells.length];
+        Cell[] initCells = State.cells;
+        Cell[] newCells = new Cell[initCells.length];
         for (int i = 0; i < newCells.length; i++) {
-            newCells[i] = new Cell(cells[i].wall(), cells[i].goal());
+            newCells[i] = new Cell(initCells[i].wall(), initCells[i].goal());
+        }
+
+        int[] agentPos = initState.agentPos;
+        for (int i = 0; i < agentPos.length; i++) {
+            int flatIdx = agentPos[i];
+            newCells[flatIdx].setWall();
+        }
+        int[] boxes = initState.boxPos;
+        for (int i = 0; i < boxes.length; i++) {
+            int flatIdx = boxes[i];
+            newCells[flatIdx].wall();
         }
 
 
         for (TaskByGoal taskByGoal : tasksByGoals.values()) {
-            cells[taskByGoal.goal.flattenedIdx].;
+            int goalFlatIdx = taskByGoal.goal.flattenedIdx;
+
 
 
         }
@@ -279,12 +293,15 @@ public class SerialOrdering {
 
 
 
+/*
 
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
         initColorWisedGoal();
 
-        /* This list will holds a list of goals the do not block paths and their corresponding
-         agents and boxes */
+        */
+/* This list will holds a list of goals the do not block paths and their corresponding
+         agents and boxes *//*
+
 
         SubGoal subGoal1 = new SubGoal();
         SubGoal subGoal2 = new SubGoal();
@@ -342,9 +359,10 @@ public class SerialOrdering {
             // TODO if the problem is not solved, add the old positions of agents and boxes.
             State.addAgentsBoxesFromCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
         }
+*/
 
-        return extractPlan(initStaticValues);
-
+        //return extractPlan(initStaticValues);
+        return null;
 
     }
 

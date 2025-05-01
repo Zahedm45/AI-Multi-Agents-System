@@ -1,3 +1,8 @@
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+
 public class Box {
     final char name;
     final Color color;
@@ -98,5 +103,16 @@ class BoxWithPos {
     public BoxWithPos(Box box, int flatIdx) {
         this.box = box;
         this.flatIdx = flatIdx;
+    }
+}
+
+class BoxByColorAndName {
+    EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
+    Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
+
+    public BoxByColorAndName(EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor,
+                             Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName) {
+        this.boxesByColor = boxesByColor;
+        this.boxesByName = boxesByName;
     }
 }
