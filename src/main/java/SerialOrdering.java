@@ -236,6 +236,11 @@ public class SerialOrdering {
         }
 
 
+        if (!val.agentsWithoutGoal.isEmpty() || !val.boxesWithoutGoal.isEmpty()) {
+            TaskByGoal boxesAgentsNoGoals = new TaskByGoal('-', null, val.agentsWithoutGoal, val.boxesWithoutGoal);
+            tasksByGoals.add(boxesAgentsNoGoals);
+        }
+
         Goal[] agentGoals = State.agentGoals;
         Agent[] agents = State.agents;
         for (int i = 0; i < agentGoals.length; i++) {
