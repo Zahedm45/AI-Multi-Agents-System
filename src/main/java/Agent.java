@@ -111,7 +111,7 @@ public class Agent implements Comparable<Agent> {
 
 class AgentWithPos implements Comparable<AgentWithPos> {
     final Agent agent;
-    final int flatIdx;
+    int flatIdx;
 
     public AgentWithPos(Agent agent, int flatIdx) {
         this.agent = agent;

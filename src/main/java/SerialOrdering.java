@@ -818,13 +818,10 @@ class SubGoal {
 
     public SubGoal(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
 
-        if (agents == null) agents = new TreeSet<>();
-        if (boxes == null) boxes = new ArrayList<>(0);
-        if (goals == null) goals = new ArrayList<>(0);
+        this.agents = (agents != null) ? agents : new TreeSet<>();
+        this.boxes = (boxes != null) ? boxes : new ArrayList<>();
+        this.goals = (goals != null) ? goals : new ArrayList<>();
 
-        this.agents = agents;
-        this.boxes = boxes;
-        this.goals = goals;
     }
 
     public SubGoal(ArrayList<TaskByGoal> nonPathBlockingGoals) {
@@ -837,7 +834,6 @@ class SubGoal {
             this.goals.add(task.goal);
             agents.addAll(task.agents());
 
-
             for (BoxWithPos b: task.boxes()) {
                 if (!bitSet.get(b.box.hash)) {
                     bitSet.set(b.box.hash);
@@ -845,14 +841,21 @@ class SubGoal {
                 }
             }
 
-            //boxes.addAll(task.boxes());
         }
     }
 
     public void updatePlayerPosIfMatched(Char2ObjectOpenHashMap<AgentWithPos> agentNewPos) {
         if (agentNewPos.isEmpty()) return;
 
-        CharSet charSet = new CharOpenHashSet();
+        for (AgentWithPos a: this.agents) {
+            AgentWithPos newA = agentNewPos.get(a.agent.numChar);
+            if (newA != null) {
+                a.flatIdx = newA.flatIdx;
+            }
+        }
+
+
+/*        CharSet charSet = new CharOpenHashSet();
         for (AgentWithPos a : this.agents) {
             charSet.add(a.agent.numChar);
         }
@@ -868,7 +871,7 @@ class SubGoal {
         if (newAgentList != null) {
             newAgentList.addAll(this.agents);
             this.agents = newAgentList;
-        }
+        }*/
 
     }
 
