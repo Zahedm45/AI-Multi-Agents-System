@@ -33,9 +33,12 @@ public class SerialOrdering {
         ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
         Cell[] duplicateCell = Util.makeDuplicateCell(State.cells);
-        ArrayList<TaskByGoal> nonPathBlockingGoals= new ArrayList<>(State.goals.length);
-        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
 
+        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
+        ArrayList<TaskByGoal> nonPathBlockingGoalsInner = new ArrayList<>(8);
+        ArrayList<ArrayList<TaskByGoal>> nonPathBlockingGoalsOuter = new ArrayList<>(4);
+
+        int objCounter = 0;
         for (TaskByGoal task : tasks) {
             if (task.goal == null) {
                 Print.print("Skipping task without a goal: " + task);
@@ -47,16 +50,34 @@ public class SerialOrdering {
                 Print.warn("Goal: " + task.letter + " blocks others.");
             }
             else {
-                nonPathBlockingGoals.add(task);
+
+                if (objCounter > 6) {
+                    nonPathBlockingGoalsInner = new ArrayList<>(8);
+                    nonPathBlockingGoalsOuter.add(nonPathBlockingGoalsInner);
+                }
+                nonPathBlockingGoalsInner.add(task);
                 Print.succeeded("Goal: " + task.letter + " does not block others.");
+                objCounter += task.agents().size();
+                objCounter += task.boxes().size();
             }
         }
 
-        SubGoal subGoal1 = new SubGoal(nonPathBlockingGoals);
+        ArrayList<SubGoal> subGoals = new ArrayList<>();
+        for (ArrayList<TaskByGoal> innerList : nonPathBlockingGoalsOuter) {
+            subGoals.add(new SubGoal(innerList));
+        }
+
+        subGoals.add(new SubGoal(pathBlockingGoals));
+
+
+
+/*
+        SubGoal subGoal1 = new SubGoal(nonPathBlockingGoalsInner);
         SubGoal subGoal2 = new SubGoal(pathBlockingGoals);
-        ArrayList<SubGoal> subGoals = new ArrayList<>(2);
+        ArrayList<SubGoal> subGoals = new ArrayList<>();
         subGoals.add(subGoal1);
         subGoals.add(subGoal2);
+*/
 
 
         State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
