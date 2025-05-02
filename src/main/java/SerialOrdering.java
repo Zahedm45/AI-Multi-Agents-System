@@ -52,13 +52,13 @@ public class SerialOrdering {
 
 
         State.initCurrentWorld(initState.agentPos, initState.boxPos, initStaticVal.agents, initStaticVal.boxes, initStaticVal.cells);
-        findSol(tasks, initStaticVal, duplicateCell, cellsWithoutGoals);
+        findSol(tasks, duplicateCell, cellsWithoutGoals);
 
         return extractPlan(initStaticVal);
 
     }
 
-    void findSol(ArrayList<TaskByGoal> tasks, StaticValueKeeper staticVal, Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
+    void findSol(ArrayList<TaskByGoal> tasks, Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
 
         ArrayList<TaskByGoal> pathBlockingGoals = null;
         ArrayList<TaskByGoal> nonPathBlockingGoalsInner = new ArrayList<>(8);
@@ -74,7 +74,7 @@ public class SerialOrdering {
             boolean retVal = solvingGoalBlocksOthers(duplicateCell, task, tasks);
             if (retVal) {
                 if (pathBlockingGoals == null) {
-                    pathBlockingGoals = new ArrayList<>(staticVal.goals.length);
+                    pathBlockingGoals = new ArrayList<>();
                 }
                 pathBlockingGoals.add(task);
                 //Print.warn("Goal: " + task.letter + " blocks others.");
@@ -127,6 +127,7 @@ public class SerialOrdering {
             Action[][] currPlan = GraphSearch.search(curState, frontier);
             if (currPlan == null) {
                 Print.warn("Goals (" + currGoal.goals + ") cannot be solved!");
+                State.addAgentsBoxesInCurrentWord(curState.agentPos, currGoal.staticValues.agents, curState.boxPos, currGoal.staticValues.boxes);
                 continue;
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             }
@@ -201,7 +202,7 @@ public class SerialOrdering {
                 task.updateBoxPosIfMatched(boxNewPos);
             }
 
-            findSol(newTasks, staticVal, duplicateCell, cellsWithoutGoals);
+            findSol(newTasks, duplicateCell, cellsWithoutGoals);
         }
 
     }
@@ -831,10 +832,20 @@ class SubGoal {
         boxes = new ArrayList<>(8);
         goals = new ArrayList<>(8);
 
+        BitSet bitSet = new BitSet();
         for (TaskByGoal task : nonPathBlockingGoals) {
             this.goals.add(task.goal);
             agents.addAll(task.agents());
-            boxes.addAll(task.boxes());
+
+
+            for (BoxWithPos b: task.boxes()) {
+                if (!bitSet.get(b.box.hash)) {
+                    bitSet.set(b.box.hash);
+                    boxes.add(b);
+                }
+            }
+
+            //boxes.addAll(task.boxes());
         }
     }
 
