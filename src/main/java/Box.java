@@ -18,8 +18,12 @@ public class Box {
         this.ROW = row;
         this.COL = col;
         int coords = Main.numberOfCells * row + col;
-        this.hash = 31 * coords + 31 * name + color.hashCode();
-        //this.hash = 31 * coords;
+        int hash = 17;
+        hash = 31 * hash + coords;
+        hash = 31 * hash + name;
+        hash = 31 * hash + color.hashCode();
+        this.hash = hash;
+
     }
 
     public Box(Box box) {

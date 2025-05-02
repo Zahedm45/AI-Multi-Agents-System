@@ -2,6 +2,7 @@ import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import it.unimi.dsi.fastutil.chars.CharSet;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.*;
 
@@ -60,6 +61,7 @@ public class SerialOrdering {
 
     void findSol(ArrayList<TaskByGoal> tasks, Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
 
+        // TODO i should not add this, because if goals will be left with no agents or boxes.
         ArrayList<TaskByGoal> pathBlockingGoals = null;
         ArrayList<TaskByGoal> nonPathBlockingGoalsInner = new ArrayList<>(8);
         ArrayList<ArrayList<TaskByGoal>> nonPathBlockingGoalsOuter = new ArrayList<>(4);
@@ -78,8 +80,7 @@ public class SerialOrdering {
                 }
                 pathBlockingGoals.add(task);
                 //Print.warn("Goal: " + task.letter + " blocks others.");
-            }
-            else {
+            } else {
 
                 if (objCounter > 6) {
                     nonPathBlockingGoalsInner = new ArrayList<>(8);
@@ -197,10 +198,10 @@ public class SerialOrdering {
         }
 
         if (newTasks.size() != 0) {
-            for (TaskByGoal task: newTasks) {
+/*            for (TaskByGoal task: newTasks) {
                 task.updatePlayerPosIfMatched(agentNewPos);
                 task.updateBoxPosIfMatched(boxNewPos);
-            }
+            }*/
 
             findSol(newTasks, duplicateCell, cellsWithoutGoals);
         }
@@ -825,19 +826,21 @@ class SubGoal {
     }
 
     public SubGoal(ArrayList<TaskByGoal> nonPathBlockingGoals) {
-        agents = new TreeSet<>();
-        boxes = new ArrayList<>(8);
-        goals = new ArrayList<>(8);
+        this.agents = new TreeSet<>();
+        this.boxes = new ArrayList<>(8);
+        this.goals = new ArrayList<>(8);
 
-        BitSet bitSet = new BitSet();
+        //BitSet bitSet = new BitSet();
+        IntOpenHashSet hashSet = new IntOpenHashSet();
+
         for (TaskByGoal task : nonPathBlockingGoals) {
             this.goals.add(task.goal);
-            agents.addAll(task.agents());
+            this.agents.addAll(task.agents());
 
             for (BoxWithPos b: task.boxes()) {
-                if (!bitSet.get(b.box.hash)) {
-                    bitSet.set(b.box.hash);
-                    boxes.add(b);
+                if (!hashSet.contains(b.box.hash)) {
+                    hashSet.add(b.box.hash);
+                    this.boxes.add(b);
                 }
             }
 
@@ -866,18 +869,6 @@ class SubGoal {
                 b.flatIdx = newB.flatIdx;
             }
         }
-
-/*
-        ArrayList<BoxWithPos> newBoxes = new ArrayList<>();
-        for (BoxWithPos oldB: this.boxes) {
-            BoxWithPos newB = boxNewPos.get(oldB.box.hash);
-            if (newB != null) {
-                newBoxes.add(newB);
-
-            } else newBoxes.add(oldB);
-        }
-
-        this.boxes = newBoxes;*/
     }
 }
 
