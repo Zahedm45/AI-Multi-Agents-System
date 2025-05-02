@@ -8,10 +8,12 @@ import java.util.*;
 public class SerialOrdering {
     State initState;
     int initAgentSize;
+    char dummyGoalName = '-';
     ArrayList<ColorWisedGoal> colorWisedGoals;
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     static EnumMap<Color, ArrayList<Goal>> goalByColor;
-    static Char2ObjectOpenHashMap<TaskByGoal> tasksByGoals;
+    //static Char2ObjectOpenHashMap<TaskByGoal> tasksByGoals;
+    private Char2ObjectOpenHashMap<ArrayList<TaskByGoal>> tasksByGoalName;
 
 
     public SerialOrdering(State initialState) {
@@ -32,15 +34,6 @@ public class SerialOrdering {
             cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
         }
 
-        State.initCurrentWorld(initState.agentPos, initState.boxPos, initStaticVal.agents, initStaticVal.boxes, initStaticVal.cells);
-       findSol(initState, initStaticVal, duplicateCell, cellsWithoutGoals);
-
-        return extractPlan(initStaticVal);
-
-    }
-
-    void findSol(State state, StaticValueKeeper staticVal, Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
-
 
         BoxByColorAndName boxesByColorAndName = State.boxesByColorAndName(initState, State.boxes);
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = boxesByColorAndName.boxesByName;
@@ -52,7 +45,17 @@ public class SerialOrdering {
         //  same goal but different boxes.
         ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
-        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(staticVal.goals.length);
+
+        State.initCurrentWorld(initState.agentPos, initState.boxPos, initStaticVal.agents, initStaticVal.boxes, initStaticVal.cells);
+        findSol(tasks, initStaticVal, duplicateCell, cellsWithoutGoals);
+
+        return extractPlan(initStaticVal);
+
+    }
+
+    void findSol(ArrayList<TaskByGoal> tasks, StaticValueKeeper staticVal, Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
+
+        ArrayList<TaskByGoal> pathBlockingGoals = null;
         ArrayList<TaskByGoal> nonPathBlockingGoalsInner = new ArrayList<>(8);
         ArrayList<ArrayList<TaskByGoal>> nonPathBlockingGoalsOuter = new ArrayList<>(4);
         nonPathBlockingGoalsOuter.add(nonPathBlockingGoalsInner);
@@ -65,6 +68,9 @@ public class SerialOrdering {
             }
             boolean retVal = solvingGoalBlocksOthers(duplicateCell, task, tasks);
             if (retVal) {
+                if (pathBlockingGoals == null) {
+                    pathBlockingGoals = new ArrayList<>(staticVal.goals.length);
+                }
                 pathBlockingGoals.add(task);
                 //Print.warn("Goal: " + task.letter + " blocks others.");
             }
@@ -85,7 +91,10 @@ public class SerialOrdering {
         for (ArrayList<TaskByGoal> innerList : nonPathBlockingGoalsOuter) {
             subGoals.add(new SubGoal(innerList));
         }
-        subGoals.add(new SubGoal(pathBlockingGoals));
+        if (pathBlockingGoals != null && !pathBlockingGoals.isEmpty()) {
+            subGoals.add(new SubGoal(pathBlockingGoals));
+        }
+
 
         //State.initCurrentWorld(state.agentPos, state.boxPos, staticVal.agents, staticVal.boxes, staticVal.cells);
 
@@ -113,7 +122,7 @@ public class SerialOrdering {
             Action[][] currPlan = GraphSearch.search(curState, frontier);
             if (currPlan == null) {
                 Print.warn("Goals (" + currGoal.goals + ") cannot be solved!");
-                break;
+                continue;
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             }
             State solvedState = applyPlan(curState, currPlan, currGoal.staticValues.agents);
@@ -133,17 +142,65 @@ public class SerialOrdering {
                 boxNewPos.put(box.hash, new BoxWithPos(box, flatIdx));
             }
 
-            currGoal.solved = true;
             Print.succeeded("Solved goals: " + currGoal.goals);
             solvedState.printState("Solved state");
             // TODO if the problem is not solved, add the old positions of agents and boxes.
             State.addAgentsBoxesInCurrentWord(solvedState.agentPos, currGoal.staticValues.agents, solvedState.boxPos, currGoal.staticValues.boxes);
             // TODO are the positions of agents and boxes can block other reaching to their goals?
-
-            //findSol();
         }
+
+
+
+        if (tasksByGoalName == null) {
+            tasksByGoalName = tasksByGoalName(tasks);
+        }
+
+        ArrayList<TaskByGoal> newTasks = new ArrayList<>();
+        CurrentWorldCell[] currentWorld = State.currentWorld();
+        for (int i = 0; i < currentWorld.length; i++) {
+            CurrentWorldCell cell = currentWorld[i];
+            Goal goal = cell.goal();
+            if (goal == null) continue;
+            if (goal.type == GoalType.agent) {
+                Agent agent = cell.agent();
+                if (agent == null) {
+                    // Goal not completed
+                    ArrayList<TaskByGoal> oldTasks = tasksByGoalName.get(goal.name);
+                    newTasks.addAll(oldTasks);
+
+                } else if (goal.name != agent.numChar) {
+                    // Goal not completed
+                    ArrayList<TaskByGoal> oldTasks = tasksByGoalName.get(goal.name);
+                    newTasks.addAll(oldTasks);
+                }
+
+            } else if (goal.type == GoalType.box) {
+                Box box = cell.box();
+                if (box == null) {
+                    ArrayList<TaskByGoal> oldTasks = tasksByGoalName.get(goal.name);
+                    newTasks.addAll(oldTasks);
+
+                } else if (goal.name != box.name) {
+                    ArrayList<TaskByGoal> oldTasks = tasksByGoalName.get(goal.name);
+                    newTasks.addAll(oldTasks);
+
+                }
+            }
+
+        }
+        if (newTasks.size() != 0) {
+            findSol(newTasks, staticVal, duplicateCell, cellsWithoutGoals);
+        }
+
     }
 
+    private Char2ObjectOpenHashMap<ArrayList<TaskByGoal>> tasksByGoalName(ArrayList<TaskByGoal> tasks) {
+        Char2ObjectOpenHashMap<ArrayList<TaskByGoal>> tasksByGoalName = new Char2ObjectOpenHashMap<>(tasks.size());
+        for (TaskByGoal task : tasks) {
+            tasksByGoalName.computeIfAbsent(task.letter, k -> new ArrayList<>(8)).add(task);
+        }
+        return tasksByGoalName;
+    }
 
 
 
@@ -205,14 +262,10 @@ public class SerialOrdering {
                     blocksOthers = true;
                     break;
                 }
-
             }
         }
 
 
-        if (solvedTask.letter == '1') {
-            System.out.println();
-        }
         cells[goalIdx].removeWall();
         return blocksOthers;
     }
@@ -476,7 +529,7 @@ public class SerialOrdering {
 
 
         if (!val.agentsWithoutGoal.isEmpty() || !val.boxesWithoutGoal.isEmpty()) {
-            TaskByGoal boxesAgentsNoGoals = new TaskByGoal('-', null, val.agentsWithoutGoal, val.boxesWithoutGoal);
+            TaskByGoal boxesAgentsNoGoals = new TaskByGoal(dummyGoalName, null, val.agentsWithoutGoal, val.boxesWithoutGoal);
             tasksByGoals.add(boxesAgentsNoGoals);
         }
 
@@ -739,7 +792,7 @@ class SubGoal {
     final ArrayList<Goal> goals;
     State state;                    // State that belongs these agents and boxes.
     StaticValueKeeper staticValues;
-    boolean solved = false;
+
 
 
     public SubGoal() {

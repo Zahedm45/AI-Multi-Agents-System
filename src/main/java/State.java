@@ -865,6 +865,9 @@ public class State {
         return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal, agentByName);
     }
 
+    public static CurrentWorldCell[] currentWorld() {
+        return State.currentWorld;
+    }
 
 
 }
