@@ -59,13 +59,13 @@ public class SerialOrdering {
         int objCounter = 0;
         for (TaskByGoal task : tasks) {
             if (task.goal == null) {
-                Print.print("Skipping task without a goal: " + task);
+                //Print.print("Skipping task without a goal: " + task);
                 continue;
             }
             boolean retVal = solvingGoalBlocksOthers(duplicateCell, task, tasks);
             if (retVal) {
                 pathBlockingGoals.add(task);
-                Print.warn("Goal: " + task.letter + " blocks others.");
+                //Print.warn("Goal: " + task.letter + " blocks others.");
             }
             else {
 
@@ -74,7 +74,7 @@ public class SerialOrdering {
                     nonPathBlockingGoalsOuter.add(nonPathBlockingGoalsInner);
                 }
                 nonPathBlockingGoalsInner.add(task);
-                Print.succeeded("Goal: " + task.letter + " does not block others.");
+                //Print.succeeded("Goal: " + task.letter + " does not block others.");
                 objCounter += task.agents().size();
                 objCounter += task.boxes().size();
             }
@@ -171,10 +171,10 @@ public class SerialOrdering {
                     int regionGoal = regionIds[goalIdxOther];
 
                     if (regionStart == -1 || regionGoal == -1 || regionStart != regionGoal) {
-                        Print.warn("Box disconnected: startIdx=" + startIdx +
+/*                        Print.warn("Box disconnected: startIdx=" + startIdx +
                                 ", regionStart=" + regionStart +
                                 ", goalIdx=" + goalIdxOther +
-                                ", regionGoal=" + regionGoal);
+                                ", regionGoal=" + regionGoal);*/
                         counter++;
                     }
                 }
@@ -195,10 +195,6 @@ public class SerialOrdering {
                     int regionGoal = regionIds[goalIdxOther];
 
                     if (regionStart == -1 || regionGoal == -1 || regionStart != regionGoal) {
-                        Print.warn("Agent disconnected: startIdx=" + startIdx +
-                                ", regionStart=" + regionStart +
-                                ", goalIdx=" + goalIdxOther +
-                                ", regionGoal=" + regionGoal);
                         counter++;
 
                     }
