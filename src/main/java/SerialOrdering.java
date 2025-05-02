@@ -22,34 +22,35 @@ public class SerialOrdering {
 
 
     public Action[][] search() {
-        BoxByColorAndName boxesByColorAndName = State.boxesByColorAndName(initState, State.boxes);
-        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = boxesByColorAndName.boxesByName;
-        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = boxesByColorAndName.boxesByColor;
-        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
-        AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
-
 
         StaticValueKeeper initStaticVal = new StaticValueKeeper();
-        // TODO if there are more than 6 boxes for one goal, make multiple tasks for the
-        //  same goal but different boxes.
-        ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
-
         Cell[] duplicateCell = Util.makeDuplicateCell(initStaticVal.cells);
+
         Cell[] cells = initStaticVal.cells;
         Cell[] cellsWithoutGoals = new Cell[cells.length];
         for (int i = 0; i < cellsWithoutGoals.length; i++) {
             cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
         }
 
-       findSol(initState, tasks, initStaticVal, duplicateCell, cellsWithoutGoals);
+        State.initCurrentWorld(initState.agentPos, initState.boxPos, initStaticVal.agents, initStaticVal.boxes, initStaticVal.cells);
+       findSol(initState, initStaticVal, duplicateCell, cellsWithoutGoals);
 
         return extractPlan(initStaticVal);
 
     }
 
-    void findSol(State state, ArrayList<TaskByGoal> tasks, StaticValueKeeper staticVal,
-                 Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
+    void findSol(State state, StaticValueKeeper staticVal, Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
 
+
+        BoxByColorAndName boxesByColorAndName = State.boxesByColorAndName(initState, State.boxes);
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = boxesByColorAndName.boxesByName;
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = boxesByColorAndName.boxesByColor;
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(initState, State.agents);
+        AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
+
+        // TODO if there are more than 6 boxes for one goal, make multiple tasks for the
+        //  same goal but different boxes.
+        ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
         ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(staticVal.goals.length);
         ArrayList<TaskByGoal> nonPathBlockingGoalsInner = new ArrayList<>(8);
@@ -86,7 +87,7 @@ public class SerialOrdering {
         }
         subGoals.add(new SubGoal(pathBlockingGoals));
 
-        State.initCurrentWorld(state.agentPos, state.boxPos, staticVal.agents, staticVal.boxes, staticVal.cells);
+        //State.initCurrentWorld(state.agentPos, state.boxPos, staticVal.agents, staticVal.boxes, staticVal.cells);
 
         Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
         Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();
