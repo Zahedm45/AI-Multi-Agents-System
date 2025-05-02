@@ -188,7 +188,13 @@ public class SerialOrdering {
             }
 
         }
+
         if (newTasks.size() != 0) {
+            for (TaskByGoal task: newTasks) {
+                task.updatePlayerPosIfMatched(agentNewPos);
+                task.updateBoxPosIfMatched(boxNewPos);
+            }
+
             findSol(newTasks, staticVal, duplicateCell, cellsWithoutGoals);
         }
 
@@ -888,6 +894,44 @@ class TaskByGoal {
         if (boxes == null) boxes = new ArrayList<>(0);
         this.agents = agents;
         this.boxes = boxes;
+    }
+
+
+    public void updatePlayerPosIfMatched(Char2ObjectOpenHashMap<AgentWithPos> agentNewPos) {
+        if (agentNewPos.isEmpty()) return;
+
+        CharSet charSet = new CharOpenHashSet();
+        for (AgentWithPos a : this.agents) {
+            charSet.add(a.agent.numChar);
+        }
+
+        TreeSet<AgentWithPos> newAgentList = null;
+        for (AgentWithPos a: agentNewPos.values()) {
+            if (charSet.contains(a.agent.numChar)) {
+                if (newAgentList == null) newAgentList = new TreeSet<>();
+                newAgentList.add(a);
+            }
+        }
+
+        if (newAgentList != null) {
+            newAgentList.addAll(this.agents);
+            this.agents = newAgentList;
+        }
+
+    }
+
+    public void updateBoxPosIfMatched(Int2ObjectOpenHashMap<BoxWithPos> boxNewPos) {
+        if (boxNewPos.isEmpty()) return;
+        ArrayList<BoxWithPos> newBoxes = new ArrayList<>();
+        for (BoxWithPos oldB: this.boxes) {
+            BoxWithPos newB = boxNewPos.get(oldB.box.hash);
+            if (newB != null) {
+                newBoxes.add(newB);
+
+            } else newBoxes.add(oldB);
+        }
+
+        this.boxes = newBoxes;
     }
 
     public void setWallsOnPos() {
