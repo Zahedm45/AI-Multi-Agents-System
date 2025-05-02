@@ -11,6 +11,11 @@ public class SerialOrdering {
     char dummyGoalName = '-';
     ArrayList<ColorWisedGoal> colorWisedGoals;
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
+    Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>();
+    Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();
+
+
+
     static EnumMap<Color, ArrayList<Goal>> goalByColor;
     //static Char2ObjectOpenHashMap<TaskByGoal> tasksByGoals;
     private Char2ObjectOpenHashMap<ArrayList<TaskByGoal>> tasksByGoalName;
@@ -98,8 +103,8 @@ public class SerialOrdering {
 
         //State.initCurrentWorld(state.agentPos, state.boxPos, staticVal.agents, staticVal.boxes, staticVal.cells);
 
-        Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
-        Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();
+/*        Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
+        Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();*/
 
         for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
