@@ -139,7 +139,7 @@ public class SerialOrdering {
             State.addAgentsBoxesInCurrentWord(solvedState.agentPos, currGoal.staticValues.agents, solvedState.boxPos, currGoal.staticValues.boxes);
             // TODO are the positions of agents and boxes can block other reaching to their goals?
 
-
+            //findSol();
         }
     }
 
