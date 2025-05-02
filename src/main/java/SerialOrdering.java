@@ -29,14 +29,32 @@ public class SerialOrdering {
         AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
 
 
-        StaticValueKeeper initStaticValues = new StaticValueKeeper();
+        StaticValueKeeper initStaticVal = new StaticValueKeeper();
+        // TODO if there are more than 6 boxes for one goal, make multiple tasks for the
+        //  same goal but different boxes.
         ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
 
-        Cell[] duplicateCell = Util.makeDuplicateCell(State.cells);
+        Cell[] duplicateCell = Util.makeDuplicateCell(initStaticVal.cells);
+        Cell[] cells = initStaticVal.cells;
+        Cell[] cellsWithoutGoals = new Cell[cells.length];
+        for (int i = 0; i < cellsWithoutGoals.length; i++) {
+            cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
+        }
 
-        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
+       findSol(initState, tasks, initStaticVal, duplicateCell, cellsWithoutGoals);
+
+        return extractPlan(initStaticVal);
+
+    }
+
+    void findSol(State state, ArrayList<TaskByGoal> tasks, StaticValueKeeper staticVal,
+                 Cell[] duplicateCell, Cell[] cellsWithoutGoals) {
+
+
+        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(staticVal.goals.length);
         ArrayList<TaskByGoal> nonPathBlockingGoalsInner = new ArrayList<>(8);
         ArrayList<ArrayList<TaskByGoal>> nonPathBlockingGoalsOuter = new ArrayList<>(4);
+        nonPathBlockingGoalsOuter.add(nonPathBlockingGoalsInner);
 
         int objCounter = 0;
         for (TaskByGoal task : tasks) {
@@ -66,31 +84,12 @@ public class SerialOrdering {
         for (ArrayList<TaskByGoal> innerList : nonPathBlockingGoalsOuter) {
             subGoals.add(new SubGoal(innerList));
         }
-
         subGoals.add(new SubGoal(pathBlockingGoals));
 
-
-
-/*
-        SubGoal subGoal1 = new SubGoal(nonPathBlockingGoalsInner);
-        SubGoal subGoal2 = new SubGoal(pathBlockingGoals);
-        ArrayList<SubGoal> subGoals = new ArrayList<>();
-        subGoals.add(subGoal1);
-        subGoals.add(subGoal2);
-*/
-
-
-        State.initCurrentWorld(initState.agentPos, initState.boxPos, State.agents, State.boxes, State.cells);
-        Cell[] cells = State.cells;
-        Cell[] cellsWithoutGoals = new Cell[cells.length];
-        for (int i = 0; i < cellsWithoutGoals.length; i++) {
-            cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
-        }
-
+        State.initCurrentWorld(state.agentPos, state.boxPos, staticVal.agents, staticVal.boxes, staticVal.cells);
 
         Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
         Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();
-
 
         for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
@@ -105,10 +104,9 @@ public class SerialOrdering {
             currGoal.staticValues = new StaticValueKeeper();
             curState.printState("Current state to be solved: ");
 
-
-            StaticValueKeeper staticVals = currGoal.staticValues;
-            State.setStaticValues(staticVals);
-            State.removeAgentsBoxesInCurrentWord(staticVals.agents, staticVals.boxes);
+            //StaticValueKeeper staticVals = currGoal.staticValues;
+            State.setStaticValues(currGoal.staticValues);
+            State.removeAgentsBoxesInCurrentWord(currGoal.staticValues.agents, currGoal.staticValues.boxes);
 
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] currPlan = GraphSearch.search(curState, frontier);
@@ -117,7 +115,7 @@ public class SerialOrdering {
                 break;
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             }
-            State solvedState = applyPlan(curState, currPlan, staticVals.agents);
+            State solvedState = applyPlan(curState, currPlan, currGoal.staticValues.agents);
             int[] agentPos = solvedState.agentPos;
             Agent[] agents = State.agents;
             for (int i = 0; i < agentPos.length; i++) {
@@ -134,16 +132,19 @@ public class SerialOrdering {
                 boxNewPos.put(box.hash, new BoxWithPos(box, flatIdx));
             }
 
-
-            Print.succeeded("Solved goals: currGoal.goals");
+            currGoal.solved = true;
+            Print.succeeded("Solved goals: " + currGoal.goals);
             solvedState.printState("Solved state");
             // TODO if the problem is not solved, add the old positions of agents and boxes.
-            State.addAgentsBoxesInCurrentWord(solvedState.agentPos, staticVals.agents, solvedState.boxPos, staticVals.boxes);
+            State.addAgentsBoxesInCurrentWord(solvedState.agentPos, currGoal.staticValues.agents, solvedState.boxPos, currGoal.staticValues.boxes);
+            // TODO are the positions of agents and boxes can block other reaching to their goals?
+
+
         }
-
-        return extractPlan(initStaticValues);
-
     }
+
+
+
 
     public boolean solvingGoalBlocksOthers(Cell[] cells, TaskByGoal solvedTask,  ArrayList<TaskByGoal> restTasks) {
 
@@ -741,6 +742,7 @@ class SubGoal {
     final ArrayList<Goal> goals;
     State state;                    // State that belongs these agents and boxes.
     StaticValueKeeper staticValues;
+    boolean solved = false;
 
 
     public SubGoal() {
@@ -775,6 +777,8 @@ class SubGoal {
     }
 
     public void updatePlayerPosIfMatched(Char2ObjectOpenHashMap<AgentWithPos> agentNewPos) {
+        if (agentNewPos.isEmpty()) return;
+
         CharSet charSet = new CharOpenHashSet();
         for (AgentWithPos a : this.agents) {
             charSet.add(a.agent.numChar);
@@ -796,6 +800,7 @@ class SubGoal {
     }
 
     public void updateBoxPosIfMatched(Int2ObjectOpenHashMap<BoxWithPos> boxNewPos) {
+        if (boxNewPos.isEmpty()) return;
         ArrayList<BoxWithPos> newBoxes = new ArrayList<>();
         for (BoxWithPos oldB: this.boxes) {
             BoxWithPos newB = boxNewPos.get(oldB.box.hash);
