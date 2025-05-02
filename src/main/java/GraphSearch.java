@@ -15,9 +15,14 @@ public class GraphSearch {
         while (true) {
 
             //Print a status message every 10000 iteration
-            if (++iterations % 10000 == 0) {
+            iterations++;
+            if (iterations % 10000 == 0) {
                 printSearchStatus(exploredStates, frontier);
             }
+            if (iterations >= 10000) {
+                return null;
+            }
+
 
             if (frontier.isEmpty()) {
                 printSearchStatus(exploredStates, frontier);

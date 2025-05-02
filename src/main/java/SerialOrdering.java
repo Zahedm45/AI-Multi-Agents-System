@@ -125,9 +125,9 @@ public class SerialOrdering {
             State.removeAgentsBoxesInCurrentWord(currGoal.staticValues.agents, currGoal.staticValues.boxes);
 
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            Action[][] currPlan = GraphSearch.search(curState, frontier);
+            Action[][] currPlan = GraphSearch.searchWithMaxCompletedGoals(curState, frontier);
             if (currPlan == null) {
-                Print.warn("Goals (" + currGoal.goals + ") cannot be solved!");
+                Print.warn("Goals (" + currGoal.goals + ") cannot be solved for now!");
                 State.addAgentsBoxesInCurrentWord(curState.agentPos, currGoal.staticValues.agents, curState.boxPos, currGoal.staticValues.boxes);
                 continue;
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
@@ -564,46 +564,6 @@ public class SerialOrdering {
 
 
 /*        Int2ObjectMap<Int2IntMap> distances = Main.distances;
-        for (TaskByGoal task: tasksByGoals) {
-            Goal goal = task.goal;
-            if (goal == null) continue;
-
-            if ((goal.type == GoalType.box ) && (task.boxes().size() + task.agents().size()) > 3 ) {
-
-                ArrayList<TaskByGoal> newSubTasks = new ArrayList<>();
-
-                for (BoxWithPos b: task.boxes()) {
-                    AgentWithPos closestAgent = null;
-                    int minDist = Integer.MAX_VALUE;
-
-                    for (AgentWithPos a : task.agents()) {
-                        int dist = distances.get(b.flatIdx).get(a.flatIdx);
-                        if (dist < minDist) {
-                            minDist = dist;
-                            closestAgent = a;
-                        }
-                    }
-
-                    // For each box, pair it with its closest agent and create a mini-task.
-                    if (closestAgent != null) {
-                        TreeSet<AgentWithPos> agentSet = new TreeSet<>();
-                        agentSet.add(closestAgent);
-                        ArrayList<BoxWithPos> boxList = new ArrayList<>();
-                        boxList.add(b);
-                        TaskByGoal subTask = new TaskByGoal(goal.name, goal, agentSet, boxList);
-                        newSubTasks.add(subTask);
-                    }
-                }
-
-                // Replace the original big task with the smaller ones
-                tasksByGoals.remove(task);
-                tasksByGoals.addAll(newSubTasks);
-
-            }
-
-        }*/
-
-        Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
         ArrayList<TaskByGoal> tasksToRemove = new ArrayList<>();
         ArrayList<TaskByGoal> tasksToAdd = new ArrayList<>();
@@ -643,7 +603,7 @@ public class SerialOrdering {
         }
 
         tasksByGoals.removeAll(tasksToRemove);
-        tasksByGoals.addAll(tasksToAdd);
+        tasksByGoals.addAll(tasksToAdd);*/
 
         return tasksByGoals;
     }
