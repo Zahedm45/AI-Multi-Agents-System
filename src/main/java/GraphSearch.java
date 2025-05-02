@@ -5,6 +5,51 @@ public class GraphSearch {
     static int totalExpended = 0;
     static int totalFrontier = 0;
 
+
+    public static Action[][] searchWithMaxCompletedGoals(State state, Frontier frontier) {
+
+        int iterations = 0;
+        frontier.add(state);
+        HashSet<State> exploredStates = new HashSet<>();
+
+        while (true) {
+
+            //Print a status message every 10000 iteration
+            if (++iterations % 10000 == 0) {
+                printSearchStatus(exploredStates, frontier);
+            }
+
+            if (frontier.isEmpty()) {
+                printSearchStatus(exploredStates, frontier);
+                return null;
+            }
+
+            State currState = frontier.pop();
+            if (currState.isGoalState()) {
+                printSearchStatus(exploredStates, frontier);
+                totalExpended += exploredStates.size();
+                totalFrontier += frontier.size();
+                return currState.extractPlan();
+
+            } /*else if () {
+
+            }*/
+
+
+            exploredStates.add(currState);
+
+            ArrayList<State> states = currState.getExpandedStates();
+            for (State expandedState : states) {
+                if (!exploredStates.contains(expandedState)) {
+                    if (!frontier.contains(expandedState)) {
+                        frontier.add(expandedState);
+                    }
+                }
+            }
+
+        }
+    }
+
     public static Action[][] search(State state, Frontier frontier) {
 
         int iterations = 0;
@@ -48,6 +93,7 @@ public class GraphSearch {
 
         }
     }
+
 
 
     static void printSearchStatus(HashSet<State> expanded, Frontier frontier) {

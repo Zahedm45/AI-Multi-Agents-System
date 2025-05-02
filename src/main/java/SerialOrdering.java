@@ -1,8 +1,7 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import it.unimi.dsi.fastutil.chars.CharSet;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.*;
 
 import java.util.*;
 
@@ -50,7 +49,6 @@ public class SerialOrdering {
         // TODO if there are more than 6 boxes for one goal, make multiple tasks for the
         //  same goal but different boxes.
         ArrayList<TaskByGoal> tasks = initTasksByGoals(boxesByName, boxesByColor, agentsByColor, initState, val);
-
 
         State.initCurrentWorld(initState.agentPos, initState.boxPos, initStaticVal.agents, initStaticVal.boxes, initStaticVal.cells);
         findSol(tasks, duplicateCell, cellsWithoutGoals);
@@ -109,6 +107,8 @@ public class SerialOrdering {
 
         for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
+            // TODO check if this goal is already solved
+
             Print.print("Solving goals: " + currGoal.goals);
 
             currGoal.updatePlayerPosIfMatched(agentNewPos);
@@ -559,6 +559,91 @@ public class SerialOrdering {
             TaskByGoal taskByGoal = new TaskByGoal(goal.name, goal, agentsToAdd, null);
             tasksByGoals.add(taskByGoal);
         }
+
+
+
+
+/*        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+        for (TaskByGoal task: tasksByGoals) {
+            Goal goal = task.goal;
+            if (goal == null) continue;
+
+            if ((goal.type == GoalType.box ) && (task.boxes().size() + task.agents().size()) > 3 ) {
+
+                ArrayList<TaskByGoal> newSubTasks = new ArrayList<>();
+
+                for (BoxWithPos b: task.boxes()) {
+                    AgentWithPos closestAgent = null;
+                    int minDist = Integer.MAX_VALUE;
+
+                    for (AgentWithPos a : task.agents()) {
+                        int dist = distances.get(b.flatIdx).get(a.flatIdx);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            closestAgent = a;
+                        }
+                    }
+
+                    // For each box, pair it with its closest agent and create a mini-task.
+                    if (closestAgent != null) {
+                        TreeSet<AgentWithPos> agentSet = new TreeSet<>();
+                        agentSet.add(closestAgent);
+                        ArrayList<BoxWithPos> boxList = new ArrayList<>();
+                        boxList.add(b);
+                        TaskByGoal subTask = new TaskByGoal(goal.name, goal, agentSet, boxList);
+                        newSubTasks.add(subTask);
+                    }
+                }
+
+                // Replace the original big task with the smaller ones
+                tasksByGoals.remove(task);
+                tasksByGoals.addAll(newSubTasks);
+
+            }
+
+        }*/
+
+        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+
+        ArrayList<TaskByGoal> tasksToRemove = new ArrayList<>();
+        ArrayList<TaskByGoal> tasksToAdd = new ArrayList<>();
+
+        for (TaskByGoal task: tasksByGoals) {
+            Goal goal = task.goal;
+            if (goal == null) continue;
+
+            if ((goal.type == GoalType.box) && (task.boxes().size() + task.agents().size()) > 3) {
+                ArrayList<TaskByGoal> newSubTasks = new ArrayList<>();
+
+                for (BoxWithPos b: task.boxes()) {
+                    AgentWithPos closestAgent = null;
+                    int minDist = Integer.MAX_VALUE;
+
+                    for (AgentWithPos a : task.agents()) {
+                        int dist = distances.get(b.flatIdx).get(a.flatIdx);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            closestAgent = a;
+                        }
+                    }
+
+                    if (closestAgent != null) {
+                        TreeSet<AgentWithPos> agentSet = new TreeSet<>();
+                        agentSet.add(closestAgent);
+                        ArrayList<BoxWithPos> boxList = new ArrayList<>();
+                        boxList.add(b);
+                        TaskByGoal subTask = new TaskByGoal(goal.name, goal, agentSet, boxList);
+                        newSubTasks.add(subTask);
+                    }
+                }
+
+                tasksToRemove.add(task);
+                tasksToAdd.addAll(newSubTasks);
+            }
+        }
+
+        tasksByGoals.removeAll(tasksToRemove);
+        tasksByGoals.addAll(tasksToAdd);
 
         return tasksByGoals;
     }
