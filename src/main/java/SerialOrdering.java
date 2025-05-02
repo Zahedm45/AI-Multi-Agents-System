@@ -855,28 +855,19 @@ class SubGoal {
         }
 
 
-/*        CharSet charSet = new CharOpenHashSet();
-        for (AgentWithPos a : this.agents) {
-            charSet.add(a.agent.numChar);
-        }
-
-        TreeSet<AgentWithPos> newAgentList = null;
-        for (AgentWithPos a: agentNewPos.values()) {
-            if (charSet.contains(a.agent.numChar)) {
-                if (newAgentList == null) newAgentList = new TreeSet<>();
-                newAgentList.add(a);
-            }
-        }
-
-        if (newAgentList != null) {
-            newAgentList.addAll(this.agents);
-            this.agents = newAgentList;
-        }*/
-
     }
 
     public void updateBoxPosIfMatched(Int2ObjectOpenHashMap<BoxWithPos> boxNewPos) {
         if (boxNewPos.isEmpty()) return;
+
+        for (BoxWithPos b: this.boxes) {
+            BoxWithPos newB = boxNewPos.get(b.box.hash);
+            if (newB != null) {
+                b.flatIdx = newB.flatIdx;
+            }
+        }
+
+/*
         ArrayList<BoxWithPos> newBoxes = new ArrayList<>();
         for (BoxWithPos oldB: this.boxes) {
             BoxWithPos newB = boxNewPos.get(oldB.box.hash);
@@ -886,7 +877,7 @@ class SubGoal {
             } else newBoxes.add(oldB);
         }
 
-        this.boxes = newBoxes;
+        this.boxes = newBoxes;*/
     }
 }
 
