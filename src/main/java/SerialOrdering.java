@@ -131,6 +131,7 @@ public class SerialOrdering {
                 //Assert.fail("Sub goal of color (" + currGoal.color + ") cannot be solved!");
             }
             State solvedState = applyPlan(curState, currPlan, currGoal.staticValues.agents);
+
             int[] agentPos = solvedState.agentPos;
             Agent[] agents = State.agents;
             for (int i = 0; i < agentPos.length; i++) {

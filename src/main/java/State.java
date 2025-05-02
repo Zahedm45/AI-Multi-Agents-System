@@ -488,6 +488,10 @@ public class State {
             switch (action.type) {
                 case NoOp:
                     //set.set(agentCurrPosFlattenedIdx);
+          /*          if (set.get(agentCurrPosFlattenedIdx)) return true;
+                    set.set(agentCurrPosFlattenedIdx);*/
+                    if (set.get(agentCurrPosFlattenedIdx)) return true;
+                    set.set(agentCurrPosFlattenedIdx);
                     break;
                 case Move:
                     if (!set.get(agentDestFlattenedIdx)) {

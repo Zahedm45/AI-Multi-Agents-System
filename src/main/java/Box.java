@@ -19,6 +19,7 @@ public class Box {
         this.COL = col;
         int coords = Main.numberOfCells * row + col;
         this.hash = 31 * coords + 31 * name + color.hashCode();
+        //this.hash = 31 * coords;
     }
 
     public Box(Box box) {
