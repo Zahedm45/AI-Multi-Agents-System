@@ -437,6 +437,7 @@ public class State {
             boxDestCol = boxCurrCol + action.boxColDelta;
             int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
             if (State.cells[boxDestFlatIdx].wall()) return false;
+            if (isConflictingInCurrentWorld(boxDestFlatIdx)) return false;
             if (!agentBoxPosSet.get(boxDestFlatIdx)) return true;
 
         }
@@ -444,6 +445,7 @@ public class State {
         if (action.type == ActionType.Pull) {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (destCell.wall()) return false;
+            if (isConflictingInCurrentWorld(agentDestFlatIdx)) return false;
             if (agentBoxPosSet.get(agentDestFlatIdx)) return false;
 
 
