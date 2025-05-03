@@ -1,4 +1,6 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.*;
 
@@ -43,10 +45,13 @@ public class LevelSplit {
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
-        AgentsAndBoxesWithoutGoal val = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
-        Char2ObjectOpenHashMap<AgentWithPos> agentByName = val.agentByName;
-        ArrayList<BoxWithPos> boxesWithoutGoal = val.boxesWithoutGoal;
-        TreeSet<AgentWithPos> agentsWithoutGoal = val.agentsWithoutGoal;
+        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
+        Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
+        ArrayList<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
+        TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
+        Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = obj2.agentsByFlatIdx;
+        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
+
         Goal[] goals = State.goals;
 
         int startRow = levelSize[0];
@@ -61,7 +66,6 @@ public class LevelSplit {
         for (int row = startRow; row <= endRow; row++) {
             for (int col = startCol; col <= endCol; col++) {
                 int flatIdx = Util.flattenedIdx(row, col);
-
                 Cell cell = initCells[flatIdx];
                 Goal goal = cell.goal();
                 if (goal == null) continue;
@@ -72,6 +76,15 @@ public class LevelSplit {
                     if (agentBoxes == null || agentBoxes.isEmpty()) {
                         // This agent has no boxes so it go to it's goal.
                         curAgents.add(aWithPos);
+                    }
+                }
+
+                AgentWithPos agentWithPos = agentsByFlatIdx.get(flatIdx);
+                if (agentWithPos != null) curAgents.add(agentWithPos);
+                else {
+                    BoxWithPos boxWithPos = boxesByFlatIdx.get(flatIdx);
+                    if (boxWithPos != null) {
+                        curBoxes.add(boxWithPos);
                     }
                 }
             }
@@ -106,11 +119,12 @@ public class LevelSplit {
         solvedState.printState("");
         solvedGoals.addAll(curGoals);
 
-        BitSet goalPosSet = new BitSet(curGoals.size());
+        //BitSet goalPosSet = new BitSet(curGoals.size());
+        IntOpenHashSet goalPosSet = new IntOpenHashSet(curGoals.size());
         for (Goal g: curGoals) {
             Cell cell = cells[g.flatIdx];
             cell.setWall();
-            goalPosSet.set(g.flatIdx);
+            goalPosSet.add(g.flatIdx);
         }
 
         TreeSet<AgentWithPos> newAgentList = new TreeSet<>();
@@ -119,7 +133,7 @@ public class LevelSplit {
         Agent[] agents = State.agents;
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
-            if (goalPosSet.get(flatIdx)) continue;
+            if (goalPosSet.contains(flatIdx)) continue;
             AgentWithPos a = new AgentWithPos(agents[i], flatIdx);
             newAgentList.add(a);
         }
@@ -130,21 +144,23 @@ public class LevelSplit {
 
 
         ArrayList<BoxWithPos> newBoxList = new ArrayList<>();
-        BitSet bSet = new BitSet(curBoxes.size());
+        //BitSet bSet = new BitSet(curBoxes.size());
+
+        IntOpenHashSet bSet = new IntOpenHashSet(curBoxes.size());
         int[] boxPos = solvedState.boxPos;
         Box[] boxes = State.boxes;
         for (int i = 0; i < boxPos.length; i++) {
             int flatIdx = boxPos[i];
-            if (goalPosSet.get(flatIdx)) continue;
+            if (goalPosSet.contains(flatIdx)) continue;
             Box box = boxes[i];
-            bSet.set(box.hash);
+            bSet.add(box.hash);
             BoxWithPos b = new BoxWithPos(box, flatIdx);
             newBoxList.add(b);
         }
 
         for (ArrayList<BoxWithPos> blist : boxesByColor.values()) {
             for (BoxWithPos b : blist) {
-                if (bSet.get(b.box.hash)) continue;
+                if (bSet.contains(b.box.hash)) continue;
                 newBoxList.add(b);
             }
         }
@@ -152,7 +168,7 @@ public class LevelSplit {
         ArrayList<Goal> newGoalList = new ArrayList<>();
         for (int i = 0; i < goals.length; i++) {
             Goal g = goals[i];
-            if (goalPosSet.get(g.flatIdx)) continue;
+            if (goalPosSet.contains(g.flatIdx)) continue;
             newGoalList.add(g);
         }
 
