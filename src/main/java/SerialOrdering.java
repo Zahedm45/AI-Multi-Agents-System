@@ -36,7 +36,7 @@ public class SerialOrdering {
         Cell[] cells = initStaticVal.cells;
         Cell[] cellsWithoutGoals = new Cell[cells.length];
         for (int i = 0; i < cellsWithoutGoals.length; i++) {
-            cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
+            cellsWithoutGoals[i] = new Cell(cells[i].isWall(), null);
         }
 
 
@@ -297,7 +297,7 @@ public class SerialOrdering {
         Cell[] cells = State.cells;
         Cell[] cellsWithoutGoals = new Cell[cells.length];
         for (int i = 0; i < cellsWithoutGoals.length; i++) {
-            cellsWithoutGoals[i] = new Cell(cells[i].wall(), null);
+            cellsWithoutGoals[i] = new Cell(cells[i].isWall(), null);
         }
 
         for (ColorWisedGoal subGoal : colorWisedGoals) {
@@ -357,7 +357,7 @@ public class SerialOrdering {
                         !visited[newRow][newCol]) {
 
                     int idx = Util.flattenedIdx(newRow, newCol);
-                    if (!State.cells[idx].wall()) {
+                    if (!State.cells[idx].isWall()) {
                         queue.add(new int[]{newRow, newCol});
                         visited[newRow][newCol] = true;
                     }
@@ -734,16 +734,16 @@ public class SerialOrdering {
         int wallCount = 0;
         Cell[] cells = State.cells;
         int flatIdx = Util.flattenedIdx(row - 1, col);
-        boolean up = cells[flatIdx].wall();
+        boolean up = cells[flatIdx].isWall();
 
         flatIdx = Util.flattenedIdx(row + 1, col);
-        boolean down = cells[flatIdx].wall();
+        boolean down = cells[flatIdx].isWall();
 
         flatIdx = Util.flattenedIdx(row, col - 1);
-        boolean left = cells[flatIdx].wall();
+        boolean left = cells[flatIdx].isWall();
 
         flatIdx = Util.flattenedIdx(row, col + 1);
-        boolean right = cells[flatIdx].wall();
+        boolean right = cells[flatIdx].isWall();
 
         if (up) wallCount++;
         if (down) wallCount++;
@@ -756,18 +756,18 @@ public class SerialOrdering {
         if (up && right) {
             // check is diagonal to down left cell free
             flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].wall()) return true;
+            if (cells[flatIdx].isWall()) return true;
         }
 
         if (up && left) {
             flatIdx = Util.flattenedIdx(row + 1, col + 1);
-            if (cells[flatIdx].wall()) return true;
+            if (cells[flatIdx].isWall()) return true;
         }
 
         if (down && right) {
             // check is diagonal to down left cell free
             flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].wall()) return true;
+            if (cells[flatIdx].isWall()) return true;
         }
 
 

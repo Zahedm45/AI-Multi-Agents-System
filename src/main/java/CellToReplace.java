@@ -10,7 +10,7 @@ class CurrentWorldCell {
 
 
     public CurrentWorldCell(Cell cell) {
-        this.wall = cell.wall();
+        this.wall = cell.isWall();
         this.goal = cell.goal();
     }
 
@@ -85,7 +85,7 @@ class Cell {
         this.wall = false;
     }
 
-    public boolean wall() {
+    public boolean isWall() {
         return this.wall;
     }
 

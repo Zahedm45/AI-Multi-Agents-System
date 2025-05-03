@@ -414,7 +414,7 @@ public class State {
 
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
-            if (!destCell.wall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
+            if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
                 if (isConflictingInCurrentWorld(agentDestFlatIdx)) {
                     return false;
                 } else return true;
@@ -436,7 +436,7 @@ public class State {
             boxDestRow = boxCurrRow + action.boxRowDelta;
             boxDestCol = boxCurrCol + action.boxColDelta;
             int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
-            if (State.cells[boxDestFlatIdx].wall()) return false;
+            if (State.cells[boxDestFlatIdx].isWall()) return false;
             if (isConflictingInCurrentWorld(boxDestFlatIdx)) return false;
             if (!agentBoxPosSet.get(boxDestFlatIdx)) return true;
 
@@ -444,7 +444,7 @@ public class State {
 
         if (action.type == ActionType.Pull) {
             Cell destCell = State.cells[agentDestFlatIdx];
-            if (destCell.wall()) return false;
+            if (destCell.isWall()) return false;
             if (isConflictingInCurrentWorld(agentDestFlatIdx)) return false;
             if (agentBoxPosSet.get(agentDestFlatIdx)) return false;
 
@@ -566,7 +566,7 @@ public class State {
             if (cell != null) {
                 if (cell.goal() != null && box == null && agent == null) {
                     str.append("\033[33m").append(cell.goal().name).append("\033[0m");
-                } else if (cell.wall()) {
+                } else if (cell.isWall()) {
                     str.append("+");
                 }
             }
@@ -582,7 +582,7 @@ public class State {
                 str.append(box.name);
             } else if (cell == null) {
                 str.append(" ");
-            } else if (!cell.wall() && cell.goal() == null) str.append(" ");
+            } else if (!cell.isWall() && cell.goal() == null) str.append(" ");
 
 
             // After last column, add newline

@@ -13,7 +13,7 @@ public class RegionLabelling {
         for (int row = 0; row < numRows; row++) {
             for (int col = 0; col < numCols; col++) {
                 int idx = Util.flattenedIdx(row, col);
-                if (!cells[idx].wall() && regionIds[idx] == -1) {
+                if (!cells[idx].isWall() && regionIds[idx] == -1) {
                     floodFill(cells, regionIds, numRows, numCols, row, col, regionId);
                     regionId++;
                 }
@@ -35,7 +35,7 @@ public class RegionLabelling {
             int idx = Util.flattenedIdx(row, col);
 
             if (row < 0 || row >= numRows || col < 0 || col >= numCols) continue;
-            if (cells[idx].wall() || regionIds[idx] != -1) continue;
+            if (cells[idx].isWall() || regionIds[idx] != -1) continue;
 
             regionIds[idx] = regionId;
 

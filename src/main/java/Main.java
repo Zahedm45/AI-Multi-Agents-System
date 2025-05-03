@@ -203,6 +203,8 @@ public class Main {
                 return GraphSearch.search(state, frontier);
             case "-cso":
                 return new SerialOrdering(state).search();
+            case "-ls":
+                return new LevelSplit().search(state);
             default:
                 System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
                         "-greedy to set the search strategy.");

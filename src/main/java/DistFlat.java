@@ -1,5 +1,4 @@
 import it.unimi.dsi.fastutil.ints.*;
-import java.util.*;
 
 /** 100 % coordinate-free shortest-path pre-computation for a flattened grid. */
 public final class DistFlat {
@@ -12,7 +11,7 @@ public final class DistFlat {
 
         for (int startIdx = 0; startIdx < total; startIdx++) {
 
-            if (cells[startIdx].wall()) continue;
+            if (cells[startIdx].isWall()) continue;
 
             Int2IntOpenHashMap distFromStart = new Int2IntOpenHashMap();
             distFromStart.defaultReturnValue(Integer.MAX_VALUE);
@@ -57,7 +56,7 @@ public final class DistFlat {
                                         int baseDist) {
 
         if (visited.contains(nIdx)) return;
-        if (cells[nIdx].wall())       return;
+        if (cells[nIdx].isWall())       return;
 
         visited.add(nIdx);
         distFromStart.put(nIdx, baseDist + 1);
