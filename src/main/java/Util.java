@@ -43,6 +43,14 @@ public class Util {
         return newCells;
     }
 
+    public static Cell[] duplicateCellsWithoutGoals(Cell[] oldCells) {
+        Cell[] cellsWithoutGoals = new Cell[oldCells.length];
+        for (int i = 0; i < oldCells.length; i++) {
+            cellsWithoutGoals[i] = new Cell(oldCells[i].isWall(), null);
+        }
+        return cellsWithoutGoals;
+    }
+
     public static List<int[]> getSubLevelSizes() {
         int initRow = Main.numRows;
         int initCol = Main.numCols;
@@ -129,5 +137,36 @@ public class Util {
         return false;
     }
 
+
+    public static void printCell(Cell[] cells) {
+        StringBuilder str = new StringBuilder();
+        for (int col = 0; col < Main.numCols; col++) {
+            str.append(col % 10);
+        }
+        str.append("\n");
+        for (int idx = 0; idx < cells.length; idx++) {
+            int[] rowCol = Util.unflattenedIdx(idx);
+            int row = rowCol[0];
+            int col = rowCol[1];
+
+            if (col == 0) {
+                str.append(row % 10).append(" ");
+            }
+
+            Cell cell = cells[idx];
+            if (cell.isGoal()) {
+                str.append("\033[33m").append(cell.goal().name).append("\033[0m");
+
+            } else if (cell.isWall()) str.append("+");
+            else str.append(" ");
+
+            if ((idx + 1) % Main.numCols == 0) {
+                str.append("\n");
+            }
+        }
+
+        str.append("\n");
+        System.err.format(str.toString());
+    }
 }
 

@@ -68,6 +68,10 @@ class Cell {
         return goal;
     }
 
+    public boolean isGoal() {
+        return goal != null;
+    }
+
     public Goal getGoal() {
         return goal;
     }

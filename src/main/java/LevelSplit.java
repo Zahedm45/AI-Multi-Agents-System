@@ -20,10 +20,12 @@ public class LevelSplit {
         ArrayList<Goal> solvedGoals = new ArrayList<>();
 
         StaticValueKeeper initStaticVal = new StaticValueKeeper();
-        Cell[] cellsReplacedByWalls = Util.makeDuplicateCell(State.cells);
+        Cell[] cellsWithoutGoals = Util.duplicateCellsWithoutGoals(State.cells);
         List<int[]> levelSizes = Util.getSubLevelSizes();
-        setWallOnAgentAndBoxPos(cellsReplacedByWalls, state.agentPos, state.boxPos);
+        setWallOnAgentAndBoxPos(cellsWithoutGoals, state.agentPos, state.boxPos);
 
+        Util.printCell(State.cells);
+        Util.printCell(cellsWithoutGoals);
 
         Cell[] cells = State.cells;
         for (int[] levelSize : levelSizes) {
@@ -55,15 +57,20 @@ public class LevelSplit {
                 }
             }
 
-            System.out.println();
+
+
             //State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
-            //State curState = new State(curAgents, curBoxes, )
+            //State curState = new State(curAgents, curBoxes, curGoals,)
         }
 
 
         return null;
     }
 
+
+    private void setAgentAndBoxPos() {
+
+    }
 
 
     private void setWallOnAgentAndBoxPos(Cell[] cells, int[] agentPos, int[] boxPos) {
