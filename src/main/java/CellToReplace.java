@@ -85,10 +85,15 @@ class Cell {
 
     public void setWall() {
         this.wall = true;
+        this.goal = null;
     }
 
     public void removeWall() {
         this.wall = false;
+    }
+
+    public void removeGoal() {
+        this.goal = null;
     }
 
     public boolean isWall() {

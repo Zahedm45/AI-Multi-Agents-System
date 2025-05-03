@@ -11,7 +11,7 @@ public class Goal {
     final int col;
     final char name;
     final int flatIdx;
-    final int hash;
+    //final int hash;
     /* We can assume that there are no multiple agents with the same name (0-9), hence name
        can be used as an ID.
     */
@@ -26,7 +26,11 @@ public class Goal {
         this.type = type;
         this.flatIdx = Util.flattenedIdx(row, col);
 
-        this.hash = 31 * flatIdx + 31 * name;
+/*        int coords = Main.numberOfCells * row + col;
+        int hash = 17;
+        hash = 31 * hash + coords;
+        hash = 31 * hash + name;
+        this.hash = hash;*/
     }
 
 /*    public Goal(Goal goal) {
@@ -78,7 +82,7 @@ public class Goal {
 
     @Override
     public int hashCode() {
-        return hash;
+        return flatIdx;
     }
 
 }
