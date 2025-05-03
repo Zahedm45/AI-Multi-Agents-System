@@ -730,53 +730,7 @@ public class SerialOrdering {
 
 
 
-    public boolean isBlockingPath(int row, int col) {
-        int wallCount = 0;
-        Cell[] cells = State.cells;
-        int flatIdx = Util.flattenedIdx(row - 1, col);
-        boolean up = cells[flatIdx].isWall();
 
-        flatIdx = Util.flattenedIdx(row + 1, col);
-        boolean down = cells[flatIdx].isWall();
-
-        flatIdx = Util.flattenedIdx(row, col - 1);
-        boolean left = cells[flatIdx].isWall();
-
-        flatIdx = Util.flattenedIdx(row, col + 1);
-        boolean right = cells[flatIdx].isWall();
-
-        if (up) wallCount++;
-        if (down) wallCount++;
-        if (left) wallCount++;
-        if (right) wallCount++;
-
-        // If 3 or more sides are walls, it's not blocking — it's just enclosed
-        if (wallCount >= 3) return false;
-
-        if (up && right) {
-            // check is diagonal to down left cell free
-            flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].isWall()) return true;
-        }
-
-        if (up && left) {
-            flatIdx = Util.flattenedIdx(row + 1, col + 1);
-            if (cells[flatIdx].isWall()) return true;
-        }
-
-        if (down && right) {
-            // check is diagonal to down left cell free
-            flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].isWall()) return true;
-        }
-
-
-
-        // Blockage occurs when walls are directly opposite
-        if ((up && down) || (left && right)) return true;
-
-        return false;
-    }
 
 
 }

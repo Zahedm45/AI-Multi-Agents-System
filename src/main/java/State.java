@@ -25,6 +25,7 @@ public class State {
     static Goal[] boxGoals;
     static Goal[] agentGoals;
     private static final Random RNG = new Random(1);
+    static int startRow, startCol, endRow, endCol;
 
     //
     private static CurrentWorldCell[] currentWorld;
@@ -307,6 +308,7 @@ public class State {
         return counter == State.goals.length;
         //return goalCompleted == State.goals.length;
     }
+
 
     public int g() {
         return this.g;

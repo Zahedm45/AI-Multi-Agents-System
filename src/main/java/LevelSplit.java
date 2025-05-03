@@ -12,12 +12,14 @@ public class LevelSplit {
     StaticValueKeeper initStaticVal;
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     ArrayList<Goal> solvedGoals = new ArrayList<>();
+    ArrayList<Goal> pathBlockingGoals;
 
     public LevelSplit(State initState) {
         this.initState = initState;
         initAgentSize = initState.agentPos.length;
         this.initCells = State.cells;
         initStaticVal = new StaticValueKeeper();
+        this.pathBlockingGoals = new ArrayList<>(State.goals.length / 4);
 
     }
 
@@ -29,17 +31,19 @@ public class LevelSplit {
         Cell[] cellsWithoutGoals = Util.duplicateCellsWithoutGoals(State.cells);
         State curState = initState;
 
+        List<int[]> subLevels = Util.getSubLevelSizes();
         int sizeCounter = 0;
-        for (int[] levelSize : Util.getSubLevelSizes()) {
+        for (int[] levelSize : subLevels) {
             sizeCounter++;
-            curState = solveCurLevel(levelSize, curState, sizeCounter, cellsWithoutGoals);
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, cellsWithoutGoals, isLast);
 
         }
 
         return extractPlan(initStaticVal);
     }
 
-    State solveCurLevel(int[] levelSize, State state, int sizeCounter, Cell[] cells) {
+    State solveCurLevel(int[] levelSize, State state, int sizeCounter, Cell[] cells, boolean isLast) {
 
         BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
@@ -54,10 +58,10 @@ public class LevelSplit {
 
         Goal[] goals = State.goals;
 
-        int startRow = levelSize[0];
-        int startCol = levelSize[1];
-        int endRow = levelSize[2];
-        int endCol = levelSize[3];
+        int startRow = State.startRow = levelSize[0];
+        int startCol = State.startCol = levelSize[1];
+        int endRow = State.endRow = levelSize[2];
+        int endCol = State.endCol = levelSize[3];
 
         // Current goals, and their boxes and agents, to be solved in this sub-level
         TreeSet<AgentWithPos> curAgents = new TreeSet<>();
@@ -68,16 +72,13 @@ public class LevelSplit {
                 int flatIdx = Util.flattenedIdx(row, col);
                 Cell cell = initCells[flatIdx];
                 Goal goal = cell.goal();
-                if (goal == null) continue;
-                curGoals.add(goal);
-                if (goal.type == GoalType.agent) {
-                    AgentWithPos aWithPos = agentByName.get(goal.name);
-                    ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(aWithPos.agent.color);
-                    if (agentBoxes == null || agentBoxes.isEmpty()) {
-                        // This agent has no boxes so it go to it's goal.
-                        curAgents.add(aWithPos);
-                    }
+                if (goal != null) {
+                    if (isBlockingPath(row, col, cells)) {
+                        pathBlockingGoals.add(goal);
+
+                    } else curGoals.add(goal);
                 }
+
 
                 AgentWithPos agentWithPos = agentsByFlatIdx.get(flatIdx);
                 if (agentWithPos != null) curAgents.add(agentWithPos);
@@ -89,6 +90,20 @@ public class LevelSplit {
                 }
             }
         }
+
+        if (isLast) curGoals.addAll(pathBlockingGoals);
+
+        for (Goal goal: curGoals) {
+            if (goal.type == GoalType.agent) {
+                AgentWithPos aWithPos = agentByName.get(goal.name);
+                ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(aWithPos.agent.color);
+                if (agentBoxes == null || agentBoxes.isEmpty()) {
+                    // This agent has no boxes so it go to it's goal.
+                    curAgents.add(aWithPos);
+                }
+            }
+        }
+
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
@@ -282,4 +297,108 @@ public class LevelSplit {
         return plan;
     }
 
+
+    public boolean isBlockingPath(int row, int col, Cell[] cells) {
+        int wallCount = 0;
+
+        boolean up = false, down = false, left = false, right = false;
+
+        if (row > 0) {
+            int flatIdx = Util.flattenedIdx(row - 1, col);
+            up = cells[flatIdx].isWall();
+        }
+        if (row < Main.numRows - 1) {
+            int flatIdx = Util.flattenedIdx(row + 1, col);
+            down = cells[flatIdx].isWall();
+        }
+        if (col > 0) {
+            int flatIdx = Util.flattenedIdx(row, col - 1);
+            left = cells[flatIdx].isWall();
+        }
+        if (col < Main.numCols - 1) {
+            int flatIdx = Util.flattenedIdx(row, col + 1);
+            right = cells[flatIdx].isWall();
+        }
+
+        if (up) wallCount++;
+        if (down) wallCount++;
+        if (left) wallCount++;
+        if (right) wallCount++;
+
+        if (wallCount >= 3) return false;
+
+        // Diagonals
+        if (up && right && row > 0 && col < Main.numCols - 1) {
+            int flatIdx = Util.flattenedIdx(row - 1, col + 1);
+            if (cells[flatIdx].isWall()) return true;
+        }
+
+        if (up && left && row > 0 && col > 0) {
+            int flatIdx = Util.flattenedIdx(row - 1, col - 1);
+            if (cells[flatIdx].isWall()) return true;
+        }
+
+        if (down && right && row < Main.numRows - 1 && col < Main.numCols - 1) {
+            int flatIdx = Util.flattenedIdx(row + 1, col + 1);
+            if (cells[flatIdx].isWall()) return true;
+        }
+
+        if ((up && down) || (left && right)) return true;
+
+        return false;
+    }
+
+
+
+
+
+  /*  public boolean isBlockingPath(int row, int col, Cell[] cells) {
+        //if (row == 0 && col == 0) return false;
+        int wallCount = 0;
+
+        int flatIdx = Util.flattenedIdx(row - 1, col);
+        boolean up = cells[flatIdx].isWall();
+
+        flatIdx = Util.flattenedIdx(row + 1, col);
+        boolean down = cells[flatIdx].isWall();
+
+        flatIdx = Util.flattenedIdx(row, col - 1);
+        boolean left = cells[flatIdx].isWall();
+
+        flatIdx = Util.flattenedIdx(row, col + 1);
+        boolean right = cells[flatIdx].isWall();
+
+        if (up) wallCount++;
+        if (down) wallCount++;
+        if (left) wallCount++;
+        if (right) wallCount++;
+
+        // If 3 or more sides are walls, it's not blocking — it's just enclosed
+        if (wallCount >= 3) return false;
+
+        if (up && right) {
+            // check is diagonal to down left cell free
+            flatIdx = Util.flattenedIdx(row + 1, col - 1);
+            if (cells[flatIdx].isWall()) return true;
+        }
+
+        if (up && left) {
+            flatIdx = Util.flattenedIdx(row + 1, col + 1);
+            if (cells[flatIdx].isWall()) return true;
+        }
+
+        if (down && right) {
+            // check is diagonal to down left cell free
+            flatIdx = Util.flattenedIdx(row + 1, col - 1);
+            if (cells[flatIdx].isWall()) return true;
+        }
+
+
+
+        // Blockage occurs when walls are directly opposite
+        if ((up && down) || (left && right)) return true;
+
+        return false;
+    }
+*/
 }
