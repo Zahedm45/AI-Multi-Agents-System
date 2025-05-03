@@ -195,7 +195,6 @@ public class State {
             i++;
         }
         this.agentPos = agentPos;
-        State.agents = agents;
 
 
         i = 0;
@@ -207,7 +206,7 @@ public class State {
             i++;
         }
         this.boxPos = boxPos;
-        State.boxes = boxes;
+
 
 
         i = 0;
@@ -223,10 +222,12 @@ public class State {
             i++;
         }
 
+        State.agents = agents;
+        State.boxes = boxes;
         State.goals = goals;
         State.agentGoals = agentGoals.toArray(new Goal[0]);
         State.boxGoals = boxGoals.toArray(new Goal[0]);
-
+        State.cells = cells;
 
         this.jointAction = null;
         this.parent = null;
