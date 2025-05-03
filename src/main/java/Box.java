@@ -1,4 +1,6 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -128,15 +130,20 @@ class AgentsAndBoxesWithoutGoal {
     final ArrayList<BoxWithPos> boxesWithoutGoal;
     final TreeSet<AgentWithPos> agentsWithoutGoal;
     final Char2ObjectOpenHashMap<AgentWithPos> agentByName;
+    final Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
+    final Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
 
     public AgentsAndBoxesWithoutGoal(ArrayList<BoxWithPos> boxesWithoutGoal,
-                                  TreeSet<AgentWithPos> agentsWithoutGoal,
-                                     Char2ObjectOpenHashMap<AgentWithPos> agentByName
-                                     ) {
+                                     TreeSet<AgentWithPos> agentsWithoutGoal,
+                                     Char2ObjectOpenHashMap<AgentWithPos> agentByName,
+                                     Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx,
+                                     Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx) {
 
         this.boxesWithoutGoal = boxesWithoutGoal;
         this.agentsWithoutGoal = agentsWithoutGoal;
         this.agentByName = agentByName;
+        this.agentsByFlatIdx = agentsByFlatIdx;
+        this.boxesByFlatIdx = boxesByFlatIdx;
     }
 }
 

@@ -1,6 +1,7 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import it.unimi.dsi.fastutil.chars.CharSet;
+import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntListIterator;
@@ -848,6 +849,7 @@ public class State {
     }
 
     public static AgentsAndBoxesWithoutGoal boxesWithoutGoal(State state, Box[] boxes, Agent[] agents, Goal[] goals) {
+        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = new Int2ObjectOpenHashMap<>(boxes.length);
 
         CharSet charSet = new CharOpenHashSet();
         for (int i = 0; i < goals.length; i++) {
@@ -857,25 +859,30 @@ public class State {
         ArrayList<BoxWithPos> boxesWithoutGoal = new ArrayList<>(8);
         int[] boxPos = state.boxPos;
         for (int i = 0; i < boxes.length; i++) {
-            if (!charSet.contains(boxes[i].name)) {
-                int flatIdx = boxPos[i];
-                boxesWithoutGoal.add(new BoxWithPos(boxes[i], flatIdx));
+            int flatIdx = boxPos[i];
+            Box box = boxes[i];
+            BoxWithPos b = new BoxWithPos(box, flatIdx);
+            if (!charSet.contains(box.name)) {
+                boxesWithoutGoal.add(b);
             }
+            boxesByFlatIdx.put(flatIdx, b);
         }
 
+        Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = new Int2ObjectOpenHashMap<>(agents.length);
         Char2ObjectOpenHashMap<AgentWithPos> agentByName = new Char2ObjectOpenHashMap<>(agents.length);
         TreeSet<AgentWithPos> agentsWithoutGoal = new TreeSet<>();
         for (int i = 0; i < agents.length; i++) {
             Agent agent = agents[i];
             int flatIdx = state.agentPos[i];
             AgentWithPos agentWithPos = new AgentWithPos(agent, flatIdx);
-            if (!charSet.contains(agents[i].numChar)) {
+            if (!charSet.contains(agent.numChar)) {
                 agentsWithoutGoal.add(agentWithPos);
             }
             agentByName.put(agent.numChar, agentWithPos);
+            agentsByFlatIdx.put(flatIdx, agentWithPos);
         }
 
-        return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal, agentByName);
+        return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal, agentByName, agentsByFlatIdx, boxesByFlatIdx);
     }
 
     public static CurrentWorldCell[] currentWorld() {

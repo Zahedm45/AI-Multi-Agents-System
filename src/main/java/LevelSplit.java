@@ -61,6 +61,7 @@ public class LevelSplit {
         for (int row = startRow; row <= endRow; row++) {
             for (int col = startCol; col <= endCol; col++) {
                 int flatIdx = Util.flattenedIdx(row, col);
+
                 Cell cell = initCells[flatIdx];
                 Goal goal = cell.goal();
                 if (goal == null) continue;
