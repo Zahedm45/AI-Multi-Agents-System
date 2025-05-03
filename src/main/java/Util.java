@@ -100,6 +100,10 @@ public class Util {
     }
 
 
+    static String levelStr(int startRow, int startCol, int endRow, int endCol) {
+       return  "Starts: (" + startRow + ", " + startCol + ") ends: (" + endRow + ", " + endCol + ")";
+    }
+
 
     static void printSubLevels(Cell[] cells, List<int[]> levelSizes) {
         StringBuilder str = new StringBuilder();

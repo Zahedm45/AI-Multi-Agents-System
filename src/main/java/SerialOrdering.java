@@ -849,7 +849,7 @@ class SubGoal {
     TreeSet<AgentWithPos> agents;
     ArrayList<BoxWithPos> boxes;
     final ArrayList<Goal> goals;
-    State state;                    // State that belongs these agents and boxes.
+    State state;
     StaticValueKeeper staticValues;
 
 

@@ -54,7 +54,6 @@ public class LevelSplit {
                             curAgents.add(aWithPos);
                         }
                     }
-
                 }
             }
 
@@ -65,7 +64,17 @@ public class LevelSplit {
             Util.printCell(cellsWithoutGoals, curAgents, curBoxes);
 
             //State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
-            //State curState = new State(curAgents, curBoxes, curGoals,)
+            State curState = new State(curAgents, curBoxes, curGoals, cellsWithoutGoals);
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] currPlan = GraphSearch.searchWithMaxCompletedGoals(curState, frontier);
+            if (currPlan == null) {
+                String str = "Level: " +
+                        Util.levelStr(startRow, startCol, endRow, endCol) +
+                        " cannot be solved for now!";
+                Print.warn(str);
+            }
+            System.out.println();
+
 
 
 

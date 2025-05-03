@@ -177,6 +177,14 @@ public class State {
 
     }
 
+
+    /**
+     * Static values will not need to be set separately
+     * @param agentsWithPos
+     * @param boxesWithPos
+     * @param goalList
+     * @param cells
+     */
     public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos, ArrayList<Goal> goalList, Cell[] cells) {
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
