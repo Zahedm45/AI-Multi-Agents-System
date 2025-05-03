@@ -21,13 +21,14 @@ public class LevelSplit {
 
         StaticValueKeeper initStaticVal = new StaticValueKeeper();
         Cell[] cellsWithoutGoals = Util.duplicateCellsWithoutGoals(State.cells);
+/*        Util.printCell(State.cells);
+        Util.printCell(cellsWithoutGoals);*/
+        setWalls(cellsWithoutGoals, state.agentPos, state.boxPos);
+        //Util.printCell(cellsWithoutGoals);
+
+
         List<int[]> levelSizes = Util.getSubLevelSizes();
-        setWallOnAgentAndBoxPos(cellsWithoutGoals, state.agentPos, state.boxPos);
-
-        Util.printCell(State.cells);
-        Util.printCell(cellsWithoutGoals);
-
-        Cell[] cells = State.cells;
+        Cell[] originalCells = State.cells;
         for (int[] levelSize : levelSizes) {
             int startRow = levelSize[0];
             int startCol = levelSize[1];
@@ -41,7 +42,7 @@ public class LevelSplit {
             for (int row = startRow; row < endRow; row++) {
                 for (int col = startCol; col < endCol; col++) {
                     int flatIdx = Util.flattenedIdx(row, col);
-                    Cell cell = cells[flatIdx];
+                    Cell cell = originalCells[flatIdx];
                     Goal goal = cell.goal();
                     if (goal == null) continue;
                     curGoals.add(goal);
@@ -59,21 +60,40 @@ public class LevelSplit {
 
 
 
+            removeWalls(curAgents, curBoxes, cellsWithoutGoals);
+            setGoals(curGoals, cellsWithoutGoals);
+            Util.printCell(cellsWithoutGoals, curAgents, curBoxes);
+
             //State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
             //State curState = new State(curAgents, curBoxes, curGoals,)
+
+
+
         }
 
 
         return null;
     }
 
+    private void removeWalls(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
 
-    private void setAgentAndBoxPos() {
+        for (AgentWithPos a: agents) {
+            cells[a.flatIdx].removeWall();
+        }
 
+        for (BoxWithPos b: boxes) {
+            cells[b.flatIdx].removeWall();
+        }
     }
 
 
-    private void setWallOnAgentAndBoxPos(Cell[] cells, int[] agentPos, int[] boxPos) {
+    private void setGoals(ArrayList<Goal> goals, Cell[] cells) {
+        for (Goal g: goals) {
+            cells[g.flatIdx].setGoal(g);
+        }
+    }
+
+    private void setWalls(Cell[] cells, int[] agentPos, int[] boxPos) {
         for (int i = 0; i < agentPos.length; i++) {
             cells[agentPos[i]].setWall();
         }

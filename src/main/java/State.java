@@ -207,7 +207,7 @@ public class State {
         ArrayList<Goal> boxGoals = new ArrayList<>(goalList.size());
         Goal[] goals = new Goal[goalList.size()];
         for (Goal goal : goalList) {
-            cells[goal.flattenedIdx].setGoal(goal);
+            cells[goal.flatIdx].setGoal(goal);
             goals[i] = goal;
             if (goal.type == GoalType.agent) agentGoals.add(goal);
             else if (goal.type == GoalType.box) boxGoals.add(goal);

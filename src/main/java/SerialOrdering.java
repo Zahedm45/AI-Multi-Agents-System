@@ -220,7 +220,7 @@ public class SerialOrdering {
 
     public boolean solvingGoalBlocksOthers(Cell[] cells, TaskByGoal solvedTask,  ArrayList<TaskByGoal> restTasks) {
 
-        int goalIdx = solvedTask.goal.flattenedIdx;
+        int goalIdx = solvedTask.goal.flatIdx;
         cells[goalIdx].setWall();
         int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
 
@@ -228,7 +228,7 @@ public class SerialOrdering {
 
         for (TaskByGoal task : restTasks) {
             if (task.goal == null) continue;
-            if (task.goal.flattenedIdx == solvedTask.goal.flattenedIdx) continue;
+            if (task.goal.flatIdx == solvedTask.goal.flatIdx) continue;
             Goal goal = task.goal;
 
             // TODO For later: adjacent boxes, agents, and goals do not neet to be checked.
@@ -237,7 +237,7 @@ public class SerialOrdering {
                 ArrayList<BoxWithPos> boxes = task.boxes();
                 for (BoxWithPos box : boxes) {
                     int startIdx = box.flatIdx;
-                    int goalIdxOther = goal.flattenedIdx;
+                    int goalIdxOther = goal.flatIdx;
 
                     int regionStart = regionIds[startIdx];
                     int regionGoal = regionIds[goalIdxOther];
@@ -261,7 +261,7 @@ public class SerialOrdering {
                 TreeSet<AgentWithPos> agents = task.agents();
                 for (AgentWithPos agent: agents) {
                     int startIdx = agent.flatIdx;
-                    int goalIdxOther = goal.flattenedIdx;
+                    int goalIdxOther = goal.flatIdx;
 
                     int regionStart = regionIds[startIdx];
                     int regionGoal = regionIds[goalIdxOther];

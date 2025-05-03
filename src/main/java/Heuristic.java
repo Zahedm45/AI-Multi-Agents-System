@@ -1,7 +1,5 @@
 import java.util.*;
 import java.util.BitSet;
-import java.util.Set;
-import java.util.HashSet;
 
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -26,7 +24,7 @@ public abstract class Heuristic implements Comparator<State> {
 
         for (Goal goal : State.boxGoals) {
 
-            final int goalIdx = goal.flattenedIdx;  // flattened cell index
+            final int goalIdx = goal.flatIdx;  // flattened cell index
             Int2IntMap distFromGoal = distances.get(goalIdx);  // outer row once
 
             int bestCost = Integer.MAX_VALUE;
@@ -91,7 +89,7 @@ public abstract class Heuristic implements Comparator<State> {
                 Agent agent = State.agents[i];
                 if (agent.numChar == goal.name) {
                     int flatIdx = s.agentPos[i];
-                    int goalCell = goal.flattenedIdx;
+                    int goalCell = goal.flatIdx;
                     h += distances.get(flatIdx).get(goalCell);
                     usedAgents.set(flatIdx);
                     break;

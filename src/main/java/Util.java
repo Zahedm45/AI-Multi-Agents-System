@@ -138,7 +138,7 @@ public class Util {
     }
 
 
-    public static void printCell(Cell[] cells) {
+    public static void printCell(Cell[] cells, TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes) {
         StringBuilder str = new StringBuilder();
         for (int col = 0; col < Main.numCols; col++) {
             str.append(col % 10);
@@ -153,16 +153,37 @@ public class Util {
                 str.append(row % 10).append(" ");
             }
 
-            Cell cell = cells[idx];
-            if (cell.isGoal()) {
-                str.append("\033[33m").append(cell.goal().name).append("\033[0m");
+            boolean obj = false;
+            for (AgentWithPos a : agents) {
+                if (a.flatIdx == idx) {
+                    str.append(a.agent.numChar);
+                    obj = true;
+                }
+            }
+            if (!obj) {
+                for (BoxWithPos b: boxes) {
+                    if (b.flatIdx == idx) {
+                        str.append(b.box.name);
+                        obj = true;
+                    }
+                }
+            }
 
-            } else if (cell.isWall()) str.append("+");
-            else str.append(" ");
+
+            if (!obj) {
+                Cell cell = cells[idx];
+                if (cell.isGoal()) {
+                    str.append("\033[33m").append(cell.goal().name).append("\033[0m");
+
+                } else if (cell.isWall()) str.append("+");
+                else str.append(" ");
+            }
 
             if ((idx + 1) % Main.numCols == 0) {
                 str.append("\n");
             }
+
+
         }
 
         str.append("\n");

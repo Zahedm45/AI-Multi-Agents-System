@@ -64,6 +64,7 @@ class Cell {
         this.goal = goal;
     }
 
+
     public Goal goal() {
         return goal;
     }
@@ -77,6 +78,7 @@ class Cell {
     }
 
     public void setGoal(Goal goal) {
+        if (goal == null) Assert.fail("Should this be null?");
         this.goal = goal;
     }
 
