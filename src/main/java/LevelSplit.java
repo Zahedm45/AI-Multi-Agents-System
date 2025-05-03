@@ -7,7 +7,7 @@ public class LevelSplit {
     State initState;
     //State curState;
     Cell[] initCells;
-    //StaticValueKeeper initStaticVal = new StaticValueKeeper();
+    StaticValueKeeper initStaticVal;
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     ArrayList<Goal> solvedGoals = new ArrayList<>();
 
@@ -15,6 +15,7 @@ public class LevelSplit {
         this.initState = initState;
         initAgentSize = initState.agentPos.length;
         this.initCells = State.cells;
+        initStaticVal = new StaticValueKeeper();
 
     }
 
@@ -33,8 +34,7 @@ public class LevelSplit {
 
         }
 
-
-        return null;
+        return extractPlan(initStaticVal);
     }
 
     State solveCurLevel(int[] levelSize, State state, int sizeCounter, Cell[] cells) {
@@ -58,8 +58,8 @@ public class LevelSplit {
         TreeSet<AgentWithPos> curAgents = new TreeSet<>();
         ArrayList<BoxWithPos> curBoxes = new ArrayList<>();
         ArrayList<Goal> curGoals = new ArrayList<>();
-        for (int row = startRow; row < endRow; row++) {
-            for (int col = startCol; col < endCol; col++) {
+        for (int row = startRow; row <= endRow; row++) {
+            for (int col = startCol; col <= endCol; col++) {
                 int flatIdx = Util.flattenedIdx(row, col);
                 Cell cell = initCells[flatIdx];
                 Goal goal = cell.goal();
@@ -91,7 +91,7 @@ public class LevelSplit {
         State curState = new State(curAgents, curBoxes, curGoals, cells);
         curState.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-        Action[][] currPlan = GraphSearch.searchWithMaxCompletedGoals(curState, frontier);
+        Action[][] currPlan = GraphSearch.search(curState, frontier);
         if (currPlan == null) {
             String str = "Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol) +
