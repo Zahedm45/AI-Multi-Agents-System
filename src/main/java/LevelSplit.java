@@ -135,7 +135,7 @@ public class LevelSplit {
             return null;
         }
 
-        State solvedState = applyPlan(state, currPlan, State.agents);
+        State solvedState = applyPlan(state, currPlan, sizeCounter);
         Print.succeeded("Solved level: " + sizeCounter);
         solvedState.printState("");
         solvedGoals.addAll(curGoals);
@@ -290,11 +290,14 @@ public class LevelSplit {
 
 
 
-    State applyPlan(State state, Action[][] plan, Agent[] agents) {
+    State applyPlan(State state, Action[][] plan, int loopNum) {
 
         for (int i = 0; i < plan.length; i++) {
             Action[] currPlane = plan[i];
             state = new State(state, currPlane);
+            if (loopNum >= 2) {
+                state.printState(i + "");
+            }
 
             // Add to jointActions
             Action[] joinActionToAdd = new Action[initAgentSize];

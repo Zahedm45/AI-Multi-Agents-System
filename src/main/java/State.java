@@ -640,6 +640,7 @@ public class State {
 
             } else if (cell == null) {
                 str.append(" ");
+
             } else if (!cell.isWall() && cell.goal() == null) str.append(" ");
 
 
