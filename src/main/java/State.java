@@ -24,10 +24,6 @@ public class State {
     private static final Random RNG = new Random(1);
     static int startRow, startCol, endRow, endCol;
 
-    //
-    private static CurrentWorldCell[] currentWorld;
-    // This keeps the positions of boxes and agents in the current world.
-    private static IntArrayList agentsBoxesIdxInCW = new IntArrayList();
 
 
     /**
@@ -484,7 +480,6 @@ public class State {
             boxDestCol = boxCurrCol + action.boxColDelta;
             int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
             if (State.cells[boxDestFlatIdx].isWall()) return false;
-            if (isConflictingInCurrentWorld(boxDestFlatIdx)) return false;
             if (!agentBoxPosSet.get(boxDestFlatIdx)) return true;
 
         }
@@ -492,7 +487,6 @@ public class State {
         if (action.type == ActionType.Pull) {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (destCell.isWall()) return false;
-            if (isConflictingInCurrentWorld(agentDestFlatIdx)) return false;
             if (agentBoxPosSet.get(agentDestFlatIdx)) return false;
 
 
@@ -536,9 +530,6 @@ public class State {
 
             switch (action.type) {
                 case NoOp:
-                    //set.set(agentCurrPosFlattenedIdx);
-          /*          if (set.get(agentCurrPosFlattenedIdx)) return true;
-                    set.set(agentCurrPosFlattenedIdx);*/
                     if (set.get(agentCurrPosFlattenedIdx)) return true;
                     set.set(agentCurrPosFlattenedIdx);
                     break;
@@ -578,13 +569,6 @@ public class State {
         }
 
         return false;
-    }
-
-
-    private boolean isConflictingInCurrentWorld(int destFlatIds) {
-        if (State.currentWorld == null) return false;
-        if (State.currentWorld[destFlatIds].isFree()) return false;
-        return true;
     }
 
 
@@ -700,7 +684,7 @@ public class State {
 
 
     static void initCurrentWorld(int[] agentPos, int[] boxPos, Agent[] agents, Box[] boxes, Cell[] cells) {
-        CurrentWorldCell[] currentWorld = new CurrentWorldCell[cells.length];
+    /*    CurrentWorldCell[] currentWorld = new CurrentWorldCell[cells.length];
         for (int i = 0; i < cells.length; i++) {
             currentWorld[i] = new CurrentWorldCell(cells[i]);
         }
@@ -721,7 +705,7 @@ public class State {
             agentsBoxesIdxInCW.add(flatIdx);
         }
         State.currentWorld = currentWorld;
-        State.agentsBoxesIdxInCW = agentsBoxesIdxInCW;
+        State.agentsBoxesIdxInCW = agentsBoxesIdxInCW;*/
     }
 
 
@@ -734,6 +718,7 @@ public class State {
      * @param boxes
      */
     static void addAgentsBoxesInCurrentWord(int[] agentPos, Agent[] agents, int[] boxPos, Box[] boxes) {
+/*
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
             State.currentWorld[flatIdx].setAgent(agents[i]);
@@ -745,12 +730,13 @@ public class State {
             State.currentWorld[flatIdx].setBox(boxes[i]);
             State.agentsBoxesIdxInCW.add(flatIdx);
         }
+*/
 
     }
 
 
     static void removeAgentsBoxesInCurrentWord(Agent[] agents, Box[] boxes) {
-        CurrentWorldCell[] cells = State.currentWorld;
+       /* CurrentWorldCell[] cells = State.currentWorld;
         IntListIterator iter = State.agentsBoxesIdxInCW.iterator();
 
         while (iter.hasNext()) {
@@ -788,46 +774,9 @@ public class State {
             if (removed) {
                 iter.remove();
             }
-        }
+        }*/
     }
 
-
-
-    static void removeAgentsBoxesInCurrentWord2(Agent[] agents, Box[] boxes) {
-        CurrentWorldCell[] cells = State.currentWorld;
-        //IntArrayList set = State.agentsBoxesIdxInCW;
-
-        IntListIterator iter = State.agentsBoxesIdxInCW.iterator();
-        while (iter.hasNext()) {
-            int flatIdx = iter.nextInt();
-            CurrentWorldCell cell = cells[flatIdx];
-            if (cell.wall) Assert.fail("There is a wall");
-
-            Agent a1 = cell.agent();
-            Box b1 = cell.box();
-            if (a1 != null) {
-                for (int i = 0; i < agents.length; i++) {
-                    Agent a2 = agents[i];
-                    if (a1.number == a2.number) {
-                        cell.setAgent(null);
-                        iter.remove();
-                        break;
-                    }
-                }
-            } else if (b1 != null) {
-
-                for (int i = 0; i < boxes.length; i++) {
-                    Box b2 = boxes[i];
-                    if (b1.hash == b2.hash) {
-                        cell.setBox(null);
-                        iter.remove();
-                        break;
-                    }
-                }
-            }
-        }
-
-    }
 
 
 
@@ -939,7 +888,9 @@ public class State {
     }
 
     public static CurrentWorldCell[] currentWorld() {
-        return State.currentWorld;
+        //return State.currentWorld;
+        Assert.fail("Not implemented");
+        return null;
     }
 
 
