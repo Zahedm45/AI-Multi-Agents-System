@@ -1,6 +1,5 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.*;
 
@@ -27,7 +26,7 @@ public class LevelSplit {
     public Action[][] search() {
 
         State curState = initState;
-        setLockForAllAgentsAndBoxes(curState);
+        //setLockForAllAgentsAndBoxes(curState);
 
         List<int[]> subLevels = Util.getSubLevelSizes();
         int sizeCounter = 0;
@@ -111,8 +110,8 @@ public class LevelSplit {
             return state;
         }
 
-
-        unlockAgentBoxesAndGoals(curAgents, curBoxes, curGoals);
+        lockAllABG(state);
+        unlockCurABG(curAgents, curBoxes, curGoals);
 
         state.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
@@ -130,13 +129,13 @@ public class LevelSplit {
         solvedState.printState("");
         solvedGoals.addAll(curGoals);
 
-        IntOpenHashSet goalPosSet = new IntOpenHashSet(curGoals.size());
-        for (Goal g: curGoals) {
+        //IntOpenHashSet goalPosSet = new IntOpenHashSet(curGoals.size());
+/*        for (Goal g: curGoals) {
             g.isLocked = true;
-            goalPosSet.add(g.flatIdx);
-        }
+            //goalPosSet.add(g.flatIdx);
+        }*/
 
-        int[] agentPos = solvedState.agentPos;
+/*        int[] agentPos = solvedState.agentPos;
         Agent[] agents = State.agents;
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
@@ -153,7 +152,7 @@ public class LevelSplit {
             if (goalPosSet.contains(flatIdx)) {
                 boxes[i].isLocked = true;
             }
-        }
+        }*/
 
         return solvedState;
     }
@@ -164,7 +163,7 @@ public class LevelSplit {
     /**
      * Set lock for all agents, boxes, ang goals. Goals are marked as not needed to be solved.
      */
-    private void setLockForAllAgentsAndBoxes(State state) {
+    private void lockAllABG(State state) {
         Agent[] agents = State.agents;
         for (int i = 0; i < agents.length; i++) {
             agents[i].isLocked = true;
@@ -181,13 +180,15 @@ public class LevelSplit {
         }
     }
 
-
-    private void unlockAgentBoxesAndGoals(TreeSet<AgentWithPos> curAgents, ArrayList<BoxWithPos> curBoxes, ArrayList<Goal> curGoals) {
+    private void unlockCurABG(TreeSet<AgentWithPos> curAgents, ArrayList<BoxWithPos> curBoxes, ArrayList<Goal> curGoals) {
+        // TODO I should only unlock if agents/boxes are not on goals
         for (AgentWithPos a: curAgents) {
+            // TODO if this agent is on goal, unlock also the goal
             a.agent.isLocked = false;
         }
 
         for (BoxWithPos b : curBoxes) {
+            // TODO if this box is on goal, unlock also the goal
             b.box.isLocked = false;
         }
 
