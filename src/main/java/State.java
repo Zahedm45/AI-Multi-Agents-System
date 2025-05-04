@@ -23,7 +23,7 @@ public class State {
     static Goal[] agentGoals;
     private static final Random RNG = new Random(1);
     static int startRow, startCol, endRow, endCol;
-
+    static final Action[] NOOP_ONLY = { Action.NoOp };
 
 
     /**
@@ -378,6 +378,11 @@ public class State {
         Action[][] applicableActions = new Action[agentLen][];
 
         for (int agentIdx = 0; agentIdx < agentLen; agentIdx++) {
+            if (agents[agentIdx].isLocked) {
+                applicableActions[agentIdx] = NOOP_ONLY;
+                continue;
+            }
+
             ArrayList<Action> agentActions = new ArrayList<>(numActions);
             for (Action action : allActions) {
                 if (isApplicable(agentIdx, action, agentBoxPosSet, agentMap, boxMap)) {
