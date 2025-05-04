@@ -117,7 +117,7 @@ public class LevelSplit {
         unlockCurABG(curAgents, curBoxes, curGoals);
 
         state.printState("Current level(" + sizeCounter + ") to be solve.");
-        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
+        Frontier frontier = new FrontierBestFirst(new HeuristicAStarForLS(state));
         State solvedState = GraphSearch.searchForLS(state, frontier);
 
         if (solvedState == null) {

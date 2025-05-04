@@ -14,6 +14,116 @@ public abstract class Heuristic implements Comparator<State> {
 
     }
 
+    public int heuristicForLs(State s) {
+        int[] reuse = new int[State.agents.length];
+        int h = 0;
+        IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
+        BitSet usedAgents = new BitSet(State.agents.length);
+        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+
+        for (Goal goal : State.boxGoals) {
+            if (goal.isLocked) continue;
+
+            final int goalIdx = goal.flatIdx;  // flattened cell index
+            Int2IntMap distFromGoal = distances.get(goalIdx);  // outer row once
+            if (distFromGoal == null) Assert.fail("Isn't a wall or unreachable?");
+            //distFromGoal.defaultReturnValue(Integer.MAX_VALUE);
+
+            int bestCost = Integer.MAX_VALUE;
+            int bestBoxArrIdx = -1;   // index into State.boxes / State.boxPos
+            int bestAgentArrIdx = -1;   // index into State.agents / State.agentPos
+
+            /* ----- iterate over *every* box with the right letter -------------- */
+            for (int b = 0; b < State.boxes.length; b++) {
+                Box box = State.boxes[b];
+                if (box.isLocked) continue;
+                if (box.name != goal.name) continue;
+                if (assignedBoxes.contains(b)) continue;  // box already tied to another goal
+
+                int boxIdx = s.boxPos[b];                       // where the box is now
+                int boxGoal = distFromGoal.get(boxIdx);
+                if (boxGoal == 0) {                             // already on goal
+                    bestCost = 0;
+                    bestBoxArrIdx = b;
+                    break;                                      // cannot improve
+                }
+                if (boxGoal == Integer.MAX_VALUE) continue;     // unreachable
+
+                /* ----- find the closest agent of matching colour --------------- */
+                int nearestAgentIdx = -1;
+                int nearestAgentDist = Integer.MAX_VALUE;
+
+                for (int a = 0; a < State.agents.length; a++) {
+                    Agent agent = State.agents[a];
+                    if (agent.isLocked) continue;
+                    if ((agent.color != box.color)) continue;
+
+                    int agentIdx = s.agentPos[a];
+                    Int2IntMap row = distances.get(agentIdx);
+                    if (row == null) continue;
+                    int d = row.get(boxIdx);
+                    if (d == Integer.MAX_VALUE) continue;
+                    // TODO for reusing agent for multiple boxes, we should add the distance from the previous box
+                    d = d + reuse[a];
+
+                    if (d < nearestAgentDist) {
+                        nearestAgentDist = d;
+                        nearestAgentIdx = a;
+                    }
+                }
+
+                if (nearestAgentIdx < 0) continue;  // no agent of that colour
+                reuse[nearestAgentIdx]++;
+
+                int cost = W_BOX_GOAL * boxGoal + nearestAgentDist;
+
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    bestBoxArrIdx = b;
+                    bestAgentArrIdx = nearestAgentIdx;
+                }
+            }
+
+            if (bestBoxArrIdx < 0) {
+                throw new IllegalStateException("No suitable box found for goal " + goal);
+            }
+
+            /* commit best assignment for this goal */
+            assignedBoxes.add(bestBoxArrIdx);
+            if (bestAgentArrIdx >= 0) usedAgents.set(bestAgentArrIdx);
+            h += bestCost;
+        }
+
+
+
+        for (Goal goal : State.agentGoals) {
+            if (goal.isLocked) continue;
+            for (int i = 0; i < s.agentPos.length; i++) {
+                Agent agent = State.agents[i];
+                if (agent.isLocked) continue;
+                if (agent.numChar == goal.name) {
+                    int flatIdx = s.agentPos[i];
+                    int goalCell = goal.flatIdx;
+                    h += distances.get(flatIdx).get(goalCell);
+                    usedAgents.set(i);
+                    break;
+                }
+            }
+            //Assert.fail("No agent found for goal: " + goal);
+        }
+
+
+        State state = s;
+        int unlocked = 0;
+        for (Agent a : State.agents) {
+            if (!a.isLocked) unlocked++;
+        }
+        h += (unlocked - usedAgents.cardinality());
+
+        //h += (State.agents.length - usedAgents.cardinality());
+
+        return h;
+    }
 
     public int h(State s) {
         int[] reuse = new int[State.agents.length];
@@ -114,9 +224,45 @@ public abstract class Heuristic implements Comparator<State> {
         }
 
 
-        h += (State.agents.length - usedAgents.cardinality());
+        int unlocked = 0;
+        for (Agent a : State.agents) if (!a.isLocked) unlocked++;
+        h += (unlocked - usedAgents.cardinality());
+
+        //h += (State.agents.length - usedAgents.cardinality());
 
         return h;
+    }
+
+    public int goalCounter(State state) {
+        IntOpenHashSet completedGoalSet = new IntOpenHashSet(State.goals.length);
+        Goal[] goals = State.goals;
+        for (int i = 0; i < goals.length; i++) {
+            Goal goal = goals[i];
+            if (goal.isLocked) completedGoalSet.add(goal.flatIdx);
+        }
+
+        for (int i = 0; i < state.agentPos.length; i++) {
+            Goal goal = State.cells[state.agentPos[i]].goal();
+            if (goal != null) {
+                if (goal.isLocked) continue;
+                if ((goal.type == GoalType.agent && goal.name == State.agents[i].numChar)) {
+                    completedGoalSet.add(goal.flatIdx);
+                }
+
+            }
+        }
+
+        for (int i = 0; i < state.boxPos.length; i++) {
+            Goal goal = State.cells[state.boxPos[i]].goal();
+            if (goal != null) {
+                if (goal.isLocked) continue;
+                if ((goal.type == GoalType.box && goal.name == State.boxes[i].name)) {
+                    completedGoalSet.add(goal.flatIdx);
+                }
+            }
+        }
+
+        return completedGoalSet.size();
     }
 
 
@@ -138,8 +284,12 @@ class HeuristicAStar extends Heuristic {
 
     @Override
     public int f(State s) {
-        return s.g() + this.h(s);
+        return s.g() + this.heuristicForLs(s);
+        //return s.g() + this.goalCounter(s);
     }
+
+
+
 
     @Override
     public String toString() {
@@ -147,6 +297,25 @@ class HeuristicAStar extends Heuristic {
     }
 }
 
+
+
+class HeuristicAStarForLS extends Heuristic {
+
+    public HeuristicAStarForLS(State state) {
+        super(state);
+    }
+
+    @Override
+    public int f(State s) {
+        return s.g() + this.heuristicForLs(s);
+        //return s.g() + this.goalCounter(s);
+    }
+
+    @Override
+    public String toString() {
+        return "A* evaluation";
+    }
+}
 
 class HeuristicWeightedAStar extends Heuristic {
     private int w;
