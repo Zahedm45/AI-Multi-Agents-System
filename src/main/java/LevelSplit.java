@@ -1,5 +1,7 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.*;
 
@@ -9,6 +11,7 @@ public class LevelSplit {
     Cell[] initCells;
     StaticValueKeeper initStaticVal;
     ArrayList<Goal> solvedGoals = new ArrayList<>();
+    IntOpenHashSet solvedGoalSet = new IntOpenHashSet(State.goals.length);
 
 
 
@@ -129,6 +132,10 @@ public class LevelSplit {
         solvedState.printState("");
         solvedGoals.addAll(curGoals);
 
+        for (Goal gwp : curGoals) {
+            solvedGoalSet.add(gwp.flatIdx);
+        }
+
         return solvedState;
     }
 
@@ -156,15 +163,19 @@ public class LevelSplit {
     }
 
     private void unlockCurABG(TreeSet<AgentWithPos> curAgents, ArrayList<BoxWithPos> curBoxes, ArrayList<Goal> curGoals) {
-        // TODO I should only unlock if agents/boxes are not on goals
+
         for (AgentWithPos a: curAgents) {
-            // TODO if this agent is on goal, unlock also the goal
-            a.agent.isLocked = false;
+            if (!solvedGoalSet.contains(a.flatIdx)) {
+                a.agent.isLocked = false;
+            }
+
         }
 
         for (BoxWithPos b : curBoxes) {
-            // TODO if this box is on goal, unlock also the goal
-            b.box.isLocked = false;
+            if (!solvedGoalSet.contains(b.flatIdx)) {
+                b.box.isLocked = false;
+            }
+
         }
 
         for (Goal g : curGoals) {
