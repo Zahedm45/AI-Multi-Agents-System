@@ -13,6 +13,8 @@ public class LevelSplit {
     StaticValueKeeper initStaticVal;
     ArrayList<Goal> completedGoals = new ArrayList<>();
     IntOpenHashSet completedGoalSet = new IntOpenHashSet(State.goals.length);
+    ArrayList<Action[]> jointActions = new ArrayList<>(200);
+    ArrayList<Goal> initGoals;
 
 
 
@@ -24,7 +26,8 @@ public class LevelSplit {
         this.initCells = State.cells;
         initStaticVal = new StaticValueKeeper();
         this.updatedStaticVal = new StaticValueKeeper();
-
+        this.initGoals = new ArrayList<>(State.goals.length);
+        Collections.addAll(this.initGoals, State.goals);
     }
 
 
@@ -45,7 +48,7 @@ public class LevelSplit {
         return null;
     }
 
-    State solveCurLevel(int[] levelSize, int sizeCounter, boolean isLast) {
+    private void solveCurLevel(int[] levelSize, int sizeCounter, boolean isLast) {
 
 
         BoxByColorAndName obj1 = State.boxesByColorAndName(updatedState, State.boxes);
@@ -111,7 +114,7 @@ public class LevelSplit {
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
-            return updatedState;
+            return;
         }
 
 
@@ -124,33 +127,117 @@ public class LevelSplit {
         //Util.printCell(newCells, curAgents, curBoxes);
         State curState = new State(curAgents, curBoxes, curGoals, newCells);
 
-
-
         curState.printState("Current level(" + sizeCounter + ") to be solve.");
-/*        Frontier frontier = new FrontierBestFirst(new HeuristicAStarForLS(updatedState));
-        State solvedState = GraphSearch.searchForLS(updatedState, frontier);
+        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+        Action[][] currPlan = GraphSearch.search(curState, frontier);
 
-        if (solvedState == null) {
+        if (currPlan == null) {
             String str = "Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol) +
                     " cannot be solved for now!";
             Print.warn(str);
-            return null;
+            return;
         }
 
-        Print.succeeded("Solved level: " + sizeCounter);
-        solvedState.printState("");
+        // Completed goals
         completedGoals.addAll(curGoals);
-
         for (Goal gwp : curGoals) {
             completedGoalSet.add(gwp.flatIdx);
         }
+        State solvedSubSte = applyPlan(curState, currPlan, State.agents);
+        Print.succeeded("Solved level: " + sizeCounter);
+        solvedSubSte.printState("");
+        updateAgentsBoxesPos(solvedSubSte);
 
+        //updatedStaticVal = new StaticValueKeeper();
 
-        // Create new state so that agents and boxes can retrived
-        return solvedState;*/
-        return null;
+        // Updates current agents positions
+        TreeSet<AgentWithPos> agentList = new TreeSet<>();
+        int[] agentPos = solvedSubSte.agentPos;
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agentPos.length; i++) {
+            int flatIdx = agentPos[i];
+            AgentWithPos awp = new AgentWithPos(agents[i], flatIdx);
+            agentList.add(awp);
+        }
+        agentList.addAll(agentByName.values());
+
+        // Updates current boxes positions.
+        ArrayList<BoxWithPos> boxList = new ArrayList<>(initStaticVal.boxes.length);
+        IntOpenHashSet set = new IntOpenHashSet(curBoxes.size());
+        int[] newBoxPos = solvedSubSte.boxPos;
+        Box[] boxes = State.boxes;
+        for (int i = 0; i < newBoxPos.length; i++) {
+            int flatIdx = newBoxPos[i];
+            BoxWithPos bwp = new BoxWithPos(boxes[i], flatIdx);
+            boxList.add(bwp);
+            set.add(bwp.box.hash);
+        }
+
+        for (BoxWithPos bwp: boxesByFlatIdx.values()) {
+            if (!set.contains(bwp.box.hash)) {
+                boxList.add(bwp);
+            }
+        }
+
+        updatedState = new State(agentList, boxList, initGoals, newCells);
+        updatedState.printState("Updated State");
     }
+
+
+    void updateAgentsBoxesPos(State solvedSubSte) {
+
+    }
+
+    State applyPlan(State state, Action[][] plan, Agent[] agents) {
+
+        for (int i = 0; i < plan.length; i++) {
+            Action[] currPlane = plan[i];
+            state = new State(state, currPlane);
+
+            // Add to jointActions
+            Action[] joinActionToAdd = new Action[initAgentSize];
+
+            for (int j = 0; j < currPlane.length; j++) {
+                int agentNum = agents[j].number;
+                joinActionToAdd[agentNum] = currPlane[j];
+            }
+
+            jointActions.add(joinActionToAdd);
+        }
+
+        return state;
+    }
+
+
+
+
+    Action[][] extractPlan(StaticValueKeeper initValues) {
+        return null;
+/*        Action[][] plan = new Action[jointActions.size()][];
+
+        for (int i = 0; i < jointActions.size(); i++) {
+            Action[] jointAction = jointActions.get(i);
+            for (int j = 0; j < initAgentSize; j++) {
+                if (jointAction[j] == null) {
+                    jointAction[j] = Action.NoOp;
+                }
+            }
+            plan[i] = jointAction;
+        }
+
+        State finalState = initState;
+        State.setStaticValues(initValues);
+
+        for (int i = 0; i < plan.length; i++) {
+            finalState = new State(finalState, plan[i]);
+        }
+
+        initState = finalState;
+        return plan;*/
+    }
+
+
 
 
     private void setWallsForCompletedGoals(Cell[] cells, ArrayList<Goal> completedGoals) {
@@ -192,48 +279,7 @@ public class LevelSplit {
         }
     }
 
-    /**
-     * Set lock for all agents, boxes, ang goals. Goals are marked as not needed to be solved.
-     */
-  /*  private void lockAllABG(State state) {
-        Agent[] agents = State.agents;
-        for (int i = 0; i < agents.length; i++) {
-            agents[i].isLocked = true;
-        }
 
-        Box[] boxes = State.boxes;
-        for (int i = 0; i < boxes.length; i++) {
-            boxes[i].isLocked = true;
-        }
-
-        Goal[] goals = State.goals;
-        for (int i = 0; i < goals.length; i++) {
-            goals[i].isLocked = true;
-        }
-    }
-
-    private void unlockCurABG(TreeSet<AgentWithPos> curAgents, ArrayList<BoxWithPos> curBoxes, ArrayList<Goal> curGoals) {
-
-        for (AgentWithPos a: curAgents) {
-            if (!solvedGoalSet.contains(a.flatIdx)) {
-                a.agent.isLocked = false;
-            }
-
-        }
-
-        for (BoxWithPos b : curBoxes) {
-            if (!solvedGoalSet.contains(b.flatIdx)) {
-                b.box.isLocked = false;
-            }
-
-        }
-
-        for (Goal g : curGoals) {
-            g.isLocked = false;
-        }
-
-    }
-*/
 
     public boolean isBlockingPath(int row, int col, Cell[] cells) {
         int wallCount = 0;
@@ -288,53 +334,4 @@ public class LevelSplit {
 
 
 
-  /*  public boolean isBlockingPath(int row, int col, Cell[] cells) {
-        //if (row == 0 && col == 0) return false;
-        int wallCount = 0;
-
-        int flatIdx = Util.flattenedIdx(row - 1, col);
-        boolean up = cells[flatIdx].isWall();
-
-        flatIdx = Util.flattenedIdx(row + 1, col);
-        boolean down = cells[flatIdx].isWall();
-
-        flatIdx = Util.flattenedIdx(row, col - 1);
-        boolean left = cells[flatIdx].isWall();
-
-        flatIdx = Util.flattenedIdx(row, col + 1);
-        boolean right = cells[flatIdx].isWall();
-
-        if (up) wallCount++;
-        if (down) wallCount++;
-        if (left) wallCount++;
-        if (right) wallCount++;
-
-        // If 3 or more sides are walls, it's not blocking — it's just enclosed
-        if (wallCount >= 3) return false;
-
-        if (up && right) {
-            // check is diagonal to down left cell free
-            flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].isWall()) return true;
-        }
-
-        if (up && left) {
-            flatIdx = Util.flattenedIdx(row + 1, col + 1);
-            if (cells[flatIdx].isWall()) return true;
-        }
-
-        if (down && right) {
-            // check is diagonal to down left cell free
-            flatIdx = Util.flattenedIdx(row + 1, col - 1);
-            if (cells[flatIdx].isWall()) return true;
-        }
-
-
-
-        // Blockage occurs when walls are directly opposite
-        if ((up && down) || (left && right)) return true;
-
-        return false;
-    }
-*/
 }
