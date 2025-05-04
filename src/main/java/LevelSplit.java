@@ -129,31 +129,6 @@ public class LevelSplit {
         solvedState.printState("");
         solvedGoals.addAll(curGoals);
 
-        //IntOpenHashSet goalPosSet = new IntOpenHashSet(curGoals.size());
-/*        for (Goal g: curGoals) {
-            g.isLocked = true;
-            //goalPosSet.add(g.flatIdx);
-        }*/
-
-/*        int[] agentPos = solvedState.agentPos;
-        Agent[] agents = State.agents;
-        for (int i = 0; i < agentPos.length; i++) {
-            int flatIdx = agentPos[i];
-            if (goalPosSet.contains(flatIdx)) {
-                agents[i].isLocked = true;
-            }
-
-        }
-
-        int[] boxPos = solvedState.boxPos;
-        Box[] boxes = State.boxes;
-        for (int i = 0; i < boxPos.length; i++) {
-            int flatIdx = boxPos[i];
-            if (goalPosSet.contains(flatIdx)) {
-                boxes[i].isLocked = true;
-            }
-        }*/
-
         return solvedState;
     }
 
