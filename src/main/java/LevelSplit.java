@@ -173,26 +173,26 @@ public class LevelSplit {
     /**
      * Sets walls on the cells of the given agents, boxes, and goals.
      */
-    private void setWalls2(Cell[] cells, int[] agentPos, int[] boxPos, ArrayList<Goal> goals) {
-/*        for (int i = 0; i < agentPos.length; i++) {
+/*    private void setWalls2(Cell[] cells, int[] agentPos, int[] boxPos, ArrayList<Goal> goals) {
+*//*        for (int i = 0; i < agentPos.length; i++) {
             cells[agentPos[i]].setWall();
         }
 
         for (int i = 0; i < boxPos.length; i++) {
             cells[boxPos[i]].setWall();
-        }*/
+        }*//*
 
         for (Goal g: goals) {
             cells[g.flatIdx].setWall();
         }
-    }
+    }*/
 
 
 
     /**
      * Removes the walls for the given agents and boxes.
      */
-    private void removeWalls(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
+/*    private void removeWalls(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
 
         for (AgentWithPos a: agents) {
             cells[a.flatIdx].removeWall();
@@ -201,18 +201,18 @@ public class LevelSplit {
         for (BoxWithPos b: boxes) {
             cells[b.flatIdx].removeWall();
         }
-    }
+    }*/
 
-    private void removeGoals(Goal[] goals, Cell[] cells) {
+/*    private void removeGoals(Goal[] goals, Cell[] cells) {
         for (int i = 0; i < goals.length; i++) {
             cells[goals[i].flatIdx].removeGoal();
         }
-    }
+    }*/
 
 
 
 
-    private void setWalls(Cell[] cells, int[] agentPos, int[] boxPos) {
+/*    private void setWalls(Cell[] cells, int[] agentPos, int[] boxPos) {
         for (int i = 0; i < agentPos.length; i++) {
             cells[agentPos[i]].setWall();
         }
@@ -220,7 +220,7 @@ public class LevelSplit {
         for (int i = 0; i < boxPos.length; i++) {
             cells[boxPos[i]].setWall();
         }
-    }
+    }*/
 
 
     /**
@@ -261,7 +261,7 @@ public class LevelSplit {
 
 
 
-    private void unlockCurAgentsAndBoxes(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
+/*    private void unlockCurAgentsAndBoxes(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
 
         for (AgentWithPos a: agents) {
             cells[a.flatIdx].removeWall();
@@ -270,7 +270,7 @@ public class LevelSplit {
         for (BoxWithPos b: boxes) {
             cells[b.flatIdx].removeWall();
         }
-    }
+    }*/
 
 
     private State applyPlan2(State sliceState, Action[][] plan, Agent[] agents) {

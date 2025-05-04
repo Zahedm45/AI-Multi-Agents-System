@@ -221,7 +221,7 @@ public class SerialOrdering {
     public boolean solvingGoalBlocksOthers(Cell[] cells, TaskByGoal solvedTask,  ArrayList<TaskByGoal> restTasks) {
 
         int goalIdx = solvedTask.goal.flatIdx;
-        cells[goalIdx].setWall();
+        //cells[goalIdx].setWall();
         int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
 
         boolean blocksOthers = false;
@@ -280,7 +280,7 @@ public class SerialOrdering {
         }
 
 
-        cells[goalIdx].removeWall();
+        //cells[goalIdx].removeWall();
         return blocksOthers;
     }
 
@@ -935,6 +935,7 @@ class TaskByGoal {
         this.boxes = newBoxes;
     }
 
+/*
     public void setWallsOnPos() {
         for (AgentWithPos agent : agents) {
             staticValues.cells[agent.flatIdx].setWall();
@@ -943,16 +944,17 @@ class TaskByGoal {
             staticValues.cells[box.flatIdx].setWall();
         }
     }
+*/
 
 
-    public void removeWallsOnPos() {
+/*    public void removeWallsOnPos() {
         for (AgentWithPos agent : agents) {
             staticValues.cells[agent.flatIdx].removeWall();
         }
         for (BoxWithPos box: boxes) {
             staticValues.cells[box.flatIdx].removeWall();
         }
-    }
+    }*/
 
     public TreeSet<AgentWithPos> agents() {
         return agents;

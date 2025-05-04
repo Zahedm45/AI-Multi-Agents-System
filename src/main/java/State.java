@@ -1,10 +1,7 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import it.unimi.dsi.fastutil.chars.CharSet;
-import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntListIterator;
+import it.unimi.dsi.fastutil.ints.*;
 
 import java.util.*;
 
@@ -311,29 +308,35 @@ public class State {
 
 
     public boolean isGoalState() {
-        int goalCompleted = 0;
-        int lockedGoal = 0;
+        IntOpenHashSet completedGoalSet = new IntOpenHashSet(State.goals.length);
+        Goal[] goals = State.goals;
+        for (int i = 0; i < goals.length; i++) {
+            Goal goal = goals[i];
+            if (goal.isLocked) completedGoalSet.add(goal.flatIdx);
+        }
+
         for (int i = 0; i < this.agentPos.length; i++) {
             Goal goal = State.cells[this.agentPos[i]].goal();
             if (goal != null) {
-                if (goal.type == GoalType.agent && goal.name == State.agents[i].numChar) {
-                    goalCompleted++;
+                if (goal.isLocked) continue;
+                if ((goal.type == GoalType.agent && goal.name == State.agents[i].numChar)) {
+                    completedGoalSet.add(goal.flatIdx);
                 }
-                if (goal.isLocked) lockedGoal++;
+
             }
         }
 
         for (int i = 0; i < this.boxPos.length; i++) {
             Goal goal = State.cells[this.boxPos[i]].goal();
             if (goal != null) {
-                if (goal.type == GoalType.box && goal.name == State.boxes[i].name) {
-                    goalCompleted++;
+                if (goal.isLocked) continue;
+                if ((goal.type == GoalType.box && goal.name == State.boxes[i].name)) {
+                    completedGoalSet.add(goal.flatIdx);
                 }
-                if (goal.isLocked) lockedGoal++;
             }
         }
 
-        return goalCompleted + lockedGoal == State.goals.length;
+        return completedGoalSet.size() == State.goals.length;
     }
 
 
