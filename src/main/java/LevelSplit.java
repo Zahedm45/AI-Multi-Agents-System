@@ -40,16 +40,13 @@ public class LevelSplit {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             solveCurLevel(levelSize, sizeCounter, isLast);
-            break;
         }
 
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
-        //return curState.extractPlan();
-        return null;
+        return extractPlan(initStaticVal);
     }
 
     private void solveCurLevel(int[] levelSize, int sizeCounter, boolean isLast) {
-
 
         BoxByColorAndName obj1 = State.boxesByColorAndName(updatedState, State.boxes);
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
@@ -180,6 +177,7 @@ public class LevelSplit {
             }
         }
 
+        newCells = Util.duplicateCellsWithoutGoals(initCells);
         updatedState = new State(agentList, boxList, initGoals, newCells);
         updatedState.printState("Updated State");
     }
@@ -213,8 +211,8 @@ public class LevelSplit {
 
 
     Action[][] extractPlan(StaticValueKeeper initValues) {
-        return null;
-/*        Action[][] plan = new Action[jointActions.size()][];
+
+        Action[][] plan = new Action[jointActions.size()][];
 
         for (int i = 0; i < jointActions.size(); i++) {
             Action[] jointAction = jointActions.get(i);
@@ -226,15 +224,15 @@ public class LevelSplit {
             plan[i] = jointAction;
         }
 
-        State finalState = initState;
+        State finalState = __initState;
         State.setStaticValues(initValues);
 
         for (int i = 0; i < plan.length; i++) {
             finalState = new State(finalState, plan[i]);
         }
 
-        initState = finalState;
-        return plan;*/
+        updatedState = finalState;
+        return plan;
     }
 
 
