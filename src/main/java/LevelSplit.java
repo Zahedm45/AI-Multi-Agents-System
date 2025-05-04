@@ -6,8 +6,8 @@ import java.util.*;
 
 public class LevelSplit {
     int initAgentSize;
-    State initState;
-    //State curState;
+    final State initState;
+    State solvedState;
     Cell[] initCells;
     StaticValueKeeper initStaticVal;
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
@@ -15,18 +15,6 @@ public class LevelSplit {
     //ArrayList<Goal> pathBlockingGoals;
 
 
-
-    BoxByColorAndName obj1;
-    Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
-    EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
-    EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor;
-    AgentsAndBoxesWithoutGoal obj2;
-    Char2ObjectOpenHashMap<AgentWithPos> agentByName;
-    ArrayList<BoxWithPos> boxesWithoutGoal;
-    TreeSet<AgentWithPos> agentsWithoutGoal;
-    Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
-    Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
-    Goal[] goals;
 
 
     public LevelSplit(State initState) {
@@ -49,34 +37,35 @@ public class LevelSplit {
         State curState = initState;
 
         setLockForAllAgentsAndBoxes(curState);
+        curState.printState("Here");
 
         List<int[]> subLevels = Util.getSubLevelSizes();
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, cellsWithoutGoals, isLast);
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
 
         }
 
-        return extractPlan(initStaticVal);
+        return curState.extractPlan();
+        //return extractPlan(initStaticVal);
     }
 
-    State solveCurLevel(int[] levelSize, State state, int sizeCounter, Cell[] cells, boolean isLast) {
+    State solveCurLevel(int[] levelSize, State state, int sizeCounter, boolean isLast) {
 
 
-
-        obj1 = State.boxesByColorAndName(initState, State.boxes);
-        boxesByName = obj1.boxesByName;
-        boxesByColor = obj1.boxesByColor;
-        agentsByColor = State.agentsByColor(initState, State.agents);
-        obj2 = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
-        agentByName = obj2.agentByName;
+        BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
+        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
+        Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
         ArrayList<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
-        agentsWithoutGoal = obj2.agentsWithoutGoal;
-        agentsByFlatIdx = obj2.agentsByFlatIdx;
-        boxesByFlatIdx = obj2.boxesByFlatIdx;
-        goals = State.goals;
+        TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
+        Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = obj2.agentsByFlatIdx;
+        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
+        Goal[] goals = State.goals;
 
 
 
@@ -135,7 +124,6 @@ public class LevelSplit {
 
         unlockAgentBoxesAndGoals(curAgents, curBoxes, curGoals);
 
-        //State curState = new State(curAgents, curBoxes, curGoals, cells);
         state.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
         Action[][] currPlan = GraphSearch.search(state, frontier);
@@ -177,7 +165,7 @@ public class LevelSplit {
             }
         }
 
-        return state;
+        return solvedState;
     }
 
 
@@ -285,7 +273,24 @@ public class LevelSplit {
     }
 
 
-    private State applyPlan(State state, Action[][] plan, Agent[] agents) {
+    private State applyPlan2(State sliceState, Action[][] plan, Agent[] agents) {
+
+        for (Action[] step : plan) {
+            sliceState = new State(sliceState, step);
+
+            Action[] joint = new Action[initAgentSize];
+            for (int i = 0; i < step.length; i++) {
+                int globalIdx = agents[i].number;
+                joint[globalIdx] = step[i];
+            }
+            jointActions.add(joint);
+        }
+        return sliceState;
+    }
+
+
+
+    State applyPlan(State state, Action[][] plan, Agent[] agents) {
 
         for (int i = 0; i < plan.length; i++) {
             Action[] currPlane = plan[i];
@@ -294,9 +299,10 @@ public class LevelSplit {
             // Add to jointActions
             Action[] joinActionToAdd = new Action[initAgentSize];
 
+
             for (int j = 0; j < currPlane.length; j++) {
-                int agentNum = agents[j].number;
-                joinActionToAdd[agentNum] = currPlane[j];
+                //int agentNum = agents[j].number;
+                joinActionToAdd[j] = currPlane[j];
             }
 
             jointActions.add(joinActionToAdd);
@@ -308,16 +314,48 @@ public class LevelSplit {
 
 
 
+/*
+    private State applyPlan3(State state, Action[][] plan, Agent[] agents) {
+
+        for (int i = 0; i < plan.length; i++) {
+            Action[] currPlane = plan[i];
+            state = new State(state, currPlane);
+
+            // Add to jointActions
+            Action[] joinActionToAdd = new Action[initAgentSize];
+
+            for (int j = 0; j < ; j++) {
+                
+            }
+            System.arraycopy(currPlane, 0, joinActionToAdd, 0, currPlane.length);
+
+*/
+/*            for (int j = 0; j < currPlane.length; j++) {
+                int agentNum = agents[j].number;
+                joinActionToAdd[agentNum] = currPlane[j];
+            }*//*
+
+
+            jointActions.add(joinActionToAdd);
+        }
+
+        return state;
+    }
+*/
+
+
+
+
     private Action[][] extractPlan(StaticValueKeeper initValues) {
         Action[][] plan = new Action[jointActions.size()][];
 
         for (int i = 0; i < jointActions.size(); i++) {
             Action[] jointAction = jointActions.get(i);
-            for (int j = 0; j < initAgentSize; j++) {
+/*            for (int j = 0; j < initAgentSize; j++) {
                 if (jointAction[j] == null) {
                     jointAction[j] = Action.NoOp;
                 }
-            }
+            }*/
             plan[i] = jointAction;
         }
 
@@ -328,7 +366,7 @@ public class LevelSplit {
             finalState = new State(finalState, plan[i]);
         }
 
-        initState = finalState;
+         solvedState = finalState;
         return plan;
     }
 

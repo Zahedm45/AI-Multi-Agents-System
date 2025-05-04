@@ -607,7 +607,13 @@ public class State {
             Cell cell = State.cells[idx];
             if (cell != null) {
                 if (cell.goal() != null && box == null && agent == null) {
-                    str.append("\033[33m").append(cell.goal().name).append("\033[0m");
+
+                    if (cell.goal().isLocked) {
+                        str.append("\033[2m\033[90m").append(cell.goal().name).append("\033[0m");
+                    } else  {
+                        str.append("\033[33m").append(cell.goal().name).append("\033[0m");
+                    }
+
                 } else if (cell.isWall()) {
                     str.append("+");
                 }
@@ -619,9 +625,16 @@ public class State {
             }
 
             if (agent != null) {
-                str.append(agent.number);
+                if (agent.isLocked) {
+                    str.append("\033[90m").append(agent.number).append("\033[0m");
+
+                } else str.append(agent.number);
+
             } else if (box != null) {
-                str.append(box.name);
+                if (box.isLocked) {
+                    str.append("\033[90m").append(box.name).append("\033[0m");
+                } else str.append(box.name);
+
             } else if (cell == null) {
                 str.append(" ");
             } else if (!cell.isWall() && cell.goal() == null) str.append(" ");
