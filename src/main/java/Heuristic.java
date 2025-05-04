@@ -35,6 +35,7 @@ public abstract class Heuristic implements Comparator<State> {
             /* ----- iterate over *every* box with the right letter -------------- */
             for (int b = 0; b < State.boxes.length; b++) {
                 Box box = State.boxes[b];
+                if (box.isLocked) continue;
                 if (box.name != goal.name) continue;
                 if (assignedBoxes.contains(b)) continue;  // box already tied to another goal
 
@@ -53,7 +54,8 @@ public abstract class Heuristic implements Comparator<State> {
 
                 for (int a = 0; a < State.agents.length; a++) {
                     Agent agent = State.agents[a];
-                    if (agent.color != box.color) continue;
+                    if (agent.isLocked) continue;
+                    if ((agent.color != box.color)) continue;
 
                     int agentIdx = s.agentPos[a];
                     int d = distances.get(agentIdx).get(boxIdx);
@@ -89,11 +91,12 @@ public abstract class Heuristic implements Comparator<State> {
             if (goal.isLocked) continue;
             for (int i = 0; i < s.agentPos.length; i++) {
                 Agent agent = State.agents[i];
+                if (agent.isLocked) continue;
                 if (agent.numChar == goal.name) {
                     int flatIdx = s.agentPos[i];
                     int goalCell = goal.flatIdx;
                     h += distances.get(flatIdx).get(goalCell);
-                    usedAgents.set(flatIdx);
+                    usedAgents.set(i);
                     break;
                 }
             }
@@ -106,6 +109,7 @@ public abstract class Heuristic implements Comparator<State> {
         return h;
     }
 
+/*
     public int hMain(State s) {
 
         int h = 0;
@@ -122,7 +126,9 @@ public abstract class Heuristic implements Comparator<State> {
             int bestBoxArrIdx = -1;   // index into State.boxes / State.boxPos
             int bestAgentArrIdx = -1;   // index into State.agents / State.agentPos
 
-            /* ----- iterate over *every* box with the right letter -------------- */
+            */
+/* ----- iterate over *every* box with the right letter -------------- *//*
+
             for (int b = 0; b < State.boxes.length; b++) {
                 Box box = State.boxes[b];
                 if (box.name != goal.name) continue;
@@ -137,7 +143,9 @@ public abstract class Heuristic implements Comparator<State> {
                 }
                 if (boxGoal == Integer.MAX_VALUE) continue;     // unreachable
 
-                /* ----- find the closest agent of matching colour --------------- */
+                */
+/* ----- find the closest agent of matching colour --------------- *//*
+
                 int nearestAgentIdx = -1;
                 int nearestAgentDist = Integer.MAX_VALUE;
 
@@ -167,7 +175,9 @@ public abstract class Heuristic implements Comparator<State> {
                 throw new IllegalStateException("No suitable box found for goal " + goal);
             }
 
-            /* commit best assignment for this goal */
+            */
+/* commit best assignment for this goal *//*
+
             assignedBoxes.add(bestBoxArrIdx);
             if (bestAgentArrIdx >= 0) usedAgents.set(bestAgentArrIdx);
             h += bestCost;
@@ -194,6 +204,7 @@ public abstract class Heuristic implements Comparator<State> {
 
         return h;
     }
+*/
 
 
 
