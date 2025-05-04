@@ -16,7 +16,7 @@ public class Goal {
        can be used as an ID.
     */
     final GoalType type;
-    boolean isLocked = false;
+
 
     //private boolean isCompleted = false;
 
@@ -68,9 +68,7 @@ public class Goal {
                 ", col=" + col +
                 ", name=" + name +
                 ", flatIdx=" + flatIdx +
-                ", type=" + type +
-                ", isLocked=" + isLocked +
-                '}';
+                ", type=" + type + '}';
     }
 
     @Override

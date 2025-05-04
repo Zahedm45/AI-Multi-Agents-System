@@ -43,6 +43,20 @@ public class Util {
         return newCells;
     }
 
+
+    public static Cell[] makeDuplicateCellsGoalsReplacedByWalls(Cell[] oldCells) {
+        Cell[] newCells = new Cell[oldCells.length];
+        for (int i = 0; i < newCells.length; i++) {
+            Cell newCell;
+            if (oldCells[i].isGoal()) {
+                newCell = new Cell(true, null);
+            } else newCell = new Cell(false, null);
+
+            newCells[i] = newCell;
+        }
+        return newCells;
+    }
+
     public static Cell[] duplicateCellsWithoutGoals(Cell[] oldCells) {
         Cell[] cellsWithoutGoals = new Cell[oldCells.length];
         for (int i = 0; i < oldCells.length; i++) {

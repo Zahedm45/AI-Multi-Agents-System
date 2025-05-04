@@ -23,7 +23,6 @@ public class State {
     static Goal[] agentGoals;
     private static final Random RNG = new Random(1);
     static int startRow, startCol, endRow, endCol;
-    static final Action[] NOOP_ONLY = { Action.NoOp };
 
 
     /**
@@ -281,7 +280,7 @@ public class State {
         return set;
     }
 
-    public boolean isGoalState2() {
+    public boolean isGoalState() {
         int counter = 0;
         for (int i = 0; i < this.agentPos.length; i++) {
             Goal goal = State.cells[this.agentPos[i]].goal();
@@ -305,38 +304,6 @@ public class State {
         //return goalCompleted == State.goals.length;
     }
 
-
-    public boolean isGoalState() {
-        IntOpenHashSet completedGoalSet = new IntOpenHashSet(State.goals.length);
-        Goal[] goals = State.goals;
-        for (int i = 0; i < goals.length; i++) {
-            Goal goal = goals[i];
-            if (goal.isLocked) completedGoalSet.add(goal.flatIdx);
-        }
-
-        for (int i = 0; i < this.agentPos.length; i++) {
-            Goal goal = State.cells[this.agentPos[i]].goal();
-            if (goal != null) {
-                if (goal.isLocked) continue;
-                if ((goal.type == GoalType.agent && goal.name == State.agents[i].numChar)) {
-                    completedGoalSet.add(goal.flatIdx);
-                }
-
-            }
-        }
-
-        for (int i = 0; i < this.boxPos.length; i++) {
-            Goal goal = State.cells[this.boxPos[i]].goal();
-            if (goal != null) {
-                if (goal.isLocked) continue;
-                if ((goal.type == GoalType.box && goal.name == State.boxes[i].name)) {
-                    completedGoalSet.add(goal.flatIdx);
-                }
-            }
-        }
-
-        return completedGoalSet.size() == State.goals.length;
-    }
 
 
     public int g() {
@@ -378,11 +345,6 @@ public class State {
         Action[][] applicableActions = new Action[agentLen][];
 
         for (int agentIdx = 0; agentIdx < agentLen; agentIdx++) {
-            if (agents[agentIdx].isLocked) {
-                applicableActions[agentIdx] = NOOP_ONLY;
-                continue;
-            }
-
             ArrayList<Action> agentActions = new ArrayList<>(numActions);
             for (Action action : allActions) {
                 if (isApplicable(agentIdx, action, agentBoxPosSet, agentMap, boxMap)) {
@@ -454,7 +416,6 @@ public class State {
             // TODO
             return true;
         }
-        if (agent.isLocked) return false;
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
         agentDestCol = agentCurrCol + action.agentColDelta;
@@ -464,9 +425,6 @@ public class State {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
                 return true;
-/*                if (isConflictingInCurrentWorld(agentDestFlatIdx)) {
-                    return false;
-                } else return true;*/
             }
         }
 
@@ -476,7 +434,7 @@ public class State {
             boxCurrCol = agentDestCol;
             int boxCurrFlatIdx = Util.flattenedIdx(boxCurrRow, boxCurrCol);
             Box box = boxMap.get(boxCurrFlatIdx);
-            if (box == null || box.color != agent.color || box.isLocked) {
+            if (box == null || box.color != agent.color) {
                 return false;
             }
 
@@ -501,7 +459,6 @@ public class State {
             Box box = boxMap.get(boxCurrFlattenedIdx);
 
             if (box != null) {
-                if (box.isLocked) return false;
                 if (box.color == agent.color) return true;
             }
 
@@ -603,13 +560,7 @@ public class State {
             Cell cell = State.cells[idx];
             if (cell != null) {
                 if (cell.goal() != null && box == null && agent == null) {
-
-                    if (cell.goal().isLocked) {
-                        str.append("\033[2m\033[90m").append(cell.goal().name).append("\033[0m");
-                    } else  {
-                        str.append("\033[33m").append(cell.goal().name).append("\033[0m");
-                    }
-
+                    str.append("\033[33m").append(cell.goal().name).append("\033[0m");
                 } else if (cell.isWall()) {
                     str.append("+");
                 }
@@ -621,15 +572,10 @@ public class State {
             }
 
             if (agent != null) {
-                if (agent.isLocked) {
-                    str.append("\033[90m").append(agent.number).append("\033[0m");
-
-                } else str.append(agent.number);
-
+                str.append(agent.number);
             } else if (box != null) {
-                if (box.isLocked) {
-                    str.append("\033[90m").append(box.name).append("\033[0m");
-                } else str.append(box.name);
+
+                str.append(box.name);
 
             } else if (cell == null) {
                 str.append(" ");

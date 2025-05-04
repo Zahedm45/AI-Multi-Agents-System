@@ -9,7 +9,6 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 public abstract class Heuristic implements Comparator<State> {
     private static final int W_BOX_GOAL = 2;
     //private static final int W_BOX_GOAL = 100;
-    int goalLockPenalty = 1;
     public Heuristic(State initState) {
 
     }
@@ -22,11 +21,6 @@ public abstract class Heuristic implements Comparator<State> {
         Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
         for (Goal goal : State.boxGoals) {
-            if (goal.isLocked) {
-                h += goalLockPenalty;
-                continue;
-            }
-
             final int goalIdx = goal.flatIdx;  // flattened cell index
             Int2IntMap distFromGoal = distances.get(goalIdx);  // outer row once
             if (distFromGoal == null) Assert.fail("Isn't a wall or unreachable?");
@@ -39,9 +33,6 @@ public abstract class Heuristic implements Comparator<State> {
             /* ----- iterate over *every* box with the right letter -------------- */
             for (int b = 0; b < State.boxes.length; b++) {
                 Box box = State.boxes[b];
-                if (box.isLocked) {
-                    continue;
-                }
                 if (box.name != goal.name) continue;
                 if (assignedBoxes.contains(b)) continue;  // box already tied to another goal
 
@@ -60,9 +51,6 @@ public abstract class Heuristic implements Comparator<State> {
 
                 for (int a = 0; a < State.agents.length; a++) {
                     Agent agent = State.agents[a];
-                    if (agent.isLocked) {
-                        continue;
-                    }
                     if ((agent.color != box.color)) continue;
 
                     int agentIdx = s.agentPos[a];
@@ -104,13 +92,8 @@ public abstract class Heuristic implements Comparator<State> {
 
 
         for (Goal goal : State.agentGoals) {
-            if (goal.isLocked) continue;
             for (int i = 0; i < s.agentPos.length; i++) {
                 Agent agent = State.agents[i];
-                if (agent.isLocked) {
-                    h += goalLockPenalty;
-                    continue;
-                }
                 if (agent.numChar == goal.name) {
                     int flatIdx = s.agentPos[i];
                     int goalCell = goal.flatIdx;
@@ -122,14 +105,7 @@ public abstract class Heuristic implements Comparator<State> {
             //Assert.fail("No agent found for goal: " + goal);
         }
 
-
-        int unlocked = 0;
-        for (Agent a : State.agents) {
-            if (!a.isLocked) unlocked++;
-        }
-        h += (unlocked - usedAgents.cardinality());
-
-        //h += (State.agents.length - usedAgents.cardinality());
+        h += (State.agents.length - usedAgents.cardinality());
 
         return h;
     }
@@ -142,8 +118,6 @@ public abstract class Heuristic implements Comparator<State> {
         Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
         for (Goal goal : State.boxGoals) {
-            if (goal.isLocked) continue;
-
             final int goalIdx = goal.flatIdx;  // flattened cell index
             Int2IntMap distFromGoal = distances.get(goalIdx);  // outer row once
             if (distFromGoal == null) Assert.fail("Isn't a wall or unreachable?");
@@ -156,7 +130,6 @@ public abstract class Heuristic implements Comparator<State> {
             /* ----- iterate over *every* box with the right letter -------------- */
             for (int b = 0; b < State.boxes.length; b++) {
                 Box box = State.boxes[b];
-                if (box.isLocked) continue;
                 if (box.name != goal.name) continue;
                 if (assignedBoxes.contains(b)) continue;  // box already tied to another goal
 
@@ -175,7 +148,6 @@ public abstract class Heuristic implements Comparator<State> {
 
                 for (int a = 0; a < State.agents.length; a++) {
                     Agent agent = State.agents[a];
-                    if (agent.isLocked) continue;
                     if ((agent.color != box.color)) continue;
 
                     int agentIdx = s.agentPos[a];
@@ -217,10 +189,8 @@ public abstract class Heuristic implements Comparator<State> {
 
 
         for (Goal goal : State.agentGoals) {
-            if (goal.isLocked) continue;
             for (int i = 0; i < s.agentPos.length; i++) {
                 Agent agent = State.agents[i];
-                if (agent.isLocked) continue;
                 if (agent.numChar == goal.name) {
                     int flatIdx = s.agentPos[i];
                     int goalCell = goal.flatIdx;
@@ -232,47 +202,11 @@ public abstract class Heuristic implements Comparator<State> {
             //Assert.fail("No agent found for goal: " + goal);
         }
 
-
-        int unlocked = 0;
-        for (Agent a : State.agents) if (!a.isLocked) unlocked++;
-        h += (unlocked - usedAgents.cardinality());
-
-        //h += (State.agents.length - usedAgents.cardinality());
+        h += (State.agents.length - usedAgents.cardinality());
 
         return h;
     }
 
-    public int goalCounter(State state) {
-        IntOpenHashSet completedGoalSet = new IntOpenHashSet(State.goals.length);
-        Goal[] goals = State.goals;
-        for (int i = 0; i < goals.length; i++) {
-            Goal goal = goals[i];
-            if (goal.isLocked) completedGoalSet.add(goal.flatIdx);
-        }
-
-        for (int i = 0; i < state.agentPos.length; i++) {
-            Goal goal = State.cells[state.agentPos[i]].goal();
-            if (goal != null) {
-                if (goal.isLocked) continue;
-                if ((goal.type == GoalType.agent && goal.name == State.agents[i].numChar)) {
-                    completedGoalSet.add(goal.flatIdx);
-                }
-
-            }
-        }
-
-        for (int i = 0; i < state.boxPos.length; i++) {
-            Goal goal = State.cells[state.boxPos[i]].goal();
-            if (goal != null) {
-                if (goal.isLocked) continue;
-                if ((goal.type == GoalType.box && goal.name == State.boxes[i].name)) {
-                    completedGoalSet.add(goal.flatIdx);
-                }
-            }
-        }
-
-        return completedGoalSet.size();
-    }
 
 
     public abstract int f(State s);
@@ -293,7 +227,7 @@ class HeuristicAStar extends Heuristic {
 
     @Override
     public int f(State s) {
-        return s.g() + this.heuristicForLs(s);
+        return s.g() + this.h(s);
         //return s.g() + this.goalCounter(s);
     }
 

@@ -8,7 +8,6 @@ public class Agent implements Comparable<Agent> {
     final int COL;
     final Color color;
     final char numChar;
-    boolean isLocked = false;
 
     public Agent(int number, Color color, int row, int col) {
         this.number = number;
@@ -38,7 +37,7 @@ public class Agent implements Comparable<Agent> {
         return "Agent{" +
                 "number=" + number +
                 ", color=" + color +
-                ", isLocked=" + isLocked + '}';
+                '}';
     }
 
     /*

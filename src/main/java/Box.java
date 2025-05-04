@@ -13,7 +13,6 @@ public class Box {
     final int COL;
     // Hash is unique as it combines the starting coordinates.
     final int hash;
-    boolean isLocked = false;
 
     public Box(char name, Color color, int row, int col) {
         this.name = name;
@@ -42,7 +41,6 @@ public class Box {
         return "Box{" +
                 "name=" + name +
                 ", color=" + color +
-                ", isLocked=" + isLocked +
                 '}';
     }
 
