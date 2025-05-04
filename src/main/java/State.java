@@ -457,8 +457,6 @@ public class State {
 
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
-
-
             if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
                 return true;
 /*                if (isConflictingInCurrentWorld(agentDestFlatIdx)) {
