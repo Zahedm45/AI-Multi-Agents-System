@@ -27,7 +27,8 @@ public abstract class Heuristic implements Comparator<State> {
 
             final int goalIdx = goal.flatIdx;  // flattened cell index
             Int2IntMap distFromGoal = distances.get(goalIdx);  // outer row once
-            distFromGoal.defaultReturnValue(Integer.MAX_VALUE);
+            if (distFromGoal == null) Assert.fail("Isn't a wall or unreachable?");
+            //distFromGoal.defaultReturnValue(Integer.MAX_VALUE);
 
             int bestCost = Integer.MAX_VALUE;
             int bestBoxArrIdx = -1;   // index into State.boxes / State.boxPos
