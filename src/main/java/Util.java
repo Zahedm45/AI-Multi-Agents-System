@@ -65,13 +65,11 @@ public class Util {
         return cellsWithoutGoals;
     }
 
-    public static List<int[]> getSubLevelSizes() {
+    public static List<int[]> getSubLevelSizes(int minRowSize, int minColSize) {
         int initRow = Main.numRows;
         int initCol = Main.numCols;
         //Print.print(initRow + "x" + initCol);
 
-        int minRowSize = 6;
-        int minColSize = 6;
 
         List<int[]> subLevels = new ArrayList<>();
 

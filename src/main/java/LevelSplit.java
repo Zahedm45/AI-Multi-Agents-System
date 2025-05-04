@@ -34,7 +34,7 @@ public class LevelSplit {
 
     public Action[][] search() {
 
-        List<int[]> subLevels = Util.getSubLevelSizes();
+        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -46,7 +46,7 @@ public class LevelSplit {
         return extractPlan(initStaticVal);
     }
 
-    private void solveCurLevel(int[] levelSize, int sizeCounter, boolean isLast) {
+    private boolean solveCurLevel(int[] levelSize, int sizeCounter, boolean isLast) {
 
         BoxByColorAndName obj1 = State.boxesByColorAndName(updatedState, State.boxes);
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
@@ -111,7 +111,7 @@ public class LevelSplit {
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
-            return;
+            return true;
         }
 
 
@@ -133,7 +133,7 @@ public class LevelSplit {
                     Util.levelStr(startRow, startCol, endRow, endCol) +
                     " cannot be solved for now!";
             Print.warn(str);
-            return;
+            return false;
         }
 
         // Completed goals
@@ -180,6 +180,7 @@ public class LevelSplit {
         newCells = Util.duplicateCellsWithoutGoals(initCells);
         updatedState = new State(agentList, boxList, initGoals, newCells);
         updatedState.printState("Updated State");
+        return true;
     }
 
 
