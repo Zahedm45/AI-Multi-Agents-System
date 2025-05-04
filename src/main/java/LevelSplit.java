@@ -12,7 +12,8 @@ public class LevelSplit {
     Cell[] initCells;
     StaticValueKeeper initStaticVal;
     ArrayList<Goal> completedGoals = new ArrayList<>();
-    IntOpenHashSet completedGoalSet = new IntOpenHashSet(State.goals.length);
+    ArrayList<Goal> goalsToBeSolved = new ArrayList<>();
+    IntOpenHashSet completedGoalFlatIdxSet = new IntOpenHashSet(State.goals.length);
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     ArrayList<Goal> initGoals;
 
@@ -69,7 +70,7 @@ public class LevelSplit {
 
         // Current goals, and their boxes and agents, to be solved in this sub-level
         TreeSet<AgentWithPos> curAgents = new TreeSet<>();
-        ArrayList<BoxWithPos> curBoxes = new ArrayList<>();
+        TreeSet<BoxWithPos> curBoxes = new TreeSet<>();
         ArrayList<Goal> curGoals = new ArrayList<>();
         for (int row = startRow; row <= endRow; row++) {
             for (int col = startCol; col <= endCol; col++) {
@@ -91,23 +92,34 @@ public class LevelSplit {
             }
         }
 
+        if (isLast) curGoals.addAll(goalsToBeSolved);
 
+        ArrayList<Goal> goalsToRemove = new ArrayList<>(curGoals.size());
         for (Goal goal: curGoals) {
             if (goal.type == GoalType.agent) {
                 AgentWithPos aWithPos = agentByName.get(goal.name);
                 ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(aWithPos.agent.color);
-                if (agentBoxes == null || agentBoxes.isEmpty()) {
+                if (agentBoxes == null || agentBoxes.isEmpty() || isLast) {
                     // This agent has no boxes so it go to it's goal.
                     curAgents.add(aWithPos);
+                } else {
+                    goalsToBeSolved.add(goal);
+                    goalsToRemove.add(goal);
                 }
             }
 
             if (goal.type == GoalType.box) {
-                // TODO
-                Assert.fail("");
+                ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
+                curBoxes.addAll(boxes);
+                for (BoxWithPos bwp: boxes) {
+                    if (completedGoalFlatIdxSet.contains(bwp.flatIdx)) continue;
+                    TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+                    curAgents.addAll(agents);
+                }
             }
         }
 
+        curGoals.removeAll(goalsToRemove);
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
@@ -139,7 +151,7 @@ public class LevelSplit {
         // Completed goals
         completedGoals.addAll(curGoals);
         for (Goal gwp : curGoals) {
-            completedGoalSet.add(gwp.flatIdx);
+            completedGoalFlatIdxSet.add(gwp.flatIdx);
         }
         State solvedSubSte = applyPlan(curState, currPlan, State.agents);
         Print.succeeded("Solved level: " + sizeCounter);
@@ -160,7 +172,7 @@ public class LevelSplit {
         agentList.addAll(agentByName.values());
 
         // Updates current boxes positions.
-        ArrayList<BoxWithPos> boxList = new ArrayList<>(initStaticVal.boxes.length);
+        TreeSet<BoxWithPos> boxList = new TreeSet<>();
         IntOpenHashSet set = new IntOpenHashSet(curBoxes.size());
         int[] newBoxPos = solvedSubSte.boxPos;
         Box[] boxes = State.boxes;
@@ -260,7 +272,7 @@ public class LevelSplit {
 
 
     private void removeWallsForCurABG(TreeSet<AgentWithPos> curAgents,
-                                      ArrayList<BoxWithPos> curBoxes,
+                                      TreeSet<BoxWithPos> curBoxes,
                                       ArrayList<Goal> curGoals,
                                       Cell[] cells
                                       ) {

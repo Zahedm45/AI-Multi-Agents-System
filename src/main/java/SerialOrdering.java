@@ -115,7 +115,8 @@ public class SerialOrdering {
             currGoal.updateBoxPosIfMatched(boxNewPos);
 
             // Creates state
-            State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
+            //State curState = new State(currGoal.agents, currGoal.boxes, currGoal.goals, cellsWithoutGoals);
+            State curState = null;
             currGoal.state = curState;
             currGoal.staticValues = new StaticValueKeeper();
             curState.printState("Current state to be solved: ");
@@ -301,11 +302,11 @@ public class SerialOrdering {
             cellsWithoutGoals[i] = new Cell(cells[i].isWall(), null);
         }
 
-        for (ColorWisedGoal subGoal : colorWisedGoals) {
+/*        for (ColorWisedGoal subGoal : colorWisedGoals) {
             State subState = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
             subGoal.state = subState;
             subGoal.staticValues = new StaticValueKeeper();
-        }
+        }*/
 
 
         for (ColorWisedGoal currGoal: colorWisedGoals) {

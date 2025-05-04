@@ -182,7 +182,7 @@ public class State {
      * @param goalList
      * @param cells
      */
-    public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos, ArrayList<Goal> goalList, Cell[] cells) {
+    public State(TreeSet<AgentWithPos> agentsWithPos, TreeSet<BoxWithPos> boxesWithPos, ArrayList<Goal> goalList, Cell[] cells) {
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
         int i = 0;

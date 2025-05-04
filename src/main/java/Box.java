@@ -103,7 +103,7 @@ public class Box {
 */
 }
 
-class BoxWithPos {
+class BoxWithPos implements Comparable<BoxWithPos>{
     final Box box;
     int flatIdx;
 
@@ -111,6 +111,29 @@ class BoxWithPos {
         this.box = box;
         this.flatIdx = flatIdx;
     }
+
+    @Override
+    public int compareTo(BoxWithPos o) {
+        return Integer.compare(this.box.hash, o.box.hash);
+
+    }
+
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        BoxWithPos other = (BoxWithPos) obj;
+        return flatIdx == other.flatIdx &&
+                java.util.Objects.equals(box, other.box);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(box, flatIdx);
+    }
+
+
 }
 
 class BoxByColorAndName {
