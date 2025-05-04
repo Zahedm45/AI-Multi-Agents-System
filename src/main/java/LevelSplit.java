@@ -126,8 +126,9 @@ public class LevelSplit {
 
         state.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
-        Action[][] currPlan = GraphSearch.search(state, frontier);
-        if (currPlan == null) {
+        State solvedState = GraphSearch.searchForLS(state, frontier);
+
+        if (solvedState == null) {
             String str = "Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol) +
                     " cannot be solved for now!";
@@ -135,7 +136,7 @@ public class LevelSplit {
             return null;
         }
 
-        State solvedState = applyPlan(state, currPlan, sizeCounter);
+        //State solvedState = applyPlan(state, currPlan, sizeCounter);
         Print.succeeded("Solved level: " + sizeCounter);
         solvedState.printState("");
         solvedGoals.addAll(curGoals);

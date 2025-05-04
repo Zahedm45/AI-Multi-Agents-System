@@ -174,6 +174,7 @@ public class State {
 
         }
 
+        Test2.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
     }
 
 
@@ -458,10 +459,13 @@ public class State {
 
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
+
+
             if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
-                if (isConflictingInCurrentWorld(agentDestFlatIdx)) {
+                return true;
+/*                if (isConflictingInCurrentWorld(agentDestFlatIdx)) {
                     return false;
-                } else return true;
+                } else return true;*/
             }
         }
 

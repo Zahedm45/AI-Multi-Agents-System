@@ -125,7 +125,8 @@ public class SerialOrdering {
             State.removeAgentsBoxesInCurrentWord(currGoal.staticValues.agents, currGoal.staticValues.boxes);
 
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            Action[][] currPlan = GraphSearch.searchWithMaxCompletedGoals(curState, frontier);
+            //Action[][] currPlan = GraphSearch.searchWithMaxCompletedGoals(curState, frontier);
+            Action[][] currPlan = null;
             if (currPlan == null) {
                 Print.warn("Goals (" + currGoal.goals + ") cannot be solved for now!");
                 State.addAgentsBoxesInCurrentWord(curState.agentPos, currGoal.staticValues.agents, curState.boxPos, currGoal.staticValues.boxes);

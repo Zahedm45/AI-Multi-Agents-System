@@ -6,7 +6,7 @@ public class GraphSearch {
     static int totalFrontier = 0;
 
 
-    public static Action[][] searchWithMaxCompletedGoals(State state, Frontier frontier) {
+    public static State searchForLS(State state, Frontier frontier) {
 
         int iterations = 0;
         frontier.add(state);
@@ -14,15 +14,9 @@ public class GraphSearch {
 
         while (true) {
 
-            //Print a status message every 10000 iteration
-            iterations++;
-            if (iterations % 10000 == 0) {
+            if (++iterations % 10000 == 0) {
                 printSearchStatus(exploredStates, frontier);
             }
-            if (iterations >= 10000) {
-                return null;
-            }
-
 
             if (frontier.isEmpty()) {
                 printSearchStatus(exploredStates, frontier);
@@ -34,12 +28,10 @@ public class GraphSearch {
                 printSearchStatus(exploredStates, frontier);
                 totalExpended += exploredStates.size();
                 totalFrontier += frontier.size();
-                return currState.extractPlan();
+                //return currState.extractPlan();
+                return currState;
 
-            } /*else if () {
-
-            }*/
-
+            }
 
             exploredStates.add(currState);
 
