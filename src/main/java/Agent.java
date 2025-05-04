@@ -114,6 +114,7 @@ class AgentWithPos implements Comparable<AgentWithPos> {
     final Agent agent;
     int flatIdx;
 
+
     public AgentWithPos(Agent agent, int flatIdx) {
         this.agent = agent;
         this.flatIdx = flatIdx;

@@ -1,4 +1,6 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
@@ -16,6 +18,7 @@ public class LevelSplit {
     IntOpenHashSet completedGoalFlatIdxSet = new IntOpenHashSet(State.goals.length);
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     ArrayList<Goal> initGoals;
+    Int2ObjectMap<Int2IntMap> distance;
 
 
 
@@ -29,6 +32,7 @@ public class LevelSplit {
         this.updatedStaticVal = new StaticValueKeeper();
         this.initGoals = new ArrayList<>(State.goals.length);
         Collections.addAll(this.initGoals, State.goals);
+        this.distance = Main.distances;
     }
 
 
@@ -110,11 +114,35 @@ public class LevelSplit {
 
             if (goal.type == GoalType.box) {
                 ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
-                curBoxes.addAll(boxes);
+
+
+                //List<BoxWithPos> bs = new ArrayList<>();
+
+                int shortestDist = Integer.MAX_VALUE;
+                BoxWithPos bestBox = null;
+                Int2IntMap outerDist = distance.get(goal.flatIdx);
                 for (BoxWithPos bwp: boxes) {
-                    if (completedGoalFlatIdxSet.contains(bwp.flatIdx)) continue;
-                    TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
-                    curAgents.addAll(agents);
+                    if (completedGoalFlatIdxSet.contains(bwp.flatIdx) || bwp.isAssigned) continue;
+                    int dist = outerDist.get(bwp.flatIdx);
+                    if (dist < shortestDist) {
+                        shortestDist = dist;
+                        bestBox = bwp;
+                    }
+
+                }
+
+                if (bestBox == null) {
+                    Assert.fail("No box found for goal: " + goal);
+                }
+
+                bestBox.isAssigned = true;
+                curBoxes.add(bestBox);
+                TreeSet<AgentWithPos> agents = agentsByColor.get(bestBox.box.color);
+
+                // TODO add only a few agents
+                for (AgentWithPos a : agents) {
+                    if (completedGoalFlatIdxSet.contains(a.flatIdx)) continue;
+                    curAgents.add(a);
                 }
             }
         }
