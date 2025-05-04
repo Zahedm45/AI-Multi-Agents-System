@@ -16,7 +16,7 @@ public abstract class Heuristic implements Comparator<State> {
 
 
     public int h(State s) {
-
+        int[] reuse = new int[State.agents.length];
         int h = 0;
         IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
         BitSet usedAgents = new BitSet(State.agents.length);
@@ -60,13 +60,21 @@ public abstract class Heuristic implements Comparator<State> {
                     if ((agent.color != box.color)) continue;
 
                     int agentIdx = s.agentPos[a];
-                    int d = distances.get(agentIdx).get(boxIdx);
+                    Int2IntMap row = distances.get(agentIdx);
+                    if (row == null) continue;
+                    int d = row.get(boxIdx);
+                    if (d == Integer.MAX_VALUE) continue;
+                    // TODO for reusing agent for multiple boxes, we should add the distance from the previous box
+                    d = d + reuse[a];
+
                     if (d < nearestAgentDist) {
                         nearestAgentDist = d;
                         nearestAgentIdx = a;
                     }
                 }
+
                 if (nearestAgentIdx < 0) continue;  // no agent of that colour
+                reuse[nearestAgentIdx]++;
 
                 int cost = W_BOX_GOAL * boxGoal + nearestAgentDist;
 
