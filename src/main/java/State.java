@@ -285,7 +285,7 @@ public class State {
         return set;
     }
 
-    public boolean isGoalState() {
+    public boolean isGoalState2() {
         int counter = 0;
         for (int i = 0; i < this.agentPos.length; i++) {
             Goal goal = State.cells[this.agentPos[i]].goal();
@@ -307,6 +307,33 @@ public class State {
 
         return counter == State.goals.length;
         //return goalCompleted == State.goals.length;
+    }
+
+
+    public boolean isGoalState() {
+        int goalCompleted = 0;
+        int lockedGoal = 0;
+        for (int i = 0; i < this.agentPos.length; i++) {
+            Goal goal = State.cells[this.agentPos[i]].goal();
+            if (goal != null) {
+                if (goal.type == GoalType.agent && goal.name == State.agents[i].numChar) {
+                    goalCompleted++;
+                }
+                if (goal.isLocked) lockedGoal++;
+            }
+        }
+
+        for (int i = 0; i < this.boxPos.length; i++) {
+            Goal goal = State.cells[this.boxPos[i]].goal();
+            if (goal != null) {
+                if (goal.type == GoalType.box && goal.name == State.boxes[i].name) {
+                    goalCompleted++;
+                }
+                if (goal.isLocked) lockedGoal++;
+            }
+        }
+
+        return goalCompleted + lockedGoal == State.goals.length;
     }
 
 
@@ -409,6 +436,7 @@ public class State {
         int[] unflattenedIdx = Util.unflattenedIdx(agentFlattenedIdx);
         int agentCurrRow = unflattenedIdx[0];
         int agentCurrCol = unflattenedIdx[1];
+        Agent agent = State.agents[agentIdx];
         int agentDestRow;
         int agentDestCol;
         int boxCurrRow;
@@ -419,6 +447,7 @@ public class State {
             // TODO
             return true;
         }
+        if (agent.isLocked) return false;
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
         agentDestCol = agentCurrCol + action.agentColDelta;
@@ -433,14 +462,13 @@ public class State {
             }
         }
 
-        Agent agent = State.agents[agentIdx];
 
         if (action.type == ActionType.Push) {
             boxCurrRow = agentDestRow;
             boxCurrCol = agentDestCol;
             int boxCurrFlatIdx = Util.flattenedIdx(boxCurrRow, boxCurrCol);
             Box box = boxMap.get(boxCurrFlatIdx);
-            if (box == null || box.color != agent.color) {
+            if (box == null || box.color != agent.color || box.isLocked) {
                 return false;
             }
 
@@ -465,7 +493,9 @@ public class State {
             boxCurrCol = agentCurrCol - action.boxColDelta;
             int boxCurrFlattenedIdx = Util.flattenedIdx(boxCurrRow, boxCurrCol);
             Box box = boxMap.get(boxCurrFlattenedIdx);
+
             if (box != null) {
+                if (box.isLocked) return false;
                 if (box.color == agent.color) return true;
             }
 

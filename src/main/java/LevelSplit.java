@@ -12,14 +12,31 @@ public class LevelSplit {
     StaticValueKeeper initStaticVal;
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     ArrayList<Goal> solvedGoals = new ArrayList<>();
-    ArrayList<Goal> pathBlockingGoals;
+    //ArrayList<Goal> pathBlockingGoals;
+
+
+
+    BoxByColorAndName obj1;
+    Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
+    EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
+    EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor;
+    AgentsAndBoxesWithoutGoal obj2;
+    Char2ObjectOpenHashMap<AgentWithPos> agentByName;
+    ArrayList<BoxWithPos> boxesWithoutGoal;
+    TreeSet<AgentWithPos> agentsWithoutGoal;
+    Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
+    Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
+    Goal[] goals;
+
 
     public LevelSplit(State initState) {
         this.initState = initState;
         initAgentSize = initState.agentPos.length;
         this.initCells = State.cells;
         initStaticVal = new StaticValueKeeper();
-        this.pathBlockingGoals = new ArrayList<>(State.goals.length / 4);
+        //this.pathBlockingGoals = new ArrayList<>(State.goals.length / 4);
+
+
 
     }
 
@@ -30,6 +47,8 @@ public class LevelSplit {
 
         Cell[] cellsWithoutGoals = Util.duplicateCellsWithoutGoals(State.cells);
         State curState = initState;
+
+        setLockForAllAgentsAndBoxes(curState);
 
         List<int[]> subLevels = Util.getSubLevelSizes();
         int sizeCounter = 0;
@@ -45,18 +64,21 @@ public class LevelSplit {
 
     State solveCurLevel(int[] levelSize, State state, int sizeCounter, Cell[] cells, boolean isLast) {
 
-        BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
-        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
-        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
-        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
-        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
-        Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
-        ArrayList<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
-        TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
-        Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = obj2.agentsByFlatIdx;
-        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
 
-        Goal[] goals = State.goals;
+
+        obj1 = State.boxesByColorAndName(initState, State.boxes);
+        boxesByName = obj1.boxesByName;
+        boxesByColor = obj1.boxesByColor;
+        agentsByColor = State.agentsByColor(initState, State.agents);
+        obj2 = State.boxesWithoutGoal(initState, State.boxes, State.agents, State.goals);
+        agentByName = obj2.agentByName;
+        ArrayList<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
+        agentsWithoutGoal = obj2.agentsWithoutGoal;
+        agentsByFlatIdx = obj2.agentsByFlatIdx;
+        boxesByFlatIdx = obj2.boxesByFlatIdx;
+        goals = State.goals;
+
+
 
         int startRow = State.startRow = levelSize[0];
         int startCol = State.startCol = levelSize[1];
@@ -73,12 +95,8 @@ public class LevelSplit {
                 Cell cell = initCells[flatIdx];
                 Goal goal = cell.goal();
                 if (goal != null) {
-                    if (isBlockingPath(row, col, cells)) {
-                        pathBlockingGoals.add(goal);
-
-                    } else curGoals.add(goal);
+                    curGoals.add(goal);
                 }
-
 
                 AgentWithPos agentWithPos = agentsByFlatIdx.get(flatIdx);
                 if (agentWithPos != null) curAgents.add(agentWithPos);
@@ -91,7 +109,6 @@ public class LevelSplit {
             }
         }
 
-        if (isLast) curGoals.addAll(pathBlockingGoals);
 
         for (Goal goal: curGoals) {
             if (goal.type == GoalType.agent) {
@@ -102,6 +119,11 @@ public class LevelSplit {
                     curAgents.add(aWithPos);
                 }
             }
+
+            if (goal.type == GoalType.box) {
+                // TODO
+                Assert.fail("");
+            }
         }
 
 
@@ -109,18 +131,14 @@ public class LevelSplit {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
             return state;
         }
-        // Set walls for all players and boxes
-        setWalls(cells, state.agentPos, state.boxPos);
-        removeGoals(goals, cells);  // removes all goals
-        // Removes walls for the current players
-        removeWalls(curAgents, curBoxes, cells);
-        setGoals(curGoals, cells);
-        //Util.printCell(cellsWithoutGoals, curAgents, curBoxes);
 
-        State curState = new State(curAgents, curBoxes, curGoals, cells);
-        curState.printState("Current level(" + sizeCounter + ") to be solve.");
-        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-        Action[][] currPlan = GraphSearch.search(curState, frontier);
+
+        unlockAgentBoxesAndGoals(curAgents, curBoxes, curGoals);
+
+        //State curState = new State(curAgents, curBoxes, curGoals, cells);
+        state.printState("Current level(" + sizeCounter + ") to be solve.");
+        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
+        Action[][] currPlan = GraphSearch.search(state, frontier);
         if (currPlan == null) {
             String str = "Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol) +
@@ -129,67 +147,39 @@ public class LevelSplit {
             return null;
         }
 
-        State solvedState = applyPlan(curState, currPlan, State.agents);
+        State solvedState = applyPlan(state, currPlan, State.agents);
         Print.succeeded("Solved level: " + sizeCounter);
         solvedState.printState("");
         solvedGoals.addAll(curGoals);
 
-        //BitSet goalPosSet = new BitSet(curGoals.size());
         IntOpenHashSet goalPosSet = new IntOpenHashSet(curGoals.size());
         for (Goal g: curGoals) {
-            Cell cell = cells[g.flatIdx];
-            cell.setWall();
+            g.isLocked = true;
             goalPosSet.add(g.flatIdx);
         }
-
-        TreeSet<AgentWithPos> newAgentList = new TreeSet<>();
 
         int[] agentPos = solvedState.agentPos;
         Agent[] agents = State.agents;
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
-            if (goalPosSet.contains(flatIdx)) continue;
-            AgentWithPos a = new AgentWithPos(agents[i], flatIdx);
-            newAgentList.add(a);
+            if (goalPosSet.contains(flatIdx)) {
+                agents[i].isLocked = true;
+            }
+
         }
 
-        for (AgentWithPos a : agentByName.values()) {
-            newAgentList.add(a);
-        }
-
-
-        ArrayList<BoxWithPos> newBoxList = new ArrayList<>();
-        //BitSet bSet = new BitSet(curBoxes.size());
-
-        IntOpenHashSet bSet = new IntOpenHashSet(curBoxes.size());
         int[] boxPos = solvedState.boxPos;
         Box[] boxes = State.boxes;
         for (int i = 0; i < boxPos.length; i++) {
             int flatIdx = boxPos[i];
-            if (goalPosSet.contains(flatIdx)) continue;
-            Box box = boxes[i];
-            bSet.add(box.hash);
-            BoxWithPos b = new BoxWithPos(box, flatIdx);
-            newBoxList.add(b);
-        }
-
-        for (ArrayList<BoxWithPos> blist : boxesByColor.values()) {
-            for (BoxWithPos b : blist) {
-                if (bSet.contains(b.box.hash)) continue;
-                newBoxList.add(b);
+            if (goalPosSet.contains(flatIdx)) {
+                boxes[i].isLocked = true;
             }
         }
 
-        ArrayList<Goal> newGoalList = new ArrayList<>();
-        for (int i = 0; i < goals.length; i++) {
-            Goal g = goals[i];
-            if (goalPosSet.contains(g.flatIdx)) continue;
-            newGoalList.add(g);
-        }
-
-        // State curState = new State(curAgents, curBoxes, curGoals, cells);
-        return new State(newAgentList, newBoxList, newGoalList, cells);
+        return state;
     }
+
 
 
     /**
@@ -231,11 +221,7 @@ public class LevelSplit {
         }
     }
 
-    private void setGoals(ArrayList<Goal> goals, Cell[] cells) {
-        for (Goal g: goals) {
-            cells[g.flatIdx].setGoal(g);
-        }
-    }
+
 
 
     private void setWalls(Cell[] cells, int[] agentPos, int[] boxPos) {
@@ -248,6 +234,55 @@ public class LevelSplit {
         }
     }
 
+
+    /**
+     * Set lock for all agents, boxes, ang goals. Goals are marked as not needed to be solved.
+     */
+    private void setLockForAllAgentsAndBoxes(State state) {
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agents.length; i++) {
+            agents[i].isLocked = true;
+        }
+
+        Box[] boxes = State.boxes;
+        for (int i = 0; i < boxes.length; i++) {
+            boxes[i].isLocked = true;
+        }
+
+        Goal[] goals = State.goals;
+        for (int i = 0; i < goals.length; i++) {
+            goals[i].isLocked = true;
+        }
+    }
+
+
+    private void unlockAgentBoxesAndGoals(TreeSet<AgentWithPos> curAgents, ArrayList<BoxWithPos> curBoxes, ArrayList<Goal> curGoals) {
+        for (AgentWithPos a: curAgents) {
+            a.agent.isLocked = false;
+        }
+
+        for (BoxWithPos b : curBoxes) {
+            b.box.isLocked = false;
+        }
+
+        for (Goal g : curGoals) {
+            g.isLocked = false;
+        }
+
+    }
+
+
+
+    private void unlockCurAgentsAndBoxes(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
+
+        for (AgentWithPos a: agents) {
+            cells[a.flatIdx].removeWall();
+        }
+
+        for (BoxWithPos b: boxes) {
+            cells[b.flatIdx].removeWall();
+        }
+    }
 
 
     private State applyPlan(State state, Action[][] plan, Agent[] agents) {
