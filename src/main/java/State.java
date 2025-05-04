@@ -170,7 +170,9 @@ public class State {
 
         }
 
-        Test2.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
+        if (Main.DEBUG) {
+            Test2.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
+        }
     }
 
 
