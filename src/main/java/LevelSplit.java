@@ -7,12 +7,9 @@ import java.util.*;
 public class LevelSplit {
     int initAgentSize;
     final State initState;
-    State solvedState;
     Cell[] initCells;
     StaticValueKeeper initStaticVal;
-    ArrayList<Action[]> jointActions = new ArrayList<>(200);
     ArrayList<Goal> solvedGoals = new ArrayList<>();
-    //ArrayList<Goal> pathBlockingGoals;
 
 
 
@@ -22,9 +19,6 @@ public class LevelSplit {
         initAgentSize = initState.agentPos.length;
         this.initCells = State.cells;
         initStaticVal = new StaticValueKeeper();
-        //this.pathBlockingGoals = new ArrayList<>(State.goals.length / 4);
-
-
 
     }
 
@@ -32,12 +26,8 @@ public class LevelSplit {
 
     public Action[][] search() {
 
-
-        Cell[] cellsWithoutGoals = Util.duplicateCellsWithoutGoals(State.cells);
         State curState = initState;
-
         setLockForAllAgentsAndBoxes(curState);
-        curState.printState("Here");
 
         List<int[]> subLevels = Util.getSubLevelSizes();
         int sizeCounter = 0;
@@ -49,7 +39,6 @@ public class LevelSplit {
         }
 
         return curState.extractPlan();
-        //return extractPlan(initStaticVal);
     }
 
     State solveCurLevel(int[] levelSize, State state, int sizeCounter, boolean isLast) {
@@ -136,7 +125,6 @@ public class LevelSplit {
             return null;
         }
 
-        //State solvedState = applyPlan(state, currPlan, sizeCounter);
         Print.succeeded("Solved level: " + sizeCounter);
         solvedState.printState("");
         solvedGoals.addAll(curGoals);
@@ -170,58 +158,6 @@ public class LevelSplit {
     }
 
 
-
-    /**
-     * Sets walls on the cells of the given agents, boxes, and goals.
-     */
-/*    private void setWalls2(Cell[] cells, int[] agentPos, int[] boxPos, ArrayList<Goal> goals) {
-*//*        for (int i = 0; i < agentPos.length; i++) {
-            cells[agentPos[i]].setWall();
-        }
-
-        for (int i = 0; i < boxPos.length; i++) {
-            cells[boxPos[i]].setWall();
-        }*//*
-
-        for (Goal g: goals) {
-            cells[g.flatIdx].setWall();
-        }
-    }*/
-
-
-
-    /**
-     * Removes the walls for the given agents and boxes.
-     */
-/*    private void removeWalls(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
-
-        for (AgentWithPos a: agents) {
-            cells[a.flatIdx].removeWall();
-        }
-
-        for (BoxWithPos b: boxes) {
-            cells[b.flatIdx].removeWall();
-        }
-    }*/
-
-/*    private void removeGoals(Goal[] goals, Cell[] cells) {
-        for (int i = 0; i < goals.length; i++) {
-            cells[goals[i].flatIdx].removeGoal();
-        }
-    }*/
-
-
-
-
-/*    private void setWalls(Cell[] cells, int[] agentPos, int[] boxPos) {
-        for (int i = 0; i < agentPos.length; i++) {
-            cells[agentPos[i]].setWall();
-        }
-
-        for (int i = 0; i < boxPos.length; i++) {
-            cells[boxPos[i]].setWall();
-        }
-    }*/
 
 
     /**
@@ -258,120 +194,6 @@ public class LevelSplit {
             g.isLocked = false;
         }
 
-    }
-
-
-
-/*    private void unlockCurAgentsAndBoxes(TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, Cell[] cells) {
-
-        for (AgentWithPos a: agents) {
-            cells[a.flatIdx].removeWall();
-        }
-
-        for (BoxWithPos b: boxes) {
-            cells[b.flatIdx].removeWall();
-        }
-    }*/
-
-
-    private State applyPlan2(State sliceState, Action[][] plan, Agent[] agents) {
-
-        for (Action[] step : plan) {
-            sliceState = new State(sliceState, step);
-
-            Action[] joint = new Action[initAgentSize];
-            for (int i = 0; i < step.length; i++) {
-                int globalIdx = agents[i].number;
-                joint[globalIdx] = step[i];
-            }
-            jointActions.add(joint);
-        }
-        return sliceState;
-    }
-
-
-
-    State applyPlan(State state, Action[][] plan, int loopNum) {
-
-        for (int i = 0; i < plan.length; i++) {
-            Action[] currPlane = plan[i];
-            state = new State(state, currPlane);
-            if (loopNum >= 2) {
-                state.printState(i + "");
-            }
-
-            // Add to jointActions
-            Action[] joinActionToAdd = new Action[initAgentSize];
-
-
-            for (int j = 0; j < currPlane.length; j++) {
-                //int agentNum = agents[j].number;
-                joinActionToAdd[j] = currPlane[j];
-            }
-
-            jointActions.add(joinActionToAdd);
-        }
-
-        return state;
-    }
-
-
-
-
-/*
-    private State applyPlan3(State state, Action[][] plan, Agent[] agents) {
-
-        for (int i = 0; i < plan.length; i++) {
-            Action[] currPlane = plan[i];
-            state = new State(state, currPlane);
-
-            // Add to jointActions
-            Action[] joinActionToAdd = new Action[initAgentSize];
-
-            for (int j = 0; j < ; j++) {
-                
-            }
-            System.arraycopy(currPlane, 0, joinActionToAdd, 0, currPlane.length);
-
-*/
-/*            for (int j = 0; j < currPlane.length; j++) {
-                int agentNum = agents[j].number;
-                joinActionToAdd[agentNum] = currPlane[j];
-            }*//*
-
-
-            jointActions.add(joinActionToAdd);
-        }
-
-        return state;
-    }
-*/
-
-
-
-
-    private Action[][] extractPlan(StaticValueKeeper initValues) {
-        Action[][] plan = new Action[jointActions.size()][];
-
-        for (int i = 0; i < jointActions.size(); i++) {
-            Action[] jointAction = jointActions.get(i);
-/*            for (int j = 0; j < initAgentSize; j++) {
-                if (jointAction[j] == null) {
-                    jointAction[j] = Action.NoOp;
-                }
-            }*/
-            plan[i] = jointAction;
-        }
-
-        State finalState = initState;
-        State.setStaticValues(initValues);
-
-        for (int i = 0; i < plan.length; i++) {
-            finalState = new State(finalState, plan[i]);
-        }
-
-         solvedState = finalState;
-        return plan;
     }
 
 
@@ -424,7 +246,6 @@ public class LevelSplit {
 
         return false;
     }
-
 
 
 
