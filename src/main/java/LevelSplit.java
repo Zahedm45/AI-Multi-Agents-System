@@ -28,20 +28,21 @@ public class LevelSplit {
 
         State curState = initState;
         setLockForAllAgentsAndBoxes(curState);
-
+        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
         List<int[]> subLevels = Util.getSubLevelSizes();
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast, frontier);
 
         }
 
+        Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
         return curState.extractPlan();
     }
 
-    State solveCurLevel(int[] levelSize, State state, int sizeCounter, boolean isLast) {
+    State solveCurLevel(int[] levelSize, State state, int sizeCounter, boolean isLast, Frontier frontier) {
 
 
         BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
@@ -114,7 +115,6 @@ public class LevelSplit {
         unlockAgentBoxesAndGoals(curAgents, curBoxes, curGoals);
 
         state.printState("Current level(" + sizeCounter + ") to be solve.");
-        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
         State solvedState = GraphSearch.searchForLS(state, frontier);
 
         if (solvedState == null) {
