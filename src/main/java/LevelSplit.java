@@ -329,23 +329,25 @@ public class LevelSplit {
 
 
 
-    public boolean isBlockingPath(int row, int col, Cell[] cells) {
+    public boolean isBlockingPath(int row, int col, Cell[] cells, IntOpenHashSet curGoalsSet) {
         int wallCount = 0;
 
         boolean up = false, down = false, left = false, right = false;
 
         if (row > 0) {
             int flatIdx = Util.flattenedIdx(row - 1, col);
-            up = cells[flatIdx].isWall();
+            if (curGoalsSet.contains(flatIdx) || cells[flatIdx].isWall()) up = true;
         }
         if (row < Main.numRows - 1) {
             int flatIdx = Util.flattenedIdx(row + 1, col);
-            down = cells[flatIdx].isWall();
+            if (curGoalsSet.contains(flatIdx) || cells[flatIdx].isWall()) down = true;
         }
+
         if (col > 0) {
             int flatIdx = Util.flattenedIdx(row, col - 1);
-            left = cells[flatIdx].isWall();
+            if (curGoalsSet.contains(flatIdx) || cells[flatIdx].isWall()) left = true;
         }
+
         if (col < Main.numCols - 1) {
             int flatIdx = Util.flattenedIdx(row, col + 1);
             right = cells[flatIdx].isWall();
