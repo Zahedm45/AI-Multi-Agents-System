@@ -4,7 +4,7 @@ import java.util.Queue;
 
 public class RegionLabelling {
 
-    public static int[] labelRegions(Cell[] cells, int numRows, int numCols, int[] agentPos, int boxPos) {
+    public static int[] labelRegions(Cell[] cells, int numRows, int numCols) {
         int[] regionIds = new int[numRows * numCols];
         Arrays.fill(regionIds, -1); // -1 means unreachable/unvisited
 

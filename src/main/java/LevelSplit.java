@@ -69,7 +69,7 @@ public class LevelSplit {
 
         BitSet assignedAgents = new BitSet();
         IntOpenHashSet assignedBoxes = new IntOpenHashSet();
-        int[] regionIds = RegionLabelling2.labelRegions(cells, Main.numRows, Main.numCols);
+        //int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
 
 
         int startRow = State.startRow = levelSize[0];
@@ -336,21 +336,21 @@ public class LevelSplit {
 
         if (row > 0) {
             int flatIdx = Util.flattenedIdx(row - 1, col);
-            if (curGoalsSet.contains(flatIdx) || cells[flatIdx].isWall()) up = true;
+            if (cells[flatIdx].isWall() || curGoalsSet.contains(flatIdx)) up = true;
         }
         if (row < Main.numRows - 1) {
             int flatIdx = Util.flattenedIdx(row + 1, col);
-            if (curGoalsSet.contains(flatIdx) || cells[flatIdx].isWall()) down = true;
+            if (cells[flatIdx].isWall() || curGoalsSet.contains(flatIdx)) down = true;
         }
 
         if (col > 0) {
             int flatIdx = Util.flattenedIdx(row, col - 1);
-            if (curGoalsSet.contains(flatIdx) || cells[flatIdx].isWall()) left = true;
+            if (cells[flatIdx].isWall() || curGoalsSet.contains(flatIdx)) left = true;
         }
 
         if (col < Main.numCols - 1) {
             int flatIdx = Util.flattenedIdx(row, col + 1);
-            right = cells[flatIdx].isWall();
+            if (cells[flatIdx].isWall() || curGoalsSet.contains(flatIdx)) right = true;
         }
 
         if (up) wallCount++;
@@ -382,6 +382,33 @@ public class LevelSplit {
     }
 
 
+
+    /*  True  ⇢ removing (row,col) would split the walkable component.    */
+    /*  False ⇢ safe to mark it as a wall.                                */
+
+    private boolean isArticulation(int row, int col,
+                                   int[] regionIds,
+                                   Cell[] cells,
+                                   int numRows, int numCols) {
+
+        if (cells[Util.flattenedIdx(row,col)].isWall())
+            return false;
+
+        IntOpenHashSet neighbourRegions = new IntOpenHashSet(4);
+        final int[][] dir = {{-1,0},{1,0},{0,-1},{0,1}};
+
+        for (int[] d : dir) {
+            int nr = row + d[0], nc = col + d[1];
+            if (nr < 0 || nr >= numRows || nc < 0 || nc >= numCols) continue;
+
+            int nIdx = Util.flattenedIdx(nr, nc);
+            if (!cells[nIdx].isWall()) {
+                neighbourRegions.add(regionIds[nIdx]);
+                if (neighbourRegions.size() > 1) return true;
+            }
+        }
+        return false;
+    }
 
 
 }
