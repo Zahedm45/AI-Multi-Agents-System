@@ -809,6 +809,7 @@ public class State {
             charSet.add(goals[i].name);
         }
 
+        TreeSet<BoxWithPos> boxWithPos = new TreeSet<>();
         ArrayList<BoxWithPos> boxesWithoutGoal = new ArrayList<>(8);
         int[] boxPos = state.boxPos;
         for (int i = 0; i < boxes.length; i++) {
@@ -819,8 +820,10 @@ public class State {
                 boxesWithoutGoal.add(b);
             }
             boxesByFlatIdx.put(flatIdx, b);
+            boxWithPos.add(b);
         }
 
+        TreeSet<AgentWithPos> agentWithPosList = new TreeSet<>();
         Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = new Int2ObjectOpenHashMap<>(agents.length);
         Char2ObjectOpenHashMap<AgentWithPos> agentByName = new Char2ObjectOpenHashMap<>(agents.length);
         TreeSet<AgentWithPos> agentsWithoutGoal = new TreeSet<>();
@@ -833,9 +836,10 @@ public class State {
             }
             agentByName.put(agent.numChar, agentWithPos);
             agentsByFlatIdx.put(flatIdx, agentWithPos);
+            agentWithPosList.add(agentWithPos);
         }
 
-        return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal, agentByName, agentsByFlatIdx, boxesByFlatIdx);
+        return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal, agentByName, agentsByFlatIdx, boxesByFlatIdx, agentWithPosList, boxWithPos);
     }
 
     public static CurrentWorldCell[] currentWorld() {

@@ -39,7 +39,7 @@ public class LevelSplit {
 
     public Action[][] search() {
 
-        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
+        List<int[]> subLevels = Util.getSubLevelSizes(2, 2);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -64,6 +64,8 @@ public class LevelSplit {
         Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = obj2.agentsByFlatIdx;
         Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
         Goal[] goals = State.goals;
+        TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
+        TreeSet<BoxWithPos> boxesWithPos = obj2.boxWithPos;
 
 
 
@@ -138,11 +140,12 @@ public class LevelSplit {
                 bestBox.isAssigned = true;
                 curBoxes.add(bestBox);
                 TreeSet<AgentWithPos> agents = agentsByColor.get(bestBox.box.color);
-
-                // TODO add only a few agents
-                for (AgentWithPos a : agents) {
-                    if (completedGoalFlatIdxSet.contains(a.flatIdx)) continue;
-                    curAgents.add(a);
+                if (agents != null) {
+                    // TODO add only a few agents
+                    for (AgentWithPos a : agents) {
+                        if (completedGoalFlatIdxSet.contains(a.flatIdx)) continue;
+                        curAgents.add(a);
+                    }
                 }
             }
         }
@@ -173,6 +176,10 @@ public class LevelSplit {
                     Util.levelStr(startRow, startCol, endRow, endCol) +
                     " cannot be solved for now!";
             Print.warn(str);
+
+            goalsToBeSolved.addAll(curGoals);
+            newCells = Util.duplicateCellsWithoutGoals(initCells);
+            updatedState = new State(agentsWithPos, boxesWithPos, initGoals, newCells);
             return false;
         }
 
