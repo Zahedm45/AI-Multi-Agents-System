@@ -67,6 +67,9 @@ public class LevelSplit {
         TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
         TreeSet<BoxWithPos> boxesWithPos = obj2.boxWithPos;
 
+        BitSet assignedAgents = new BitSet();
+        IntOpenHashSet assignedBoxes = new IntOpenHashSet();
+        int[] regionIds = RegionLabelling2.labelRegions(cells, Main.numRows, Main.numCols);
 
 
         int startRow = State.startRow = levelSize[0];
@@ -116,7 +119,6 @@ public class LevelSplit {
 
             if (goal.type == GoalType.box) {
                 ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
-
 
                 //List<BoxWithPos> bs = new ArrayList<>();
 
