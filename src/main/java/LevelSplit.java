@@ -158,9 +158,7 @@ public class LevelSplit {
                     if (boxesOfAgent == null || boxesOfAgent.isEmpty()) {
                         // This agent has no boxes so it go to it's goal.
                         // This doesn't really matter as TreeSet discards the duplicate.
-                        if (!curAgents.contains(awp)) {
-                            curAgents.add(awp, true);
-                        }
+                        curAgents.add(awp, true);
                         curGoals.add(goal);
 
 
@@ -168,15 +166,6 @@ public class LevelSplit {
                         // Agent has boxes
 
                         int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
-
-/*                        int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColorSize(awp.agent.color);
-                        if (numBoxesOutside <= 0) { // Agent has no boxes outside
-                            // TODO will the box be blocking path in the region?
-                            curGoals.add(goal);
-                            curAgents.add(awp, true);
-                            continue;
-
-                        }*/
                         int numUnAssignedBoxes = totalNumBoxes - curBoxes.numAssignedBoxes(awp.agent.color);
                         if (numUnAssignedBoxes <= 0) {
                             curGoals.add(goal);
@@ -186,16 +175,14 @@ public class LevelSplit {
 
                         int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of the same color
 
-                        // Number of agents that are not going to their goal cells
+                        // Number of agents that are not going to their goal cells. Note: There are unassigned boxes
                         int numUnAssignedAgents = totalNumAgents - curAgents.numAssignedAgent(awp.agent.color);
+                        if (numUnAssignedAgents == 0) continue;
+                        if (numUnAssignedAgents == 1) continue;
 
-
-
-                        double boxesPerAgentUnAssigned = (double) numUnAssignedBoxes / numUnAssignedAgents;
+                        double boxesPerAgentUnAssigned = (double) numUnAssignedBoxes / (numUnAssignedAgents -1);
                         if (boxesPerAgentUnAssigned < 4.0) {
-                            if (!curAgents.contains(awp)) {  // Redundant guard, but safe
-                                curAgents.add(awp, true);
-                            }
+                            curAgents.add(awp, true);
                             curGoals.add(goal);
                         }
                     }
