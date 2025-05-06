@@ -19,7 +19,7 @@ class AgentWrapper {
         agentsByColor = new EnumMap<Color, ArrayList<AgentWithPos>>(Color.class);
     }
 
-    public void addAgent(AgentWithPos awp) {
+    public void add(AgentWithPos awp) {
         if (set.get(awp.agent.number)) Assert.fail("Duplicate agent?");
         agents.add(awp);
         set.set(awp.agent.number);
@@ -42,7 +42,7 @@ class BoxWrapper {
         this.boxesByColor = new EnumMap<Color, ArrayList<BoxWithPos>>(Color.class);
     }
 
-    public void addBox(BoxWithPos bwp) {
+    public void add(BoxWithPos bwp) {
         if (set.contains(bwp.box.hash)) Assert.fail("Adding duplicate box?");
         boxes.add(bwp);
         set.add(bwp.box.hash);
@@ -65,7 +65,7 @@ class GoalWrapper {
         //this.nameSet = nameSet;
     }
 
-    public void addGoal(Goal goal) {
+    public void add(Goal goal) {
         if (flatIdxSet.contains(goal.flatIdx)) Assert.fail("Adding duplicate goal");
         goals.add(goal);
         flatIdxSet.add(goal.flatIdx);

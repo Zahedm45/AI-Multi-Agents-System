@@ -81,11 +81,9 @@ public class LevelSplit {
         int endCol = State.endCol = levelSize[3];
 
         // Adds goals, and their boxes and agents, and all agents and boxes in the region
-        TreeSet<AgentWithPos> agentsInRegion = new TreeSet<>();
-        ArrayList<BoxWithPos> boxesInRegion = new ArrayList<>();
-        IntOpenHashSet agentInRegionSet = new IntOpenHashSet(curState.agentPos.length);
-        IntOpenHashSet boxesInRegionSet = new IntOpenHashSet(curState.boxPos.length);
-        ArrayList<Goal> gaolsInRegion = new ArrayList<>();
+        AgentWrapper curAgents = new AgentWrapper();
+        BoxWrapper curBoxes = new BoxWrapper();
+        GoalWrapper goalsInRegion = new GoalWrapper();
 
         for (int row = startRow; row <= endRow; row++) {
             for (int col = startCol; col <= endCol; col++) {
@@ -93,20 +91,18 @@ public class LevelSplit {
                 Cell cell = State.cells[flatIdx];
                 Goal goal = cell.goal();
                 if (goal != null) {
-                    gaolsInRegion.add(goal);
+                    goalsInRegion.add(goal);
                 }
 
                 // Adds all agents and boxes in current region.
                 AgentWithPos agentWithPos = agentsByFlatIdx.get(flatIdx);
                 if (agentWithPos != null) {
-                    agentsInRegion.add(agentWithPos);
-                    agentInRegionSet.add(agentWithPos.agent.number);
+                    curAgents.add(agentWithPos);
                 }
                 else {
                     BoxWithPos boxWithPos = boxesByFlatIdx.get(flatIdx);
                     if (boxWithPos != null) {
-                        boxesInRegion.add(boxWithPos);
-                        boxesInRegionSet.add(boxWithPos.box.hash);
+                        curBoxes.add(boxWithPos);
                     }
                 }
             }
@@ -118,27 +114,26 @@ public class LevelSplit {
 
         Cell[] dupCell = Util.duplicateCellsWithoutGoals(State.cells);
         setWallsForCompletedGoals(dupCell, completedGoals);
-        ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(gaolsInRegion.size());
+        //ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(gaolsInRegion.size());
+        GoalWrapper nonPathBlockingGoals = new GoalWrapper();
 
         // Filters goals that do not block paths
-        for (Goal goal: gaolsInRegion) {
+        for (Goal goal: goalsInRegion.goals) {
             if (isBlockingPath(goal.flatIdx, dupCell)) continue;
             nonPathBlockingGoals.add(goal);
             dupCell[goal.flatIdx].setWall();
         }
-        gaolsInRegion = null; // Just for debugging purpose
         // TODO Remember to unset walls for current goals. No need since method removeWallsForCurABG does anyway.
 
 
-        ArrayList<Goal> curGoals = new ArrayList<>();
-        TreeSet<AgentWithPos> curAgents = agentsInRegion;
-        ArrayList<BoxWithPos> curBoxes = boxesInRegion;
-        agentsInRegion = null;
-        boxesInRegion = null;
+        //ArrayList<Goal> curGoals = new ArrayList<>();
+        GoalWrapper curGoals = new GoalWrapper();
+
 
         IntOpenHashSet assignedBoxesForGoalsSet = new IntOpenHashSet();
         // Adds only the goals that have no dependencies.
-        for (Goal goal : nonPathBlockingGoals) {
+        for (Goal goal : nonPathBlockingGoals.goals) {
+
             if (goal.type == GoalType.agent) {
                 AgentWithPos awp = agentByName.get(goal.name);
                 ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
@@ -146,9 +141,8 @@ public class LevelSplit {
                 if (boxesOfAgent == null || boxesOfAgent.isEmpty()) {
                     // This agent has no boxes so it go to it's goal.
                     // This doesn't really matter as TreeSet discards the duplicate.
-                    if (!agentInRegionSet.contains(awp.agent.number)) {
+                    if (!curAgents.contains(awp)) {
                         curAgents.add(awp);
-                        agentInRegionSet.add(awp.agent.number);
                     }
                     curGoals.add(goal);
                 }
@@ -158,9 +152,8 @@ public class LevelSplit {
                     int numOfAgentsWithSameColor = agentsByColor.get(awp.agent.color).size();
                     double boxesPerAgent = (double) numOfBoxes / numOfAgentsWithSameColor;
                     if (boxesPerAgent < 4.0) {
-                        if (!agentInRegionSet.contains(awp.agent.number)) {  // Redundant guard, but safe
+                        if (!curAgents.contains(awp)) {  // Redundant guard, but safe
                             curAgents.add(awp);
-                            agentInRegionSet.add(awp.agent.number);
                         }
                         curGoals.add(goal);
                     }
