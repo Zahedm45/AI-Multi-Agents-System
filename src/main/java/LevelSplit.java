@@ -82,7 +82,7 @@ public class LevelSplit {
         ArrayList<BoxWithPos> boxesWithPos = obj2.boxWithPos;
         StaticValueKeeper givenStaticVal = new StaticValueKeeper();
 
-        givenState.printState("Given State: ");
+        givenState.printState("Given State. Level: " + sizeCounter);
 
 
         int startRow = State.startRow = levelSize[0];
@@ -213,9 +213,9 @@ public class LevelSplit {
 
         Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
         setWallsForAllAB(givenState, newCells);
-        Util.printCell(newCells, new TreeSet<>(), new ArrayList<>());
+        //Util.printCell(newCells, new TreeSet<>(), new ArrayList<>());
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
-        Util.printCell(newCells, new TreeSet<>(), new ArrayList<>());
+        //Util.printCell(newCells, new TreeSet<>(), new ArrayList<>());
         State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");

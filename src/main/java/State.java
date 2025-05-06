@@ -537,7 +537,10 @@ public class State {
     public void printState(String msg) {
         StringBuilder str = new StringBuilder();
         str.append("\n");
-        str.append(msg).append("\n  ");
+        if (!msg.isEmpty() && !msg.isBlank()) {
+            str.append(msg).append("\n  ");
+        }
+
 
         // Print column headers
         for (int col = 0; col < Main.numCols; col++) {
