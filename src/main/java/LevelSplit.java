@@ -413,8 +413,9 @@ public class LevelSplit {
 
     /* true  ⇢ removing flatIdx would disconnect neighbours
    false ⇢ neighbours remain in one component           */
-    boolean isBlockingPath(int flatIdx, Cell[] cells, int numRows, int numCols) {
-
+    boolean isBlockingPath(int flatIdx, Cell[] cells) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
         // collect walkable neighbours (4‑way)
         int[] nbr = new int[4];
         int n = 0;
@@ -433,6 +434,7 @@ public class LevelSplit {
         Deque<Integer> q = new ArrayDeque<>();
         q.add(nbr[0]); seen[nbr[0]] = true;
 
+        // Only the connected floor‑region that can be reached from the first neighbour nbr[0] without stepping on the candidate square is explored
         while (!q.isEmpty()) {
             int cur = q.poll();
             int[] rcCur = Util.unflattenedIdx(cur);
