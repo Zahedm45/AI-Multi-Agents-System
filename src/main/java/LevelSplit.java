@@ -65,7 +65,7 @@ public class LevelSplit {
         Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
         Goal[] goals = State.goals;
         TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
-        TreeSet<BoxWithPos> boxesWithPos = obj2.boxWithPos;
+        ArrayList<BoxWithPos> boxesWithPos = obj2.boxWithPos;
 
         //int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
 
@@ -77,7 +77,7 @@ public class LevelSplit {
 
         // Adds goals, and their boxes and agents, and all agents and boxes in the region
         TreeSet<AgentWithPos> agentsInRegion = new TreeSet<>();
-        TreeSet<BoxWithPos> boxesInRegion = new TreeSet<>();
+        ArrayList<BoxWithPos> boxesInRegion = new ArrayList<>();
         IntOpenHashSet agentInRegionSet = new IntOpenHashSet(updatedState.agentPos.length);
         IntOpenHashSet boxesInRegionSet = new IntOpenHashSet(updatedState.boxPos.length);
         ArrayList<Goal> gaolsInRegion = new ArrayList<>();
@@ -117,40 +117,64 @@ public class LevelSplit {
         setWallsForCompletedGoals(newCells, completedGoals);
         ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(gaolsInRegion.size());
 
-        // Filters goals that block a path
+        // Filters goals that do not block paths
         for (Goal goal: gaolsInRegion) {
             if (isBlockingPath(goal.flatIdx, newCells)) continue;
             nonPathBlockingGoals.add(goal);
             newCells[goal.flatIdx].setWall();
         }
+        gaolsInRegion = null; // Just for debugging purpose
         // TODO Remember to unset walls for current goals. No need since method removeWallsForCurABG does anyway.
-        gaolsInRegion = null; // Just debugging purpose
 
 
-        // Adds only the goals that have no dependencies.
         ArrayList<Goal> curGoals = new ArrayList<>();
-        //BitSet assignedAgentsForGoalsSet = new BitSet();
+        TreeSet<AgentWithPos> curAgents = agentsInRegion;
+        ArrayList<BoxWithPos> curBoxes = boxesInRegion;
+        agentsInRegion = null;
+        boxesInRegion = null;
+
         IntOpenHashSet assignedBoxesForGoalsSet = new IntOpenHashSet();
+        // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals) {
             if (goal.type == GoalType.agent) {
                 AgentWithPos awp = agentByName.get(goal.name);
                 ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
                 // Add only the goal of agent which has no boxes.
-                if (boxesOfAgent == null || boxesOfAgent.isEmpty() || isLast) {
+                if (boxesOfAgent == null || boxesOfAgent.isEmpty()) {
                     // This agent has no boxes so it go to it's goal.
-
-                    // This doesn't realy matter as TreeSet discard the duplicate.
+                    // This doesn't really matter as TreeSet discards the duplicate.
                     if (!agentInRegionSet.contains(awp.agent.number)) {
                         curAgents.add(awp);
                         agentInRegionSet.add(awp.agent.number);
                     }
                     curGoals.add(goal);
                 }
+                else  {
 
-                if (boxesOfAgent != null) {
-                    int numAgentsWithSameColor = agentsByColor.get(awp.agent.color).size();
-                    if ( (boxesOfAgent.size() / numAgentsWithSameColor) < 4) {
+                    int numBoxesOutsideRegion = 0;
+                    for (BoxWithPos bwp : boxesOfAgent) {
+                        if (!boxesInRegionSet.contains(bwp.box.hash)) numBoxesOutsideRegion++;
+                    }
 
+                    int numOfAgentsOutsideRegion = 0;
+                    TreeSet<AgentWithPos> agentsOfSimilarColor = agentsByColor.get(awp.agent.color);
+                    if (agentsOfSimilarColor != null) {
+                        for (AgentWithPos awp2 : agentsOfSimilarColor) {
+                            if (!agentInRegionSet.contains(awp2.agent.number)) {
+                                numOfAgentsOutsideRegion++;
+                            }
+                        }
+                    }
+
+                    if (numOfAgentsOutsideRegion > 0) {
+                        double boxesPerAgent = (double) numBoxesOutsideRegion / numOfAgentsOutsideRegion;
+                        if (boxesPerAgent < 4.0) {
+                            if (!agentInRegionSet.contains(awp.agent.number)) {  // Redundant guard, but safe
+                                curAgents.add(awp);
+                                agentInRegionSet.add(awp.agent.number);
+                            }
+                            curGoals.add(goal);
+                        }
                     }
                 }
 

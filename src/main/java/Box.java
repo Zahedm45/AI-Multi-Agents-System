@@ -153,7 +153,7 @@ class AgentsAndBoxesWithoutGoal {
     final Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
     final Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
     final TreeSet<AgentWithPos> agentWithPos;
-    final TreeSet<BoxWithPos> boxWithPos;
+    final ArrayList<BoxWithPos> boxWithPos;
 
     public AgentsAndBoxesWithoutGoal(
                                      Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal,
@@ -162,7 +162,7 @@ class AgentsAndBoxesWithoutGoal {
                                      Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx,
                                      Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx,
                                      TreeSet<AgentWithPos> agentWithPos,
-                                     TreeSet<BoxWithPos> boxWithPos) {
+                                     ArrayList<BoxWithPos> boxWithPos) {
 
         this.boxesWithoutGoal = boxesWithoutGoal;
         this.agentsWithoutGoal = agentsWithoutGoal;

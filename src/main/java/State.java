@@ -182,7 +182,7 @@ public class State {
      * @param goalList
      * @param cells
      */
-    public State(TreeSet<AgentWithPos> agentsWithPos, TreeSet<BoxWithPos> boxesWithPos, ArrayList<Goal> goalList, Cell[] cells) {
+    public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos, ArrayList<Goal> goalList, Cell[] cells) {
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
         int i = 0;
@@ -809,7 +809,7 @@ public class State {
             goalSet.add(goals[i].name);
         }
 
-        TreeSet<BoxWithPos> boxWithPos = new TreeSet<>();
+        ArrayList<BoxWithPos> boxWithPos = new ArrayList<>();
         Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = new Int2ObjectOpenHashMap<>(8);
         int[] boxPos = state.boxPos;
         for (int i = 0; i < boxes.length; i++) {
