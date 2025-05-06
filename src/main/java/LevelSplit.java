@@ -158,66 +158,10 @@ public class LevelSplit {
         }
 
 
-
-
-
-
-
-/*        for (Goal goal: curGoals) {
-            if (goal.type == GoalType.agent) {
-                AgentWithPos aWithPos = agentByName.get(goal.name);
-                ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(aWithPos.agent.color);
-                if (agentBoxes == null || agentBoxes.isEmpty() || isLast) {
-                    // This agent has no boxes so it go to it's goal.
-                    curAgents.add(aWithPos);
-                } else {
-                    goalsToBeSolved.add(goal);
-                    goalsToRemove.add(goal);
-                }
-            }
-
-            if (goal.type == GoalType.box) {
-                ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
-
-                //List<BoxWithPos> bs = new ArrayList<>();
-
-                int shortestDist = Integer.MAX_VALUE;
-                BoxWithPos bestBox = null;
-                Int2IntMap outerDist = distance.get(goal.flatIdx);
-                for (BoxWithPos bwp: boxes) {
-                    if (completedGoalFlatIdxSet.contains(bwp.flatIdx) || bwp.isAssigned) continue;
-                    int dist = outerDist.get(bwp.flatIdx);
-                    if (dist < shortestDist) {
-                        shortestDist = dist;
-                        bestBox = bwp;
-                    }
-
-                }
-
-                if (bestBox == null) {
-                    Assert.fail("No box found for goal: " + goal);
-                }
-
-                bestBox.isAssigned = true;
-                curBoxes.add(bestBox);
-                TreeSet<AgentWithPos> agents = agentsByColor.get(bestBox.box.color);
-                if (agents != null) {
-                    // TODO add only a few agents
-                    for (AgentWithPos a : agents) {
-                        if (completedGoalFlatIdxSet.contains(a.flatIdx)) continue;
-                        curAgents.add(a);
-                    }
-                }
-            }
-        }
-
-        curGoals.removeAll(goalsToRemove);*/
-
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
             return true;
         }
-
 
 
 
