@@ -11,9 +11,12 @@ public class LevelSplit {
     final State __initState;
     State updatedState;
     StaticValueKeeper updatedStaticVal;
-    Cell[] initCells;
+    //Cell[] initCells;
     StaticValueKeeper initStaticVal;
     ArrayList<Goal> completedGoals = new ArrayList<>();
+    ArrayList<AgentWithPos> removedAgents = new ArrayList<>();
+    ArrayList<BoxWithPos> removedBoxes = new ArrayList<>();
+
     ArrayList<Goal> goalsToBeSolved = new ArrayList<>();
     IntOpenHashSet completedGoalFlatIdxSet = new IntOpenHashSet(State.goals.length);
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
@@ -29,7 +32,7 @@ public class LevelSplit {
         this.__initState = initState;
         this.updatedState = initState;
         initAgentSize = initState.agentPos.length;
-        this.initCells = State.cells;
+        //this.initCells = State.cells;
         initStaticVal = new StaticValueKeeper();
         this.updatedStaticVal = new StaticValueKeeper();
         this.initGoals = new ArrayList<>(State.goals.length);
@@ -40,26 +43,26 @@ public class LevelSplit {
 
 
     public Action[][] search() {
-
+        State curState = __initState;
         List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
-            solveCurLevel(levelSize, sizeCounter, isLast);
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
         }
 
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
         return extractPlan(initStaticVal);
     }
 
-    private boolean solveCurLevel(int[] levelSize, int sizeCounter, boolean isLast) {
+    private State solveCurLevel(int[] levelSize, State curState, int sizeCounter, boolean isLast) {
 
-        BoxByColorAndName obj1 = State.boxesByColorAndName(updatedState, State.boxes);
+        BoxByColorAndName obj1 = State.boxesByColorAndName(curState, State.boxes);
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
-        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(updatedState, State.agents);
-        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(updatedState, State.boxes, State.agents, State.goals);
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(curState, State.agents);
+        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(curState, State.boxes, State.agents, State.goals);
         Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
         Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
         TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
@@ -80,14 +83,14 @@ public class LevelSplit {
         // Adds goals, and their boxes and agents, and all agents and boxes in the region
         TreeSet<AgentWithPos> agentsInRegion = new TreeSet<>();
         ArrayList<BoxWithPos> boxesInRegion = new ArrayList<>();
-        IntOpenHashSet agentInRegionSet = new IntOpenHashSet(updatedState.agentPos.length);
-        IntOpenHashSet boxesInRegionSet = new IntOpenHashSet(updatedState.boxPos.length);
+        IntOpenHashSet agentInRegionSet = new IntOpenHashSet(curState.agentPos.length);
+        IntOpenHashSet boxesInRegionSet = new IntOpenHashSet(curState.boxPos.length);
         ArrayList<Goal> gaolsInRegion = new ArrayList<>();
 
         for (int row = startRow; row <= endRow; row++) {
             for (int col = startCol; col <= endCol; col++) {
                 int flatIdx = Util.flattenedIdx(row, col);
-                Cell cell = initCells[flatIdx];
+                Cell cell = State.cells[flatIdx];
                 Goal goal = cell.goal();
                 if (goal != null) {
                     gaolsInRegion.add(goal);
@@ -113,15 +116,15 @@ public class LevelSplit {
         // TODO
         //if (isLast) curGoals.addAll(goalsToBeSolved);
 
-        Cell[] newCells = Util.duplicateCellsWithoutGoals(initCells);
-        setWallsForCompletedGoals(newCells, completedGoals);
+        Cell[] dupCell = Util.duplicateCellsWithoutGoals(State.cells);
+        setWallsForCompletedGoals(dupCell, completedGoals);
         ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(gaolsInRegion.size());
 
         // Filters goals that do not block paths
         for (Goal goal: gaolsInRegion) {
-            if (isBlockingPath(goal.flatIdx, newCells)) continue;
+            if (isBlockingPath(goal.flatIdx, dupCell)) continue;
             nonPathBlockingGoals.add(goal);
-            newCells[goal.flatIdx].setWall();
+            dupCell[goal.flatIdx].setWall();
         }
         gaolsInRegion = null; // Just for debugging purpose
         // TODO Remember to unset walls for current goals. No need since method removeWallsForCurABG does anyway.
@@ -189,19 +192,20 @@ public class LevelSplit {
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
-            return true;
+            return null;
         }
 
-
-/*        setWallsForAllAB(updatedState, newCells);
+        Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
+        setWallsForAllAB(curState, newCells);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
         //Util.printCell(newCells, curAgents, curBoxes);
-        State curState = new State(curAgents, curBoxes, curGoals, newCells);
+        State stateToSolve = new State(curAgents, curBoxes, curGoals, newCells);
 
-        curState.printState("Current level(" + sizeCounter + ") to be solve.");
-        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-        Action[][] currPlan = GraphSearch.search(curState, frontier);
-
+        stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
+        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
+        Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
+        System.out.println();
+/*
         if (currPlan == null) {
             String str = "Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol) +
@@ -264,7 +268,7 @@ public class LevelSplit {
         newCells = Util.duplicateCellsWithoutGoals(initCells);
         updatedState = new State(agentList, boxList, initGoals, newCells);
         updatedState.printState("Updated State");*/
-        return true;
+        return null;
     }
 
     private AgentWithPos findAgentForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
@@ -409,7 +413,7 @@ public class LevelSplit {
 
 
     private void removeWallsForCurABG(TreeSet<AgentWithPos> curAgents,
-                                      TreeSet<BoxWithPos> curBoxes,
+                                      ArrayList<BoxWithPos> curBoxes,
                                       ArrayList<Goal> curGoals,
                                       Cell[] cells
                                       ) {
