@@ -59,7 +59,7 @@ public class LevelSplit {
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(updatedState, State.agents);
         AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(updatedState, State.boxes, State.agents, State.goals);
         Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
-        ArrayList<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
+        Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
         TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
         Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = obj2.agentsByFlatIdx;
         Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
@@ -80,16 +80,17 @@ public class LevelSplit {
         // Current goals, and their boxes and agents, to be solved in this sub-level
         TreeSet<AgentWithPos> curAgents = new TreeSet<>();
         TreeSet<BoxWithPos> curBoxes = new TreeSet<>();
-        ArrayList<Goal> curGoals = new ArrayList<>();
+        ArrayList<Goal> allGoalsInCurRegion = new ArrayList<>();
         for (int row = startRow; row <= endRow; row++) {
             for (int col = startCol; col <= endCol; col++) {
                 int flatIdx = Util.flattenedIdx(row, col);
                 Cell cell = initCells[flatIdx];
                 Goal goal = cell.goal();
                 if (goal != null) {
-                    curGoals.add(goal);
+                    allGoalsInCurRegion.add(goal);
                 }
 
+                // Adds all agents and boxes in current region.
                 AgentWithPos agentWithPos = agentsByFlatIdx.get(flatIdx);
                 if (agentWithPos != null) curAgents.add(agentWithPos);
                 else {
@@ -101,10 +102,45 @@ public class LevelSplit {
             }
         }
 
-        if (isLast) curGoals.addAll(goalsToBeSolved);
 
-        ArrayList<Goal> goalsToRemove = new ArrayList<>(curGoals.size());
-        for (Goal goal: curGoals) {
+        Cell[] newCells = Util.duplicateCellsWithoutGoals(initCells);
+        setWallsForCompletedGoals(newCells, completedGoals);
+
+        //if (isLast) curGoals.addAll(goalsToBeSolved);
+
+        ArrayList<Goal> curGoals = new ArrayList<>();
+
+        //ArrayList<Goal> goalsToRemove = new ArrayList<>(curGoals.size());
+
+/*        for (Goal goal : allGoalsInCurRegion) {
+            if (goal.type == GoalType.agent) {
+                AgentWithPos awp = agentByName.get(goal.name);
+                ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(awp.agent.color);
+                if (agentBoxes == null || agentBoxes.isEmpty() || isLast) {
+                    // This agent has no boxes so it go to it's goal.
+                    curAgents.add(awp);
+                    continue;
+                }
+                if (doesBoxesHaveGoal(agentBoxes, boxesWithoutGoal)) {
+
+                }
+
+
+                else {
+
+                    goalsToBeSolved.add(goal);
+                    goalsToRemove.add(goal);
+                }
+            }
+        }*/
+
+
+
+
+
+
+
+/*        for (Goal goal: curGoals) {
             if (goal.type == GoalType.agent) {
                 AgentWithPos aWithPos = agentByName.get(goal.name);
                 ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(aWithPos.agent.color);
@@ -152,7 +188,7 @@ public class LevelSplit {
             }
         }
 
-        curGoals.removeAll(goalsToRemove);
+        curGoals.removeAll(goalsToRemove);*/
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
@@ -161,8 +197,6 @@ public class LevelSplit {
 
 
 
-        Cell[] newCells = Util.duplicateCellsWithoutGoals(initCells);
-        setWallsForCompletedGoals(newCells, completedGoals);
 
         setWallsForAllAB(updatedState, newCells);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
@@ -231,6 +265,7 @@ public class LevelSplit {
         updatedState.printState("Updated State");
         return true;
     }
+
 
 
     void updateAgentsBoxesPos(State solvedSubSte) {
@@ -374,4 +409,11 @@ public class LevelSplit {
     }
 
 
+    private boolean doesBoxesHaveGoal(ArrayList<BoxWithPos> boxes, ArrayList<BoxWithPos> boxesWithoutGoal) {
+        for (BoxWithPos bwp: boxes) {
+
+        }
+
+        return false;
+    }
 }

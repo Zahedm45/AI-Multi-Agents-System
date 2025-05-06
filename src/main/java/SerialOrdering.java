@@ -6,6 +6,15 @@ import it.unimi.dsi.fastutil.ints.*;
 import java.util.*;
 
 public class SerialOrdering {
+    public SerialOrdering(State state) {
+    }
+
+    Action[][] search() {
+        return null;
+    }
+}
+
+/*public class SerialOrdering {
     State initState;
     int initAgentSize;
     char dummyGoalName = '-';
@@ -102,8 +111,8 @@ public class SerialOrdering {
 
         //State.initCurrentWorld(state.agentPos, state.boxPos, staticVal.agents, staticVal.boxes, staticVal.cells);
 
-/*        Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
-        Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();*/
+*//*        Char2ObjectOpenHashMap<AgentWithPos> agentNewPos = new Char2ObjectOpenHashMap<>(8);
+        Int2ObjectOpenHashMap<BoxWithPos> boxNewPos = new Int2ObjectOpenHashMap<>();*//*
 
         for (SubGoal currGoal: subGoals) {
             if (currGoal.agents.size() == 0) continue;
@@ -200,10 +209,10 @@ public class SerialOrdering {
         }
 
         if (newTasks.size() != 0) {
-/*            for (TaskByGoal task: newTasks) {
+*//*            for (TaskByGoal task: newTasks) {
                 task.updatePlayerPosIfMatched(agentNewPos);
                 task.updateBoxPosIfMatched(boxNewPos);
-            }*/
+            }*//*
 
             findSol(newTasks, duplicateCell, cellsWithoutGoals);
         }
@@ -245,10 +254,10 @@ public class SerialOrdering {
                     int regionGoal = regionIds[goalIdxOther];
 
                     if (regionStart == -1 || regionGoal == -1 || regionStart != regionGoal) {
-/*                        Print.warn("Box disconnected: startIdx=" + startIdx +
+*//*                        Print.warn("Box disconnected: startIdx=" + startIdx +
                                 ", regionStart=" + regionStart +
                                 ", goalIdx=" + goalIdxOther +
-                                ", regionGoal=" + regionGoal);*/
+                                ", regionGoal=" + regionGoal);*//*
                         counter++;
                     }
                 }
@@ -302,11 +311,11 @@ public class SerialOrdering {
             cellsWithoutGoals[i] = new Cell(cells[i].isWall(), null);
         }
 
-/*        for (ColorWisedGoal subGoal : colorWisedGoals) {
+*//*        for (ColorWisedGoal subGoal : colorWisedGoals) {
             State subState = new State(subGoal.agents, subGoal.boxes, subGoal.goals, cellsWithoutGoals);
             subGoal.state = subState;
             subGoal.staticValues = new StaticValueKeeper();
-        }*/
+        }*//*
 
 
         for (ColorWisedGoal currGoal: colorWisedGoals) {
@@ -380,7 +389,7 @@ public class SerialOrdering {
         Goal[] goals = State.goals;
         Agent[] agents = State.agents;
         Box[] boxes = State.boxes;
-        /*  Maps all goals by color   */
+        *//*  Maps all goals by color   *//*
         for (int i = 0; i < goals.length; i++) {
             Goal goal = goals[i];
             for (int j = 0; j < agents.length; j++) {
@@ -397,7 +406,7 @@ public class SerialOrdering {
         }
         SerialOrdering.goalByColor = goalByColor;
 
-        /* ------  Maps all boxes by color -----  */
+        *//* ------  Maps all boxes by color -----  *//*
         EnumMap<Color, ArrayList<BoxWithPos>> boxMap = new EnumMap<>(Color.class);
         int[] boxPos = initState.boxPos;
         for (int i = 0; i < boxPos.length; i++) {
@@ -407,7 +416,7 @@ public class SerialOrdering {
             boxMap.computeIfAbsent(box.color, k -> new ArrayList<>(8)).add(boxWithPos);
         }
 
-        /* ------  Maps all agents by color -----  */
+        *//* ------  Maps all agents by color -----  *//*
         EnumMap<Color, TreeSet<AgentWithPos>> agentMap = new EnumMap<>(Color.class);
         int[] agentPos = initState.agentPos;
         for (int i = 0; i < agentPos.length; i++) {
@@ -492,7 +501,7 @@ public class SerialOrdering {
         Goal[] goals = State.goals;
         Agent[] agents = State.agents;
         Box[] boxes = State.boxes;
-        /*  Maps all goals by color   */
+        *//*  Maps all goals by color   *//*
         for (int i = 0; i < goals.length; i++) {
             Goal goal = goals[i];
             for (int j = 0; j < agents.length; j++) {
@@ -565,7 +574,7 @@ public class SerialOrdering {
 
 
 
-/*        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+*//*        Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
         ArrayList<TaskByGoal> tasksToRemove = new ArrayList<>();
         ArrayList<TaskByGoal> tasksToAdd = new ArrayList<>();
@@ -605,11 +614,11 @@ public class SerialOrdering {
         }
 
         tasksByGoals.removeAll(tasksToRemove);
-        tasksByGoals.addAll(tasksToAdd);*/
+        tasksByGoals.addAll(tasksToAdd);*//*
 
         return tasksByGoals;
     }
-/*
+*//*
 
     void initTasksByGoals() {
         Goal[] goals = State.goals;
@@ -646,13 +655,13 @@ public class SerialOrdering {
 
         SerialOrdering.tasksByGoals = tasksByGoals;
     }
-*/
+*//*
 
 
 
 
 
-/*    public Action[][] search3() {
+*//*    public Action[][] search3() {
         StaticValueKeeper initStaticValues = new StaticValueKeeper();
         initColorWisedGoal();
 
@@ -727,7 +736,7 @@ public class SerialOrdering {
 
         return extractPlan(initStaticValues);
 
-    }*/
+    }*//*
 
 
 
@@ -735,7 +744,7 @@ public class SerialOrdering {
 
 
 
-}
+}*/
 
 
 class ColorWisedGoal {

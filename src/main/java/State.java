@@ -804,20 +804,20 @@ public class State {
     public static AgentsAndBoxesWithoutGoal boxesWithoutGoal(State state, Box[] boxes, Agent[] agents, Goal[] goals) {
         Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = new Int2ObjectOpenHashMap<>(boxes.length);
 
-        CharSet charSet = new CharOpenHashSet();
+        CharSet goalSet = new CharOpenHashSet();
         for (int i = 0; i < goals.length; i++) {
-            charSet.add(goals[i].name);
+            goalSet.add(goals[i].name);
         }
 
         TreeSet<BoxWithPos> boxWithPos = new TreeSet<>();
-        ArrayList<BoxWithPos> boxesWithoutGoal = new ArrayList<>(8);
+        Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = new Int2ObjectOpenHashMap<>(8);
         int[] boxPos = state.boxPos;
         for (int i = 0; i < boxes.length; i++) {
             int flatIdx = boxPos[i];
             Box box = boxes[i];
             BoxWithPos b = new BoxWithPos(box, flatIdx);
-            if (!charSet.contains(box.name)) {
-                boxesWithoutGoal.add(b);
+            if (!goalSet.contains(box.name)) {
+                boxesWithoutGoal.put(b.box.hash, b);
             }
             boxesByFlatIdx.put(flatIdx, b);
             boxWithPos.add(b);
@@ -831,7 +831,7 @@ public class State {
             Agent agent = agents[i];
             int flatIdx = state.agentPos[i];
             AgentWithPos agentWithPos = new AgentWithPos(agent, flatIdx);
-            if (!charSet.contains(agent.numChar)) {
+            if (!goalSet.contains(agent.numChar)) {
                 agentsWithoutGoal.add(agentWithPos);
             }
             agentByName.put(agent.numChar, agentWithPos);

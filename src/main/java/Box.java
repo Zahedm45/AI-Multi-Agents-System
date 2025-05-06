@@ -149,7 +149,7 @@ class BoxByColorAndName {
 }
 
 class AgentsAndBoxesWithoutGoal {
-    final ArrayList<BoxWithPos> boxesWithoutGoal;
+    final Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal;
     final TreeSet<AgentWithPos> agentsWithoutGoal;
     final Char2ObjectOpenHashMap<AgentWithPos> agentByName;
     final Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
@@ -157,7 +157,8 @@ class AgentsAndBoxesWithoutGoal {
     final TreeSet<AgentWithPos> agentWithPos;
     final TreeSet<BoxWithPos> boxWithPos;
 
-    public AgentsAndBoxesWithoutGoal(ArrayList<BoxWithPos> boxesWithoutGoal,
+    public AgentsAndBoxesWithoutGoal(
+                                     Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal,
                                      TreeSet<AgentWithPos> agentsWithoutGoal,
                                      Char2ObjectOpenHashMap<AgentWithPos> agentByName,
                                      Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx,
