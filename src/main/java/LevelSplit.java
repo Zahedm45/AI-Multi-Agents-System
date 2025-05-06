@@ -168,7 +168,8 @@ public class LevelSplit {
                         // Agent has boxes
 
                         int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
-                        int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColor.get(awp.agent.color).size();
+
+                        int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColorSize(awp.agent.color);
                         if (numBoxesOutside <= 0) { // Agent has no boxes outside
                             // TODO will the box be blocking path in the region?
                             curGoals.add(goal);
@@ -178,10 +179,10 @@ public class LevelSplit {
                         }
 
                         int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of boxes color
-                        int numAgentsOutside = totalNumAgents - curAgents.agentsByColor.get(awp.agent.color).size();
+                        int numAgentsOutside = totalNumAgents - curAgents.agentByColorSize(awp.agent.color);
+                        double boxesPerAgentOutside = (double) numBoxesOutside / numAgentsOutside;
 
-                        double boxesPerAgent = (double) numBoxesOutside / numAgentsOutside;
-                        if (boxesPerAgent < 4.0) {
+                        if (boxesPerAgentOutside < 4.0) {
                             if (!curAgents.contains(awp)) {  // Redundant guard, but safe
                                 curAgents.add(awp);
                             }
