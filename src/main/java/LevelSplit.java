@@ -130,7 +130,7 @@ public class LevelSplit {
         GoalWrapper curGoals = new GoalWrapper();
 
 
-        IntOpenHashSet assignedBoxesForGoalsSet = new IntOpenHashSet();
+        IntOpenHashSet assignedBoxesForGoals = new IntOpenHashSet();
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
 
@@ -168,20 +168,17 @@ public class LevelSplit {
             else if (goal.type == GoalType.box) {
                 ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
                 // Find the shortest box
-                BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoalsSet);
+                BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoals);
                 if (bestBox == null) {
                     Assert.fail("No box found for goal: " + goal);
                 }
-                assignedBoxesForGoalsSet.add(bestBox.box.hash);
+                assignedBoxesForGoals.add(bestBox.box.hash);
                 curBoxes.add(bestBox);
                 curGoals.add(goal);
-                // TODO Does the box need to be added in boxesInRegionSet?
                 // Finds the agents for current box (bestBox)
-                AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes, agentInRegionSet);
+                AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes);
                 if (bestAgent != null) {
                     curAgents.add(bestAgent);
-                    agentInRegionSet.add(bestAgent.agent.number);
-
                 }
 
             }
@@ -270,32 +267,30 @@ public class LevelSplit {
     }
 
     private AgentWithPos findAgentForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
-                                         BoxWithPos bwp, TreeSet<AgentWithPos> curAgents,
-                                         ArrayList<BoxWithPos> curBoxes,
-                                         IntOpenHashSet agentInRegionSet) {
+                                         BoxWithPos bwp, AgentWrapper curAgents, BoxWrapper curBoxes) {
 
         // Finds the agents for current box (bestBox)
         TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
         if (agents == null) Assert.fail("No agents for box: " + bwp);
-
-        int numOfAgentsOfSameColor = 0;
-        for (AgentWithPos awp : curAgents) {
-            if (awp.agent.color == bwp.box.color) numOfAgentsOfSameColor++;
+        ArrayList<AgentWithPos> val1 = curAgents.agentsByColor.get(bwp.box.color);
+        ArrayList<BoxWithPos> val2 = curBoxes.boxesByColor.get(bwp.box.color);
+        double numBoxesPerAgentInside;
+        if (val1 == null || val2 == null) {
+            numBoxesPerAgentInside = NUM_OF_AGENT_PER_BOX_IN_REGION + 1;
+            Print.print("Either no agents or no boxes inside the region?");
         }
-        int numOfBoxesOfSameColor = 0;
-        for (BoxWithPos bwp2 : curBoxes) {
-            if (bwp2.box.color == bwp.box.color) numOfBoxesOfSameColor++;
+        else {
+            int numAgentsOfBoxColor = val1.size();
+            int numBoxesOfBoxColor = val2.size();
+            numBoxesPerAgentInside = (double) numBoxesOfBoxColor / numAgentsOfBoxColor;
         }
 
-        // If numOfBoxesOfSameColor == 0, there exists a box without color, but should never happens
-        // as the box is derived from a goal. And a unsolvable goal would never exist.
-        double numBoxesPerAgent = (double) numOfBoxesOfSameColor / numOfAgentsOfSameColor;
-        if (numBoxesPerAgent > NUM_OF_AGENT_PER_BOX_IN_REGION) {
+        if (numBoxesPerAgentInside > NUM_OF_AGENT_PER_BOX_IN_REGION) {
             Int2IntMap outerDist = distance.get(bwp.flatIdx);
             AgentWithPos bestAgent = null;
             int bestDist = Integer.MAX_VALUE;
             for (AgentWithPos awp: agents) {
-                if (agentInRegionSet.contains(awp.agent.number)) continue;
+                if (curAgents.contains(awp)) continue;
                 int dist = outerDist.get(awp.flatIdx);
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -309,8 +304,7 @@ public class LevelSplit {
 
             return bestAgent;
         }
-
-
+        // No best agent found outside of the region
         return null;
     }
 
