@@ -12,6 +12,8 @@ class AgentWrapper {
     final TreeSet<AgentWithPos> agents;
     final BitSet set;
     final EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor;
+    int numAgentOutside = 0;
+    int nu
 
     public AgentWrapper() {
         agents = new TreeSet<>();

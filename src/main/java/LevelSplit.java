@@ -148,9 +148,14 @@ public class LevelSplit {
                 }
                 else  {
 
-                    int numOfBoxes = boxesOfAgent.size();
-                    int numOfAgentsWithSameColor = agentsByColor.get(awp.agent.color).size();
-                    double boxesPerAgent = (double) numOfBoxes / numOfAgentsWithSameColor;
+                    int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
+                    int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColor.get(awp.agent.color).size();
+
+                    int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of boxes color
+                    int numAgentsOutside = totalNumAgents - curAgents.agentsByColor.get(awp.agent.color).size();
+
+
+                    double boxesPerAgent = (double) numBoxesOutside / numAgentsOutside;
                     if (boxesPerAgent < 4.0) {
                         if (!curAgents.contains(awp)) {  // Redundant guard, but safe
                             curAgents.add(awp);
