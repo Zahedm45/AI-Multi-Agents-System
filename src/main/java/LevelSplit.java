@@ -26,8 +26,6 @@ public class LevelSplit {
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
 
 
-
-
     public LevelSplit(State initState) {
         this.__initState = initState;
         this.updatedState = initState;
@@ -39,7 +37,6 @@ public class LevelSplit {
         Collections.addAll(this.initGoals, State.goals);
         this.distance = Main.distances;
     }
-
 
 
     public Action[][] search() {
@@ -98,8 +95,7 @@ public class LevelSplit {
                 AgentWithPos agentWithPos = agentsByFlatIdx.get(flatIdx);
                 if (agentWithPos != null) {
                     curAgents.add(agentWithPos);
-                }
-                else {
+                } else {
                     BoxWithPos boxWithPos = boxesByFlatIdx.get(flatIdx);
                     if (boxWithPos != null) {
                         curBoxes.add(boxWithPos);
@@ -118,7 +114,7 @@ public class LevelSplit {
         GoalWrapper nonPathBlockingGoals = new GoalWrapper();
 
         // Filters goals that do not block paths
-        for (Goal goal: goalsInRegion.goals) {
+        for (Goal goal : goalsInRegion.goals) {
             if (isBlockingPath(goal.flatIdx, dupCell)) continue;
             nonPathBlockingGoals.add(goal);
             dupCell[goal.flatIdx].setWall();
@@ -134,58 +130,71 @@ public class LevelSplit {
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
 
-            if (goal.type == GoalType.agent) {
-                AgentWithPos awp = agentByName.get(goal.name);
-                ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
-                // Add only the goal of agent which has no boxes.
-                if (boxesOfAgent == null || boxesOfAgent.isEmpty()) {
-                    // This agent has no boxes so it go to it's goal.
-                    // This doesn't really matter as TreeSet discards the duplicate.
-                    if (!curAgents.contains(awp)) {
-                        curAgents.add(awp);
+            switch (goal.type) {
+
+                case box -> {
+                    ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
+                    // Find the shortest box
+                    BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoals);
+                    if (bestBox == null) {
+                        Assert.fail("No box found for goal: " + goal);
                     }
+                    assignedBoxesForGoals.add(bestBox.box.hash);
+                    curBoxes.add(bestBox);
                     curGoals.add(goal);
+                    // Finds the agents for current box (bestBox)
+                    AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes);
+                    if (bestAgent != null) {
+                        curAgents.add(bestAgent);
+                    }
+
                 }
-                else  {
 
-                    int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
-                    int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColor.get(awp.agent.color).size();
+                case agent -> {
 
-                    int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of boxes color
-                    int numAgentsOutside = totalNumAgents - curAgents.agentsByColor.get(awp.agent.color).size();
-
-
-                    double boxesPerAgent = (double) numBoxesOutside / numAgentsOutside;
-                    if (boxesPerAgent < 4.0) {
-                        if (!curAgents.contains(awp)) {  // Redundant guard, but safe
+                    AgentWithPos awp = agentByName.get(goal.name);
+                    ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
+                    // Add only the goal of agent which has no boxes.
+                    if (boxesOfAgent == null || boxesOfAgent.isEmpty()) {
+                        // This agent has no boxes so it go to it's goal.
+                        // This doesn't really matter as TreeSet discards the duplicate.
+                        if (!curAgents.contains(awp)) {
                             curAgents.add(awp);
                         }
                         curGoals.add(goal);
+
+
+                    } else {
+                        // Agent has boxes
+
+                        int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
+                        int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColor.get(awp.agent.color).size();
+                        if (numBoxesOutside <= 0) { // Agent has no boxes outside
+                            // TODO will the box be blocking path in the region?
+                            curGoals.add(goal);
+                            curAgents.add(awp);
+                            continue;
+
+                        }
+
+                        int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of boxes color
+                        int numAgentsOutside = totalNumAgents - curAgents.agentsByColor.get(awp.agent.color).size();
+
+                        double boxesPerAgent = (double) numBoxesOutside / numAgentsOutside;
+                        if (boxesPerAgent < 4.0) {
+                            if (!curAgents.contains(awp)) {  // Redundant guard, but safe
+                                curAgents.add(awp);
+                            }
+                            curGoals.add(goal);
+                        }
                     }
                 }
             }
 
-            else if (goal.type == GoalType.box) {
-                ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
-                // Find the shortest box
-                BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoals);
-                if (bestBox == null) {
-                    Assert.fail("No box found for goal: " + goal);
-                }
-                assignedBoxesForGoals.add(bestBox.box.hash);
-                curBoxes.add(bestBox);
-                curGoals.add(goal);
-                // Finds the agents for current box (bestBox)
-                AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes);
-                if (bestAgent != null) {
-                    curAgents.add(bestAgent);
-                }
-
-            }
         }
 
 
-        if (curGoals.isEmpty()) {
+        if (curGoals.goals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
             return null;
         }
@@ -194,7 +203,7 @@ public class LevelSplit {
         setWallsForAllAB(curState, newCells);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
         //Util.printCell(newCells, curAgents, curBoxes);
-        State stateToSolve = new State(curAgents, curBoxes, curGoals, newCells);
+        State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
@@ -278,8 +287,7 @@ public class LevelSplit {
         if (val1 == null || val2 == null) {
             numBoxesPerAgentInside = NUM_OF_AGENT_PER_BOX_IN_REGION + 1;
             Print.print("Either no agents or no boxes inside the region?");
-        }
-        else {
+        } else {
             int numAgentsOfBoxColor = val1.size();
             int numBoxesOfBoxColor = val2.size();
             numBoxesPerAgentInside = (double) numBoxesOfBoxColor / numAgentsOfBoxColor;
@@ -289,7 +297,7 @@ public class LevelSplit {
             Int2IntMap outerDist = distance.get(bwp.flatIdx);
             AgentWithPos bestAgent = null;
             int bestDist = Integer.MAX_VALUE;
-            for (AgentWithPos awp: agents) {
+            for (AgentWithPos awp : agents) {
                 if (curAgents.contains(awp)) continue;
                 int dist = outerDist.get(awp.flatIdx);
                 if (dist < bestDist) {
@@ -298,7 +306,7 @@ public class LevelSplit {
                 }
             }
 
-            if (bestAgent == null)  {
+            if (bestAgent == null) {
                 Print.warn("No agents outside the region found for box: " + bwp);
             }
 
@@ -310,13 +318,13 @@ public class LevelSplit {
 
 
     private BoxWithPos findBestBox(Goal goal, ArrayList<BoxWithPos> boxes,
-                           IntOpenHashSet assignedBoxesForGoalsSet) {
+                                   IntOpenHashSet assignedBoxesForGoalsSet) {
 
         int shortestDist = Integer.MAX_VALUE;
         BoxWithPos bestBox = null;
         Int2IntMap outerDist = distance.get(goal.flatIdx);
 
-        for (BoxWithPos bwp: boxes) {
+        for (BoxWithPos bwp : boxes) {
             if (completedGoalFlatIdxSet.contains(bwp.flatIdx) ||
                     assignedBoxesForGoalsSet.contains(bwp.box.hash)) continue;
             int dist = outerDist.get(bwp.flatIdx);
@@ -354,8 +362,6 @@ public class LevelSplit {
     }
 
 
-
-
     Action[][] extractPlan(StaticValueKeeper initValues) {
 
         Action[][] plan = new Action[jointActions.size()][];
@@ -382,10 +388,8 @@ public class LevelSplit {
     }
 
 
-
-
     private void setWallsForCompletedGoals(Cell[] cells, ArrayList<Goal> completedGoals) {
-        for (Goal goal: completedGoals) {
+        for (Goal goal : completedGoals) {
             cells[goal.flatIdx].setWall();
         }
     }
@@ -404,25 +408,24 @@ public class LevelSplit {
     }
 
 
-    private void removeWallsForCurABG(TreeSet<AgentWithPos> curAgents,
-                                      ArrayList<BoxWithPos> curBoxes,
-                                      ArrayList<Goal> curGoals,
+    private void removeWallsForCurABG(AgentWrapper curAgents,
+                                      BoxWrapper curBoxes,
+                                      GoalWrapper curGoals,
                                       Cell[] cells
-                                      ) {
+    ) {
 
-        for (AgentWithPos awp: curAgents) {
+        for (AgentWithPos awp : curAgents.agents) {
             cells[awp.flatIdx].removeWall();
         }
 
-        for (BoxWithPos bwp : curBoxes) {
+        for (BoxWithPos bwp : curBoxes.boxes) {
             cells[bwp.flatIdx].removeWall();
         }
 
-        for (Goal goal: curGoals) {
+        for (Goal goal : curGoals.goals) {
             cells[goal.flatIdx].removeWall();
         }
     }
-
 
 
     /* true  ⇢ removing flatIdx would disconnect neighbours
@@ -433,12 +436,12 @@ public class LevelSplit {
         // collect walkable neighbours (4‑way)
         int[] nbr = new int[4];
         int n = 0;
-        final int[][] DIR = {{-1,0},{1,0},{0,-1},{0,1}};
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
         int[] rc = Util.unflattenedIdx(flatIdx);
         for (int[] d : DIR) {
             int r = rc[0] + d[0], c = rc[1] + d[1];
             if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
-            int idx = Util.flattenedIdx(r,c);
+            int idx = Util.flattenedIdx(r, c);
             if (!cells[idx].isWall()) nbr[n++] = idx;
         }
         if (n < 2) return false;        // 0 or 1 neighbour ⇒ can’t split
@@ -446,7 +449,8 @@ public class LevelSplit {
         // flood‑fill from first neighbour without crossing flatIdx
         boolean[] seen = new boolean[cells.length];
         Deque<Integer> q = new ArrayDeque<>();
-        q.add(nbr[0]); seen[nbr[0]] = true;
+        q.add(nbr[0]);
+        seen[nbr[0]] = true;
 
         // Only the connected floor‑region that can be reached from the first neighbour nbr[0] without stepping on the candidate square is explored
         while (!q.isEmpty()) {
@@ -455,7 +459,7 @@ public class LevelSplit {
             for (int[] d : DIR) {
                 int r = rcCur[0] + d[0], c = rcCur[1] + d[1];
                 if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
-                int nxt = Util.flattenedIdx(r,c);
+                int nxt = Util.flattenedIdx(r, c);
                 if (nxt == flatIdx || cells[nxt].isWall() || seen[nxt]) continue;
                 seen[nxt] = true;
                 q.add(nxt);
@@ -471,7 +475,7 @@ public class LevelSplit {
 
 
     private boolean doesBoxesHaveGoal(ArrayList<BoxWithPos> boxes, Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal) {
-        for (BoxWithPos bwp: boxes) {
+        for (BoxWithPos bwp : boxes) {
             if (!boxesWithoutGoal.containsKey(bwp.box.hash)) return true;
         }
         return false;

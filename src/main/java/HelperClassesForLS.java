@@ -12,8 +12,6 @@ class AgentWrapper {
     final TreeSet<AgentWithPos> agents;
     final BitSet set;
     final EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor;
-    int numAgentOutside = 0;
-    int nu
 
     public AgentWrapper() {
         agents = new TreeSet<>();
@@ -31,6 +29,17 @@ class AgentWrapper {
     public boolean contains(AgentWithPos awp) {
         return set.get(awp.agent.number);
     }
+
+    public boolean isEmpty() {
+        return set.isEmpty();
+    }
+
+    public int agentByColorSize(Color color) {
+        ArrayList<AgentWithPos> val = agentsByColor.get(color);
+        if (val == null) return 0;
+        return val.size();
+    }
+
 }
 
 class BoxWrapper {
@@ -54,6 +63,17 @@ class BoxWrapper {
     public boolean contains(BoxWithPos bwp) {
         return set.contains(bwp.box.hash);
     }
+
+    public boolean isEmpty() {
+        return set.isEmpty();
+    }
+
+
+    public int boxesByColorSize(Color color) {
+        ArrayList<BoxWithPos> val = boxesByColor.get(color);
+        if (val == null) return 0;
+        return val.size();
+    }
 }
 
 class GoalWrapper {
@@ -76,4 +96,9 @@ class GoalWrapper {
     public boolean contains(Goal goal) {
         return flatIdxSet.contains(goal.flatIdx);
     }
+
+    public boolean isEmpty() {
+        return goals.isEmpty();
+    }
+
 }
