@@ -192,7 +192,7 @@ public class LevelSplit {
                 curBoxes.add(bestBox);
                 curGoals.add(goal);
                 // Finds the agents for current box (bestBox)
-                addAgentsForBox(agentsByColor, bestBox, curAgents);
+                addAgentsForBox(agentsByColor, bestBox, curAgents, agentInRegionSet);
 
             }
         }
@@ -279,15 +279,24 @@ public class LevelSplit {
     }
 
     private void addAgentsForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
-                                 BoxWithPos bestBox, TreeSet<AgentWithPos> curAgents) {
+                                 BoxWithPos bestBox, TreeSet<AgentWithPos> curAgents,
+                                 IntOpenHashSet agentInRegionSet) {
+
         // Finds the agents for current box (bestBox)
         TreeSet<AgentWithPos> agents = agentsByColor.get(bestBox.box.color);
+        if (agents == null) Assert.fail("No agents for box: " + bestBox);
+
         if (agents != null) {
+            for (AgentWithPos awp: agents) {
+
+            }
+
+
             // TODO add only a few agents. Probably no need as there will at most be only 10 agents
-            for (AgentWithPos a : agents) {
+/*            for (AgentWithPos a : agents) {
                 if (completedGoalFlatIdxSet.contains(a.flatIdx)) continue;
                 curAgents.add(a);
-            }
+            }*/
         }
 
     }
