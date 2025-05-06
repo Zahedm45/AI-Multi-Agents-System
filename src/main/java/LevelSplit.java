@@ -20,6 +20,8 @@ public class LevelSplit {
     ArrayList<Goal> initGoals;
     Int2ObjectMap<Int2IntMap> distance;
 
+    final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
+
 
 
 
@@ -108,10 +110,8 @@ public class LevelSplit {
         }
 
 
-
         // TODO
         //if (isLast) curGoals.addAll(goalsToBeSolved);
-
 
         Cell[] newCells = Util.duplicateCellsWithoutGoals(initCells);
         setWallsForCompletedGoals(newCells, completedGoals);
@@ -151,21 +151,6 @@ public class LevelSplit {
                 }
                 else  {
 
-/*                    int numBoxesOutsideRegion = 0;
-                    for (BoxWithPos bwp : boxesOfAgent) {
-                        if (!boxesInRegionSet.contains(bwp.box.hash)) numBoxesOutsideRegion++;
-                    }
-
-                    int numOfAgentsOutsideRegion = 0;
-                    TreeSet<AgentWithPos> agentsOfSimilarColor = agentsByColor.get(awp.agent.color);
-                    if (agentsOfSimilarColor != null) {
-                        for (AgentWithPos awp2 : agentsOfSimilarColor) {
-                            if (!agentInRegionSet.contains(awp2.agent.number)) {
-                                numOfAgentsOutsideRegion++;
-                            }
-                        }
-                    }*/
-
                     int numOfBoxes = boxesOfAgent.size();
                     int numOfAgentsWithSameColor = agentsByColor.get(awp.agent.color).size();
                     double boxesPerAgent = (double) numOfBoxes / numOfAgentsWithSameColor;
@@ -189,8 +174,14 @@ public class LevelSplit {
                 assignedBoxesForGoalsSet.add(bestBox.box.hash);
                 curBoxes.add(bestBox);
                 curGoals.add(goal);
+                // TODO Does the box need to be added in boxesInRegionSet?
                 // Finds the agents for current box (bestBox)
-                addAgentsForBox(agentsByColor, bestBox, curAgents, agentInRegionSet);
+                AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes, agentInRegionSet);
+                if (bestAgent != null) {
+                    curAgents.add(bestAgent);
+                    agentInRegionSet.add(bestAgent.agent.number);
+
+                }
 
             }
         }
@@ -276,27 +267,49 @@ public class LevelSplit {
         return true;
     }
 
-    private void addAgentsForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
-                                 BoxWithPos bestBox, TreeSet<AgentWithPos> curAgents,
-                                 IntOpenHashSet agentInRegionSet) {
+    private AgentWithPos findAgentForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
+                                         BoxWithPos bwp, TreeSet<AgentWithPos> curAgents,
+                                         ArrayList<BoxWithPos> curBoxes,
+                                         IntOpenHashSet agentInRegionSet) {
 
         // Finds the agents for current box (bestBox)
-        TreeSet<AgentWithPos> agents = agentsByColor.get(bestBox.box.color);
-        if (agents == null) Assert.fail("No agents for box: " + bestBox);
+        TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+        if (agents == null) Assert.fail("No agents for box: " + bwp);
 
-        if (agents != null) {
-            for (AgentWithPos awp: agents) {
-
-            }
-
-
-            // TODO add only a few agents. Probably no need as there will at most be only 10 agents
-/*            for (AgentWithPos a : agents) {
-                if (completedGoalFlatIdxSet.contains(a.flatIdx)) continue;
-                curAgents.add(a);
-            }*/
+        int numOfAgentsOfSameColor = 0;
+        for (AgentWithPos awp : curAgents) {
+            if (awp.agent.color == bwp.box.color) numOfAgentsOfSameColor++;
+        }
+        int numOfBoxesOfSameColor = 0;
+        for (BoxWithPos bwp2 : curBoxes) {
+            if (bwp2.box.color == bwp.box.color) numOfBoxesOfSameColor++;
         }
 
+        // If numOfBoxesOfSameColor == 0, there exists a box without color, but should never happens
+        // as the box is derived from a goal. And a unsolvable goal would never exist.
+        double numBoxesPerAgent = (double) numOfBoxesOfSameColor / numOfAgentsOfSameColor;
+        if (numBoxesPerAgent > NUM_OF_AGENT_PER_BOX_IN_REGION) {
+            Int2IntMap outerDist = distance.get(bwp.flatIdx);
+            AgentWithPos bestAgent = null;
+            int bestDist = Integer.MAX_VALUE;
+            for (AgentWithPos awp: agents) {
+                if (agentInRegionSet.contains(awp.agent.number)) continue;
+                int dist = outerDist.get(awp.flatIdx);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestAgent = awp;
+                }
+            }
+
+            if (bestAgent == null)  {
+                Print.warn("No agents outside the region found for box: " + bwp);
+            }
+
+            return bestAgent;
+        }
+
+
+        return null;
     }
 
 
