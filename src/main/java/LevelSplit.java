@@ -67,8 +67,6 @@ public class LevelSplit {
         TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
         TreeSet<BoxWithPos> boxesWithPos = obj2.boxWithPos;
 
-        BitSet assignedAgents = new BitSet();
-        IntOpenHashSet assignedBoxes = new IntOpenHashSet();
         //int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
 
 
@@ -103,36 +101,77 @@ public class LevelSplit {
         }
 
 
+
+        // TODO
+        //if (isLast) curGoals.addAll(goalsToBeSolved);
+
+
         Cell[] newCells = Util.duplicateCellsWithoutGoals(initCells);
         setWallsForCompletedGoals(newCells, completedGoals);
+        ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(allGoalsInCurRegion.size());
 
-        //if (isLast) curGoals.addAll(goalsToBeSolved);
+        // Filters goals that block a path
+        for (Goal goal: allGoalsInCurRegion) {
+            if (isBlockingPath(goal.flatIdx, newCells)) continue;
+            nonPathBlockingGoals.add(goal);
+        }
+        allGoalsInCurRegion = null; // Just debugging purpose
+
 
         ArrayList<Goal> curGoals = new ArrayList<>();
 
-        //ArrayList<Goal> goalsToRemove = new ArrayList<>(curGoals.size());
+        BitSet assignedAgentsForGoalsSet = new BitSet();
+        IntOpenHashSet assignedBoxesForGoalsSet = new IntOpenHashSet();
+        // TODO Remember to unset walls for current goals
+        for (Goal goal : nonPathBlockingGoals) {
 
-/*        for (Goal goal : allGoalsInCurRegion) {
             if (goal.type == GoalType.agent) {
                 AgentWithPos awp = agentByName.get(goal.name);
                 ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(awp.agent.color);
+                // Add only the goal of agent which has no boxes.
                 if (agentBoxes == null || agentBoxes.isEmpty() || isLast) {
                     // This agent has no boxes so it go to it's goal.
                     curAgents.add(awp);
-                    continue;
-                }
-                if (doesBoxesHaveGoal(agentBoxes, boxesWithoutGoal)) {
-
-                }
-
-
-                else {
-
-                    goalsToBeSolved.add(goal);
-                    goalsToRemove.add(goal);
+                    curGoals.add(goal);
                 }
             }
-        }*/
+
+            else if (goal.type == GoalType.box) {
+                ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
+
+                // Find the shortest box
+                int shortestDist = Integer.MAX_VALUE;
+                BoxWithPos bestBox = null;
+                Int2IntMap outerDist = distance.get(goal.flatIdx);
+                for (BoxWithPos bwp: boxes) {
+                    if (completedGoalFlatIdxSet.contains(bwp.flatIdx) ||
+                            assignedBoxesForGoalsSet.contains(bwp.box.hash)) continue;
+                    int dist = outerDist.get(bwp.flatIdx);
+                    if (dist < shortestDist) {
+                        shortestDist = dist;
+                        bestBox = bwp;
+                    }
+
+                }
+
+                if (bestBox == null) {
+                    Assert.fail("No box found for goal: " + goal);
+                }
+                assignedBoxesForGoalsSet.add(bestBox.box.hash);
+                curBoxes.add(bestBox);
+                TreeSet<AgentWithPos> agents = agentsByColor.get(bestBox.box.color);
+                if (agents != null) {
+                    // TODO add only a few agents. Probably no need as there will at most be only 10 agents
+                    for (AgentWithPos a : agents) {
+                        if (completedGoalFlatIdxSet.contains(a.flatIdx)) continue;
+                        curAgents.add(a);
+                    }
+                }
+            }
+
+
+
+        }
 
 
 
@@ -188,12 +227,12 @@ public class LevelSplit {
             }
         }
 
-        curGoals.removeAll(goalsToRemove);*/
+        curGoals.removeAll(goalsToRemove);
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
             return true;
-        }
+        }*/
 
 
 
@@ -409,11 +448,10 @@ public class LevelSplit {
     }
 
 
-    private boolean doesBoxesHaveGoal(ArrayList<BoxWithPos> boxes, ArrayList<BoxWithPos> boxesWithoutGoal) {
+    private boolean doesBoxesHaveGoal(ArrayList<BoxWithPos> boxes, Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal) {
         for (BoxWithPos bwp: boxes) {
-
+            if (!boxesWithoutGoal.containsKey(bwp.box.hash)) return true;
         }
-
         return false;
     }
 }

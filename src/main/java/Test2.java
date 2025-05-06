@@ -122,6 +122,23 @@ public class Test2 {
 
         val = ls.isBlockingPath(Util.flattenedIdx(1, 16), cells2);
         Assert.equals(val, true);
+
+
+
+
+
+        // Reset cells
+        Cell[] cells3 = Util.makeDuplicateCell(State.cells);
+        cells3[Util.flattenedIdx(3, 2)].setWall();
+        cells3[Util.flattenedIdx(3, 3)].setWall();
+        cells3[Util.flattenedIdx(2, 3)].setWall();
+        Util.printCell(cells3, new TreeSet<>(), new ArrayList<>());
+        flatIdx = Util.flattenedIdx(1, 3);
+        Assert.equals(ls.isBlockingPath(flatIdx, cells3), false);
+        cells3[Util.flattenedIdx(3, 1)].setWall();
+        Util.printCell(cells3, new TreeSet<>(), new ArrayList<>());
+        Assert.equals(ls.isBlockingPath(flatIdx, cells3), true);
+
     }
 
 

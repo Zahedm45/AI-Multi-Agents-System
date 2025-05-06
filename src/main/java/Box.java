@@ -105,8 +105,6 @@ public class Box {
 class BoxWithPos implements Comparable<BoxWithPos>{
     final Box box;
     int flatIdx;
-    int distanceToGoal;
-    boolean isAssigned;
 
     public BoxWithPos(Box box, int flatIdx) {
         this.box = box;
