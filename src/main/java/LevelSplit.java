@@ -9,7 +9,8 @@ import java.util.*;
 public class LevelSplit {
     int initAgentSize;
     final State __initState;
-    State updatedState;
+    //State updatedState;
+    State solvedFinalState;
     StaticValueKeeper updatedStaticVal;
     //Cell[] initCells;
     StaticValueKeeper initStaticVal;
@@ -21,7 +22,7 @@ public class LevelSplit {
     ArrayList<Goal> goalsToBeSolved = new ArrayList<>();
     //IntOpenHashSet completedGoalFlatIdxSet = new IntOpenHashSet(State.goals.length);
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
-    ArrayList<Goal> initGoals;
+    //ArrayList<Goal> initGoals;
     Int2ObjectMap<Int2IntMap> distance;
 
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
@@ -29,13 +30,13 @@ public class LevelSplit {
 
     public LevelSplit(State initState) {
         this.__initState = initState;
-        this.updatedState = initState;
+        //this.updatedState = initState;
         initAgentSize = initState.agentPos.length;
         //this.initCells = State.cells;
         initStaticVal = new StaticValueKeeper();
         this.updatedStaticVal = new StaticValueKeeper();
-        this.initGoals = new ArrayList<>(State.goals.length);
-        Collections.addAll(this.initGoals, State.goals);
+/*        this.initGoals = new ArrayList<>(State.goals.length);
+        Collections.addAll(this.initGoals, State.goals);*/
         this.distance = Main.distances;
     }
 
@@ -69,8 +70,9 @@ public class LevelSplit {
         Goal[] goals = State.goals;
         TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
         ArrayList<BoxWithPos> boxesWithPos = obj2.boxWithPos;
+        StaticValueKeeper givenStaticVal = new StaticValueKeeper();
 
-        //int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
+        givenState.printState("Given State: ");
 
 
         int startRow = State.startRow = levelSize[0];
@@ -226,52 +228,65 @@ public class LevelSplit {
         // Completed goals
         completedGoals.addAll(curGoals);
 
-        State solvedSubSte = applyPlan(stateToSolve, currPlan, State.agents);
+        State solvedSubState = applyPlan(stateToSolve, currPlan, State.agents);
         Print.succeeded("Solved level: " + sizeCounter);
-        solvedSubSte.printState("");
-        updateAgentsBoxesPos(solvedSubSte);
+        solvedSubState.printState("");
+        //updateAgentsBoxesPos(solvedSubSte);
 
         //updatedStaticVal = new StaticValueKeeper();
 
         // Updates current agents positions
-      /*  TreeSet<AgentWithPos> agentList = new TreeSet<>();
-        int[] agentPos = solvedSubSte.agentPos;
+        TreeSet<AgentWithPos> agentList = new TreeSet<>();
+        int[] agentPos = solvedSubState.agentPos;
         Agent[] agents = State.agents;
         for (int i = 0; i < agentPos.length; i++) {
             int flatIdx = agentPos[i];
-            if (!completedGoalFlatIdxSet.contains(flatIdx)) {
+            if (!completedGoals.containsFlatIdx(flatIdx)) {
                 agentList.add(new AgentWithPos(agents[i], flatIdx));
             }
 
         }
         for (AgentWithPos awp : agentByName.values()) {
-            if (!agentInRegionSet.contains(awp.agent.number)) {
+            if (!curAgents.contains(awp)) {
                 agentList.add(awp);
             }
         }
 
         // Updates current boxes positions.
-        TreeSet<BoxWithPos> boxList = new TreeSet<>();
-        IntOpenHashSet set = new IntOpenHashSet(curBoxes.size());
-        int[] newBoxPos = solvedSubSte.boxPos;
+        ArrayList<BoxWithPos> boxList = new ArrayList<>();
+        //IntOpenHashSet set = new IntOpenHashSet(curBoxes.set.size());
+        int[] newBoxPos = solvedSubState.boxPos;
         Box[] boxes = State.boxes;
         for (int i = 0; i < newBoxPos.length; i++) {
             int flatIdx = newBoxPos[i];
             BoxWithPos bwp = new BoxWithPos(boxes[i], flatIdx);
             boxList.add(bwp);
-            set.add(bwp.box.hash);
+            //set.add(bwp.box.hash);
         }
 
         for (BoxWithPos bwp: boxesByFlatIdx.values()) {
-            if (!set.contains(bwp.box.hash)) {
+            if (!curBoxes.contains(bwp)) {
                 boxList.add(bwp);
             }
         }
 
-        newCells = Util.duplicateCellsWithoutGoals(initCells);
-        updatedState = new State(agentList, boxList, initGoals, newCells);
-        updatedState.printState("Updated State");*/
-        return null;
+
+        newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
+        ArrayList<Goal> goalList = new ArrayList<>(givenStaticVal.goals.length);
+        Goal[] oldGoals = givenStaticVal.goals;
+        for (int i = 0; i < oldGoals.length; i++) {
+            Goal goal = oldGoals[i];
+            if (completedGoals.contains(goal)) {
+                newCells[goal.flatIdx].setWall();
+                newCells[goal.flatIdx].removeGoal();
+
+            } else goalList.add(goal);
+        }
+
+
+        State newState = new State(agentList, boxList, goalList, newCells);
+        newState.printState("Updated State");
+        return newState;
     }
 
     private AgentWithPos findAgentForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
@@ -382,7 +397,7 @@ public class LevelSplit {
             finalState = new State(finalState, plan[i]);
         }
 
-        updatedState = finalState;
+        solvedFinalState = finalState;
         return plan;
     }
 
