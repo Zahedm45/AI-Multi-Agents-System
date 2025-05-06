@@ -98,7 +98,7 @@ public class LevelSplit {
                 } else {
                     BoxWithPos boxWithPos = boxesByFlatIdx.get(flatIdx);
                     if (boxWithPos != null) {
-                        curBoxes.add(boxWithPos);
+                        curBoxes.add(boxWithPos, false);
                     }
                 }
             }
@@ -140,7 +140,7 @@ public class LevelSplit {
                         Assert.fail("No box found for goal: " + goal);
                     }
                     assignedBoxesForGoals.add(bestBox.box.hash);
-                    curBoxes.add(bestBox);
+                    curBoxes.add(bestBox, true);
                     curGoals.add(goal);
                     // Finds the agents for current box (bestBox)
                     AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes);
@@ -169,27 +169,30 @@ public class LevelSplit {
 
                         int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
 
-                        int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColorSize(awp.agent.color);
+/*                        int numBoxesOutside = totalNumBoxes - curBoxes.boxesByColorSize(awp.agent.color);
                         if (numBoxesOutside <= 0) { // Agent has no boxes outside
                             // TODO will the box be blocking path in the region?
                             curGoals.add(goal);
                             curAgents.add(awp, true);
                             continue;
 
-                        }
-
-                        int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of the same color
-                        int numAgentsOutside = totalNumAgents - curAgents.agentByColorSize(awp.agent.color);
-
-                        if (numAgentsOutside == 0) {
-                            // No agent outside but there is at least one box outside
-/*                            curAgents.add(awp);
-                            curGoals.add(goal);*/
+                        }*/
+                        int numUnAssignedBoxes = totalNumBoxes - curBoxes.numAssignedBoxes(awp.agent.color);
+                        if (numUnAssignedBoxes <= 0) {
+                            curGoals.add(goal);
+                            curAgents.add(awp, true);
                             continue;
                         }
 
-                        double boxesPerAgentOutside = (double) numBoxesOutside / numAgentsOutside;
-                        if (boxesPerAgentOutside < 4.0) {
+                        int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of the same color
+
+                        // Number of agents that are not going to their goal cells
+                        int numUnAssignedAgents = totalNumAgents - curAgents.numAssignedAgent(awp.agent.color);
+
+
+
+                        double boxesPerAgentUnAssigned = (double) numUnAssignedBoxes / numUnAssignedAgents;
+                        if (boxesPerAgentUnAssigned < 4.0) {
                             if (!curAgents.contains(awp)) {  // Redundant guard, but safe
                                 curAgents.add(awp, true);
                             }
@@ -201,6 +204,7 @@ public class LevelSplit {
 
         }
 
+        // TODO for each box in region, there must be at least one agent of the same color
 
         if (curGoals.goals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");

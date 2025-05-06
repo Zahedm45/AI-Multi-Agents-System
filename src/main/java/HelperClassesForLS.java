@@ -44,24 +44,33 @@ class AgentWrapper {
         return val.size();
     }
 
+    public int numAssignedAgent(Color color) {
+        Integer val = agentsToGoToGoalCell.get(color);
+        if (val == null) return 0;
+        return val;
+    }
+
 }
 
 class BoxWrapper {
     final ArrayList<BoxWithPos> boxes;
     final IntOpenHashSet set;
     final EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
+    final EnumMap<Color, Integer> boxesToGoToGoalCell;
 
     public BoxWrapper() {
         this.boxes = new ArrayList<>(State.boxes.length);
         this.set = new IntOpenHashSet(State.boxes.length);
         this.boxesByColor = new EnumMap<Color, ArrayList<BoxWithPos>>(Color.class);
+        this.boxesToGoToGoalCell = new EnumMap<Color, Integer>(Color.class);
     }
 
-    public void add(BoxWithPos bwp) {
+    public void add(BoxWithPos bwp, boolean isGoingToGoalCell) {
         if (set.contains(bwp.box.hash)) Assert.warn("Adding duplicate box?");
         boxes.add(bwp);
         set.add(bwp.box.hash);
         boxesByColor.computeIfAbsent(bwp.box.color, k -> new ArrayList<>()).add(bwp);
+        if (isGoingToGoalCell) boxesToGoToGoalCell.merge(bwp.box.color, 1, Integer::sum);
     }
 
     public boolean contains(BoxWithPos bwp) {
@@ -77,6 +86,12 @@ class BoxWrapper {
         ArrayList<BoxWithPos> val = boxesByColor.get(color);
         if (val == null) return 0;
         return val.size();
+    }
+
+    public int numAssignedBoxes(Color color) {
+        Integer val = boxesToGoToGoalCell.get(color);
+        if (val == null) return 0;
+        return val;
     }
 }
 
