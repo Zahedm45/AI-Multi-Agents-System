@@ -200,8 +200,9 @@ public class LevelSplit {
 
         Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
         setWallsForAllAB(curState, newCells);
+        Util.printCell(newCells, new TreeSet<>(), new ArrayList<>());
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
-        //Util.printCell(newCells, curAgents, curBoxes);
+        Util.printCell(newCells, new TreeSet<>(), new ArrayList<>());
         State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
