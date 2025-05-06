@@ -117,8 +117,18 @@ class GoalWrapper {
         return flatIdxSet.contains(goal.flatIdx);
     }
 
+    public boolean containsFlatIdx(int flatIdx) {
+        return flatIdxSet.contains(flatIdx);
+    }
+
     public boolean isEmpty() {
         return goals.isEmpty();
     }
 
+    public void addAll(GoalWrapper curGoals) {
+        for (Goal goal: curGoals.goals) {
+            add(goal);
+        }
+
+    }
 }
