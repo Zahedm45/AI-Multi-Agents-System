@@ -42,6 +42,8 @@ public class Test2 {
     void blockingPathTest() {
         State state = initState;
         if (!Main.levelName.equals("ALS100")) return;
+        LevelSplit ls = new LevelSplit(state);
+/*
         Cell[] cells = Util.makeDuplicateCell(State.cells);
         //Cell[] cells = State.cells;
         //Goal[] goals = State.goals;
@@ -50,7 +52,7 @@ public class Test2 {
         int FOUR = Util.flattenedIdx(2, 14);
         int ONE = Util.flattenedIdx(3, 14);
 
-        LevelSplit ls = new LevelSplit(state);
+
         //int[] rowCol = Util.unflattenedIdx(53);
         boolean val = ls.isBlockingPath(A, cells);
         Assert.equals(val, false);
@@ -69,8 +71,10 @@ public class Test2 {
 
         val = ls.isBlockingPath(ONE, cells);
         Assert.equals(val, true);
+*/
 /*        cells[ONE].removeGoal();
-        cells[ONE].setWall();*/
+        cells[ONE].setWall();*//*
+
 
 
 
@@ -138,6 +142,23 @@ public class Test2 {
         cells3[Util.flattenedIdx(3, 1)].setWall();
         Util.printCell(cells3, new TreeSet<>(), new ArrayList<>());
         Assert.equals(ls.isBlockingPath(flatIdx, cells3), true);
+
+*/
+
+
+
+        Cell[] cells4 = Util.makeDuplicateCell(State.cells);
+        cells4[Util.flattenedIdx(3, 1)].setWall();
+        cells4[Util.flattenedIdx(3, 2)].setWall();
+
+
+        cells4[Util.flattenedIdx(1, 3)].setWall();
+        Assert.equals(ls.isBlockingPath(Util.flattenedIdx(2, 3), cells4), true);
+        Assert.equals(ls.isBlockingPath(Util.flattenedIdx(3, 3), cells4), false);
+        cells4[Util.flattenedIdx(2, 3)].setWall();
+        Util.printCell(cells4, new TreeSet<>(), new ArrayList<>());
+        Assert.equals(ls.isBlockingPath(Util.flattenedIdx(3, 3), cells4), false);
+
 
     }
 

@@ -39,7 +39,7 @@ public class LevelSplit {
 
     public Action[][] search() {
 
-        List<int[]> subLevels = Util.getSubLevelSizes(2, 2);
+        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -75,7 +75,7 @@ public class LevelSplit {
         int endRow = State.endRow = levelSize[2];
         int endCol = State.endCol = levelSize[3];
 
-        // Current goals, and their boxes and agents, to be solved in this sub-level
+        // Adds goals, and their boxes and agents, and all agents and boxes in the region
         TreeSet<AgentWithPos> curAgents = new TreeSet<>();
         TreeSet<BoxWithPos> curBoxes = new TreeSet<>();
         ArrayList<Goal> allGoalsInCurRegion = new ArrayList<>();
@@ -114,17 +114,17 @@ public class LevelSplit {
         for (Goal goal: allGoalsInCurRegion) {
             if (isBlockingPath(goal.flatIdx, newCells)) continue;
             nonPathBlockingGoals.add(goal);
+            newCells[goal.flatIdx].setWall();
         }
+        // TODO Remember to unset walls for current goals. No need since method removeWallsForCurABG does anyway.
         allGoalsInCurRegion = null; // Just debugging purpose
 
 
+        // Adds only the goals that have no dependencies.
         ArrayList<Goal> curGoals = new ArrayList<>();
-
         BitSet assignedAgentsForGoalsSet = new BitSet();
         IntOpenHashSet assignedBoxesForGoalsSet = new IntOpenHashSet();
-        // TODO Remember to unset walls for current goals
         for (Goal goal : nonPathBlockingGoals) {
-
             if (goal.type == GoalType.agent) {
                 AgentWithPos awp = agentByName.get(goal.name);
                 ArrayList<BoxWithPos> agentBoxes = boxesByColor.get(awp.agent.color);
@@ -227,12 +227,12 @@ public class LevelSplit {
             }
         }
 
-        curGoals.removeAll(goalsToRemove);
+        curGoals.removeAll(goalsToRemove);*/
 
         if (curGoals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
             return true;
-        }*/
+        }
 
 
 
