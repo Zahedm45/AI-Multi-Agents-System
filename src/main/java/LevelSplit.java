@@ -197,6 +197,7 @@ public class LevelSplit {
         // TODO for each box in region, there must be at least one agent of the same color
 
         if (curGoals.goals.isEmpty()) {
+
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
             return null;
         }
