@@ -151,7 +151,7 @@ public class LevelSplit {
                 }
                 else  {
 
-                    int numBoxesOutsideRegion = 0;
+/*                    int numBoxesOutsideRegion = 0;
                     for (BoxWithPos bwp : boxesOfAgent) {
                         if (!boxesInRegionSet.contains(bwp.box.hash)) numBoxesOutsideRegion++;
                     }
@@ -164,21 +164,19 @@ public class LevelSplit {
                                 numOfAgentsOutsideRegion++;
                             }
                         }
-                    }
+                    }*/
 
-                    if (numOfAgentsOutsideRegion > 0) {
-                        double boxesPerAgent = (double) numBoxesOutsideRegion / numOfAgentsOutsideRegion;
-                        if (boxesPerAgent < 4.0) {
-                            if (!agentInRegionSet.contains(awp.agent.number)) {  // Redundant guard, but safe
-                                curAgents.add(awp);
-                                agentInRegionSet.add(awp.agent.number);
-                            }
-                            curGoals.add(goal);
+                    int numOfBoxes = boxesOfAgent.size();
+                    int numOfAgentsWithSameColor = agentsByColor.get(awp.agent.color).size();
+                    double boxesPerAgent = (double) numOfBoxes / numOfAgentsWithSameColor;
+                    if (boxesPerAgent < 4.0) {
+                        if (!agentInRegionSet.contains(awp.agent.number)) {  // Redundant guard, but safe
+                            curAgents.add(awp);
+                            agentInRegionSet.add(awp.agent.number);
                         }
+                        curGoals.add(goal);
                     }
                 }
-
-
             }
 
             else if (goal.type == GoalType.box) {
@@ -204,7 +202,7 @@ public class LevelSplit {
         }
 
 
-        setWallsForAllAB(updatedState, newCells);
+/*        setWallsForAllAB(updatedState, newCells);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
         //Util.printCell(newCells, curAgents, curBoxes);
         State curState = new State(curAgents, curBoxes, curGoals, newCells);
@@ -274,7 +272,7 @@ public class LevelSplit {
 
         newCells = Util.duplicateCellsWithoutGoals(initCells);
         updatedState = new State(agentList, boxList, initGoals, newCells);
-        updatedState.printState("Updated State");
+        updatedState.printState("Updated State");*/
         return true;
     }
 
