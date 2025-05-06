@@ -386,7 +386,7 @@ public class LevelSplit {
     /*  True  ⇢ removing (row,col) would split the walkable component.    */
     /*  False ⇢ safe to mark it as a wall.                                */
 
-    boolean isArticulation(int flatIdx, int[] regionIds, Cell[] cells, int numRows, int numCols) {
+    boolean isArticulationMain(int flatIdx, int[] regionIds, Cell[] cells, int numRows, int numCols) {
         int[] rowCol = Util.unflattenedIdx(flatIdx);
         int row = rowCol[0];
         int col = rowCol[1];
@@ -407,6 +407,49 @@ public class LevelSplit {
                 if (neighbourRegions.size() > 1) return true;
             }
         }
+        return false;
+    }
+
+
+    /* true  ⇢ removing flatIdx would disconnect neighbours
+   false ⇢ neighbours remain in one component           */
+    boolean isBlockingPath(int flatIdx, Cell[] cells, int numRows, int numCols) {
+
+        // collect walkable neighbours (4‑way)
+        int[] nbr = new int[4];
+        int n = 0;
+        final int[][] DIR = {{-1,0},{1,0},{0,-1},{0,1}};
+        int[] rc = Util.unflattenedIdx(flatIdx);
+        for (int[] d : DIR) {
+            int r = rc[0] + d[0], c = rc[1] + d[1];
+            if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+            int idx = Util.flattenedIdx(r,c);
+            if (!cells[idx].isWall()) nbr[n++] = idx;
+        }
+        if (n < 2) return false;        // 0 or 1 neighbour ⇒ can’t split
+
+        // flood‑fill from first neighbour without crossing flatIdx
+        boolean[] seen = new boolean[cells.length];
+        Deque<Integer> q = new ArrayDeque<>();
+        q.add(nbr[0]); seen[nbr[0]] = true;
+
+        while (!q.isEmpty()) {
+            int cur = q.poll();
+            int[] rcCur = Util.unflattenedIdx(cur);
+            for (int[] d : DIR) {
+                int r = rcCur[0] + d[0], c = rcCur[1] + d[1];
+                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+                int nxt = Util.flattenedIdx(r,c);
+                if (nxt == flatIdx || cells[nxt].isWall() || seen[nxt]) continue;
+                seen[nxt] = true;
+                q.add(nxt);
+            }
+        }
+
+        // if any other neighbour was not reached, we split the component
+        for (int i = 1; i < n; i++)
+            if (!seen[nbr[i]]) return true;
+
         return false;
     }
 

@@ -1,7 +1,4 @@
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-
-import java.util.BitSet;
 
 public class Test2 {
     State initState;
@@ -41,20 +38,38 @@ public class Test2 {
 
     void blockingPathTest() {
         State state = initState;
-        if (!Main.levelName.equals("LS100")) return;
-        Cell[] cells = Util.makeDuplicateCell(State.cells);
+        if (!Main.levelName.equals("ALS100")) return;
+        //Cell[] cells = Util.makeDuplicateCell(State.cells);
+        Cell[] cells = State.cells;
         Goal[] goals = State.goals;
 
-        Cell gialAcell = cells[53];
-        gialAcell.setWall();
-        int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
+        int A = Util.flattenedIdx(2, 15);
+        int FOUR = Util.flattenedIdx(2, 14);
+        int ONE = Util.flattenedIdx(3, 14);
 
         LevelSplit ls = new LevelSplit(state);
-        int[] rowCol = Util.unflattenedIdx(53);
-        ls.isArticulation(53, regionIds, cells, Main.numRows, Main.numCols);
+        //int[] rowCol = Util.unflattenedIdx(53);
+        boolean val = ls.isBlockingPath(A, cells, Main.numRows, Main.numCols);
+        Assert.equals(val, false);
+        cells[A].removeGoal();
+        cells[A].setWall();
+
+
+        val = ls.isBlockingPath(FOUR, cells, Main.numRows, Main.numCols);
+        Assert.equals(val, false);
+        cells[FOUR].removeGoal();
+        cells[FOUR].setWall();
 
 
 
+        state.printState("Test2");
+
+        val = ls.isBlockingPath(ONE, cells, Main.numRows, Main.numCols);
+        Assert.equals(val, true);
+        cells[ONE].removeGoal();
+        cells[ONE].setWall();
 
     }
+
+
 }
