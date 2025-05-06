@@ -122,7 +122,7 @@ public class LevelSplit {
 
         // Adds only the goals that have no dependencies.
         ArrayList<Goal> curGoals = new ArrayList<>();
-        BitSet assignedAgentsForGoalsSet = new BitSet();
+        //BitSet assignedAgentsForGoalsSet = new BitSet();
         IntOpenHashSet assignedBoxesForGoalsSet = new IntOpenHashSet();
         for (Goal goal : nonPathBlockingGoals) {
             if (goal.type == GoalType.agent) {
@@ -138,27 +138,14 @@ public class LevelSplit {
 
             else if (goal.type == GoalType.box) {
                 ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
-
                 // Find the shortest box
-                int shortestDist = Integer.MAX_VALUE;
-                BoxWithPos bestBox = null;
-                Int2IntMap outerDist = distance.get(goal.flatIdx);
-                for (BoxWithPos bwp: boxes) {
-                    if (completedGoalFlatIdxSet.contains(bwp.flatIdx) ||
-                            assignedBoxesForGoalsSet.contains(bwp.box.hash)) continue;
-                    int dist = outerDist.get(bwp.flatIdx);
-                    if (dist < shortestDist) {
-                        shortestDist = dist;
-                        bestBox = bwp;
-                    }
-
-                }
-
+                BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoalsSet);
                 if (bestBox == null) {
                     Assert.fail("No box found for goal: " + goal);
                 }
                 assignedBoxesForGoalsSet.add(bestBox.box.hash);
                 curBoxes.add(bestBox);
+                // Finds the agents for current box (bestBox)
                 TreeSet<AgentWithPos> agents = agentsByColor.get(bestBox.box.color);
                 if (agents != null) {
                     // TODO add only a few agents. Probably no need as there will at most be only 10 agents
@@ -168,9 +155,6 @@ public class LevelSplit {
                     }
                 }
             }
-
-
-
         }
 
 
@@ -306,6 +290,25 @@ public class LevelSplit {
     }
 
 
+    private BoxWithPos findBestBox(Goal goal, ArrayList<BoxWithPos> boxes,
+                           IntOpenHashSet assignedBoxesForGoalsSet) {
+
+        int shortestDist = Integer.MAX_VALUE;
+        BoxWithPos bestBox = null;
+        Int2IntMap outerDist = distance.get(goal.flatIdx);
+
+        for (BoxWithPos bwp: boxes) {
+            if (completedGoalFlatIdxSet.contains(bwp.flatIdx) ||
+                    assignedBoxesForGoalsSet.contains(bwp.box.hash)) continue;
+            int dist = outerDist.get(bwp.flatIdx);
+            if (dist < shortestDist) {
+                shortestDist = dist;
+                bestBox = bwp;
+            }
+
+        }
+        return bestBox;
+    }
 
     void updateAgentsBoxesPos(State solvedSubSte) {
 
