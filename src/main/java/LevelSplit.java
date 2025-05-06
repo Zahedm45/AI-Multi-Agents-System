@@ -386,12 +386,12 @@ public class LevelSplit {
     /*  True  ⇢ removing (row,col) would split the walkable component.    */
     /*  False ⇢ safe to mark it as a wall.                                */
 
-    private boolean isArticulation(int row, int col,
-                                   int[] regionIds,
-                                   Cell[] cells,
-                                   int numRows, int numCols) {
+    boolean isArticulation(int flatIdx, int[] regionIds, Cell[] cells, int numRows, int numCols) {
+        int[] rowCol = Util.unflattenedIdx(flatIdx);
+        int row = rowCol[0];
+        int col = rowCol[1];
 
-        if (cells[Util.flattenedIdx(row,col)].isWall())
+        if (cells[flatIdx].isWall())
             return false;
 
         IntOpenHashSet neighbourRegions = new IntOpenHashSet(4);

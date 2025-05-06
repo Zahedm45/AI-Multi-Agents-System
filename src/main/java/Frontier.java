@@ -62,10 +62,10 @@ class FrontierBFS implements Frontier {
 
 
 class FrontierBestFirst implements Frontier {
-
+    int initCap = 800000;
     private final PriorityQueue<State> queue;
     //private final HashSet<State> set = new HashSet<>(65536);;
-    private final IntOpenHashSet set = new IntOpenHashSet(65536);
+    private final IntOpenHashSet set = new IntOpenHashSet(initCap);
 
     private final Heuristic heuristic;
 
@@ -73,7 +73,9 @@ class FrontierBestFirst implements Frontier {
         this.heuristic = heuristic;
 
         // Priority queue ordered by heuristic value (lower is better)
-        this.queue = new PriorityQueue<>(Comparator.comparingInt(heuristic::f));
+        //this.queue = new PriorityQueue<>(Comparator.comparingInt(heuristic::f));
+        this.queue = new PriorityQueue<>(initCap, Comparator.comparingInt(heuristic::f));
+
     }
 
     @Override

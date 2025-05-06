@@ -224,7 +224,7 @@ public class SerialOrdering {
 
         int goalIdx = solvedTask.goal.flatIdx;
         //cells[goalIdx].setWall();
-        int[] regionIds = RegionLabelling2.labelRegions(cells, Main.numRows, Main.numCols);
+        int[] regionIds = RegionLabelling.labelRegions(cells, Main.numRows, Main.numCols);
 
         boolean blocksOthers = false;
 

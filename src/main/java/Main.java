@@ -240,7 +240,8 @@ public class Main {
 
         distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
         if (isTest) {
-            test.run();
+            //test.run();
+            new Test2(state).blockingPathTest();
             return;
         }
 
