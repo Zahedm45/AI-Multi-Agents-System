@@ -1,0 +1,77 @@
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.EnumMap;
+import java.util.TreeSet;
+
+public class HelperClassesForLS {
+}
+
+class AgentWrapper {
+    final TreeSet<AgentWithPos> agents;
+    final BitSet set;
+    final EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor;
+
+    public AgentWrapper() {
+        agents = new TreeSet<>();
+        set = new BitSet(10);
+        agentsByColor = new EnumMap<Color, ArrayList<AgentWithPos>>(Color.class);
+    }
+
+    public void addAgent(AgentWithPos awp) {
+        if (set.get(awp.agent.number)) Assert.fail("Duplicate agent?");
+        agents.add(awp);
+        set.set(awp.agent.number);
+        agentsByColor.computeIfAbsent(awp.agent.color, k -> new ArrayList<>(8)).add(awp);
+    }
+
+    public boolean contains(AgentWithPos awp) {
+        return set.get(awp.agent.number);
+    }
+}
+
+class BoxWrapper {
+    final ArrayList<BoxWithPos> boxes;
+    final IntOpenHashSet set;
+    final EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
+
+    public BoxWrapper() {
+        this.boxes = new ArrayList<>(State.boxes.length);
+        this.set = new IntOpenHashSet(State.boxes.length);
+        this.boxesByColor = new EnumMap<Color, ArrayList<BoxWithPos>>(Color.class);
+    }
+
+    public void addBox(BoxWithPos bwp) {
+        if (set.contains(bwp.box.hash)) Assert.fail("Adding duplicate box?");
+        boxes.add(bwp);
+        set.add(bwp.box.hash);
+        boxesByColor.computeIfAbsent(bwp.box.color, k -> new ArrayList<>()).add(bwp);
+    }
+
+    public boolean contains(BoxWithPos bwp) {
+        return set.contains(bwp.box.hash);
+    }
+}
+
+class GoalWrapper {
+    final ArrayList<Goal> goals;
+    final IntOpenHashSet flatIdxSet;
+    //final Charset nameSet;
+
+    public GoalWrapper() {
+        this.goals = new ArrayList<>(State.boxes.length);
+        this.flatIdxSet = new IntOpenHashSet(State.boxes.length);
+        //this.nameSet = nameSet;
+    }
+
+    public void addGoal(Goal goal) {
+        if (flatIdxSet.contains(goal.flatIdx)) Assert.fail("Adding duplicate goal");
+        goals.add(goal);
+        flatIdxSet.add(goal.flatIdx);
+    }
+
+    public boolean contains(Goal goal) {
+        return flatIdxSet.contains(goal.flatIdx);
+    }
+}
