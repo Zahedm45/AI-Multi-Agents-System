@@ -51,6 +51,16 @@ public class LevelSplit {
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
         }
 
+        if (State.goals.length > 0) {
+            //stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] plan = GraphSearch.search(curState, frontier);
+            if (plan == null) Assert.fail("Couldn't solve");
+            State solvedSubState = applyPlan(curState, plan, State.agents);
+            Print.succeeded("Solve state in search method: ");
+            solvedSubState.printState("");
+        }
+
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
         return extractPlan(initStaticVal);
     }
@@ -197,9 +207,8 @@ public class LevelSplit {
         // TODO for each box in region, there must be at least one agent of the same color
 
         if (curGoals.goals.isEmpty()) {
-
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
-            return null;
+            return givenState;
         }
 
         Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
