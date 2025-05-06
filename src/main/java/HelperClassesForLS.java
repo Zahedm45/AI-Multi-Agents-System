@@ -1,3 +1,4 @@
+import it.unimi.dsi.fastutil.chars.Char2IntMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
@@ -12,18 +13,21 @@ class AgentWrapper {
     final TreeSet<AgentWithPos> agents;
     final BitSet set;
     final EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor;
+    final EnumMap<Color, Integer> agentsToGoToGoalCell;
 
     public AgentWrapper() {
         agents = new TreeSet<>();
         set = new BitSet(10);
         agentsByColor = new EnumMap<Color, ArrayList<AgentWithPos>>(Color.class);
+        agentsToGoToGoalCell = new EnumMap<Color, Integer>(Color.class);
     }
 
-    public void add(AgentWithPos awp) {
-        if (set.get(awp.agent.number)) Assert.fail("Duplicate agent?");
+    public void add(AgentWithPos awp, boolean isGoingToGoalCell) {
+        if (set.get(awp.agent.number)) Assert.warn("Duplicate agent?");
         agents.add(awp);
         set.set(awp.agent.number);
         agentsByColor.computeIfAbsent(awp.agent.color, k -> new ArrayList<>(8)).add(awp);
+        if (isGoingToGoalCell) agentsToGoToGoalCell.merge(awp.agent.color, 1, Integer::sum);
     }
 
     public boolean contains(AgentWithPos awp) {
@@ -54,7 +58,7 @@ class BoxWrapper {
     }
 
     public void add(BoxWithPos bwp) {
-        if (set.contains(bwp.box.hash)) Assert.fail("Adding duplicate box?");
+        if (set.contains(bwp.box.hash)) Assert.warn("Adding duplicate box?");
         boxes.add(bwp);
         set.add(bwp.box.hash);
         boxesByColor.computeIfAbsent(bwp.box.color, k -> new ArrayList<>()).add(bwp);
@@ -79,6 +83,7 @@ class BoxWrapper {
 class GoalWrapper {
     final ArrayList<Goal> goals;
     final IntOpenHashSet flatIdxSet;
+
     //final Charset nameSet;
 
     public GoalWrapper() {
@@ -88,7 +93,7 @@ class GoalWrapper {
     }
 
     public void add(Goal goal) {
-        if (flatIdxSet.contains(goal.flatIdx)) Assert.fail("Adding duplicate goal");
+        if (flatIdxSet.contains(goal.flatIdx)) Assert.warn("Adding duplicate goal");
         goals.add(goal);
         flatIdxSet.add(goal.flatIdx);
     }

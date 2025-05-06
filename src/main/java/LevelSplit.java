@@ -94,7 +94,7 @@ public class LevelSplit {
                 // Adds all agents and boxes in current region.
                 AgentWithPos agentWithPos = agentsByFlatIdx.get(flatIdx);
                 if (agentWithPos != null) {
-                    curAgents.add(agentWithPos);
+                    curAgents.add(agentWithPos, false);
                 } else {
                     BoxWithPos boxWithPos = boxesByFlatIdx.get(flatIdx);
                     if (boxWithPos != null) {
@@ -145,7 +145,7 @@ public class LevelSplit {
                     // Finds the agents for current box (bestBox)
                     AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes);
                     if (bestAgent != null) {
-                        curAgents.add(bestAgent);
+                        curAgents.add(bestAgent, false);
                     }
 
                 }
@@ -159,7 +159,7 @@ public class LevelSplit {
                         // This agent has no boxes so it go to it's goal.
                         // This doesn't really matter as TreeSet discards the duplicate.
                         if (!curAgents.contains(awp)) {
-                            curAgents.add(awp);
+                            curAgents.add(awp, true);
                         }
                         curGoals.add(goal);
 
@@ -173,7 +173,7 @@ public class LevelSplit {
                         if (numBoxesOutside <= 0) { // Agent has no boxes outside
                             // TODO will the box be blocking path in the region?
                             curGoals.add(goal);
-                            curAgents.add(awp);
+                            curAgents.add(awp, true);
                             continue;
 
                         }
@@ -182,15 +182,16 @@ public class LevelSplit {
                         int numAgentsOutside = totalNumAgents - curAgents.agentByColorSize(awp.agent.color);
 
                         if (numAgentsOutside == 0) {
-                            curAgents.add(awp);
-                            curGoals.add(goal);
+                            // No agent outside but there is at least one box outside
+/*                            curAgents.add(awp);
+                            curGoals.add(goal);*/
                             continue;
                         }
 
                         double boxesPerAgentOutside = (double) numBoxesOutside / numAgentsOutside;
                         if (boxesPerAgentOutside < 4.0) {
                             if (!curAgents.contains(awp)) {  // Redundant guard, but safe
-                                curAgents.add(awp);
+                                curAgents.add(awp, true);
                             }
                             curGoals.add(goal);
                         }
