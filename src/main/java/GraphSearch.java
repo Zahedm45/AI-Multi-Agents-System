@@ -1,3 +1,5 @@
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 
@@ -6,14 +8,18 @@ public class GraphSearch {
     static int totalFrontier = 0;
 
 
-    public static State searchForLS(State state, Frontier frontier) {
+    public static State searchForLS(State state, Frontier frontier, int ite) {
+
+/*
 
         int iterations = 0;
         frontier.add(state);
         HashSet<State> exploredStates = new HashSet<>();
 
+
         while (true) {
 
+            //Print a status message every 10000 iteration
             if (++iterations % 10000 == 0) {
                 printSearchStatus(exploredStates, frontier);
             }
@@ -28,10 +34,12 @@ public class GraphSearch {
                 printSearchStatus(exploredStates, frontier);
                 totalExpended += exploredStates.size();
                 totalFrontier += frontier.size();
-                //return currState.extractPlan();
-                return currState;
+                return currState.extractPlan();
+
+            } else if (iterations > ) {
 
             }
+
 
             exploredStates.add(currState);
 
@@ -44,14 +52,17 @@ public class GraphSearch {
                 }
             }
 
-        }
+
+        }*/
+        return null;
     }
 
     public static Action[][] search(State state, Frontier frontier) {
 
         int iterations = 0;
         frontier.add(state);
-        HashSet<State> exploredStates = new HashSet<>();
+        //HashSet<State> exploredStates = new HashSet<>();
+        IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
 
         while (true) {
 
@@ -77,11 +88,11 @@ public class GraphSearch {
             }*/
 
 
-            exploredStates.add(currState);
+            exploredStates.add(currState.hashCode());
 
             ArrayList<State> states = currState.getExpandedStates();
             for (State expandedState : states) {
-                if (!exploredStates.contains(expandedState)) {
+                if (!exploredStates.contains(expandedState.hashCode())) {
                     if (!frontier.contains(expandedState)) {
                         frontier.add(expandedState);
                     }
@@ -94,6 +105,13 @@ public class GraphSearch {
 
 
     static void printSearchStatus(HashSet<State> expanded, Frontier frontier) {
+        String statusTemplate = "#Expanded: %,8d, #Frontier: %,8d, #Generated: %,8d, Time: %3.3f s\n%s\n";
+        double elapsedTime = (System.nanoTime() - Main.startTime) / 1_000_000_000d;
+        System.err.format(statusTemplate, expanded.size(), frontier.size(), expanded.size() + frontier.size(),
+                elapsedTime, Memory.stringRep());
+    }
+
+    static void printSearchStatus(IntOpenHashSet expanded, Frontier frontier) {
         String statusTemplate = "#Expanded: %,8d, #Frontier: %,8d, #Generated: %,8d, Time: %3.3f s\n%s\n";
         double elapsedTime = (System.nanoTime() - Main.startTime) / 1_000_000_000d;
         System.err.format(statusTemplate, expanded.size(), frontier.size(), expanded.size() + frontier.size(),
