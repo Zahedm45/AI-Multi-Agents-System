@@ -41,11 +41,15 @@ public class Test2 {
     }
 
 
+
+    void findNearestNoBlockingPathTest() {
+
+    }
+
     void blockingPathTest() {
         State state = initState;
         if (!Main.levelName.equals("ALS100")) return;
         LevelSplit ls = new LevelSplit(state);
-/*
         Cell[] cells = Util.makeDuplicateCell(State.cells);
         //Cell[] cells = State.cells;
         //Goal[] goals = State.goals;
@@ -73,10 +77,8 @@ public class Test2 {
 
         val = ls.isBlockingPath(ONE, cells);
         Assert.equals(val, true);
-*/
-/*        cells[ONE].removeGoal();
-        cells[ONE].setWall();*//*
-
+        cells[ONE].removeGoal();
+        cells[ONE].setWall();
 
 
 
@@ -132,7 +134,6 @@ public class Test2 {
 
 
 
-
         // Reset cells
         Cell[] cells3 = Util.makeDuplicateCell(State.cells);
         cells3[Util.flattenedIdx(3, 2)].setWall();
@@ -145,7 +146,6 @@ public class Test2 {
         Util.printCell(cells3, new TreeSet<>(), new ArrayList<>());
         Assert.equals(ls.isBlockingPath(flatIdx, cells3), true);
 
-*/
 
 
 

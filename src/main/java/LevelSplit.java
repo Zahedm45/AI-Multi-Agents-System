@@ -96,6 +96,9 @@ public class LevelSplit {
         givenState.printState("Given State. Level: " + sizeCounter);
 
 
+
+
+
         int startRow = State.startRow = levelSize[0];
         int startCol = State.startCol = levelSize[1];
         int endRow = State.endRow = levelSize[2];
@@ -627,6 +630,42 @@ public class LevelSplit {
             if (!frozen.contains(g.flatIdx)) goals.add(g);
 
         return new State(agents, boxes, goals, cells);
+    }
+
+
+
+    int findNearestNonBlockingPosition(int startFlatIdx, Cell[] cells) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+
+        boolean[] visited = new boolean[cells.length];
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.add(startFlatIdx);
+        visited[startFlatIdx] = true;
+
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+        while (!queue.isEmpty()) {
+            int curFlatIdx = queue.poll();
+
+            if (!cells[curFlatIdx].isWall() && !isBlockingPath(curFlatIdx, cells)) {
+                return curFlatIdx; // Found a good spot!
+            }
+
+            int[] rc = Util.unflattenedIdx(curFlatIdx);
+            for (int[] d : DIR) {
+                int r = rc[0] + d[0], c = rc[1] + d[1];
+                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+
+                int nextIdx = Util.flattenedIdx(r, c);
+                if (!visited[nextIdx] && !cells[nextIdx].isWall()) {
+                    visited[nextIdx] = true;
+                    queue.add(nextIdx);
+                }
+            }
+        }
+
+        return -1; // No suitable position found.
     }
 
 }
