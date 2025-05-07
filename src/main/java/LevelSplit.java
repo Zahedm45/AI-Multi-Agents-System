@@ -554,7 +554,7 @@ public class LevelSplit {
             int idx = Util.flattenedIdx(r, c);
             if (!cells[idx].isWall()) nbr[n++] = idx;
         }
-        if (n < 2) return false;        // 0 or 1 neighbour ⇒ can’t split
+        if (n < 2) return false;        // 0 or 1 neighbour -> can’t split
 
         // flood‑fill from first neighbour without crossing flatIdx
         boolean[] seen = new boolean[cells.length];
@@ -648,8 +648,10 @@ public class LevelSplit {
         while (!queue.isEmpty()) {
             int curFlatIdx = queue.poll();
 
-            if (!cells[curFlatIdx].isWall() && !isBlockingPath(curFlatIdx, cells)) {
-                return curFlatIdx; // Found a good spot!
+            if (!cells[curFlatIdx].isWall() && cells[curFlatIdx].goal() == null) {
+                if (!isBlockingPath(curFlatIdx, cells)) {
+                    return curFlatIdx; // Found a good spot!
+                }
             }
 
             int[] rc = Util.unflattenedIdx(curFlatIdx);

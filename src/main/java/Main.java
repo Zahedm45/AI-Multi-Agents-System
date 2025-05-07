@@ -241,7 +241,9 @@ public class Main {
         //distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
         if (isTest) {
             //test.run();
-            new Test2(state).blockingPathTest();
+            Test2 test2 = new Test2(state);
+            test2.blockingPathTest();
+            test2.findNearestNoBlockingPathTest();
             return;
         }
 

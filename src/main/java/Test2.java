@@ -43,6 +43,45 @@ public class Test2 {
 
 
     void findNearestNoBlockingPathTest() {
+        State state = initState;
+        if (!Main.levelName.equals("TESTALS100")) return;
+        LevelSplit ls = new LevelSplit(state);
+        Cell[] cells = Util.makeDuplicateCell(State.cells);
+        Util.printCell(cells, new TreeSet<>(), new ArrayList<>());
+
+        int flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(2, 3), cells);
+        int[] rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 3 && rowCol[1] == 3);
+
+
+
+        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(3, 9), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 3 && rowCol[1] == 9);
+
+
+        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 4 && rowCol[1] == 14);
+
+
+        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 4 && rowCol[1] == 14);
+
+
+
+        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(5, 6), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 5 && rowCol[1] == 7);
+
+
+
+        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(1, 15), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 2 && rowCol[1] == 15);
+
+        Print.succeeded("Test findNearestNoBlockingPathTest succeeded");
 
     }
 
