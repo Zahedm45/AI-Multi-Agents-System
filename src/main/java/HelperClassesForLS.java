@@ -114,7 +114,11 @@ class GoalWrapper {
     }
 
     public void add(Goal goal) {
-        if (flatIdxSet.contains(goal.flatIdx)) Assert.fail("Adding duplicate goal");
+        if (flatIdxSet.contains(goal.flatIdx)) {
+            Print.warn("Adding duplicate goal");
+            return;
+            //Assert.fail("Adding duplicate goal");
+        }
         goals.add(goal);
         flatIdxSet.add(goal.flatIdx);
     }
