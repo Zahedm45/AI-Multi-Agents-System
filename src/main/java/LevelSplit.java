@@ -178,8 +178,6 @@ public class LevelSplit {
                             break;
                         }
                     }
-
-
                 }
 
                 case agent -> {

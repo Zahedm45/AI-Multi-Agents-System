@@ -32,7 +32,7 @@ public class GraphSearch {
                 totalFrontier += frontier.size();
                 return new SearchResult(true, currState, currState.extractPlan());
 
-            } else if (exploredStates.size() > explorationLimit) {
+            } else if (iterations > explorationLimit) {
                 return new SearchResult(false, bestStateSoFar, bestStateSoFar.extractPlan());
             }
 
