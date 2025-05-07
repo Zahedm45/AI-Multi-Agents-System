@@ -27,11 +27,13 @@ class AgentWrapper {
             agents.add(awp);
             set.set(awp.agent.number);
             agentsByColor.computeIfAbsent(awp.agent.color, k -> new ArrayList<>(8)).add(awp);
-        }
 
-        Assert.warn("Duplicate agent?");
+        } else if (!isGoingToGoalCell) { Assert.fail("Duplicate agent?"); }
+
         if (isGoingToGoalCell) agentsToGoToGoalCell.merge(awp.agent.color, 1, Integer::sum);
     }
+
+
 
     public boolean contains(AgentWithPos awp) {
         return set.get(awp.agent.number);
@@ -73,9 +75,11 @@ class BoxWrapper {
             boxes.add(bwp);
             set.add(bwp.box.hash);
             boxesByColor.computeIfAbsent(bwp.box.color, k -> new ArrayList<>()).add(bwp);
+
+        } else if (!isGoingToGoalCell) {
+            Assert.warn("Adding duplicate box? " +  bwp.box);
         }
 
-        Assert.warn("Adding duplicate box? " +  bwp.box);
         if (isGoingToGoalCell) boxesToGoToGoalCell.merge(bwp.box.color, 1, Integer::sum);
     }
 
@@ -115,7 +119,8 @@ class GoalWrapper {
 
     public void add(Goal goal) {
         if (flatIdxSet.contains(goal.flatIdx)) {
-            Print.warn("Adding duplicate goal");
+            //Print.warn("Adding duplicate goal");
+            Assert.fail("Adding duplicate goal");
             return;
             //Assert.fail("Adding duplicate goal");
         }

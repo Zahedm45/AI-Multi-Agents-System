@@ -241,7 +241,7 @@ public class LevelSplit {
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
 
-        SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 20000);
+        SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
 /*        if (!searchResult.isGoalState) {
             // Not fully solved, but some goals might be solved
         }*/

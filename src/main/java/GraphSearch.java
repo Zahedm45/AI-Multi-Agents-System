@@ -11,7 +11,7 @@ public class GraphSearch {
     public static SearchResult searchForLS(State state, Frontier frontier, int explorationLimit) {
         int iterations = 0;
         frontier.add(state);
-        IntOpenHashSet exploredStates = new IntOpenHashSet(explorationLimit);
+        IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
         State bestStateSoFar = state;
 
         while (true) {
