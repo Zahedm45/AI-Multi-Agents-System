@@ -43,21 +43,22 @@ public class LevelSplit {
         State curState = __initState;
         List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
         int sizeCounter = 0;
-
-/*        while (State.goals.length > 4) {
+        int val = 6;
+        while (State.goals.length > val) {
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
                 boolean isLast = sizeCounter == subLevels.size();
                 curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
             }
-        }*/
+            if (State.goals.length < val) break;
+        }
 
 
-        for (int[] levelSize : subLevels) {
+/*        for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-        }
+        }*/
 
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);

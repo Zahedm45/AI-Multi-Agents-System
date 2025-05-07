@@ -89,7 +89,7 @@ public class CleanLevel {
         queue.add(startFlatIdx);
         visited[startFlatIdx] = true;
 
-        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
         int bestIdx = -1;
         int bestScore = Integer.MAX_VALUE;
