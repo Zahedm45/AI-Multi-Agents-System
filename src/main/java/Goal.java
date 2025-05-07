@@ -64,9 +64,9 @@ public class Goal {
     @Override
     public String toString() {
         return "Goal{" +
-                "row=" + row +
+                "name=" + name +
+                ", row=" + row +
                 ", col=" + col +
-                ", name=" + name +
                 ", flatIdx=" + flatIdx +
                 ", type=" + type + '}';
     }

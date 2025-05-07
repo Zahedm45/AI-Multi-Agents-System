@@ -39,7 +39,7 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(2, 2);
+        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
         int sizeCounter = 0;
 
         while (State.goals.length > 8) {
@@ -242,7 +242,9 @@ public class LevelSplit {
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
 
         SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 20000);
-
+/*        if (!searchResult.isGoalState) {
+            // Not fully solved, but some goals might be solved
+        }*/
         Action[][] currPlan = searchResult.plan;
 
         if (currPlan == null) {
@@ -253,9 +255,6 @@ public class LevelSplit {
             return null;
         }
 
-        // Completed goals
-
-
         //State solvedSubState = applyPlan(stateToSolve, currPlan, State.agents);
         addPlan(stateToSolve, currPlan, State.agents);
         State solvedSubState = searchResult.state;
@@ -263,8 +262,7 @@ public class LevelSplit {
         solvedSubState.printState("");
         //updateAgentsBoxesPos(solvedSubSte);
 
-        IntOpenHashSet completedGoalSet = solvedSubState.completedGoalSet();
-        completedGoals.addIfCompleted(curGoals, completedGoalSet);
+        completedGoals.addIfCompleted(curGoals, solvedSubState);
 
 
         // Takes the leftover agents from the solved state
@@ -323,6 +321,9 @@ public class LevelSplit {
 
         return newState;
     }
+
+
+
 
     private AgentWithPos findAgentForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
                                          BoxWithPos bwp, AgentWrapper curAgents, BoxWrapper curBoxes,

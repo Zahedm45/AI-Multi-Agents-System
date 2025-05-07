@@ -141,7 +141,8 @@ class GoalWrapper {
         }
     }
 
-    public void addIfCompleted(GoalWrapper curGoals, IntOpenHashSet completedGoalSet) {
+    public void addIfCompleted(GoalWrapper curGoals, State solvedSubState) {
+        IntOpenHashSet completedGoalSet = solvedSubState.completedGoalSet();
         for (Goal goal : curGoals.goals) {
             if (completedGoalSet.contains(goal.flatIdx)) {
                 add(goal);
