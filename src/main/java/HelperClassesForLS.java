@@ -137,7 +137,11 @@ class GoalWrapper {
         }
     }
 
-    public void addIfCompleted(GoalWrapper curGoals, ) {
-
+    public void addIfCompleted(GoalWrapper curGoals, IntOpenHashSet completedGoalSet) {
+        for (Goal goal : curGoals.goals) {
+            if (completedGoalSet.contains(goal.flatIdx)) {
+                add(goal);
+            }
+        }
     }
 }

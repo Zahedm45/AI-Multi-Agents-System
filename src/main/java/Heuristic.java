@@ -129,7 +129,7 @@ public abstract class Heuristic implements Comparator<State> {
             int bestBoxArrIdx = -1;   // index into State.boxes / State.boxPos
             int bestAgentArrIdx = -1;   // index into State.agents / State.agentPos
 
-            /* ----- iterate over *every* box with the right letter -------------- */
+            //iterate over every box with the right letter
             for (int b = 0; b < State.boxes.length; b++) {
                 Box box = State.boxes[b];
                 if (box.name != goal.name) continue;
@@ -179,7 +179,9 @@ public abstract class Heuristic implements Comparator<State> {
             }
 
             if (bestBoxArrIdx < 0) {
-                throw new IllegalStateException("No suitable box found for goal " + goal);
+                String msg = "No suitable box found for goal " + goal;
+                Print.warn(msg);
+                //Assert.fail(msg);
             }
 
             /* commit best assignment for this goal */

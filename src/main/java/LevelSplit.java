@@ -239,13 +239,15 @@ public class LevelSplit {
 
         // Completed goals
 
-        searchResult.state.completedGoals()
-        completedGoals.addAll(curGoals);
 
-        State solvedSubState = applyPlan(stateToSolve, currPlan, State.agents);
+        //State solvedSubState = applyPlan(stateToSolve, currPlan, State.agents);
+        State solvedSubState = searchResult.state;
         Print.succeeded("Solved level: " + sizeCounter);
         solvedSubState.printState("");
         //updateAgentsBoxesPos(solvedSubSte);
+
+        IntOpenHashSet completedGoalSet = solvedSubState.completedGoalSet();
+        completedGoals.addIfCompleted(curGoals, completedGoalSet);
 
 
         // Takes the leftover agents from the solved state
