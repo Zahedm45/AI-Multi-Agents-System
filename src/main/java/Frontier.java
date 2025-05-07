@@ -17,6 +17,9 @@ public interface Frontier {
     boolean contains(State state);
 
     String getName();
+
+    Heuristic heuristic();
+
 }
 
 class FrontierBFS implements Frontier {
@@ -55,6 +58,11 @@ class FrontierBFS implements Frontier {
     public String getName() {
         return "breadth-first search";
     }
+
+    @Override
+    public Heuristic heuristic() {
+        return null;
+    }
 }
 
 
@@ -79,19 +87,6 @@ class FrontierBestFirst implements Frontier {
 
 
     }
-/*
-    @Override
-    public void add(State state) {
-
-        if (set.add(state.hashCode())) {
-            queue.add(state);
-*//*            int heuVal = heuristic.f(state); // this is for debugging
-            System.err.format(heuVal + "");
-            state.printState();*//*
-
-
-        }
-    }*/
 
 
     @Override
@@ -109,6 +104,11 @@ class FrontierBestFirst implements Frontier {
             set.remove(state.hashCode());
         }
         return state;
+    }
+
+    @Override
+    public Heuristic heuristic() {
+        return heuristic;
     }
 
     @Override
@@ -166,6 +166,11 @@ class FrontierCBS implements Frontier {
     public String getName() {
         throw new NotImplementedException();
     }
+
+    @Override
+    public Heuristic heuristic() {
+        return null;
+    }
 }
 
 
@@ -199,6 +204,11 @@ class FrontierPOP implements Frontier {
     @Override
     public String getName() {
         throw new NotImplementedException();
+    }
+
+    @Override
+    public Heuristic heuristic() {
+        return null;
     }
 }
 

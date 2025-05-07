@@ -223,6 +223,7 @@ public class LevelSplit {
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
+        //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
 
         if (currPlan == null) {

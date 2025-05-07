@@ -8,7 +8,7 @@ public class GraphSearch {
     static int totalFrontier = 0;
 
 
- /*   public static State searchForLS(State state, Frontier frontier, int ite) {
+    public static State searchForLS(State state, Frontier frontier, int explorationLimit) {
         int iterations = 0;
         frontier.add(state);
         IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
@@ -16,7 +16,6 @@ public class GraphSearch {
 
         while (true) {
 
-            //Print a status message every 10000 iteration
             if (++iterations % 10000 == 0) {
                 printSearchStatus(exploredStates, frontier);
             }
@@ -31,12 +30,15 @@ public class GraphSearch {
                 printSearchStatus(exploredStates, frontier);
                 totalExpended += exploredStates.size();
                 totalFrontier += frontier.size();
-                return currState.extractPlan();
+                return currState;
 
-            } *//*else if () {
+            } else if (exploredStates.size() > explorationLimit) {
+                return bestStateSoFar;
+            }
 
-            }*//*
-
+            if (currState.betterThan(bestStateSoFar, frontier.heuristic())) {
+                bestStateSoFar = currState;
+            }
 
             exploredStates.add(currState.hashCode());
 
@@ -45,13 +47,15 @@ public class GraphSearch {
                 if (!exploredStates.contains(expandedState.hashCode())) {
                     if (!frontier.contains(expandedState)) {
                         frontier.add(expandedState);
+/*                        if (expandedState.betterThan(bestStateSoFar, frontier.heuristic())) {
+                            bestStateSoFar = expandedState;
+                        }*/
                     }
                 }
             }
 
         }
-        return null;
-    }*/
+    }
 
     public static Action[][] search(State state, Frontier frontier) {
 
