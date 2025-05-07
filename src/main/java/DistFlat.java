@@ -1,8 +1,6 @@
 import it.unimi.dsi.fastutil.ints.*;
 
-/** 100 % coordinate-free shortest-path pre-computation for a flattened grid. */
 public final class DistFlat {
-
     public static Int2ObjectMap<Int2IntMap> computeShortestPath(Cell[] cells,
                                                                 final int rows,
                                                                 final int cols) {

@@ -8,9 +8,11 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 public abstract class Heuristic implements Comparator<State> {
     private static final int W_BOX_GOAL = 2;
+    Int2ObjectMap<Int2IntMap> distances;
+
     //private static final int W_BOX_GOAL = 100;
     public Heuristic(State initState) {
-
+        distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
     }
 
     public int heuristicForLs(State s) {
@@ -18,7 +20,7 @@ public abstract class Heuristic implements Comparator<State> {
         int h = 0;
         IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
         BitSet usedAgents = new BitSet(State.agents.length);
-        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+        //Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
         for (Goal goal : State.boxGoals) {
             final int goalIdx = goal.flatIdx;  // flattened cell index
@@ -115,7 +117,7 @@ public abstract class Heuristic implements Comparator<State> {
         int h = 0;
         IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
         BitSet usedAgents = new BitSet(State.agents.length);
-        Int2ObjectMap<Int2IntMap> distances = Main.distances;
+        //Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
         for (Goal goal : State.boxGoals) {
             final int goalIdx = goal.flatIdx;  // flattened cell index

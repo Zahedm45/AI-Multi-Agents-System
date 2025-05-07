@@ -23,7 +23,6 @@ public class LevelSplit {
     //IntOpenHashSet completedGoalFlatIdxSet = new IntOpenHashSet(State.goals.length);
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
     //ArrayList<Goal> initGoals;
-    Int2ObjectMap<Int2IntMap> distance;
 
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
 
@@ -37,7 +36,7 @@ public class LevelSplit {
         this.updatedStaticVal = new StaticValueKeeper();
 /*        this.initGoals = new ArrayList<>(State.goals.length);
         Collections.addAll(this.initGoals, State.goals);*/
-        this.distance = Main.distances;
+        //this.distance = Main.distances;
     }
 
 
@@ -51,7 +50,9 @@ public class LevelSplit {
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
         }
 
+
         if (State.goals.length > 0) {
+            //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
             curState.printState("State to be solve in search method: ");
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] plan = GraphSearch.search(curState, frontier);
@@ -81,6 +82,7 @@ public class LevelSplit {
         TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
         ArrayList<BoxWithPos> boxesWithPos = obj2.boxWithPos;
         StaticValueKeeper givenStaticVal = new StaticValueKeeper();
+        Heuristic givenHeuristic = new HeuristicAStar(givenState);
 
         givenState.printState("Given State. Level: " + sizeCounter);
 
@@ -148,7 +150,7 @@ public class LevelSplit {
                 case box -> {
                     ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
                     // Find the shortest box
-                    BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoals);
+                    BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances);
                     if (bestBox == null) {
                         Assert.fail("No box found for goal: " + goal);
                     }
@@ -156,7 +158,8 @@ public class LevelSplit {
                     curBoxes.add(bestBox, true);
                     curGoals.add(goal);
                     // Finds the agents for current box (bestBox)
-                    AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents, curBoxes);
+                    AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents,
+                            curBoxes, givenHeuristic.distances);
                     if (bestAgent != null) {
                         curAgents.add(bestAgent, false);
                     }
@@ -299,11 +302,13 @@ public class LevelSplit {
 
         State newState = new State(agentList, boxList, goalList, newCells);
         newState.printState("Updated State");
+
         return newState;
     }
 
     private AgentWithPos findAgentForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
-                                         BoxWithPos bwp, AgentWrapper curAgents, BoxWrapper curBoxes) {
+                                         BoxWithPos bwp, AgentWrapper curAgents, BoxWrapper curBoxes,
+                                         Int2ObjectMap<Int2IntMap> distances) {
 
         // Finds the agents for current box (bestBox)
         TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
@@ -321,7 +326,7 @@ public class LevelSplit {
         }
 
         if (numBoxesPerAgentInside > NUM_OF_AGENT_PER_BOX_IN_REGION) {
-            Int2IntMap outerDist = distance.get(bwp.flatIdx);
+            Int2IntMap outerDist = distances.get(bwp.flatIdx);
             AgentWithPos bestAgent = null;
             int bestDist = Integer.MAX_VALUE;
             for (AgentWithPos awp : agents) {
@@ -345,11 +350,11 @@ public class LevelSplit {
 
 
     private BoxWithPos findBestBox(Goal goal, ArrayList<BoxWithPos> boxes,
-                                   IntOpenHashSet assignedBoxesForGoalsSet) {
+                                   IntOpenHashSet assignedBoxesForGoalsSet, Int2ObjectMap<Int2IntMap> distances) {
 
         int shortestDist = Integer.MAX_VALUE;
         BoxWithPos bestBox = null;
-        Int2IntMap outerDist = distance.get(goal.flatIdx);
+        Int2IntMap outerDist = distances.get(goal.flatIdx);
 
         for (BoxWithPos bwp : boxes) {
             if (completedGoals.containsFlatIdx(bwp.flatIdx) ||

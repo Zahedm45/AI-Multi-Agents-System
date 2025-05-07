@@ -10,7 +10,7 @@ import java.util.*;
 public class Main {
 
     //public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
-    public static Int2ObjectMap<Int2IntMap> distances;
+    //public static Int2ObjectMap<Int2IntMap> distances;
 
     public final static int MAX_NUM_AGENTS = 10;
     public final static int MAX_NUM_BOXES = 26;
@@ -238,7 +238,7 @@ public class Main {
             }
         }
 
-        distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+        //distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
         if (isTest) {
             //test.run();
             new Test2(state).blockingPathTest();

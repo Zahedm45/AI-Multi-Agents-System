@@ -40,7 +40,7 @@ blue: 0, A
         // Tests based on actual levels.
 /*        initStateTest();  // SAD1
         initStateTest2();  // AAA*/
-        testShortestPathCalculation(Main.distances);    // SAD
+        testShortestPathCalculation();    // SAD
 /*        isApplicableMethodTest();                       // SAD1
         isApplicableMethodTest2();                      // AAA2
         simpleHeuristicValueTest();     */                // SAD1
@@ -150,9 +150,7 @@ blue: 0, A
     }*/
 
     // Test on level SAD
-    public void testShortestPathCalculation(
-            Int2ObjectMap<Int2IntMap> distances
-    ) {
+    public void testShortestPathCalculation() {
         if (!Util.haveSamePrefix(Main.levelName, "SAD", 3)) return;
         numTests++;
 
@@ -160,6 +158,9 @@ blue: 0, A
         Cell[] cells = State.cells;
         int srsCell = Util.flattenedIdx(1, 1);
         int destCell = Util.flattenedIdx(5, 17);
+        Heuristic heuristic = new HeuristicAStar(state);
+        Int2ObjectMap<Int2IntMap> distances = heuristic.distances;
+
         Assert.equals(distances.get(srsCell).get(destCell), 20);
 
         srsCell = Util.flattenedIdx(3, 4);

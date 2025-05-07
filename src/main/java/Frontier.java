@@ -62,7 +62,7 @@ class FrontierBFS implements Frontier {
 
 
 class FrontierBestFirst implements Frontier {
-    int initCap = 800000;
+    int initCap = 100000;
     private final PriorityQueue<State> queue;
     //private final HashSet<State> set = new HashSet<>(65536);;
     private final IntOpenHashSet set = new IntOpenHashSet(initCap);
