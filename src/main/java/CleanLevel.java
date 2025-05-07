@@ -57,6 +57,88 @@ public class CleanLevel {
 
         final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
+        int fallbackBestIdx = -1;
+        int fallbackBestScore = Integer.MAX_VALUE;
+
+        while (!queue.isEmpty()) {
+            int curFlatIdx = queue.poll();
+
+            if (!cells[curFlatIdx].isWall() && cells[curFlatIdx].goal() == null) {
+                if (!isBlockingPath(curFlatIdx, cells)) {
+                    int score = computeWallProximityScore(curFlatIdx, cells);
+
+                    // Fast return if it's touching the border or in a corner
+                    if (score <= -10) { // perfect corner or near two walls
+                        return curFlatIdx;
+                    }
+
+                    // Otherwise, remember as fallback
+                    if (score < fallbackBestScore) {
+                        fallbackBestIdx = curFlatIdx;
+                        fallbackBestScore = score;
+                    }
+                }
+            }
+
+            int[] rc = Util.unflattenedIdx(curFlatIdx);
+            for (int[] d : DIR) {
+                int r = rc[0] + d[0], c = rc[1] + d[1];
+                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+
+                int nextIdx = Util.flattenedIdx(r, c);
+                if (!visited[nextIdx] && !cells[nextIdx].isWall()) {
+                    visited[nextIdx] = true;
+                    queue.add(nextIdx);
+                }
+            }
+        }
+
+        return fallbackBestIdx; // If we never found a corner, pick best found
+    }
+
+
+
+    static int computeWallProximityScore(int flatIdx, Cell[] cells) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+        int[] rc = Util.unflattenedIdx(flatIdx);
+        int r = rc[0], c = rc[1];
+
+        int score = 0;
+
+        // If the cell is adjacent to a wall or map border, lower the score
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int[] d : DIR) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr < 0 || nr >= numRows || nc < 0 || nc >= numCols) {
+                score -= 5; // touching map border is very good
+            } else {
+                int neighborIdx = Util.flattenedIdx(nr, nc);
+                if (cells[neighborIdx].isWall()) score -= 3; // adjacent to a wall is good
+            }
+        }
+
+        // Bonus: corner proximity (even better)
+        if ((r == 0 || r == numRows - 1) && (c == 0 || c == numCols - 1)) {
+            score -= 10; // perfect corner!
+        }
+
+        return score;
+    }
+
+
+
+/*    static int findNearestNonBlockingPosition(int startFlatIdx, Cell[] cells) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+
+        boolean[] visited = new boolean[cells.length];
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.add(startFlatIdx);
+        visited[startFlatIdx] = true;
+
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
         while (!queue.isEmpty()) {
             int curFlatIdx = queue.poll();
 
@@ -80,7 +162,7 @@ public class CleanLevel {
         }
 
         return -1; // No suitable position found.
-    }
+    }*/
 
 
 
