@@ -76,35 +76,56 @@ public class Test2 {
 
         int flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(2, 3), cells);
         int[] rowCol = Util.unflattenedIdx(flatIdx);
-        Assert.equals(rowCol[0] == 3 && rowCol[1] == 3);
-
+        Assert.equals(rowCol[0] == 1 && rowCol[1] == 1);
+        cells[flatIdx].setWall();
 
 
         flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(3, 9), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
-        Assert.equals(rowCol[0] == 3 && rowCol[1] == 9);
+        Assert.equals(rowCol[0] == 5 && rowCol[1] == 15);
+        cells[flatIdx].setWall();
 
 
         flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
-        Assert.equals(rowCol[0] == 4 && rowCol[1] == 14);
+        Assert.equals(rowCol[0] == 5 && rowCol[1] == 14);
 
 
-        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
+
+/*        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
-        Assert.equals(rowCol[0] == 4 && rowCol[1] == 14);
+        Assert.equals(rowCol[0] == 4 && rowCol[1] == 14);*/
 
 
 
         flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(5, 6), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
-        Assert.equals(rowCol[0] == 5 && rowCol[1] == 7);
+        Assert.equals(rowCol[0] == 5 && rowCol[1] == 1);
+        cells[flatIdx].setWall();
+
+
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(4, 6), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 5 && rowCol[1] == 2);
+        cells[flatIdx].setWall();
+
 
 
 
         flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(1, 15), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
-        Assert.equals(rowCol[0] == 2 && rowCol[1] == 15);
+        Assert.equals(rowCol[0] == 1 && rowCol[1] == 17);
+        cells[flatIdx].setWall();
+
+
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(1, 7), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 1 && rowCol[1] == 2);
+
+
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(3, 5), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 3 && rowCol[1] == 1);
 
         Print.succeeded("Test findNearestNoBlockingPathTest succeeded");
 

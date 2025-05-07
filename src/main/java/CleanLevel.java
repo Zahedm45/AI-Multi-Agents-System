@@ -58,7 +58,108 @@ public class CleanLevel {
         return new State(obj2.agentWithPos, obj2.boxWithPos, newGoalList, newCells);
     }
 
+    static int findNearestNonBlockingPosition(int startFlatIdx, Cell[] cells) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
 
+        boolean[] visited = new boolean[cells.length];
+        PriorityQueue<Integer> queue = new PriorityQueue<>(Comparator.comparingInt(
+                idx -> computeSearchPriority(idx, startFlatIdx, cells)
+        ));
+
+        queue.add(startFlatIdx);
+        visited[startFlatIdx] = true;
+
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+        int bestIdx = -1;
+        int bestScore = Integer.MAX_VALUE;
+
+        while (!queue.isEmpty()) {
+            int curFlatIdx = queue.poll();
+
+            if (!cells[curFlatIdx].isWall() && cells[curFlatIdx].goal() == null) {
+                if (!isBlockingPath(curFlatIdx, cells)) {
+                    int score = computeSearchPriority(curFlatIdx, startFlatIdx, cells);
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestIdx = curFlatIdx;
+                    }
+                }
+            }
+
+            int[] rc = Util.unflattenedIdx(curFlatIdx);
+            for (int[] d : DIR) {
+                int r = rc[0] + d[0], c = rc[1] + d[1];
+                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+
+                int nextIdx = Util.flattenedIdx(r, c);
+                if (!visited[nextIdx] && !cells[nextIdx].isWall()) {
+                    visited[nextIdx] = true;
+                    queue.add(nextIdx);
+                }
+            }
+        }
+
+        return bestIdx; // Return the best scoring valid position.
+    }
+
+
+    static int computeSearchPriority(int idx, int startIdx, Cell[] cells) {
+        int[] rcStart = Util.unflattenedIdx(startIdx);
+        int[] rcCur = Util.unflattenedIdx(idx);
+
+        int distFromStart = Math.abs(rcStart[0] - rcCur[0]) + Math.abs(rcStart[1] - rcCur[1]);
+        int wallDist = computeDistanceToNearestWall(rcCur[0], rcCur[1], cells);
+
+        int wallAdjacency = countAdjacentWalls(rcCur[0], rcCur[1], cells);
+        int cornerBonus = (wallAdjacency >= 2) ? -10 : 0;
+
+        return distFromStart + wallDist * 2 + cornerBonus;
+    }
+
+
+    static int countAdjacentWalls(int r, int c, Cell[] cells) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+        int count = 0;
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int[] d : DIR) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr < 0 || nr >= numRows || nc < 0 || nc >= numCols) {
+                count++;
+            } else {
+                int neighborIdx = Util.flattenedIdx(nr, nc);
+                if (cells[neighborIdx].isWall()) count++;
+            }
+        }
+        return count;
+    }
+
+
+    static int computeDistanceToNearestWall(int r, int c, Cell[] cells) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+
+        int minDist = Integer.MAX_VALUE;
+
+        for (int rr = 0; rr < numRows; rr++) {
+            for (int cc = 0; cc < numCols; cc++) {
+                int idx = Util.flattenedIdx(rr, cc);
+                if (cells[idx].isWall()) {
+                    int dist = Math.abs(rr - r) + Math.abs(cc - c);
+                    if (dist < minDist) minDist = dist;
+                }
+            }
+        }
+
+        return minDist;
+    }
+
+
+
+
+/*
     static int findNearestNonBlockingPosition(int startFlatIdx, Cell[] cells) {
         int numRows = Main.numRows;
         int numCols = Main.numCols;
@@ -95,6 +196,7 @@ public class CleanLevel {
         return -1; // No suitable position found.
     }
 
+*/
 
 
     /* true  ⇢ removing flatIdx would disconnect neighbours
