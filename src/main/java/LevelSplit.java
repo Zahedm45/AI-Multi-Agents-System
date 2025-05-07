@@ -158,8 +158,8 @@ public class LevelSplit {
 
                 case box -> {
                     ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
+
                     // Find the shortest box
-                    //BoxWithPos bestBox = findBestBox(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances);
                     Int2ObjectSortedMap<BoxWithPos> allBoxesByDist =
                             findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances);
 
