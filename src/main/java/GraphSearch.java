@@ -8,10 +8,10 @@ public class GraphSearch {
     static int totalFrontier = 0;
 
 
-    public static State searchForLS(State state, Frontier frontier, int explorationLimit) {
+    public static SearchResult searchForLS(State state, Frontier frontier, int explorationLimit) {
         int iterations = 0;
         frontier.add(state);
-        IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
+        IntOpenHashSet exploredStates = new IntOpenHashSet(explorationLimit);
         State bestStateSoFar = state;
 
         while (true) {
@@ -22,7 +22,7 @@ public class GraphSearch {
 
             if (frontier.isEmpty()) {
                 printSearchStatus(exploredStates, frontier);
-                return null;
+                return new SearchResult(false, bestStateSoFar, bestStateSoFar.extractPlan());
             }
 
             State currState = frontier.pop();
@@ -30,10 +30,10 @@ public class GraphSearch {
                 printSearchStatus(exploredStates, frontier);
                 totalExpended += exploredStates.size();
                 totalFrontier += frontier.size();
-                return currState;
+                return new SearchResult(true, currState, currState.extractPlan());
 
             } else if (exploredStates.size() > explorationLimit) {
-                return bestStateSoFar;
+                return new SearchResult(false, bestStateSoFar, bestStateSoFar.extractPlan());
             }
 
             if (currState.betterThan(bestStateSoFar, frontier.heuristic())) {
@@ -116,5 +116,18 @@ public class GraphSearch {
         double elapsedTime = (System.nanoTime() - Main.startTime) / 1_000_000_000d;
         System.err.format(statusTemplate, expanded.size(), frontier.size(), expanded.size() + frontier.size(),
                 elapsedTime, Memory.stringRep());
+    }
+}
+
+
+class SearchResult {
+    final boolean isGoalState;
+    final State state;
+    final Action[][] plan;
+
+    public SearchResult(boolean isGoalState, State state, Action[][] plan) {
+        this.isGoalState = isGoalState;
+        this.state = state;
+        this.plan = plan;
     }
 }

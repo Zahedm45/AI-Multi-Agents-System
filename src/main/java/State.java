@@ -346,9 +346,10 @@ public class State {
         int otherGoals = other.completedGoals();
         if (myGoals != otherGoals) {
             return myGoals > otherGoals;
-        } else {
-            return this.heuristicVal(heuristic) < other.heuristicVal(heuristic);
+
         }
+        else if (this.g != other.g) return this.g < other.g;
+        else return this.heuristicVal(heuristic) < other.heuristicVal(heuristic);
     }
 
 
@@ -358,6 +359,37 @@ public class State {
             completedGoals = numCompletedGoals();
         }
         return completedGoals;
+    }
+
+    public IntOpenHashSet completedGoalSet() {
+        Goal[] goals = State.goals;
+        IntOpenHashSet completedGoalSet = new IntOpenHashSet(goals.length);
+
+        for (int i = 0; i < this.agentPos.length; i++) {
+            Goal goal = State.cells[this.agentPos[i]].goal();
+            if (goal != null) {
+                if (goal.type == GoalType.agent && goal.name == State.agents[i].numChar) {
+                    if (Main.DEBUG) {
+                        Assert.equals(goal.flatIdx == this.agentPos[i] );
+                    }
+
+                    completedGoalSet.add(goal.flatIdx);
+                }
+            }
+        }
+
+        for (int i = 0; i < this.boxPos.length; i++) {
+            Goal goal = State.cells[this.boxPos[i]].goal();
+            if (goal != null) {
+                if (goal.type == GoalType.box && goal.name == State.boxes[i].name) {
+                    if (Main.DEBUG) {
+                        Assert.equals(goal.flatIdx == this.boxPos[i] );
+                    }
+                    completedGoalSet.add(goal.flatIdx);
+                }
+            }
+        }
+        return completedGoalSet;
     }
 
     public int g() {

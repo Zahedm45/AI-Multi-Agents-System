@@ -135,6 +135,9 @@ class GoalWrapper {
         for (Goal goal: curGoals.goals) {
             add(goal);
         }
+    }
+
+    public void addIfCompleted(GoalWrapper curGoals, ) {
 
     }
 }

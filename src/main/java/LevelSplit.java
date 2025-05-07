@@ -224,21 +224,22 @@ public class LevelSplit {
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
-        Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
+
+        SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 20000);
+
+        Action[][] currPlan = searchResult.plan;
 
         if (currPlan == null) {
             String str = "Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol) +
                     " cannot be solved for now!";
             Print.warn(str);
-
-/*            goalsToBeSolved.addAll(curGoals);
-            newCells = Util.duplicateCellsWithoutGoals(initCells);
-            updatedState = new State(agentsWithPos, boxesWithPos, initGoals, newCells);*/
             return null;
         }
 
         // Completed goals
+
+        searchResult.state.completedGoals()
         completedGoals.addAll(curGoals);
 
         State solvedSubState = applyPlan(stateToSolve, currPlan, State.agents);
