@@ -21,7 +21,7 @@ public class State {
     static Goal[] goals;
     static Goal[] boxGoals;
     static Goal[] agentGoals;
-    private static final Random RNG = new Random(1);
+    static final Random RNG = new Random(1);
     static int startRow, startCol, endRow, endCol;
 
 
@@ -225,6 +225,7 @@ public class State {
         State.agentGoals = agentGoals.toArray(new Goal[0]);
         State.boxGoals = boxGoals.toArray(new Goal[0]);
         State.cells = cells;
+        State.RNG.setSeed(1);
 
         this.jointAction = null;
         this.parent = null;
