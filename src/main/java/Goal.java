@@ -34,6 +34,16 @@ public class Goal {
         this.hash = hash;*/
     }
 
+
+    public Goal(int flatIdx, char name, GoalType type) {
+        this.flatIdx = flatIdx;
+        int[] rowCol = Util.unflattenedIdx(flatIdx);
+        this.row = rowCol[0];
+        this.col = rowCol[1];
+        this.name = name;
+        this.type = type;
+    }
+
 /*    public Goal(Goal goal) {
         this.coordinate = goal.coordinate;
         this.name = goal.name;

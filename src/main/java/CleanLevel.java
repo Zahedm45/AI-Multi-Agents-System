@@ -1,10 +1,48 @@
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.Queue;
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
+import java.util.*;
 
 public class CleanLevel {
-    public static void setWallsForUnrequitedObjs(State state) {
-        //findNearestNonBlockingPosition();
+    public static State setWallsForUnrequitedObjs(State state, Cell[] cells) {
+        BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
+
+        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
+        Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
+        TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
+        Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
+        ArrayList<AgentWithPos> agentsWithoutGoalAndBoxes = new ArrayList<>(10);
+
+
+        for (AgentWithPos awp : agentsWithoutGoal) {
+            ArrayList<BoxWithPos> boxes = boxesByColor.get(awp.agent.color);
+            if (boxes == null || boxes.isEmpty()) {
+                agentsWithoutGoalAndBoxes.add(awp);
+            }
+        }
+
+        ArrayList<Goal> newGoalList = new ArrayList<>();
+        Collections.addAll(newGoalList, State.goals);
+        for (AgentWithPos awp : agentsWithoutGoalAndBoxes) {
+            int bestPos = findNearestNonBlockingPosition(awp.flatIdx, cells);
+            if (bestPos == -1) continue;
+            Goal newGoal = new Goal(bestPos, awp.agent.numChar, GoalType.agent);
+            newGoalList.add(newGoal);
+        }
+
+
+        for (BoxWithPos bwp : boxesWithoutGoal.values()) {
+            int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, cells);
+            if (bestPos == -1) continue;
+            Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
+            newGoalList.add(newG);
+        }
+
+
+
+        Cell[] newCells = Util.duplicateCellsWithoutGoals(cells);
+        return new State(obj2.agentWithPos, obj2.boxWithPos, newGoalList, newCells);
     }
 
 
