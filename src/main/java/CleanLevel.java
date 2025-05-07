@@ -29,7 +29,7 @@ public class CleanLevel {
         ArrayList<Goal> newGoalList = new ArrayList<>();
         Collections.addAll(newGoalList, State.goals);
         for (AgentWithPos awp : agentsWithoutGoalAndBoxes) {
-            int bestPos = findNearestNonBlockingPosition(awp.flatIdx, cells);
+            int bestPos = findNearestNonBlockingPosition(awp.flatIdx, dupCells);
             if (bestPos == -1) continue;
 
             if (Main.DEBUG) {
@@ -43,7 +43,7 @@ public class CleanLevel {
 
 
         for (BoxWithPos bwp : boxesWithoutGoal.values()) {
-            int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, cells);
+            int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
             if (bestPos == -1) continue;
             if (Main.DEBUG) {
                 Assert.equals(dupCells[bestPos].isWall(), false);
