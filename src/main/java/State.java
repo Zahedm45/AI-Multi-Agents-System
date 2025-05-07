@@ -173,6 +173,7 @@ public class State {
 
         if (Main.DEBUG) {
             Test2.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
+            Test2.agentBlockingTest(this, State.cells);
         }
     }
 

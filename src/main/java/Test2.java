@@ -256,39 +256,47 @@ public class Test2 {
     }
 
 
-    void agentBlockingTest(State state, Cell[] cells) {
-        int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // Up, Down, Left, Right
+    static int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // Up, Down, Left, Right
 
+
+
+    static void agentBlockingTest(State state, Cell[] cells) {
         for (int flatIdx : state.agentPos) {
-            int[] rowCol = Util.unflattenedIdx(flatIdx);
-            int row = rowCol[0];
-            int col = rowCol[1];
+            agentBlockingTestHelper(flatIdx, cells, state);
+        }
 
-            boolean blocked = true;
-
-            for (int[] d : DIR) {
-                int newRow = row + d[0];
-                int newCol = col + d[1];
-
-                if (newRow >= 0 && newRow < Main.numRows && newCol >= 0 && newCol < Main.numCols) {
-
-                    int neighborFlatIdx = Util.flattenedIdx(newRow, newCol);
-
-                    if (!cells[neighborFlatIdx].isWall()) {
-                        Assert.fail("Blocked");
-                        blocked = false;
-                        break;
-                    }
-                }
-            }
-
-            if (blocked) {
-                System.out.println("Agent at (" + row + ", " + col + ") is blocked by walls.");
-            } else {
-                System.out.println("Agent at (" + row + ", " + col + ") has at least one open neighbor.");
-            }
+        for (Goal goal : State.goals) {
+            agentBlockingTestHelper(goal.flatIdx, cells, state);
         }
     }
 
+    static void agentBlockingTestHelper(int flatIdx, Cell[] cells, State state) {
+        int[] rowCol = Util.unflattenedIdx(flatIdx);
+        int row = rowCol[0];
+        int col = rowCol[1];
+
+        boolean blocked = true;
+
+        for (int[] d : DIR) {
+            int newRow = row + d[0];
+            int newCol = col + d[1];
+
+            if (newRow >= 0 && newRow < Main.numRows && newCol >= 0 && newCol < Main.numCols) {
+
+                int neighborFlatIdx = Util.flattenedIdx(newRow, newCol);
+
+                if (!cells[neighborFlatIdx].isWall()) {
+                    blocked = false;
+                    break;
+                }
+            }
+        }
+
+        if (blocked) {
+            state.printState("Agent blocked: ");
+            Assert.fail("Blocked");
+            System.out.println("Agent at (" + row + ", " + col + ") is blocked by walls.");
+        }
+    }
 
 }

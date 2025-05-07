@@ -78,8 +78,12 @@ public class LevelSplit {
 
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
         givenState.printState("Given State. Level: " + sizeCounter);
-        givenState = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
-        allGoals.addAllIfAbsent(State.goals);
+        State ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
+        if (ss != givenState) {
+            allGoals.addAllIfAbsent(State.goals);
+            givenState = ss;
+        }
+
         givenState.printState("After turning not required objects into goals. Level: " + sizeCounter);
 
 

@@ -18,6 +18,8 @@ public class CleanLevel {
         Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
         TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
         Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
+
         ArrayList<AgentWithPos> agentsWithoutGoalAndBoxes = new ArrayList<>(10);
 
 
@@ -27,6 +29,8 @@ public class CleanLevel {
                 agentsWithoutGoalAndBoxes.add(awp);
             }
         }
+
+        if (boxesWithoutGoal.isEmpty() && agentsWithoutGoalAndBoxes.isEmpty()) return state;
 
         Cell[] dupCells = Util.makeDuplicateCell(cells);
         ArrayList<Goal> newGoalList = new ArrayList<>();
@@ -49,6 +53,8 @@ public class CleanLevel {
 
 
         for (BoxWithPos bwp : boxesWithoutGoal.values()) {
+            TreeSet<AgentWithPos> val = agentsByColor.get(bwp.box.color);
+            if (val == null || val.isEmpty()) continue;
             int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
             if (bestPos == -1) continue;
             if (Main.DEBUG) {
