@@ -12,6 +12,8 @@ public class State {
     public final State parent;
     private final int g;
     private int hash = -1;
+    private int completedGoals = -1;
+    private int heuristicVal = -1;
 
 
     /* Nothing in these variables changes except references */
@@ -281,6 +283,30 @@ public class State {
         return set;
     }
 
+    public int numCompletedGoals() {
+        int counter = 0;
+        for (int i = 0; i < this.agentPos.length; i++) {
+            Goal goal = State.cells[this.agentPos[i]].goal();
+            if (goal != null) {
+                if (goal.type == GoalType.agent && goal.name == State.agents[i].numChar) {
+                    counter++;
+                }
+            }
+        }
+
+        for (int i = 0; i < this.boxPos.length; i++) {
+            Goal goal = State.cells[this.boxPos[i]].goal();
+            if (goal != null) {
+                if (goal.type == GoalType.box && goal.name == State.boxes[i].name) {
+                    counter++;
+                }
+            }
+        }
+
+        return counter;
+    }
+
+
     public boolean isGoalState() {
         int counter = 0;
         for (int i = 0; i < this.agentPos.length; i++) {
@@ -301,11 +327,38 @@ public class State {
             }
         }
 
+        completedGoals = counter;
         return counter == State.goals.length;
         //return goalCompleted == State.goals.length;
     }
 
 
+    public int heuristicVal(Heuristic heuristic) {
+        if (heuristicVal == -1) {
+            heuristicVal = heuristic.f(this);
+        }
+        return heuristicVal;
+    }
+
+
+    public boolean betterThan(State other, Heuristic heuristic) {
+        int myGoals = this.completedGoals();
+        int otherGoals = other.completedGoals();
+        if (myGoals != otherGoals) {
+            return myGoals > otherGoals;
+        } else {
+            return this.heuristicVal(heuristic) < other.heuristicVal(heuristic);
+        }
+    }
+
+
+
+    public int completedGoals() {
+        if (completedGoals == -1) {
+            completedGoals = numCompletedGoals();
+        }
+        return completedGoals;
+    }
 
     public int g() {
         return this.g;
