@@ -132,23 +132,25 @@ public class LevelSplit {
         // TODO
         //if (isLast) curGoals.addAll(goalsToBeSolved);
 
-        Cell[] dupCell = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
-        setWallsForCompletedGoals(dupCell, completedGoals.goals);
+        Cell[] dupCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
+        setWallsForCompletedGoals(dupCells, completedGoals.goals);
         //ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(gaolsInRegion.size());
         GoalWrapper nonPathBlockingGoals = new GoalWrapper();
 
         // Filters goals that do not block paths
         for (Goal goal : goalsInRegion.goals) {
-            if (isBlockingPath(goal.flatIdx, dupCell)) continue;
+            if (isBlockingPath(goal.flatIdx, dupCells)) continue;
             nonPathBlockingGoals.add(goal);
-            dupCell[goal.flatIdx].setWall();
+            dupCells[goal.flatIdx].setWall();
         }
         // TODO Remember to unset walls for current goals. No need since method removeWallsForCurABG does anyway.
 
 
         //ArrayList<Goal> curGoals = new ArrayList<>();
         GoalWrapper curGoals = new GoalWrapper();
-
+/*        setWallsForAllAB(givenState, dupCells);
+        removeWallsForCurABG(curAgents, curBoxes, goalsInRegion, dupCells);
+        Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);*/
 
         IntOpenHashSet assignedBoxesForGoals = new IntOpenHashSet();
         // Adds only the goals that have no dependencies.
@@ -492,6 +494,9 @@ public class LevelSplit {
 
     private void setWallsForCompletedGoals(Cell[] cells, ArrayList<Goal> completedGoals) {
         for (Goal goal : completedGoals) {
+            if (cells[goal.flatIdx].isWall()){
+                Print.warn("");
+            }
             cells[goal.flatIdx].setWall();
         }
     }
