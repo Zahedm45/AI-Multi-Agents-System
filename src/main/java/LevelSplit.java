@@ -39,14 +39,25 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
+        List<int[]> subLevels = Util.getSubLevelSizes(2, 2);
         int sizeCounter = 0;
+
+        while (State.goals.length > 8) {
+            for (int[] levelSize : subLevels) {
+                sizeCounter++;
+                boolean isLast = sizeCounter == subLevels.size();
+                curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            }
+        }
+
+
+/*
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
         }
-
+*/
 
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
@@ -152,7 +163,7 @@ public class LevelSplit {
                     Int2ObjectSortedMap<BoxWithPos> allBoxesByDist =
                             findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances);
 
-                    for (BoxWithPos bestBox: allBoxesByDist.values()) {
+                    for (BoxWithPos bestBox : allBoxesByDist.values()) {
                         if (bestBox == null) {
                             Assert.fail("No box found for goal: " + goal);
                         }
@@ -201,7 +212,7 @@ public class LevelSplit {
                         if (numUnAssignedAgents == 0) continue;
                         if (numUnAssignedAgents == 1) continue;
 
-                        double boxesPerAgentUnAssigned = (double) numUnAssignedBoxes / (numUnAssignedAgents -1);
+                        double boxesPerAgentUnAssigned = (double) numUnAssignedBoxes / (numUnAssignedAgents - 1);
                         if (boxesPerAgentUnAssigned < 4.0) {
                             curAgents.add(awp, true);
                             curGoals.add(goal);
@@ -286,14 +297,11 @@ public class LevelSplit {
             }
         }
         // Takes the boxes that did not participate in solved state
-        for (BoxWithPos bwp: boxesByFlatIdx.values()) {
+        for (BoxWithPos bwp : boxesByFlatIdx.values()) {
             if (!curBoxes.contains(bwp)) {
                 boxList.add(bwp);
             }
         }
-
-
-
 
 
         newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
@@ -386,7 +394,6 @@ public class LevelSplit {
     }
 
 
-
     private Int2ObjectSortedMap<BoxWithPos> findAllBoxesByDistance(
             Goal goal,
             ArrayList<BoxWithPos> boxes,
@@ -413,7 +420,6 @@ public class LevelSplit {
 
         return map;  // Keys are distances, values are boxes, ordered by distance
     }
-
 
 
     void updateAgentsBoxesPos(State solvedSubSte) {
@@ -579,9 +585,10 @@ public class LevelSplit {
     }
 
 
-
-    /**  Returns a fresh State in which every goal in <done> has become a wall,
-     *   and the corresponding agent / box has disappeared.                   */
+    /**
+     * Returns a fresh State in which every goal in <done> has become a wall,
+     * and the corresponding agent / box has disappeared.
+     */
     private State freezeCompleted(State solved, GoalWrapper done) {
 
         Cell[] cells = Util.duplicateCellsWithoutGoals(State.cells);
