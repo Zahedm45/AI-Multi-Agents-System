@@ -52,7 +52,7 @@ public class LevelSplit {
         }
 
         if (State.goals.length > 0) {
-            //stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
+            curState.printState("State to be solve in search method: ");
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] plan = GraphSearch.search(curState, frontier);
             if (plan == null) Assert.fail("Couldn't solve");
@@ -121,7 +121,7 @@ public class LevelSplit {
         // TODO
         //if (isLast) curGoals.addAll(goalsToBeSolved);
 
-        Cell[] dupCell = Util.duplicateCellsWithoutGoals(State.cells);
+        Cell[] dupCell = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
         setWallsForCompletedGoals(dupCell, completedGoals.goals);
         //ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(gaolsInRegion.size());
         GoalWrapper nonPathBlockingGoals = new GoalWrapper();
@@ -221,7 +221,6 @@ public class LevelSplit {
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
-        System.out.println();
 
         if (currPlan == null) {
             String str = "Level: " +
@@ -244,7 +243,7 @@ public class LevelSplit {
         //updateAgentsBoxesPos(solvedSubSte);
 
 
-        // Updates current agents positions
+        // Takes the leftover agents from the solved state
         TreeSet<AgentWithPos> agentList = new TreeSet<>();
         int[] agentPos = solvedSubState.agentPos;
         Agent[] agents = State.agents;
@@ -255,13 +254,14 @@ public class LevelSplit {
             }
         }
 
+        // Takes the agents that did not participate in solved state
         for (AgentWithPos awp : agentByName.values()) {
             if (!curAgents.contains(awp)) {
                 agentList.add(awp);
             }
         }
 
-        // Updates current boxes positions.
+        // Takes the leftover boxes from the solved state
         ArrayList<BoxWithPos> boxList = new ArrayList<>();
         int[] newBoxPos = solvedSubState.boxPos;
         Box[] boxes = State.boxes;
@@ -272,7 +272,7 @@ public class LevelSplit {
                 boxList.add(bwp);
             }
         }
-
+        // Takes the boxes that did not participate in solved state
         for (BoxWithPos bwp: boxesByFlatIdx.values()) {
             if (!curBoxes.contains(bwp)) {
                 boxList.add(bwp);
@@ -280,14 +280,18 @@ public class LevelSplit {
         }
 
 
+
+
+
         newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
         ArrayList<Goal> goalList = new ArrayList<>(givenStaticVal.goals.length);
-        Goal[] oldGoals = givenStaticVal.goals;
+
+        Goal[] oldGoals = initStaticVal.goals;
         for (int i = 0; i < oldGoals.length; i++) {
             Goal goal = oldGoals[i];
             if (completedGoals.contains(goal)) {
-                newCells[goal.flatIdx].setWall();
                 newCells[goal.flatIdx].removeGoal();
+                newCells[goal.flatIdx].setWall();
 
             } else goalList.add(goal);
         }
