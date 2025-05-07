@@ -142,7 +142,7 @@ public class LevelSplit {
 
         // Filters goals that do not block paths
         for (Goal goal : goalsInRegion.goals) {
-            if (isBlockingPath(goal.flatIdx, dupCells)) continue;
+            if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells)) continue;
             nonPathBlockingGoals.add(goal);
             dupCells[goal.flatIdx].setWall();
         }
@@ -538,51 +538,6 @@ public class LevelSplit {
     }
 
 
-    /* true  ⇢ removing flatIdx would disconnect neighbours
-   false ⇢ neighbours remain in one component           */
-    boolean isBlockingPath(int flatIdx, Cell[] cells) {
-        int numRows = Main.numRows;
-        int numCols = Main.numCols;
-        // collect walkable neighbours (4‑way)
-        int[] nbr = new int[4];
-        int n = 0;
-        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-        int[] rc = Util.unflattenedIdx(flatIdx);
-        for (int[] d : DIR) {
-            int r = rc[0] + d[0], c = rc[1] + d[1];
-            if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
-            int idx = Util.flattenedIdx(r, c);
-            if (!cells[idx].isWall()) nbr[n++] = idx;
-        }
-        if (n < 2) return false;        // 0 or 1 neighbour -> can’t split
-
-        // flood‑fill from first neighbour without crossing flatIdx
-        boolean[] seen = new boolean[cells.length];
-        Deque<Integer> q = new ArrayDeque<>();
-        q.add(nbr[0]);
-        seen[nbr[0]] = true;
-
-        // Only the connected floor‑region that can be reached from the first neighbour nbr[0] without stepping on the candidate square is explored
-        while (!q.isEmpty()) {
-            int cur = q.poll();
-            int[] rcCur = Util.unflattenedIdx(cur);
-            for (int[] d : DIR) {
-                int r = rcCur[0] + d[0], c = rcCur[1] + d[1];
-                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
-                int nxt = Util.flattenedIdx(r, c);
-                if (nxt == flatIdx || cells[nxt].isWall() || seen[nxt]) continue;
-                seen[nxt] = true;
-                q.add(nxt);
-            }
-        }
-
-        // if any other neighbour was not reached, we split the component
-        for (int i = 1; i < n; i++)
-            if (!seen[nbr[i]]) return true;
-
-        return false;
-    }
-
 
     private boolean doesBoxesHaveGoal(ArrayList<BoxWithPos> boxes, Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal) {
         for (BoxWithPos bwp : boxes) {
@@ -592,82 +547,5 @@ public class LevelSplit {
     }
 
 
-    /**
-     * Returns a fresh State in which every goal in <done> has become a wall,
-     * and the corresponding agent / box has disappeared.
-     */
-    private State freezeCompleted(State solved, GoalWrapper done) {
-
-        Cell[] cells = Util.duplicateCellsWithoutGoals(State.cells);
-
-        /* mark finished goals as walls and remember their index  */
-        IntOpenHashSet frozen = new IntOpenHashSet(done.goals.size());
-        for (Goal g : done.goals) {
-            cells[g.flatIdx].setWall();      // turn into permanent obstacle
-            cells[g.flatIdx].removeGoal();   // strip goal mark
-            frozen.add(g.flatIdx);
-        }
-
-        /* copy surviving agents -------------------------------- */
-        TreeSet<AgentWithPos> agents = new TreeSet<>();
-        for (int i = 0; i < solved.agentPos.length; i++) {
-            int idx = solved.agentPos[i];
-            if (!frozen.contains(idx))           // reached its goal ⇒ skip
-                agents.add(new AgentWithPos(State.agents[i], idx));
-        }
-
-        /* copy surviving boxes --------------------------------- */
-        ArrayList<BoxWithPos> boxes = new ArrayList<>();
-        for (int i = 0; i < solved.boxPos.length; i++) {
-            int idx = solved.boxPos[i];
-            if (!frozen.contains(idx))
-                boxes.add(new BoxWithPos(State.boxes[i], idx));
-        }
-
-        /* copy unsolved goals ---------------------------------- */
-        ArrayList<Goal> goals = new ArrayList<>();
-        for (Goal g : State.goals)
-            if (!frozen.contains(g.flatIdx)) goals.add(g);
-
-        return new State(agents, boxes, goals, cells);
-    }
-
-
-
-    int findNearestNonBlockingPosition(int startFlatIdx, Cell[] cells) {
-        int numRows = Main.numRows;
-        int numCols = Main.numCols;
-
-        boolean[] visited = new boolean[cells.length];
-        Queue<Integer> queue = new ArrayDeque<>();
-        queue.add(startFlatIdx);
-        visited[startFlatIdx] = true;
-
-        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-
-        while (!queue.isEmpty()) {
-            int curFlatIdx = queue.poll();
-
-            if (!cells[curFlatIdx].isWall() && cells[curFlatIdx].goal() == null) {
-                if (!isBlockingPath(curFlatIdx, cells)) {
-                    return curFlatIdx; // Found a good spot!
-                }
-            }
-
-            int[] rc = Util.unflattenedIdx(curFlatIdx);
-            for (int[] d : DIR) {
-                int r = rc[0] + d[0], c = rc[1] + d[1];
-                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
-
-                int nextIdx = Util.flattenedIdx(r, c);
-                if (!visited[nextIdx] && !cells[nextIdx].isWall()) {
-                    visited[nextIdx] = true;
-                    queue.add(nextIdx);
-                }
-            }
-        }
-
-        return -1; // No suitable position found.
-    }
 
 }

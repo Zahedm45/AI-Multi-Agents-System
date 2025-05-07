@@ -49,35 +49,35 @@ public class Test2 {
         Cell[] cells = Util.makeDuplicateCell(State.cells);
         Util.printCell(cells, new TreeSet<>(), new ArrayList<>());
 
-        int flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(2, 3), cells);
+        int flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(2, 3), cells);
         int[] rowCol = Util.unflattenedIdx(flatIdx);
         Assert.equals(rowCol[0] == 3 && rowCol[1] == 3);
 
 
 
-        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(3, 9), cells);
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(3, 9), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
         Assert.equals(rowCol[0] == 3 && rowCol[1] == 9);
 
 
-        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
         Assert.equals(rowCol[0] == 4 && rowCol[1] == 14);
 
 
-        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(5, 14), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
         Assert.equals(rowCol[0] == 4 && rowCol[1] == 14);
 
 
 
-        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(5, 6), cells);
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(5, 6), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
         Assert.equals(rowCol[0] == 5 && rowCol[1] == 7);
 
 
 
-        flatIdx = ls.findNearestNonBlockingPosition(Util.flattenedIdx(1, 15), cells);
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(1, 15), cells);
         rowCol = Util.unflattenedIdx(flatIdx);
         Assert.equals(rowCol[0] == 2 && rowCol[1] == 15);
 
@@ -99,13 +99,13 @@ public class Test2 {
 
 
         //int[] rowCol = Util.unflattenedIdx(53);
-        boolean val = ls.isBlockingPath(A, cells);
+        boolean val = CleanLevel.isBlockingPath(A, cells);
         Assert.equals(val, false);
         cells[A].removeGoal();
         cells[A].setWall();
 
 
-        val = ls.isBlockingPath(FOUR, cells);
+        val = CleanLevel.isBlockingPath(FOUR, cells);
         Assert.equals(val, false);
         cells[FOUR].removeGoal();
         cells[FOUR].setWall();
@@ -114,7 +114,7 @@ public class Test2 {
 
         state.printState("Test2");
 
-        val = ls.isBlockingPath(ONE, cells);
+        val = CleanLevel.isBlockingPath(ONE, cells);
         Assert.equals(val, true);
         cells[ONE].removeGoal();
         cells[ONE].setWall();
@@ -124,7 +124,7 @@ public class Test2 {
         // Reset cells
         Cell[] cells2 = Util.makeDuplicateCell(State.cells);
         int flatIdx = Util.flattenedIdx(3, 15);
-        val = ls.isBlockingPath(flatIdx, cells2);
+        val = CleanLevel.isBlockingPath(flatIdx, cells2);
         Assert.equals(val, true);
 
 
@@ -133,41 +133,41 @@ public class Test2 {
         cells2[Util.flattenedIdx(3, 1)].setWall();
         cells2[Util.flattenedIdx(4, 1)].setWall();
         Util.printCell(cells2, new TreeSet<>(), new ArrayList<>());
-        val = ls.isBlockingPath(Util.flattenedIdx(5, 1), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(5, 1), cells2);
         Assert.equals(val, false);
         //cells[Util.flattenedIdx(5, 1)].setWall();
 
 
 
 
-        val = ls.isBlockingPath(Util.flattenedIdx(5, 17), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(5, 17), cells2);
         Assert.equals(val, false);
 
-        val = ls.isBlockingPath(Util.flattenedIdx(4, 17), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(4, 17), cells2);
         Assert.equals(val, true);
 
-        val = ls.isBlockingPath(Util.flattenedIdx(3, 17), cells2);
-        Assert.equals(val, true);
-
-
-        val = ls.isBlockingPath(Util.flattenedIdx(3, 16), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(3, 17), cells2);
         Assert.equals(val, true);
 
 
-        val = ls.isBlockingPath(Util.flattenedIdx(3, 15), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(3, 16), cells2);
         Assert.equals(val, true);
 
 
-        val = ls.isBlockingPath(Util.flattenedIdx(3, 14), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(3, 15), cells2);
+        Assert.equals(val, true);
+
+
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(3, 14), cells2);
         Assert.equals(val, false);
 
 
 
 
-        val = ls.isBlockingPath(Util.flattenedIdx(1, 17), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(1, 17), cells2);
         Assert.equals(val, false);
 
-        val = ls.isBlockingPath(Util.flattenedIdx(1, 16), cells2);
+        val = CleanLevel.isBlockingPath(Util.flattenedIdx(1, 16), cells2);
         Assert.equals(val, true);
 
 
@@ -180,10 +180,10 @@ public class Test2 {
         cells3[Util.flattenedIdx(2, 3)].setWall();
         Util.printCell(cells3, new TreeSet<>(), new ArrayList<>());
         flatIdx = Util.flattenedIdx(1, 3);
-        Assert.equals(ls.isBlockingPath(flatIdx, cells3), false);
+        Assert.equals(CleanLevel.isBlockingPath(flatIdx, cells3), false);
         cells3[Util.flattenedIdx(3, 1)].setWall();
         Util.printCell(cells3, new TreeSet<>(), new ArrayList<>());
-        Assert.equals(ls.isBlockingPath(flatIdx, cells3), true);
+        Assert.equals(CleanLevel.isBlockingPath(flatIdx, cells3), true);
 
 
 
@@ -194,13 +194,13 @@ public class Test2 {
 
 
         cells4[Util.flattenedIdx(1, 3)].setWall();
-        Assert.equals(ls.isBlockingPath(Util.flattenedIdx(2, 3), cells4), true);
-        Assert.equals(ls.isBlockingPath(Util.flattenedIdx(3, 3), cells4), false);
+        Assert.equals(CleanLevel.isBlockingPath(Util.flattenedIdx(2, 3), cells4), true);
+        Assert.equals(CleanLevel.isBlockingPath(Util.flattenedIdx(3, 3), cells4), false);
         cells4[Util.flattenedIdx(2, 3)].setWall();
         Util.printCell(cells4, new TreeSet<>(), new ArrayList<>());
-        Assert.equals(ls.isBlockingPath(Util.flattenedIdx(3, 3), cells4), false);
+        Assert.equals(CleanLevel.isBlockingPath(Util.flattenedIdx(3, 3), cells4), false);
 
-
+        Print.succeeded("Test blockingPathTest succeeded");
     }
 
 
