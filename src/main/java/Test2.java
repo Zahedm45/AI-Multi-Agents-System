@@ -41,6 +41,31 @@ public class Test2 {
     }
 
 
+    void cleanStateTest() {
+        if (!Main.levelName.equals("TESTALS102")) return;
+        Cell[] cells = State.cells;
+
+        StaticValueKeeper initStaticVal = new StaticValueKeeper();
+
+        Assert.equals(cells[Util.flattenedIdx(1, 9)].isGoal(), false);
+        Assert.equals(cells[Util.flattenedIdx(5, 10)].isGoal(), false);
+        Assert.equals(State.goals.length, 5);
+
+        initState.printState("State before turning unrequired objects into goals: ");
+        CleanLevel.setWallsForUnrequitedObjs(initState, State.cells);
+        initState.printState("After before turning unrequired objects into goals: ");
+
+        Assert.equals(State.goals.length, 9);
+        Assert.equals(Arrays.equals(initStaticVal.agents, State.agents));
+        Assert.equals(Arrays.equals(initStaticVal.boxes, State.boxes));
+
+        Assert.equals(cells[Util.flattenedIdx(1, 9)].isGoal(), true);
+        Assert.equals(cells[Util.flattenedIdx(5, 10)].isGoal(), true);
+
+
+        Print.succeeded("Test cleanStateTest succeeded");
+    }
+
 
     void findNearestNoBlockingPathTest() {
         State state = initState;

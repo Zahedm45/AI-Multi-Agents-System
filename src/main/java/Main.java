@@ -244,6 +244,7 @@ public class Main {
             Test2 test2 = new Test2(state);
             test2.blockingPathTest();
             test2.findNearestNoBlockingPathTest();
+            test2.cleanStateTest();
             return;
         }
 
