@@ -127,6 +127,12 @@ public class Test2 {
         rowCol = Util.unflattenedIdx(flatIdx);
         Assert.equals(rowCol[0] == 3 && rowCol[1] == 1);
 
+
+        initState.printState("findNearestNoBlockingPathTest: ");
+        flatIdx = CleanLevel.findNearestNonBlockingPosition(Util.flattenedIdx(3, 16), cells);
+        rowCol = Util.unflattenedIdx(flatIdx);
+        Assert.equals(rowCol[0] == 1 && rowCol[1] == 16);
+
         Print.succeeded("Test findNearestNoBlockingPathTest succeeded");
 
     }

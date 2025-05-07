@@ -4,6 +4,9 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.*;
 
 public class CleanLevel {
+    static int CORNER_BONUS = 10;
+
+
     public static State setWallsForUnrequitedObjs(State state, Cell[] cells) {
         BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
@@ -113,7 +116,7 @@ public class CleanLevel {
         int wallDist = computeDistanceToNearestWall(rcCur[0], rcCur[1], cells);
 
         int wallAdjacency = countAdjacentWalls(rcCur[0], rcCur[1], cells);
-        int cornerBonus = (wallAdjacency >= 2) ? -10 : 0;
+        int cornerBonus = (wallAdjacency >= 2) ? - CORNER_BONUS : 0;
 
         return distFromStart + wallDist * 2 + cornerBonus;
     }
