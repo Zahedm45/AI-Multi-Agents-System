@@ -7,7 +7,10 @@ public class CleanLevel {
     static int CORNER_BONUS = 10;
 
 
-    public static State setWallsForUnrequitedObjs(State state, Cell[] cells) {
+    public static State setWallsForUnrequitedObjs(State state, Cell[] cells,
+                                                  StaticValueKeeper initStaticVal,
+                                                  GoalWrapper completedGoals
+    ) {
         BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
 
@@ -39,6 +42,9 @@ public class CleanLevel {
             Goal newGoal = new Goal(bestPos, awp.agent.numChar, GoalType.agent);
             newGoalList.add(newGoal);
             dupCells[bestPos].setWall();
+            if (Main.DEBUG) {
+                Print.print("Made goal: " + awp);
+            }
         }
 
 
@@ -53,9 +59,19 @@ public class CleanLevel {
             Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
             newGoalList.add(newG);
             dupCells[bestPos].setWall();
+            if (Main.DEBUG) {
+                Print.print("Made goal: " + bwp);
+            }
         }
 
 
+
+/*        Cell[] newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
+        for (int flatIdx : completedGoals.flatIdxSet) {
+            Cell cell = newCells[flatIdx];
+            cell.removeGoal();
+            cell.setWall();
+        }*/
 
         Cell[] newCells = Util.duplicateCellsWithoutGoals(cells);
         return new State(obj2.agentWithPos, obj2.boxWithPos, newGoalList, newCells);

@@ -120,7 +120,7 @@ class GoalWrapper {
     public void add(Goal goal) {
         if (flatIdxSet.contains(goal.flatIdx)) {
             //Print.warn("Adding duplicate goal");
-            Assert.fail("Adding duplicate goal");
+            Assert.fail("Adding duplicate goal : " + goal);
             return;
             //Assert.fail("Adding duplicate goal");
         }
@@ -140,9 +140,23 @@ class GoalWrapper {
         return goals.isEmpty();
     }
 
-    public void addAll(GoalWrapper curGoals) {
+    public void addAllIfAbsent(GoalWrapper curGoals) {
         for (Goal goal: curGoals.goals) {
-            add(goal);
+            if (flatIdxSet.contains(goal.flatIdx)) {
+                add(goal);
+
+            } else Print.warn("Adding duplicate goal : " + goal);
+
+        }
+    }
+
+    public void addAllIfAbsent(Goal[] goals) {
+        for (Goal goal: goals) {
+            if (flatIdxSet.contains(goal.flatIdx)) {
+                add(goal);
+
+            } //else Print.warn("Adding duplicate goal : " + goal);
+
         }
     }
 

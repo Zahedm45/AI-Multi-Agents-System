@@ -132,7 +132,11 @@ class BoxWithPos implements Comparable<BoxWithPos>{
         return java.util.Objects.hash(box, flatIdx);
     }
 
-
+    @Override
+    public String toString() {
+        return "{" + box + ", flatIdx=" + flatIdx +
+                '}';
+    }
 }
 
 class BoxByColorAndName {

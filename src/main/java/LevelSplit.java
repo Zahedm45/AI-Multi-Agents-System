@@ -13,6 +13,7 @@ public class LevelSplit {
     StaticValueKeeper initStaticVal;
     //ArrayList<Goal> completedGoals = new ArrayList<>();
     GoalWrapper completedGoals = new GoalWrapper();
+    GoalWrapper allGoals = new GoalWrapper();
     ArrayList<AgentWithPos> removedAgents = new ArrayList<>();
     ArrayList<BoxWithPos> removedBoxes = new ArrayList<>();
 
@@ -42,22 +43,20 @@ public class LevelSplit {
         List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
         int sizeCounter = 0;
 
-        while (State.goals.length > 8) {
+/*        while (State.goals.length > 4) {
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
                 boolean isLast = sizeCounter == subLevels.size();
                 curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
             }
-        }
+        }*/
 
 
-/*
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
         }
-*/
 
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
@@ -76,6 +75,11 @@ public class LevelSplit {
     }
 
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
+        givenState.printState("Given State. Level: " + sizeCounter);
+        givenState = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
+        allGoals.addAllIfAbsent(State.goals);
+        givenState.printState("After turning not required objects into goals. Level: " + sizeCounter);
+
 
         BoxByColorAndName obj1 = State.boxesByColorAndName(givenState, State.boxes);
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
@@ -93,7 +97,7 @@ public class LevelSplit {
         StaticValueKeeper givenStaticVal = new StaticValueKeeper();
         Heuristic givenHeuristic = new HeuristicAStar(givenState);
 
-        givenState.printState("Given State. Level: " + sizeCounter);
+        //givenState.printState("Given State. Level: " + sizeCounter);
 
 
 
@@ -167,14 +171,23 @@ public class LevelSplit {
                     // Find the shortest box
                     Int2ObjectSortedMap<BoxWithPos> allBoxesByDist =
                             findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances);
+                    if (allBoxesByDist == null || allBoxesByDist.isEmpty()) {
+                        Assert.fail("There is a box-goal, no box");
+                    }
 
+                    curGoals.add(goal);
+                    int counter = 0;
                     for (BoxWithPos bestBox : allBoxesByDist.values()) {
                         if (bestBox == null) {
                             Assert.fail("No box found for goal: " + goal);
                         }
-                        assignedBoxesForGoals.add(bestBox.box.hash);
-                        curBoxes.add(bestBox, true);
-                        curGoals.add(goal);
+                        if (counter == 0) {
+                            curBoxes.add(bestBox, true);
+                            assignedBoxesForGoals.add(bestBox.box.hash);
+                        }
+                        else curBoxes.add(bestBox, false);
+
+
                         // Finds the agents for current box (bestBox)
                         AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents,
                                 curBoxes, givenHeuristic.distances);
@@ -182,7 +195,11 @@ public class LevelSplit {
                             curAgents.add(bestAgent, false);
                             break;
                         }
+                        counter++;
+                        if (counter >= 2) break;
                     }
+
+
                 }
 
                 case agent -> {
@@ -308,15 +325,15 @@ public class LevelSplit {
         newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
         ArrayList<Goal> goalList = new ArrayList<>(givenStaticVal.goals.length);
 
-        Goal[] oldGoals = initStaticVal.goals;
-        for (int i = 0; i < oldGoals.length; i++) {
-            Goal goal = oldGoals[i];
+        //Goal[] oldGoals = initStaticVal.goals;
+        for (Goal goal: allGoals.goals) {
             if (completedGoals.contains(goal)) {
                 newCells[goal.flatIdx].removeGoal();
                 newCells[goal.flatIdx].setWall();
 
             } else goalList.add(goal);
         }
+
 
 
         State newState = new State(agentList, boxList, goalList, newCells);

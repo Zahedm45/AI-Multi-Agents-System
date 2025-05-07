@@ -52,7 +52,7 @@ public class Test2 {
         Assert.equals(State.goals.length, 5);
 
         initState.printState("State before turning unrequired objects into goals: ");
-        State newState = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells);
+        State newState = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, initStaticVal, new GoalWrapper());
         initState.printState("After before turning unrequired objects into goals: ");
 
         Assert.equals(State.goals.length, 9);
