@@ -66,14 +66,14 @@ public class CleanLevel {
 
 
 
-/*        Cell[] newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
+        Cell[] newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
         for (int flatIdx : completedGoals.flatIdxSet) {
             Cell cell = newCells[flatIdx];
             cell.removeGoal();
             cell.setWall();
-        }*/
+        }
 
-        Cell[] newCells = Util.duplicateCellsWithoutGoals(cells);
+        //Cell[] newCells = Util.duplicateCellsWithoutGoals(cells);
         return new State(obj2.agentWithPos, obj2.boxWithPos, newGoalList, newCells);
     }
 

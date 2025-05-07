@@ -142,7 +142,7 @@ class GoalWrapper {
 
     public void addAllIfAbsent(GoalWrapper curGoals) {
         for (Goal goal: curGoals.goals) {
-            if (flatIdxSet.contains(goal.flatIdx)) {
+            if (!flatIdxSet.contains(goal.flatIdx)) {
                 add(goal);
 
             } else Print.warn("Adding duplicate goal : " + goal);
@@ -152,7 +152,7 @@ class GoalWrapper {
 
     public void addAllIfAbsent(Goal[] goals) {
         for (Goal goal: goals) {
-            if (flatIdxSet.contains(goal.flatIdx)) {
+            if (!flatIdxSet.contains(goal.flatIdx)) {
                 add(goal);
 
             } //else Print.warn("Adding duplicate goal : " + goal);

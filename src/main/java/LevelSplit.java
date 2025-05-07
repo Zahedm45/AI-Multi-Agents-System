@@ -31,6 +31,7 @@ public class LevelSplit {
         initAgentSize = initState.agentPos.length;
         //this.initCells = State.cells;
         initStaticVal = new StaticValueKeeper();
+        allGoals.addAllIfAbsent(State.goals);
         this.updatedStaticVal = new StaticValueKeeper();
 /*        this.initGoals = new ArrayList<>(State.goals.length);
         Collections.addAll(this.initGoals, State.goals);*/
@@ -40,7 +41,7 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
+        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
         int sizeCounter = 0;
 
 /*        while (State.goals.length > 4) {
