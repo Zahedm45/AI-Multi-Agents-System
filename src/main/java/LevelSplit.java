@@ -57,9 +57,10 @@ public class LevelSplit {
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] plan = GraphSearch.search(curState, frontier);
             if (plan == null) Assert.fail("Couldn't solve");
-            State solvedSubState = applyPlan(curState, plan, State.agents);
+            //State solvedSubState = applyPlan(curState, plan, State.agents);
+            addPlan(curState, plan, State.agents);
             Print.succeeded("Solve state in search method: ");
-            solvedSubState.printState("");
+            //solvedSubState.printState("");
         }
 
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
@@ -241,6 +242,7 @@ public class LevelSplit {
 
 
         //State solvedSubState = applyPlan(stateToSolve, currPlan, State.agents);
+        addPlan(stateToSolve, currPlan, State.agents);
         State solvedSubState = searchResult.state;
         Print.succeeded("Solved level: " + sizeCounter);
         solvedSubState.printState("");
@@ -384,6 +386,24 @@ public class LevelSplit {
             state = new State(state, currPlane);
 
             // Add to jointActions
+            Action[] joinActionToAdd = new Action[initAgentSize];
+
+            for (int j = 0; j < currPlane.length; j++) {
+                int agentNum = agents[j].number;
+                joinActionToAdd[agentNum] = currPlane[j];
+            }
+
+            jointActions.add(joinActionToAdd);
+        }
+
+        return state;
+    }
+
+
+    State addPlan(State state, Action[][] plan, Agent[] agents) {
+
+        for (int i = 0; i < plan.length; i++) {
+            Action[] currPlane = plan[i];
             Action[] joinActionToAdd = new Action[initAgentSize];
 
             for (int j = 0; j < currPlane.length; j++) {
