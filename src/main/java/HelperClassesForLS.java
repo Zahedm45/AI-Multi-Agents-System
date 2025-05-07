@@ -23,10 +23,13 @@ class AgentWrapper {
     }
 
     public void add(AgentWithPos awp, boolean isGoingToGoalCell) {
-        if (set.get(awp.agent.number)) Assert.warn("Duplicate agent?");
-        agents.add(awp);
-        set.set(awp.agent.number);
-        agentsByColor.computeIfAbsent(awp.agent.color, k -> new ArrayList<>(8)).add(awp);
+        if (!set.get(awp.agent.number)) {
+            agents.add(awp);
+            set.set(awp.agent.number);
+            agentsByColor.computeIfAbsent(awp.agent.color, k -> new ArrayList<>(8)).add(awp);
+        }
+
+        Assert.warn("Duplicate agent?");
         if (isGoingToGoalCell) agentsToGoToGoalCell.merge(awp.agent.color, 1, Integer::sum);
     }
 
@@ -66,10 +69,13 @@ class BoxWrapper {
     }
 
     public void add(BoxWithPos bwp, boolean isGoingToGoalCell) {
-        if (set.contains(bwp.box.hash)) Assert.warn("Adding duplicate box?");
-        boxes.add(bwp);
-        set.add(bwp.box.hash);
-        boxesByColor.computeIfAbsent(bwp.box.color, k -> new ArrayList<>()).add(bwp);
+        if (!set.contains(bwp.box.hash)){
+            boxes.add(bwp);
+            set.add(bwp.box.hash);
+            boxesByColor.computeIfAbsent(bwp.box.color, k -> new ArrayList<>()).add(bwp);
+        }
+
+        Assert.warn("Adding duplicate box? " +  bwp.box);
         if (isGoingToGoalCell) boxesToGoToGoalCell.merge(bwp.box.color, 1, Integer::sum);
     }
 
@@ -108,7 +114,7 @@ class GoalWrapper {
     }
 
     public void add(Goal goal) {
-        if (flatIdxSet.contains(goal.flatIdx)) Assert.warn("Adding duplicate goal");
+        if (flatIdxSet.contains(goal.flatIdx)) Assert.fail("Adding duplicate goal");
         goals.add(goal);
         flatIdxSet.add(goal.flatIdx);
     }

@@ -243,7 +243,6 @@ public class LevelSplit {
         solvedSubState.printState("");
         //updateAgentsBoxesPos(solvedSubSte);
 
-        //updatedStaticVal = new StaticValueKeeper();
 
         // Updates current agents positions
         TreeSet<AgentWithPos> agentList = new TreeSet<>();
@@ -254,8 +253,8 @@ public class LevelSplit {
             if (!completedGoals.containsFlatIdx(flatIdx)) {
                 agentList.add(new AgentWithPos(agents[i], flatIdx));
             }
-
         }
+
         for (AgentWithPos awp : agentByName.values()) {
             if (!curAgents.contains(awp)) {
                 agentList.add(awp);
@@ -264,14 +263,14 @@ public class LevelSplit {
 
         // Updates current boxes positions.
         ArrayList<BoxWithPos> boxList = new ArrayList<>();
-        //IntOpenHashSet set = new IntOpenHashSet(curBoxes.set.size());
         int[] newBoxPos = solvedSubState.boxPos;
         Box[] boxes = State.boxes;
         for (int i = 0; i < newBoxPos.length; i++) {
             int flatIdx = newBoxPos[i];
-            BoxWithPos bwp = new BoxWithPos(boxes[i], flatIdx);
-            boxList.add(bwp);
-            //set.add(bwp.box.hash);
+            if (!completedGoals.containsFlatIdx(flatIdx)) {
+                BoxWithPos bwp = new BoxWithPos(boxes[i], flatIdx);
+                boxList.add(bwp);
+            }
         }
 
         for (BoxWithPos bwp: boxesByFlatIdx.values()) {
@@ -504,4 +503,45 @@ public class LevelSplit {
         }
         return false;
     }
+
+
+
+    /**  Returns a fresh State in which every goal in <done> has become a wall,
+     *   and the corresponding agent / box has disappeared.                   */
+    private State freezeCompleted(State solved, GoalWrapper done) {
+
+        Cell[] cells = Util.duplicateCellsWithoutGoals(State.cells);
+
+        /* mark finished goals as walls and remember their index  */
+        IntOpenHashSet frozen = new IntOpenHashSet(done.goals.size());
+        for (Goal g : done.goals) {
+            cells[g.flatIdx].setWall();      // turn into permanent obstacle
+            cells[g.flatIdx].removeGoal();   // strip goal mark
+            frozen.add(g.flatIdx);
+        }
+
+        /* copy surviving agents -------------------------------- */
+        TreeSet<AgentWithPos> agents = new TreeSet<>();
+        for (int i = 0; i < solved.agentPos.length; i++) {
+            int idx = solved.agentPos[i];
+            if (!frozen.contains(idx))           // reached its goal ⇒ skip
+                agents.add(new AgentWithPos(State.agents[i], idx));
+        }
+
+        /* copy surviving boxes --------------------------------- */
+        ArrayList<BoxWithPos> boxes = new ArrayList<>();
+        for (int i = 0; i < solved.boxPos.length; i++) {
+            int idx = solved.boxPos[i];
+            if (!frozen.contains(idx))
+                boxes.add(new BoxWithPos(State.boxes[i], idx));
+        }
+
+        /* copy unsolved goals ---------------------------------- */
+        ArrayList<Goal> goals = new ArrayList<>();
+        for (Goal g : State.goals)
+            if (!frozen.contains(g.flatIdx)) goals.add(g);
+
+        return new State(agents, boxes, goals, cells);
+    }
+
 }

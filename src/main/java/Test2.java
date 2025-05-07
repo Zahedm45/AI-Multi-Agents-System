@@ -1,6 +1,7 @@
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.TreeSet;
 
 public class Test2 {
@@ -25,14 +26,15 @@ public class Test2 {
             Agent agent = agents[i];
             Cell cell = cells[flatIdx];
             if (cell.isWall()) {
-                Assert.fail("Here");
+                int[] rowCol = Util.unflattenedIdx(flatIdx);
+                Assert.fail("There is a wall on agent(" + agent.number + ") position(" + Arrays.toString(rowCol) +")");
             }
             Assert.equals(!cell.isWall());
         }
 
         for (int i = 0; i < boxPos.length; i++) {
             int flatIdx = boxPos[i];
-            Assert.equals(!set.contains(flatIdx));
+            Assert.equals(!set.contains(flatIdx));  // agent box on the same cell
             Assert.equals(!cells[flatIdx].isWall());
 
         }
