@@ -161,60 +161,6 @@ public class CellToReplace {
         this.goalCell = cellToReplace.goalCell;
     }
 
-    /*---------------------------- Setter methods -------------------------------*/
-    public void setBox(Box box) {
-/*        if (Main.DEBUG) {
-            if (occupierObj == box) {
-                Assert.fail("Box " + box.name +  " is already on Cell (" + row() + ", " + col() +").");
-                return;
-            }
-            if (occupierType != OccupierType.free) {
-                Assert.fail("Box " + box.name +  " wants to move to cell: " +
-                        row() + "," + col() + ", but it is occupied by " + occupierObj);
-            }
-        }
-        occupierType = OccupierType.box;
-        // updates box's coordinate
-        box.setCoords(this.coordinate);
-        occupierObj = box;*/
-    }
-
-    public void setAgent(Agent agent) {
-/*        if (occupierObj == agent) {
-            Assert.fail("Agent " + agent.number() +  " cannot be set on Cell (" + row() + ", " + col() +") since it is already on it.");
-            return;
-        }
-
-        if (occupierType != OccupierType.free) {
-            Assert.fail(coordsToString() + " not free. " + occupierType);
-        }
-
-        occupierType = OccupierType.agent;
-        // updates agents coordinate
-        agent.setCoords(this.coordinate);
-        occupierObj = agent;*/
-    }
-
-    /**
-     * This method should only be called for updating current world state as there will be
-     * situation where agents and boxes bump into each other.
-     * @param agent
-     */
-    void setAgentToOnlyCurrentWorldState(Agent agent) {
-/*        occupierType = OccupierType.agent;
-        // updates agents coordinate
-        agent.setCoords(this.coordinate);
-        occupierObj = agent;*/
-    }
-
-    void setBoxToOnlyCurrentWorldState(Box box) {
-/*        occupierType = OccupierType.box;
-        // updates box's coordinate
-        box.setCoords(this.coordinate);
-        occupierObj = box;*/
-    }
-
-
 
     public void setWall() {
         if (occupierType != OccupierType.free) {

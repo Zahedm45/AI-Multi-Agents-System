@@ -229,18 +229,14 @@ public class Main {
         State state = Main.parseLevel(serverMessages);
 
 
-        Test test = null;
         if (args.length > 0) {
             String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
             if (lastArg.equals("-test")) {
                 isTest = true;
-                test = new Test(state);
             }
         }
 
-        //distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
         if (isTest) {
-            //test.run();
             Test2 test2 = new Test2(state);
             test2.blockingPathTest();
             test2.findNearestNoBlockingPathTest();
