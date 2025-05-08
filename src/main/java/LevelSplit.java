@@ -553,7 +553,7 @@ public class LevelSplit {
     }
 
 
-    private boolean isReachable(Cell[] cells, int goalFlatIdx, int agentOrBoxFlatIdx) {
+    static boolean isReachable(Cell[] cells, int goalFlatIdx, int agentOrBoxFlatIdx) {
         boolean isReachable = false;
         Cell boxCell = cells[agentOrBoxFlatIdx];
         Goal boxCellGoal = boxCell.goal();
@@ -567,7 +567,7 @@ public class LevelSplit {
     }
 
 
-    private boolean isReachable2(Cell[] cells, int srcFlatIdx, int destFlatIdx) {
+    static boolean isReachable2(Cell[] cells, int srcFlatIdx, int destFlatIdx) {
         boolean isReachable = false;
         Cell srcCell = cells[srcFlatIdx];
         Goal srcGoal = srcCell.goal();

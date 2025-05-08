@@ -14,12 +14,15 @@ public class CleanLevel {
     ) {
         BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
 
         AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
         Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
         TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
         Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
+        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
+
 
         ArrayList<AgentWithPos> agentsWithoutGoalAndBoxes = new ArrayList<>(10);
 
@@ -33,6 +36,7 @@ public class CleanLevel {
 
         if (boxesWithoutGoal.isEmpty() && agentsWithoutGoalAndBoxes.isEmpty()) return state;
 
+        // Agents
         Cell[] dupCells = Util.makeDuplicateCell(cells);
         ArrayList<Goal> newGoalList = new ArrayList<>();
         Collections.addAll(newGoalList, State.goals);
@@ -53,27 +57,62 @@ public class CleanLevel {
         }
 
 
+        // Boxes
         for (BoxWithPos bwp : boxesWithoutGoal.values()) {
             TreeSet<AgentWithPos> val = agentsByColor.get(bwp.box.color);
             if (val == null || val.isEmpty()) continue;
-            int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
-            if (bestPos == -1) continue;
-            if (Main.DEBUG) {
-                Assert.equals(dupCells[bestPos].isWall(), false);
-                Assert.equals(dupCells[bestPos].isGoal(), false);
+            TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+            if (agents == null || agents.isEmpty()) continue;
+
+            for (AgentWithPos awp : agents) {
+                if (LevelSplit.isReachable2(cells, bwp.flatIdx, awp.flatIdx)) {
+                    int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
+                    if (bestPos == -1) continue;
+                    Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
+                    newGoalList.add(newG);
+                    dupCells[bestPos].setWall();
+
+                    if (Main.DEBUG) {
+                        Print.print("Made goal: " + bwp);
+                        Assert.equals(dupCells[bestPos].isWall(), false);
+                        Assert.equals(dupCells[bestPos].isGoal(), false);
+                    }
+                    break;
+                }
             }
 
+        }
+
+
+        // This for boxes that cannot be reached to it's goal but an agent can reach to box.
+        ArrayList<BoxWithPos> blockedBoxes = new ArrayList<>();
+        Goal[] boxGoals = State.boxGoals;
+        for (int i = 0; i < boxGoals.length; i++) {
+            Goal goal = boxGoals[i];
+            ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
+            for (BoxWithPos bwp: boxes) {
+                if (LevelSplit.isReachable(cells, goal.flatIdx, bwp.flatIdx)) continue;
+                TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+                if (agents == null || agents.isEmpty()) continue;
+
+                for (AgentWithPos awp : agents) {
+                    if (LevelSplit.isReachable2(dupCells, bwp.flatIdx, awp.flatIdx )) {
+                        blockedBoxes.add(bwp);
+                        break;
+                    }
+                }
+            }
+        }
+
+
+        for (BoxWithPos bwp: blockedBoxes) {
+            int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
+            if (bestPos == -1) continue;
             Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
             newGoalList.add(newG);
             dupCells[bestPos].setWall();
-            if (Main.DEBUG) {
-                Print.print("Made goal: " + bwp);
-                if (bwp.box.name == 'G') {
-                    Print.succeeded("Here");
-                }
-
-            }
         }
+
 
 
 
@@ -84,9 +123,138 @@ public class CleanLevel {
             cell.setWall();
         }
 
+
+
         //Cell[] newCells = Util.duplicateCellsWithoutGoals(cells);
         return new State(obj2.agentWithPos, obj2.boxWithPos, newGoalList, newCells);
     }
+
+
+
+
+
+
+    public static State setWallsForUnrequitedObjs2(State state, Cell[] cells,
+                                                  StaticValueKeeper initStaticVal,
+                                                  GoalWrapper completedGoals
+    ) {
+        BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
+        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
+
+        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
+        Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
+        TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
+        Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
+        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
+
+
+        ArrayList<AgentWithPos> agentsWithoutGoalAndBoxes = new ArrayList<>(10);
+
+
+        for (AgentWithPos awp : agentsWithoutGoal) {
+            ArrayList<BoxWithPos> boxes = boxesByColor.get(awp.agent.color);
+            if (boxes == null || boxes.isEmpty()) {
+                agentsWithoutGoalAndBoxes.add(awp);
+            }
+        }
+
+        if (boxesWithoutGoal.isEmpty() && agentsWithoutGoalAndBoxes.isEmpty()) return state;
+
+        // Agents
+        Cell[] dupCells = Util.makeDuplicateCell(cells);
+        ArrayList<Goal> newGoalList = new ArrayList<>();
+        Collections.addAll(newGoalList, State.goals);
+        for (AgentWithPos awp : agentsWithoutGoalAndBoxes) {
+            int bestPos = findNearestNonBlockingPosition(awp.flatIdx, dupCells);
+            if (bestPos == -1) continue;
+
+            if (Main.DEBUG) {
+                Assert.equals(dupCells[bestPos].isWall(), false);
+                Assert.equals(dupCells[bestPos].isGoal(), false);
+            }
+            Goal newGoal = new Goal(bestPos, awp.agent.numChar, GoalType.agent);
+            newGoalList.add(newGoal);
+            dupCells[bestPos].setWall();
+            if (Main.DEBUG) {
+                Print.print("Made goal: " + awp);
+            }
+        }
+
+
+        // Boxes
+        for (BoxWithPos bwp : boxesWithoutGoal.values()) {
+            TreeSet<AgentWithPos> val = agentsByColor.get(bwp.box.color);
+            if (val == null || val.isEmpty()) continue;
+            TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+            if (agents == null || agents.isEmpty()) continue;
+
+            for (AgentWithPos awp : agents) {
+                if (LevelSplit.isReachable2(cells, bwp.flatIdx, awp.flatIdx)) {
+                    int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
+                    if (bestPos == -1) continue;
+                    Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
+                    newGoalList.add(newG);
+                    dupCells[bestPos].setWall();
+
+                    if (Main.DEBUG) {
+                        Print.print("Made goal: " + bwp);
+                        Assert.equals(dupCells[bestPos].isWall(), false);
+                        Assert.equals(dupCells[bestPos].isGoal(), false);
+                    }
+                    break;
+                }
+            }
+
+        }
+
+
+        // This for boxes that cannot be reached to it's goal but an agent can reach to box.
+        ArrayList<BoxWithPos> blockedBoxes = new ArrayList<>();
+        Goal[] boxGoals = State.boxGoals;
+        for (int i = 0; i < boxGoals.length; i++) {
+            Goal goal = boxGoals[i];
+            ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
+            for (BoxWithPos bwp: boxes) {
+                if (LevelSplit.isReachable(cells, goal.flatIdx, bwp.flatIdx)) continue;
+                TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+                if (agents == null || agents.isEmpty()) continue;
+
+                for (AgentWithPos awp : agents) {
+                    if (LevelSplit.isReachable2(dupCells, bwp.flatIdx, awp.flatIdx )) {
+                        blockedBoxes.add(bwp);
+                        break;
+                    }
+                }
+            }
+        }
+
+
+        for (BoxWithPos bwp: blockedBoxes) {
+            int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
+            if (bestPos == -1) continue;
+            Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
+            newGoalList.add(newG);
+            dupCells[bestPos].setWall();
+        }
+
+
+
+
+        Cell[] newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
+        for (int flatIdx : completedGoals.flatIdxSet) {
+            Cell cell = newCells[flatIdx];
+            cell.removeGoal();
+            cell.setWall();
+        }
+
+
+
+        //Cell[] newCells = Util.duplicateCellsWithoutGoals(cells);
+        return new State(obj2.agentWithPos, obj2.boxWithPos, newGoalList, newCells);
+    }
+
 
     static int findNearestNonBlockingPosition(int startFlatIdx, Cell[] cells) {
         int numRows = Main.numRows;
