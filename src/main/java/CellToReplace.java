@@ -79,7 +79,7 @@ class Cell {
     }
 
     public void setGoal(Goal goal) {
-        if (goal == null) Assert.fail("Should this be null?");
+        if (goal == null) Print.warn("Should this be null?");
         this.goal = goal;
     }
 
@@ -112,6 +112,10 @@ class Cell {
     public void setWall() {
         if (goal != null && Main.DEBUG) Assert.fail("Setting a wall on a goal cell?");
         this.wall = true;
+    }
+
+    public void setWall(boolean wall) {
+        this.wall = wall;
     }
 
     public void removeWall() {

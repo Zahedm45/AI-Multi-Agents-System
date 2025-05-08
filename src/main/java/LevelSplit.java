@@ -170,7 +170,13 @@ public class LevelSplit {
         Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);*/
 
         dupCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
+        setWallsForAllAB(givenState, dupCells);
+        removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells);
+        Util.printCell(dupCells, new TreeSet<>(), new ArrayList<>());
+
+        //Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(dupCells, Main.numRows, Main.numCols);
         IntOpenHashSet assignedBoxesForGoals = new IntOpenHashSet();
+
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
 
@@ -188,9 +194,12 @@ public class LevelSplit {
 
                     // Find the shortest box
                     Int2ObjectSortedMap<BoxWithPos> allBoxesByDist =
-                            findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances, agentsByColor);
-                    if (allBoxesByDist == null || allBoxesByDist.isEmpty()) {
-                        Assert.fail("There is a box-goal, no box");
+                            findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals,
+                                    givenHeuristic.distances, agentsByColor, dupCells);
+                    if (allBoxesByDist.isEmpty()) {
+                        // There is no box, or not reachable from the goal cell.
+                        continue;
+                        //Assert.fail("There is a box-goal, no box");
                     }
 
 
@@ -230,7 +239,7 @@ public class LevelSplit {
                 case agent -> {
 
                     AgentWithPos awp = agentByName.get(goal.name);
-                    if (!FindBlocker.isReachable(goal.flatIdx, awp.flatIdx, dupCells)) continue;
+                    if (!isReachable(dupCells, goal.flatIdx, awp.flatIdx)) continue;
 
 
                     ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
@@ -467,7 +476,7 @@ public class LevelSplit {
             ArrayList<BoxWithPos> boxes,
             IntOpenHashSet assignedBoxesForGoalsSet,
             Int2ObjectMap<Int2IntMap> distances,
-            EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor) {
+            EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor, Cell[] cells) {
 
         Int2ObjectSortedMap<BoxWithPos> map = new Int2ObjectAVLTreeMap<>();
 
@@ -481,10 +490,10 @@ public class LevelSplit {
 
             TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
             if (agents == null || agents.isEmpty()) continue;
-
+            // Checks if the box can reach to the goal cell.
+            if (!isReachable(cells, goal.flatIdx, bwp.flatIdx)) continue;
 
             int dist = outerDist.get(bwp.flatIdx);
-
 
             // If multiple boxes have the same distance, we need to avoid overwriting.
             while (map.containsKey(dist)) {
@@ -497,6 +506,19 @@ public class LevelSplit {
         return map;  // Keys are distances, values are boxes, ordered by distance
     }
 
+
+    private boolean isReachable(Cell[] cells, int goalFlatIdx, int agentOrBoxFlatIdx) {
+        boolean isReachable = false;
+        Cell boxCell = cells[agentOrBoxFlatIdx];
+        Goal boxCellGoal = boxCell.goal();
+        boolean isWall = boxCell.isWall();
+        boxCell.removeGoal();
+        boxCell.removeWall();
+        if (FindBlocker.isReachable(goalFlatIdx, agentOrBoxFlatIdx, cells)) isReachable = true;
+        boxCell.setGoal(boxCellGoal);
+        boxCell.setWall(isWall);
+        return isReachable;
+    }
 
     void updateAgentsBoxesPos(State solvedSubSte) {
 
