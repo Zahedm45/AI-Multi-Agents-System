@@ -19,7 +19,7 @@ public class Main {
     public static int numRows;
     public static int numCols;
     public static int numberOfCells;
-    public static int numOfWalls;
+    //public static int numOfWalls;
     public static boolean isTest = false;
     public static String levelName = "";
     public static String strategy = "";
@@ -72,48 +72,36 @@ public class Main {
         Main.numberOfCells = Main.numRows * Main.numCols;
         /* ------------------------ Initialize an object of State ----------------------------- */
 
-        CellToReplace[][] cellToReplaces = new CellToReplace[Main.numRows][Main.numCols];
-        for (int i = 0; i < cellToReplaces.length; i++) {
-            for (int j = 0; j < cellToReplaces[i].length; j++) {
-                cellToReplaces[i][j] = new CellToReplace(new Coordinate(i, j));
-            }
+        Cell[] cells = new Cell[Main.numberOfCells];
+        for (int i = 0; i < cells.length; i++) {
+            cells[i] = new Cell(false, null);
         }
-
 
         TreeSet<Agent> agents = new TreeSet<>();
         ArrayList<Box> boxes = new ArrayList<>(Main.MAX_NUM_BOXES);
-        ArrayList<Coordinate> walls = new ArrayList<>(Main.numberOfCells);
 
         for (int row = 0; row < numRows; ++row) {
             line = levelLines.get(row);
             for (int col = 0; col < line.length(); ++col) {
                 char c = line.charAt(col);
-                //Coordinate newPos = new Coordinate(row, col);
-                //Coordinate coords = cellToReplaces[row][col].coords();
-
 
                 if ('0' <= c && c <= '9') {
                     // Agent on cell
-                    //state.addAgent(new Agent(coords, c, agentColors[c - '0']));
                     int intVal = c - '0';
                     agents.add(new Agent(intVal, agentColors[intVal], row, col));
 
                 } else if ('A' <= c && c <= 'Z') {
                     // Box on cell
-                    //state.addBox(new Box(coords, c, boxColors[c - 'A']));
                     boxes.add(new Box(c, boxColors[c - 'A'], row, col));
                     Main.numOfBoxes++;
 
                 } else if (c == '+') {
                     // Wall on cell
-                    //state.addWall(row, col);
-                    //walls.add(new Coordinate(row, col));
-                    walls.add(cellToReplaces[row][col].coords());
+                    cells[Util.flattenedIdx(row, col)].setWall();
 
                 }
             }
         }
-
 
 
         /* ------------------------ Reads the goal cellToReplaces ----------------------------- */
@@ -137,7 +125,6 @@ public class Main {
             line = serverMessages.readLine();
         }
         Main.numOfTotalGoals = agentGoalsList.size() + boxGoalsList.size();
-        Main.numOfWalls = walls.size();
 
 
         List<Agent> agentList = new ArrayList<>(agents);
@@ -157,20 +144,13 @@ public class Main {
             boxArr[i] = box;
         }
 
-        Cell[] cellArr = new Cell[numRows * numCols];
-        for (Coordinate coords : walls) {
-            int pos = Util.flattenedIdx(coords.row(), coords.col());
-            cellArr[pos] = new Cell(true, null);
-        }
-
-
         Goal[] boxGoals = new Goal[boxGoalsList.size()];
         Goal[] goals = new Goal[boxGoalsList.size() + agentGoalsList.size()];
 
         int counter = 0;
         for (Goal goal: boxGoalsList) {
             int pos = Util.flattenedIdx(goal.row, goal.col);
-            cellArr[pos] = new Cell(false, goal);
+            cells[pos].setGoal(goal);
             boxGoals[counter] = goal;
             goals[counter] = goal;
             counter++;
@@ -180,19 +160,12 @@ public class Main {
         for (int i = 0; i < agentGoalsList.size(); i++) {
             Goal goal = agentGoalsList.get(i);
             int pos = Util.flattenedIdx(goal.row, goal.col);
-            cellArr[pos] = new Cell(false, goal);
+            cells[pos].setGoal(goal);
             agentGoals[i] = goal;
             goals[boxGoalsList.size() + i] = goal;
         }
 
-
-        for (int i = 0; i < cellArr.length; i++) {
-            if (cellArr[i] == null) cellArr[i] = new Cell(false, null);
-        }
-
-        //Goal[] goalsArr = agentGoalsList.toArray(new Goal[0]);
-
-        return new State(agentPos, boxPos, cellArr, agentArr, boxArr, goals, boxGoals, agentGoals);
+        return new State(agentPos, boxPos, cells, agentArr, boxArr, goals, boxGoals, agentGoals);
     }
 
 
