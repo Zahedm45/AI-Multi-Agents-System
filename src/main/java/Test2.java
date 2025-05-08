@@ -297,8 +297,38 @@ public class Test2 {
         val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 7), cells, posSet);
         Assert.equals(val, false);
 
+        // Some arbitrary cells
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(4, 9), cells, posSet);
+        Assert.equals(val, false);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(3, 4), cells, posSet);
+        Assert.equals(val, false);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(1, 4), cells, posSet);
+        Assert.equals(val, false);
+
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(3, 16), cells, posSet);
+        Assert.equals(val, true);
 
 
+        // Corners
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(1, 1), cells, posSet);
+        Assert.equals(val, false);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(3, 1), cells, posSet);
+        Assert.equals(val, false);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 1), cells, posSet);
+        Assert.equals(val, false);
+
+
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(1, 15), cells, posSet);
+        Assert.equals(val, true);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 14), cells, posSet);
+        Assert.equals(val, false);
+
+
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(3, 6), cells, posSet);
+        Assert.equals(val, true);
+
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(3, 8), cells, posSet);
+        Assert.equals(val, false);
 
 
         Print.succeeded("Test blocking PathTest2 succeeded");
