@@ -257,6 +257,54 @@ public class Test2 {
     }
 
 
+    void blockingPathTest2() {
+        State state = initState;
+        if (!Main.levelName.equals("TESTALS104")) return;
+        LevelSplit ls = new LevelSplit(state);
+        Cell[] cells = Util.makeDuplicateCell(State.cells);
+        IntOpenHashSet posSet = state.getAgentBoxPosSet();
+
+        for (Goal goal: State.goals) {
+            posSet.add(goal.flatIdx);
+        }
+
+        //int[] rowCol = Util.unflattenedIdx(53);
+        boolean val = CleanLevel.isBlockingPath2(Util.flattenedIdx(2, 15), cells, posSet);
+        Assert.equals(val, false);
+
+ /*       val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 6), cells, posSet);
+        Assert.equals(val, false);*/
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 5), cells, posSet);
+        Assert.equals(val, false);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 4), cells, posSet);
+        Assert.equals(val, false);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 1), cells, posSet);
+        Assert.equals(val, false);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 0), cells, posSet);
+        Assert.equals(val, false);
+
+        int flatIdx = Util.flattenedIdx(5, 1);
+        cells[flatIdx].setGoal(new Goal(flatIdx, '3', GoalType.agent));
+        posSet.add(flatIdx);
+
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 6), cells, posSet);
+        Assert.equals(val, true);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 5), cells, posSet);
+        Assert.equals(val, true);
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 4), cells, posSet);
+        Assert.equals(val, true);
+
+        val = CleanLevel.isBlockingPath2(Util.flattenedIdx(5, 7), cells, posSet);
+        Assert.equals(val, false);
+
+
+
+
+
+        Print.succeeded("Test blocking PathTest2 succeeded");
+    }
+
+
     static int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // Up, Down, Left, Right
 
 

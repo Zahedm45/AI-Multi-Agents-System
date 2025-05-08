@@ -1,5 +1,6 @@
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.*;
 
@@ -226,6 +227,134 @@ public class CleanLevel {
     }
 
 */
+
+
+    static boolean isBlockingPath2(int flatIdx, Cell[] cells,  IntOpenHashSet agentBoxGoalPosSet) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+        // collect walkable neighbours (4‑way)
+        int[] nbr = new int[4];
+        int n = 0;
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        int[] rc = Util.unflattenedIdx(flatIdx);
+        for (int[] d : DIR) {
+            int r = rc[0] + d[0], c = rc[1] + d[1];
+            if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+            int idx = Util.flattenedIdx(r, c);
+            if (!cells[idx].isWall()) nbr[n++] = idx;
+        }
+        if (n < 2) return false;        // 0 or 1 neighbour -> can’t split
+
+        // flood‑fill from first neighbour without crossing flatIdx
+        boolean[] seen = new boolean[cells.length];
+        Deque<Integer> q = new ArrayDeque<>();
+        q.add(nbr[0]);
+        seen[nbr[0]] = true;
+
+        // Only the connected floor‑region that can be reached from the first neighbour nbr[0]
+        // without stepping on the candidate square is explored
+        while (!q.isEmpty()) {
+            int cur = q.poll();
+            int[] rcCur = Util.unflattenedIdx(cur);
+            for (int[] d : DIR) {
+                int r = rcCur[0] + d[0], c = rcCur[1] + d[1];
+                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+                int nxt = Util.flattenedIdx(r, c);
+                if (nxt == flatIdx || cells[nxt].isWall() || seen[nxt]) continue;
+                seen[nxt] = true;
+                q.add(nxt);
+            }
+        }
+
+        // if any other neighbour was not reached, we split the component
+/*        for (int i = 1; i < n; i++){
+            if (!seen[nbr[i]]) return true;
+        }*/
+
+
+        int counter = 0;
+        for (int pos : agentBoxGoalPosSet) {
+            if (seen[pos] || pos == flatIdx) counter++;
+        }
+
+        if (counter == 0) return false;
+        if (counter == agentBoxGoalPosSet.size()) return false;
+        return true;
+    }
+
+
+
+   /* static boolean isBlockingPath2(int flatIdx, Cell[] cells, IntOpenHashSet agentBoxGoalPosSet) {
+        int numRows = Main.numRows;
+        int numCols = Main.numCols;
+        int[] nbr = new int[4];
+        int numNeighbors = 0;
+        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        int[] rc = Util.unflattenedIdx(flatIdx);
+        for (int[] d : DIR) {
+            int r = rc[0] + d[0], c = rc[1] + d[1];
+            if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+            int idx = Util.flattenedIdx(r, c);
+            if (!cells[idx].isWall()) nbr[numNeighbors++] = idx;
+        }
+        if (numNeighbors < 2) return false; // can't split if <2 neighbors
+
+        boolean[] seen = new boolean[cells.length];
+        Deque<Integer> que = new ArrayDeque<>();
+*//*
+        q.add(nbr[0]);
+        seen[nbr[0]] = true;
+*//*
+
+
+        boolean started = false;
+        for (int i = 0; i < numNeighbors; i++) {
+            if (agentBoxGoalPosSet.contains(nbr[i])) {
+                que.add(nbr[i]);
+                seen[nbr[i]] = true;
+                started = true;
+                break;
+            }
+        }
+
+        if (!started) {
+            // Start from any neighbor if no important neighbors
+            que.add(nbr[0]);
+            seen[nbr[0]] = true;
+        }
+
+
+
+        while (!que.isEmpty()) {
+            int cur = que.poll();
+            int[] rcCur = Util.unflattenedIdx(cur);
+            for (int[] d : DIR) {
+                int r = rcCur[0] + d[0], c = rcCur[1] + d[1];
+                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
+                int nxt = Util.flattenedIdx(r, c);
+                if (nxt == flatIdx || cells[nxt].isWall() || seen[nxt]) continue;
+                seen[nxt] = true;
+                que.add(nxt);
+            }
+        }
+
+        // Check if any agent, box, or goal became unreachable
+
+
+        for (int i = 0; i < cells.length; i++) {
+            Cell cell = cells[i];
+            if (cell.isWall()) continue;
+
+            boolean important = agentBoxGoalPosSet.contains(i);
+            if (important && !seen[i] && i != flatIdx) {
+                return true; // This important entity became disconnected
+            }
+        }
+
+        return false;
+    }*/
+
+
 
 
     /* true  ⇢ removing flatIdx would disconnect neighbours
