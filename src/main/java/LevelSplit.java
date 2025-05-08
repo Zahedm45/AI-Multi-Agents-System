@@ -83,7 +83,7 @@ public class LevelSplit {
         if (State.goals.length > 0) {
             ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
         }
-        if (ss != givenState) {
+        if (ss != null && ss != givenState) {
             allGoals.addAllIfAbsent(State.goals);
             givenState = ss;
         }
