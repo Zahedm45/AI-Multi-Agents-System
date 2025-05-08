@@ -54,7 +54,7 @@ class Print {
     }
 
     static void printSearchStatus(int expandedSize, int frontierSize) {
-        String statusTemplate = "#Expanded: %,8d, #Frontier: %,8d, #Generated: %,8d, Time: %3.3f s\n%s\n";
+        String statusTemplate = "\n#Expanded: %,8d, #Frontier: %,8d, #Generated: %,8d, Time: %3.3f s\n%s\n";
         double elapsedTime = (System.nanoTime() - Main.startTime) / 1_000_000_000d;
         System.err.format(statusTemplate, expandedSize, frontierSize, expandedSize + frontierSize,
                 elapsedTime, Memory.stringRep());

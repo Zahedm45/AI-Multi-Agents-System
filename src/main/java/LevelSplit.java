@@ -23,6 +23,7 @@ public class LevelSplit {
     //ArrayList<Goal> initGoals;
 
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
+    final int numBoxesPerGoal = 2;
 
 
     public LevelSplit(State initState) {
@@ -191,56 +192,64 @@ public class LevelSplit {
             switch (goal.type) {
 
                 case box -> {
-                    ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
-                    if (boxes == null || boxes.isEmpty()) Assert.fail("There is a box-goal, no box");
-                    TreeSet<AgentWithPos> agents = agentsByColor.get(boxes.get(0).box.color);
+                    ArrayList<BoxWithPos> boxesOfGoal = boxesByName.get(goal.name);
+                    if (boxesOfGoal == null || boxesOfGoal.isEmpty()) Assert.fail("There is a box-goal, no box");
+                    TreeSet<AgentWithPos> agents = agentsByColor.get(boxesOfGoal.get(0).box.color);
                     if (agents == null || agents.isEmpty()) continue;
 
-                    List<AgentWithPos> agentsToAdd = getRandomAgents(agents, 2);
-                    for (AgentWithPos awp :agentsToAdd) curAgents.add(awp, false);
-
-
                     // Find the shortest box
-                    Int2ObjectSortedMap<BoxWithPos> allBoxesByDist =
-                            findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals,
+                    Int2ObjectSortedMap<BoxWithPos> boxesOfGoalByDist =
+                            findAllBoxesByDistance(goal, boxesOfGoal, assignedBoxesForGoals,
                                     givenHeuristic.distances, agentsByColor, dupCells2);
-                    if (allBoxesByDist.isEmpty()) {
+                    if (boxesOfGoalByDist.isEmpty()) {
                         // There is no box, or not reachable from the goal cell.
                         continue;
-                        //Assert.fail("There is a box-goal, no box");
                     }
 
-
-
-                    curGoals.add(goal);
+                    ArrayList<AgentWithPos> agentsToAdd = new ArrayList<>(agents.size());
+                    ArrayList<BoxWithPos> boxesToAdd = new ArrayList<>(boxesOfGoalByDist.size());
                     int counter = 0;
-                    for (BoxWithPos bestB : allBoxesByDist.values()) {
+                    BitSet set = new BitSet();
+                    for (BoxWithPos bestB : boxesOfGoalByDist.values()) {
                         if (bestB == null) {
                             Assert.fail("No box found for goal: " + goal);
                         }
-                        if (counter == 0) {
-                            curBoxes.add(bestB, true);
-                            assignedBoxesForGoals.add(bestB.box.hash);
+
+                        for (AgentWithPos awp: agents) {
+                            if (set.get(awp.agent.number)) continue;
+                            if (!isReachable2(dupCells2, awp.flatIdx, bestB.flatIdx)) continue;
+                            agentsToAdd.add(awp);
+                            boxesToAdd.add(bestB);
+                            counter++;
+                            set.set(awp.agent.number);
+                            break;
                         }
-                        else curBoxes.add(bestB, false);
 
-
-                        // Finds the agents for current box (bestBox)
-/*                        AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestB, curAgents,
-                                curBoxes, givenHeuristic.distances);
-                        if (bestAgent != null) {
-                            curAgents.add(bestAgent, false);
-
-                        } else Assert.fail("No agent found for box: " + bestB);*/
-
-
-                        counter++;
-                        if (counter >= 2) break;
+                        if (counter >= numBoxesPerGoal) break;
                     }
 
 
+                    if (!agents.isEmpty() && !boxesToAdd.isEmpty()) {
+                        curGoals.add(goal);
+                        counter = 0;
+                        for (BoxWithPos bwp: boxesToAdd) {
+                            if (counter == 0) {
+                                curBoxes.add(bwp, true);
+                                assignedBoxesForGoals.add(bwp.box.hash);
+                            }
+                            else curBoxes.add(bwp, false);
+                            counter++;
+                        }
+
+                        for (AgentWithPos awp : agentsToAdd) {
+                            curAgents.add(awp, false);
+                        }
 
 
+                    }
+
+          /*          List<AgentWithPos> agentsToAdd = getRandomAgents(agents, 2);
+                    for (AgentWithPos awp :agentsToAdd) curAgents.add(awp, false);*/
 
                 }
 
@@ -545,9 +554,32 @@ public class LevelSplit {
         return isReachable;
     }
 
-    void updateAgentsBoxesPos(State solvedSubSte) {
 
+    private boolean isReachable2(Cell[] cells, int srcFlatIdx, int destFlatIdx) {
+        boolean isReachable = false;
+        Cell srcCell = cells[srcFlatIdx];
+        Goal srcGoal = srcCell.goal();
+        boolean srcWall = srcCell.isWall();
+
+        Cell destCell = cells[destFlatIdx];
+        Goal destGoal = destCell.goal();
+        boolean destWall = destCell.isWall();
+
+        srcCell.removeGoal();
+        srcCell.removeWall();
+        destCell.removeGoal();
+        destCell.removeWall();
+        if (FindBlocker.isReachable(srcFlatIdx, destFlatIdx, cells)) isReachable = true;
+
+        srcCell.setGoal(srcGoal);
+        srcCell.setWall(srcWall);
+
+        destCell.setGoal(destGoal);
+        destCell.setWall(destWall);
+
+        return isReachable;
     }
+
 
     State applyPlan(State state, Action[][] plan, Agent[] agents) {
 
