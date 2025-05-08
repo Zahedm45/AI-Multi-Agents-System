@@ -44,6 +44,8 @@ public class LevelSplit {
         List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
         int sizeCounter = 0;
         int val = 6;
+
+        // TODO with the same level size no more goal will solved
         while (State.goals.length > val) {
             for (int[] levelSize : subLevels) {
                 sizeCounter++;

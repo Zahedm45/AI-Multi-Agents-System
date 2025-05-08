@@ -43,6 +43,10 @@ public class Util {
         return newCells;
     }
 
+    public static boolean inBounds(int row, int col) {
+        return row >= 0 && row < Main.numRows && col >= 0 && col < Main.numCols;
+    }
+
 
     public static Cell[] makeDuplicateCellsGoalsReplacedByWalls(Cell[] oldCells) {
         Cell[] newCells = new Cell[oldCells.length];

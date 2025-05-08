@@ -2,6 +2,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.TreeSet;
 
 public class Test2 {
@@ -297,6 +298,29 @@ public class Test2 {
             Assert.fail("Blocked");
             System.out.println("Agent at (" + row + ", " + col + ") is blocked by walls.");
         }
+    }
+
+
+
+    void findingBlockingObjsTest() {
+        State state = initState;
+        if (!Main.levelName.equals("TESTALS103")) return;
+
+        IntOpenHashSet set = state.getAgentBoxPosSet();
+
+
+
+        for (Goal goal : State.goals) {
+            if (goal.name == '0') {
+                int boxPos = Util.flattenedIdx(5, 17);
+                IntOpenHashSet val = FindBlocker.findBlockersForGoal(goal.flatIdx, boxPos, State.cells, set);
+                Print.print("" + val);
+            }
+
+        }
+
+        Print.succeeded("Test findingBlockingObjsTest succeeded");
+
     }
 
 }

@@ -245,6 +245,7 @@ public class Main {
             test2.blockingPathTest();
             test2.findNearestNoBlockingPathTest();
             test2.cleanStateTest();
+            test2.findingBlockingObjsTest();
             return;
         }
 
