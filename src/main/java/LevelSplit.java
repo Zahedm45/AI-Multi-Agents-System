@@ -2,6 +2,7 @@ import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.*;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class LevelSplit {
     int initAgentSize;
@@ -206,6 +207,9 @@ public class LevelSplit {
                         continue;
                     }
 
+                    List<AgentWithPos> ranAgentList = new ArrayList<>(agents);
+                    Collections.shuffle(ranAgentList);
+
                     ArrayList<AgentWithPos> agentsToAdd = new ArrayList<>(agents.size());
                     ArrayList<BoxWithPos> boxesToAdd = new ArrayList<>(boxesOfGoalByDist.size());
                     int counter = 0;
@@ -215,7 +219,7 @@ public class LevelSplit {
                             Assert.fail("No box found for goal: " + goal);
                         }
 
-                        for (AgentWithPos awp: agents) {
+                        for (AgentWithPos awp: ranAgentList) {
                             if (set.get(awp.agent.number)) continue;
                             if (!isReachable2(dupCells2, awp.flatIdx, bestB.flatIdx)) continue;
                             agentsToAdd.add(awp);
