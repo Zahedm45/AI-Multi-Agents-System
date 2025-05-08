@@ -161,15 +161,3 @@ public class GraphSearch {
     }
 }
 
-
-class SearchResult {
-    final boolean isGoalState;
-    final State state;
-    final Action[][] plan;
-
-    public SearchResult(boolean isGoalState, State state, Action[][] plan) {
-        this.isGoalState = isGoalState;
-        this.state = state;
-        this.plan = plan;
-    }
-}

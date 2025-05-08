@@ -19,7 +19,6 @@ public class Agent implements Comparable<Agent> {
 
     // This is for deep-copy
     public Agent(Agent agent) {
-        //this.coordinate = agent.coordinate;
         this.number = agent.number;
         this.color = agent.color;
         this.ROW = agent.ROW;
@@ -39,74 +38,6 @@ public class Agent implements Comparable<Agent> {
                 ", color=" + color +
                 '}';
     }
-
-    /*
-    public void setCoords(Coordinate coordinate) {
-        this.coordinate = coordinate;
-    }
-
-*//*    public void setNumber(char number) {
-        this.number = number;
-    }*//*
-
-    public int number() {
-        return number;
-    }
-
-    public char getNumberChar() {
-        return (char) (number + '0');
-    }
-
-
-    public Coordinate coords() {
-        return coordinate;
-    }
-
-    public int row() {
-        return coordinate.row();
-    }
-
-    public int col() {
-        return coordinate.col();
-    }
-
-*//*    public char getNameId() {
-        return number;
-    }*//*
-
-    public Color color() {
-        return color;
-    }
-
-    @Override
-    public int hashCode() {
-        int prime = 11;
-        int result = prime * coordinate.hashCode();
-        result = prime * result + number;
-        result = prime * result + color.hashCode();
-        return  result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-
-        Agent agent = (Agent) obj;
-        return number == agent.number &&
-                color == agent.color &&
-                coordinate == agent.coordinate;
-    }
-
-
-    @Override
-    public String toString() {
-        return "Agent{" +
-                "number=" + number +
-                ", color=" + color +
-                ", coordinate=" + coordinate +
-                '}';
-    }*/
 }
 
 

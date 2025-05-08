@@ -44,32 +44,6 @@ public class Goal {
         this.type = type;
     }
 
-/*    public Goal(Goal goal) {
-        this.coordinate = goal.coordinate;
-        this.name = goal.name;
-        this.type = goal.type;
-    }*/
-
-
- /*   public Coordinate coords() {
-        return coordinate;
-    }
-
-    public int row() {
-        return coordinate.row();
-    }
-
-    public int col() {
-        return coordinate.col();
-    }
-
-    public GoalType type() {
-        return type;
-    }
-
-    public char name() {
-        return name;
-    }*/
 
     @Override
     public String toString() {

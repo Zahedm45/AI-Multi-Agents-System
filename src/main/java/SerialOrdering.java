@@ -793,13 +793,6 @@ class ColorWisedGoal {
     }
 
 
-/*    public boolean containsAgent(Agent agent) {
-        for (Agent agent2: agents) {
-            if (agent2.equals(agent)) return true;
-        }
-        return false;
-    }*/
-
     public boolean containsBox(BoxWithPos b) {
         for (BoxWithPos box : boxes) {
             if (box.equals(b)) return true;
@@ -946,26 +939,6 @@ class TaskByGoal {
         this.boxes = newBoxes;
     }
 
-/*
-    public void setWallsOnPos() {
-        for (AgentWithPos agent : agents) {
-            staticValues.cells[agent.flatIdx].setWall();
-        }
-        for (BoxWithPos box: boxes) {
-            staticValues.cells[box.flatIdx].setWall();
-        }
-    }
-*/
-
-
-/*    public void removeWallsOnPos() {
-        for (AgentWithPos agent : agents) {
-            staticValues.cells[agent.flatIdx].removeWall();
-        }
-        for (BoxWithPos box: boxes) {
-            staticValues.cells[box.flatIdx].removeWall();
-        }
-    }*/
 
     public TreeSet<AgentWithPos> agents() {
         return agents;
@@ -999,63 +972,3 @@ class TaskByGoal {
                 '}';
     }
 }
-
-
-
-
-
-
-      /*  // Replaces agents with walls
-        int[] agentPos = initState.agentPos;
-        for (int i = 0; i < agentPos.length; i++) {
-            cellc[agentPos[i]].setWall();
-        }
-        // Replaces boxes with walls
-        int[] boxPos = initState.boxPos;
-        for (int i = 0; i < boxPos.length; i++) {
-            cellc[boxPos[i]].setWall();
-        }
-
-
-        for (TaskByGoal task : tasks) {
-            // This just to match the constructor parameters
-            ArrayList<Goal> goals;
-            if (task.goal != null) {
-                goals = new ArrayList<>(1);
-                goals.add(task.goal);
-            }
-            else goals = new ArrayList<>(0);
-
-            task.state = new State(task.agents(), task.boxes(), goals, cellc);
-            task.staticValues = new StaticValueKeeper();
-        }
-
-        ArrayList<TaskByGoal> nonPathBlockingGoals= new ArrayList<>(State.goals.length);
-        ArrayList<TaskByGoal> pathBlockingGoals = new ArrayList<>(State.goals.length);
-
-        // The aim: find the independence goals
-        for (TaskByGoal task: tasks) {
-            task.removeWallsOnPos();
-            StaticValueKeeper staticVals = task.staticValues;
-            State.setStaticValues(staticVals);
-            State curState = task.state;
-            int[] regionsIds = regionLabelling.labelRegions(State.cells, Main.numRows, Main.numCols);
-
-
-
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            Action[][] currPlan = GraphSearch.search(curState, frontier);
-
-            if (currPlan == null) {
-                // Can not be solved
-                tasksThatCannotBeSolved.add(task);
-                Print.warn("Goal: " + task.letter + " cannot be solved.");
-                continue;
-            }
-
-            Print.succeeded("Goal: " + task.letter + " can be solved.");
-            //State solvedState = applyPlan(curState, currPlan, staticVals.agents);
-            task.setWallsOnPos();
-            tasksThatCanBeSolved.add(task);
-        }
-*/

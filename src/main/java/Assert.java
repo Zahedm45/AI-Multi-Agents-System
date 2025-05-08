@@ -2,7 +2,7 @@ import java.util.HashSet;
 import java.util.Objects;
 
 public class Assert {
-    public static boolean ENABLED = true;
+    public static boolean ENABLED = Main.DEBUG;
 
     public static void equals(Object actual, Object expected, String message) {
         if (ENABLED && !Objects.equals(actual, expected)) {
