@@ -63,6 +63,15 @@ public class LevelSplit {
         }
 
 
+        if (State.goals.length >= 6)
+            subLevels = Util.getSubLevelSizes(4, 4);
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
+        }
+
 
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
@@ -154,14 +163,8 @@ public class LevelSplit {
         //if (isLast) curGoals.addAll(goalsToBeSolved);
 
         Cell[] dupCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
-        if (sizeCounter >= 27) {
-            Util.printCell(dupCells, new TreeSet<>(), new ArrayList<>());
-        }
-
         setWallsForCompletedGoals(dupCells, completedGoals.goals);
-        if (sizeCounter >= 27) {
-            Util.printCell(dupCells, new TreeSet<>(), new ArrayList<>());
-        }
+
 
 
         GoalWrapper nonPathBlockingGoals = new GoalWrapper();
