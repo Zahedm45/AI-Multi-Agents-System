@@ -166,11 +166,12 @@ public class LevelSplit {
         setWallsForCompletedGoals(dupCells, completedGoals.goals);
 
 
-
+        IntOpenHashSet posSet = givenState.getAgentBoxPosSet();
         GoalWrapper nonPathBlockingGoals = new GoalWrapper();
         // Filters goals that do not block paths
         for (Goal goal : goalsInRegion.goals) {
-            if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells)) continue;
+            //if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells)) continue;
+            if (CleanLevel.isBlockingPath2(goal.flatIdx, dupCells, posSet)) continue;
             nonPathBlockingGoals.add(goal);
             dupCells[goal.flatIdx].setWall();
         }
