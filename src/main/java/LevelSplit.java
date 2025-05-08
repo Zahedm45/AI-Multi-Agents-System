@@ -41,26 +41,37 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
+        List<int[]> subLevels = Util.getSubLevelSizes(2, 6);
         int sizeCounter = 0;
         int val = 6;
 
         // TODO with the same level size no more goal will solved
-        while (State.goals.length > val) {
+/*        while (State.goals.length > val) {
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
                 boolean isLast = sizeCounter == subLevels.size();
                 curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
             }
             if (State.goals.length < val) break;
-        }
+        }*/
 
 
-/*        for (int[] levelSize : subLevels) {
+        for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-        }*/
+        }
+
+
+        if (State.goals.length >= 6)
+        subLevels = Util.getSubLevelSizes(6, 2);
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+        }
+
+
 
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
@@ -167,6 +178,7 @@ public class LevelSplit {
         removeWallsForCurABG(curAgents, curBoxes, goalsInRegion, dupCells);
         Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);*/
 
+        dupCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
         IntOpenHashSet assignedBoxesForGoals = new IntOpenHashSet();
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
@@ -213,6 +225,9 @@ public class LevelSplit {
                 case agent -> {
 
                     AgentWithPos awp = agentByName.get(goal.name);
+                    if (!FindBlocker.isReachable(goal.flatIdx, awp.flatIdx, dupCells)) continue;
+
+
                     ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
                     // Add only the goal of agent which has no boxes.
                     if (boxesOfAgent == null || boxesOfAgent.isEmpty()) {
@@ -280,7 +295,7 @@ public class LevelSplit {
                     Util.levelStr(startRow, startCol, endRow, endCol) +
                     " cannot be solved for now!";
             Print.warn(str);
-            return null;
+            Assert.fail("Failed");
         }
 
         //State solvedSubState = applyPlan(stateToSolve, currPlan, State.agents);
