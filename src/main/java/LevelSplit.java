@@ -47,6 +47,7 @@ public class LevelSplit {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
         }
 
 
@@ -56,6 +57,7 @@ public class LevelSplit {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
         }
 
 
