@@ -8,7 +8,7 @@ public class GraphSearch {
     static int totalFrontier = 0;
 
 
-    public static SearchResult searchForLS(State state, Frontier frontier, int explorationLimit) {
+ /*   public static SearchResult searchForLS(State state, Frontier frontier, int explorationLimit) {
         int iterations = 0;
         frontier.add(state);
         IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
@@ -47,15 +47,15 @@ public class GraphSearch {
                 if (!exploredStates.contains(expandedState.hashCode())) {
                     if (!frontier.contains(expandedState)) {
                         frontier.add(expandedState);
-/*                        if (expandedState.betterThan(bestStateSoFar, frontier.heuristic())) {
+*//*                        if (expandedState.betterThan(bestStateSoFar, frontier.heuristic())) {
                             bestStateSoFar = expandedState;
-                        }*/
+                        }*//*
                     }
                 }
             }
 
         }
-    }
+    }*/
 
     public static State searchForLS2(State state, Frontier frontier, int explorationLimit) {
         int iterations = 0;
