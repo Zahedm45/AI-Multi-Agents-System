@@ -197,23 +197,239 @@ public class Main {
 
 
     public static Action[][] search(State state, String strategy) {
-        switch (strategy) {
-            case "-astar":
-                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
-                return GraphSearch.search(state, frontier);
-            case "-cso":
-                return new SerialOrdering(state).search();
-            default:
-                System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
-                        "-greedy to set the search strategy.");
+        // Ensure strategy doesn't have any hyphens
+        if (strategy.startsWith("-")) {
+            strategy = strategy.substring(1);
+            System.err.println("Removed hyphen from strategy, using: " + strategy);
         }
-        return null;
+        
+        // Analyze map characteristics to identify constrained environments
+        boolean isTightEnvironment = analyzeEnvironment(state);
+        
+        // Special case for very small problems - always use A* directly regardless of strategy
+        if (state.agentPos.length < 5) {
+            System.err.println("Small problem detected, using A* directly for " + state.agentPos.length + " agents");
+            return GraphSearch.search(state, new FrontierBestFirst(new HeuristicAStar(state)));
+        }
+        
+        // Special case for very complex problems (many agents or tight environments)
+        if (state.agentPos.length > 10 || (state.agentPos.length > 8 && isTightEnvironment)) {
+            System.err.println("Complex problem detected with " + state.agentPos.length + 
+                              " agents in " + (isTightEnvironment ? "constrained" : "open") + 
+                              " environment, using specialized approach");
+            return solveWithSimplifiedApproach(state);
+        }
+        
+        // If strategy is "hybrid", select algorithm based on problem size and environment
+        if ("hybrid".equals(strategy)) {
+            System.err.println("Using hybrid approach based on problem characteristics");
+            
+            if (state.agentPos.length < 7) {
+                if (isTightEnvironment) {
+                    // For small problems in constrained spaces, use CBS
+                    System.err.println("Small problem in constrained space: using CBS");
+                    CBS.DEFAULT_TIME_LIMIT = 120000; // 2 minutes
+                    return CBS.search(state, new FrontierBestFirst(new HeuristicPrecomputedDistance(state)));
+                } else {
+                    // For small problems in open spaces, use A*
+                    System.err.println("Small problem in open space: using A*");
+                    return GraphSearch.search(state, new FrontierBestFirst(new HeuristicPrecomputedDistance(state)));
+                }
+            } else if (state.agentPos.length < 9) {
+                // For medium problems, use CBS
+                System.err.println("Medium problem: using CBS");
+                CBS.DEFAULT_TIME_LIMIT = 120000; // 2 minutes
+                return CBS.search(state, new FrontierBestFirst(new HeuristicPrecomputedDistance(state)));
+            } else {
+                // For larger problems, use EECBS
+                System.err.println("Large problem: using EECBS");
+                EECBS eecbs = new EECBS(state, isTightEnvironment ? 2.0 : 1.5); // Higher suboptimality for tight spaces
+                eecbs.setTimeLimit(180000); // 3 minutes
+                return eecbs.search();
+            }
+        }
+        
+        System.err.println("Using specified strategy: " + strategy);
+        
+        // Standard search strategies
+        switch (strategy.toLowerCase()) {
+            case "bfs":
+                System.err.println("Using BFS search");
+                return GraphSearch.search(state, new FrontierBFS());
+            case "dfs":
+                System.err.println("DFS not implemented, using BFS instead");
+                return GraphSearch.search(state, new FrontierBFS());
+            case "astar":
+                System.err.println("Using A* search");
+                return GraphSearch.search(state, new FrontierBestFirst(new HeuristicAStar(state)));
+            case "wastar":
+                System.err.println("Using Weighted A* search with weight 5");
+                // Default weight of 5
+                return GraphSearch.search(state, new FrontierBestFirst(new HeuristicWeightedAStar(state, 5)));
+            case "greedy":
+                System.err.println("Using Greedy search");
+                return GraphSearch.search(state, new FrontierBestFirst(new HeuristicGreedy(state)));
+            case "cbs":
+                System.err.println("Using improved CBS implementation");
+                return CBS.search(state, new FrontierBestFirst(new HeuristicAStar(state)));
+            case "eecbs":
+                System.err.println("Using fixed EECBS implementation");
+                EECBS eecbs = new EECBS(state);
+                return eecbs.search();
+            case "coord":
+                System.err.println("Using CoordinatedSearch implementation");
+                CoordinatedSearch coordSearch = new CoordinatedSearch(state);
+                return coordSearch.search();
+            case "adaptive":
+                System.err.println("Using EECBS with adaptive suboptimality");
+                double suboptimality = 1.1; // Start with 10% suboptimality
+                
+                // Increase suboptimality for larger problems and tight environments
+                if (state.agentPos.length > 5) {
+                    suboptimality = 1.2; // 20%
+                }
+                if (state.agentPos.length > 10 || isTightEnvironment) {
+                    suboptimality = 1.5; // 50%
+                }
+                if (state.agentPos.length > 15) {
+                    suboptimality = 2.0; // 100%
+                }
+                
+                EECBS adaptiveEecbs = new EECBS(state, suboptimality);
+                return adaptiveEecbs.search();
+            case "comm":
+                System.err.println("Using CommunicativeSearch implementation");
+                CommunicativeSearch communicativeSearch = new CommunicativeSearch(state);
+                return communicativeSearch.search();
+            default:
+                // Default to A* for small problems, CBS for medium, and EECBS for large
+                System.err.println("Strategy not recognized: '" + strategy + "'");
+                System.err.println("Using automatic algorithm selection based on agent count");
+                if (state.agentPos.length <= 4) {
+                    System.err.println("Small problem, using A*");
+                    return GraphSearch.search(state, new FrontierBestFirst(new HeuristicAStar(state)));
+                } else if (state.agentPos.length <= 8) {
+                    System.err.println("Medium problem, using CBS");
+                    return CBS.search(state, new FrontierBestFirst(new HeuristicAStar(state)));
+                } else {
+                    System.err.println("Large problem, using EECBS");
+                    EECBS defaultEecbs = new EECBS(state, 1.2);
+                    return defaultEecbs.search();
+                }
+        }
+    }
+    
+    /**
+     * Simplified approach for solving complex problems with many agents
+     * This uses a sequence of algorithms with increasing suboptimality bounds
+     * to try to find a solution within memory and time constraints
+     */
+    private static Action[][] solveWithSimplifiedApproach(State state) {
+        // Ensure distances are precomputed for better heuristics
+        if (distances == null || distances.isEmpty()) {
+            System.err.println("Pre-computing distances for accurate pathfinding...");
+            distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+        }
+        
+        try {
+            // Attempt with increasing levels of approximation
+            
+            // 1. First try CommunicativeSearch which is designed for complex scenarios
+            System.err.println("Trying CommunicativeSearch for complex scenario");
+            CommunicativeSearch commSearch = new CommunicativeSearch(state);
+            Action[][] commPlan = commSearch.search();
+            
+            if (commPlan != null) {
+                System.err.println("CommunicativeSearch found a solution");
+                return commPlan;
+            }
+            
+            // 2. Try EECBS with high suboptimality (faster but less optimal)
+            System.err.println("CommunicativeSearch failed, trying EECBS with high suboptimality");
+            EECBS eecbs = new EECBS(state, 2.5); // Allow solutions up to 2.5x optimal cost
+            eecbs.setTimeLimit(180000); // 3 minutes
+            Action[][] eecbsPlan = eecbs.search();
+            
+            if (eecbsPlan != null) {
+                System.err.println("EECBS found a solution");
+                return eecbsPlan;
+            }
+            
+            // 3. As a last resort, try CBS with longer timeout
+            System.err.println("EECBS failed, trying CBS with longer timeout");
+            CBS.DEFAULT_TIME_LIMIT = 180000; // 3 minutes
+            Action[][] cbsPlan = CBS.search(state, 
+                new FrontierBestFirst(new HeuristicPrecomputedDistance(state)));
+                
+            if (cbsPlan != null) {
+                System.err.println("CBS found a solution");
+                return cbsPlan;
+            }
+            
+            // 4. If all else fails, try A* with precomputed distances
+            System.err.println("All approaches failed, using A* as final fallback");
+            return GraphSearch.search(state, 
+                   new FrontierBestFirst(new HeuristicPrecomputedDistance(state)));
+            
+        } catch (Exception e) {
+            System.err.println("Error in specialized approach: " + e.getMessage());
+            e.printStackTrace();
+            
+            // Final fallback to simple A*
+            System.err.println("Error occurred, falling back to simple A*");
+            try {
+                return GraphSearch.search(state, 
+                      new FrontierBestFirst(new HeuristicAStar(state)));
+            } catch (Exception e2) {
+                System.err.println("Final A* fallback also failed: " + e2.getMessage());
+                return null; // Cannot solve
+            }
+        }
+    }
+
+    /**
+     * Analyzes the environment to determine if it's constrained/tight
+     * This helps in selecting the appropriate algorithm
+     * @return true if the environment is constrained (lots of walls, narrow corridors)
+     */
+    private static boolean analyzeEnvironment(State state) {
+        // Calculate the ratio of walls to total cells
+        double wallRatio = (double) Main.numOfWalls / Main.numberOfCells;
+        
+        // Calculate average free space around agents
+        int totalFreeNeighbors = 0;
+        for (int agentPos : state.agentPos) {
+            int[] rc = Util.unflattenedIdx(agentPos);
+            int r = rc[0];
+            int c = rc[1];
+            
+            // Check all four directions
+            int freeNeighbors = 0;
+            if (r > 0 && !state.cells[Util.flattenedIdx(r-1, c)].wall) freeNeighbors++;
+            if (r < Main.numRows-1 && !state.cells[Util.flattenedIdx(r+1, c)].wall) freeNeighbors++;
+            if (c > 0 && !state.cells[Util.flattenedIdx(r, c-1)].wall) freeNeighbors++;
+            if (c < Main.numCols-1 && !state.cells[Util.flattenedIdx(r, c+1)].wall) freeNeighbors++;
+            
+            totalFreeNeighbors += freeNeighbors;
+        }
+        double avgFreeNeighbors = (double) totalFreeNeighbors / state.agentPos.length;
+        
+        // Consider agent density (agents per free cell)
+        int freeCells = Main.numberOfCells - Main.numOfWalls;
+        double agentDensity = (double) state.agentPos.length / freeCells;
+        
+        // Determine if environment is tight based on these metrics
+        boolean isTight = wallRatio > 0.3 || avgFreeNeighbors < 3.0 || agentDensity > 0.15;
+        
+        System.err.println("Environment analysis: Wall ratio=" + String.format("%.2f", wallRatio) + 
+                          ", Avg free neighbors=" + String.format("%.2f", avgFreeNeighbors) + 
+                          ", Agent density=" + String.format("%.2f", agentDensity) + 
+                          " -> " + (isTight ? "CONSTRAINED" : "OPEN") + " environment");
+        
+        return isTight;
     }
 
     public static void main(String[] args) throws IOException {
-
-
-
         System.err.println("SearchClient initializing. I am sending this using the error output stream.");
         // Send client name to server.
         System.out.println("SearchClient");
@@ -225,7 +441,6 @@ public class Main {
                 new InputStreamReader(System.in, StandardCharsets.US_ASCII)
         );
         State state = Main.parseLevel(serverMessages);
-
 
         Test test = null;
         if (args.length > 0) {
@@ -242,10 +457,18 @@ public class Main {
             return;
         }
 
-
         // Select search strategy.
         if (args.length > 0) {
             strategy = args[0].toLowerCase(Locale.ROOT);
+            // Remove any leading hyphen (since run.sh adds a hyphen)
+            if (strategy.startsWith("-")) {
+                strategy = strategy.substring(1);
+            }
+            System.err.println("Strategy from command line: " + strategy);
+        } else {
+            // Default to A* if no strategy specified
+            strategy = "astar";
+            System.err.println("No strategy specified, defaulting to: " + strategy);
         }
 
         // Search for a plan.
@@ -256,7 +479,6 @@ public class Main {
             System.err.println("Maximum memory usage exceeded.");
             plan = null;
         }
-
 
         // Print plan to server.
         if (plan == null) {
@@ -276,11 +498,7 @@ public class Main {
                 serverMessages.readLine();
             }
         }
-
-
     }
-
-
 }
 
 

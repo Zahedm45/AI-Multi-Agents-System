@@ -1,0 +1,521 @@
+=== Benchmark started at Wed May  7 22:54:57 CEST 2025 ===
+Timeout per level: 30 seconds
+Compiling Java code...
+Found 44 levels to process with 3 strategies
+Total number of tests to run: 132
+Results will be saved to benchmark_results/benchmark_results.csv
+-------------------------------------------------------------------------
+
+=== Processing level: AAAFUN ===
+[1/132 - 0% complete] Running AAAFUN with astar (est. remaining: 0m 0s)
+  ✗ FAILED: AAAFUN with astar (timeout or unsolvable)
+[2/132 - 1% complete] Running AAAFUN with hybrid (est. remaining: 30m 20s)
+  ✗ FAILED: AAAFUN with hybrid (timeout or unsolvable)
+[3/132 - 2% complete] Running AAAFUN with eecbs (est. remaining: 40m 51s)
+  ✗ FAILED: AAAFUN with eecbs (timeout or unsolvable)
+  No successful strategy found for AAAFUN
+
+=== Processing level: AGACode ===
+[4/132 - 3% complete] Running AGACode with astar (est. remaining: 44m 48s)
+  ✗ FAILED: AGACode with astar (timeout or unsolvable)
+[5/132 - 3% complete] Running AGACode with hybrid (est. remaining: 48m 41s)
+  ✗ FAILED: AGACode with hybrid (timeout or unsolvable)
+[6/132 - 4% complete] Running AGACode with eecbs (est. remaining: 48m 18s)
+  ✗ FAILED: AGACode with eecbs (timeout or unsolvable)
+  No successful strategy found for AGACode
+
+=== Processing level: AIAgents ===
+[7/132 - 5% complete] Running AIAgents with astar (est. remaining: 50m 0s)
+  ✓ SOLVED: AIAgents with astar in 2.137s using 73.13MB with 31 actions
+[8/132 - 6% complete] Running AIAgents with hybrid (est. remaining: 51m 40s)
+  ✓ SOLVED: AIAgents with hybrid in 2.262s using 73.14MB with 31 actions
+[9/132 - 6% complete] Running AIAgents with eecbs (est. remaining: 51m 15s)
+  ✓ SOLVED: AIAgents with eecbs in 2.393s using 74.13MB with 31 actions
+  Best strategy for AIAgents: astar
+
+=== Processing level: BfsFreaks ===
+[10/132 - 7% complete] Running BfsFreaks with astar (est. remaining: 52m 52s)
+  ✓ SOLVED: BfsFreaks with astar in 1.719s using 135.93
+66.05MB with 248 actions
+[11/132 - 8% complete] Running BfsFreaks with hybrid (est. remaining: 52m 26s)
+  ✓ SOLVED: BfsFreaks with hybrid in 1.900s using 134.72
+65.90MB with 248 actions
+[12/132 - 9% complete] Running BfsFreaks with eecbs (est. remaining: 52m 0s)
+  ✓ SOLVED: BfsFreaks with eecbs in 1.962s using 137.89
+68.56MB with 248 actions
+  Best strategy for BfsFreaks: astar
+
+=== Processing level: Bouncer ===
+[13/132 - 9% complete] Running Bouncer with astar (est. remaining: 51m 34s)
+  ✗ FAILED: Bouncer with astar (timeout or unsolvable)
+[14/132 - 10% complete] Running Bouncer with hybrid (est. remaining: 51m 8s)
+  ✗ FAILED: Bouncer with hybrid (timeout or unsolvable)
+[15/132 - 11% complete] Running Bouncer with eecbs (est. remaining: 50m 42s)
+  ✗ FAILED: Bouncer with eecbs (timeout or unsolvable)
+  No successful strategy found for Bouncer
+
+=== Processing level: CerealWif ===
+[16/132 - 12% complete] Running CerealWif with astar (est. remaining: 52m 12s)
+  ✗ FAILED: CerealWif with astar (timeout or unsolvable)
+[17/132 - 12% complete] Running CerealWif with hybrid (est. remaining: 51m 45s)
+  ✗ FAILED: CerealWif with hybrid (timeout or unsolvable)
+[18/132 - 13% complete] Running CerealWif with eecbs (est. remaining: 51m 18s)
+  ✗ FAILED: CerealWif with eecbs (timeout or unsolvable)
+  No successful strategy found for CerealWif
+
+=== Processing level: Cliff ===
+[19/132 - 14% complete] Running Cliff with astar (est. remaining: 50m 51s)
+  ✓ SOLVED: Cliff with astar in 1.625s using 110.40
+109.66
+111.37
+49.50MB with 170 actions
+[20/132 - 15% complete] Running Cliff with hybrid (est. remaining: 50m 24s)
+  ✓ SOLVED: Cliff with hybrid in 1.701s using 109.43
+107.73
+110.36
+47.89MB with 170 actions
+[21/132 - 15% complete] Running Cliff with eecbs (est. remaining: 49m 57s)
+  ✓ SOLVED: Cliff with eecbs in 1.917s using 116.54
+114.83
+117.15
+55.38MB with 170 actions
+  Best strategy for Cliff: astar
+
+=== Processing level: CompCheck ===
+[22/132 - 16% complete] Running CompCheck with astar (est. remaining: 49m 30s)
+  ✓ SOLVED: CompCheck with astar in 0.943s using 54.95MB with 181 actions
+[23/132 - 17% complete] Running CompCheck with hybrid (est. remaining: 49m 3s)
+  ✓ SOLVED: CompCheck with hybrid in 0.929s using 56.60MB with 181 actions
+[24/132 - 18% complete] Running CompCheck with eecbs (est. remaining: 48m 36s)
+  ✓ SOLVED: CompCheck with eecbs in 0.881s using 57.95MB with 181 actions
+  Best strategy for CompCheck: astar
+
+=== Processing level: CphAirprt ===
+[25/132 - 18% complete] Running CphAirprt with astar (est. remaining: 48m 9s)
+  ✗ FAILED: CphAirprt with astar (timeout or unsolvable)
+[26/132 - 19% complete] Running CphAirprt with hybrid (est. remaining: 47m 42s)
+  ✗ FAILED: CphAirprt with hybrid (timeout or unsolvable)
+[27/132 - 20% complete] Running CphAirprt with eecbs (est. remaining: 47m 15s)
+  ✗ FAILED: CphAirprt with eecbs (timeout or unsolvable)
+  No successful strategy found for CphAirprt
+
+=== Processing level: Eighty ===
+[28/132 - 21% complete] Running Eighty with astar (est. remaining: 46m 48s)
+  ✗ FAILED: Eighty with astar (timeout or unsolvable)
+[29/132 - 21% complete] Running Eighty with hybrid (est. remaining: 46m 21s)
+  ✗ FAILED: Eighty with hybrid (timeout or unsolvable)
+[30/132 - 22% complete] Running Eighty with eecbs (est. remaining: 45m 54s)
+  ✗ FAILED: Eighty with eecbs (timeout or unsolvable)
+  No successful strategy found for Eighty
+
+=== Processing level: EulerPpl ===
+[31/132 - 23% complete] Running EulerPpl with astar (est. remaining: 45m 27s)
+  ✗ FAILED: EulerPpl with astar (timeout or unsolvable)
+[32/132 - 24% complete] Running EulerPpl with hybrid (est. remaining: 45m 0s)
+  ✗ FAILED: EulerPpl with hybrid (timeout or unsolvable)
+[33/132 - 25% complete] Running EulerPpl with eecbs (est. remaining: 44m 33s)
+  ✗ FAILED: EulerPpl with eecbs (timeout or unsolvable)
+  No successful strategy found for EulerPpl
+
+=== Processing level: Flower ===
+[34/132 - 25% complete] Running Flower with astar (est. remaining: 44m 6s)
+  ✗ FAILED: Flower with astar (timeout or unsolvable)
+[35/132 - 26% complete] Running Flower with hybrid (est. remaining: 43m 39s)
+  ✗ FAILED: Flower with hybrid (timeout or unsolvable)
+[36/132 - 27% complete] Running Flower with eecbs (est. remaining: 43m 12s)
+  ✗ FAILED: Flower with eecbs (timeout or unsolvable)
+  No successful strategy found for Flower
+
+=== Processing level: Greeders ===
+[37/132 - 28% complete] Running Greeders with astar (est. remaining: 44m 20s)
+  ✗ FAILED: Greeders with astar (timeout or unsolvable)
+[38/132 - 28% complete] Running Greeders with hybrid (est. remaining: 43m 52s)
+  ✗ FAILED: Greeders with hybrid (timeout or unsolvable)
+[39/132 - 29% complete] Running Greeders with eecbs (est. remaining: 43m 24s)
+  ✗ FAILED: Greeders with eecbs (timeout or unsolvable)
+  No successful strategy found for Greeders
+
+=== Processing level: Happyya ===
+[40/132 - 30% complete] Running Happyya with astar (est. remaining: 42m 56s)
+  ✓ SOLVED: Happyya with astar in 1.311s using 93.38MB with 136 actions
+[41/132 - 31% complete] Running Happyya with hybrid (est. remaining: 42m 28s)
+  ✓ SOLVED: Happyya with hybrid in 1.216s using 85.49MB with 136 actions
+[42/132 - 31% complete] Running Happyya with eecbs (est. remaining: 42m 0s)
+  ✓ SOLVED: Happyya with eecbs in 1.110s using 89.37MB with 136 actions
+  Best strategy for Happyya: astar
+
+=== Processing level: Hashtag ===
+[43/132 - 32% complete] Running Hashtag with astar (est. remaining: 41m 32s)
+  ✓ SOLVED: Hashtag with astar in 0.623s using 25.91MB with 65 actions
+[44/132 - 33% complete] Running Hashtag with hybrid (est. remaining: 41m 4s)
+  ✓ SOLVED: Hashtag with hybrid in 0.754s using 28.13MB with 65 actions
+[45/132 - 34% complete] Running Hashtag with eecbs (est. remaining: 40m 36s)
+  ✓ SOLVED: Hashtag with eecbs in 0.702s using 27.83MB with 65 actions
+  Best strategy for Hashtag: astar
+
+=== Processing level: JAMP ===
+[46/132 - 34% complete] Running JAMP with astar (est. remaining: 40m 8s)
+  ✓ SOLVED: JAMP with astar in 2.096s using 25.30MB with 62 actions
+[47/132 - 35% complete] Running JAMP with hybrid (est. remaining: 39m 40s)
+  ✓ SOLVED: JAMP with hybrid in 2.222s using 27.87MB with 62 actions
+[48/132 - 36% complete] Running JAMP with eecbs (est. remaining: 39m 12s)
+  ✓ SOLVED: JAMP with eecbs in 1.983s using 112.29MB with 62 actions
+  Best strategy for JAMP: astar
+
+=== Processing level: JarvisExe ===
+[49/132 - 37% complete] Running JarvisExe with astar (est. remaining: 38m 44s)
+  ✓ SOLVED: JarvisExe with astar in 1.650s using 94.36
+85.24MB with 120 actions
+[50/132 - 37% complete] Running JarvisExe with hybrid (est. remaining: 38m 16s)
+  ✓ SOLVED: JarvisExe with hybrid in 1.689s using 90.50
+80.87MB with 120 actions
+[51/132 - 38% complete] Running JarvisExe with eecbs (est. remaining: 37m 48s)
+  ✓ SOLVED: JarvisExe with eecbs in 1.361s using 91.49
+80.85MB with 120 actions
+  Best strategy for JarvisExe: astar
+
+=== Processing level: MABRY ===
+[52/132 - 39% complete] Running MABRY with astar (est. remaining: 37m 20s)
+  ✓ SOLVED: MABRY with astar in 3.087s using 64.05
+90.66
+186.01MB with 63 actions
+[53/132 - 40% complete] Running MABRY with hybrid (est. remaining: 36m 52s)
+  ✓ SOLVED: MABRY with hybrid in 3.237s using 62.84
+92.43
+189.78MB with 63 actions
+[54/132 - 40% complete] Running MABRY with eecbs (est. remaining: 36m 24s)
+  ✓ SOLVED: MABRY with eecbs in 2.947s using 63.05
+84.00
+172.30MB with 63 actions
+  Best strategy for MABRY: astar
+
+=== Processing level: MAIzeRun ===
+[55/132 - 41% complete] Running MAIzeRun with astar (est. remaining: 35m 56s)
+  ✓ SOLVED: MAIzeRun with astar in 1.211s using 110.64MB with 215 actions
+[56/132 - 42% complete] Running MAIzeRun with hybrid (est. remaining: 35m 28s)
+  ✓ SOLVED: MAIzeRun with hybrid in 1.359s using 109.72MB with 215 actions
+[57/132 - 43% complete] Running MAIzeRun with eecbs (est. remaining: 35m 0s)
+  ✓ SOLVED: MAIzeRun with eecbs in 1.507s using 122.58MB with 215 actions
+  Best strategy for MAIzeRun: astar
+
+=== Processing level: MSPaint ===
+[58/132 - 43% complete] Running MSPaint with astar (est. remaining: 34m 32s)
+  ✗ FAILED: MSPaint with astar (timeout or unsolvable)
+[59/132 - 44% complete] Running MSPaint with hybrid (est. remaining: 34m 4s)
+  ✗ FAILED: MSPaint with hybrid (timeout or unsolvable)
+[60/132 - 45% complete] Running MSPaint with eecbs (est. remaining: 33m 36s)
+  ✗ FAILED: MSPaint with eecbs (timeout or unsolvable)
+  No successful strategy found for MSPaint
+
+=== Processing level: Marathon ===
+[61/132 - 46% complete] Running Marathon with astar (est. remaining: 33m 8s)
+  ✗ FAILED: Marathon with astar (timeout or unsolvable)
+[62/132 - 46% complete] Running Marathon with hybrid (est. remaining: 32m 40s)
+  ✗ FAILED: Marathon with hybrid (timeout or unsolvable)
+[63/132 - 47% complete] Running Marathon with eecbs (est. remaining: 32m 12s)
+  ✗ FAILED: Marathon with eecbs (timeout or unsolvable)
+  No successful strategy found for Marathon
+
+=== Processing level: Medibots ===
+[64/132 - 48% complete] Running Medibots with astar (est. remaining: 31m 44s)
+  ✗ FAILED: Medibots with astar (timeout or unsolvable)
+[65/132 - 49% complete] Running Medibots with hybrid (est. remaining: 31m 16s)
+  ✗ FAILED: Medibots with hybrid (timeout or unsolvable)
+[66/132 - 50% complete] Running Medibots with eecbs (est. remaining: 30m 48s)
+  ✗ FAILED: Medibots with eecbs (timeout or unsolvable)
+  No successful strategy found for Medibots
+
+=== Processing level: Monad ===
+[67/132 - 50% complete] Running Monad with astar (est. remaining: 30m 20s)
+  ✓ SOLVED: Monad with astar in 2.033s using 169.12MB with 95 actions
+[68/132 - 51% complete] Running Monad with hybrid (est. remaining: 29m 52s)
+  ✗ FAILED: Monad with hybrid (timeout or unsolvable)
+[69/132 - 52% complete] Running Monad with eecbs (est. remaining: 29m 24s)
+  ✗ FAILED: Monad with eecbs (timeout or unsolvable)
+  Best strategy for Monad: astar
+
+=== Processing level: NameHere ===
+[70/132 - 53% complete] Running NameHere with astar (est. remaining: 28m 56s)
+  ✗ FAILED: NameHere with astar (timeout or unsolvable)
+[71/132 - 53% complete] Running NameHere with hybrid (est. remaining: 28m 28s)
+  ✗ FAILED: NameHere with hybrid (timeout or unsolvable)
+[72/132 - 54% complete] Running NameHere with eecbs (est. remaining: 28m 0s)
+  ✗ FAILED: NameHere with eecbs (timeout or unsolvable)
+  No successful strategy found for NameHere
+
+=== Processing level: OnlyLast ===
+[73/132 - 55% complete] Running OnlyLast with astar (est. remaining: 27m 32s)
+  ✓ SOLVED: OnlyLast with astar in 0.620s using 34.85MB with 16 actions
+[74/132 - 56% complete] Running OnlyLast with hybrid (est. remaining: 27m 4s)
+  ✓ SOLVED: OnlyLast with hybrid in 0.588s using 38.69MB with 16 actions
+[75/132 - 56% complete] Running OnlyLast with eecbs (est. remaining: 26m 36s)
+  ✓ SOLVED: OnlyLast with eecbs in 0.668s using 34.22MB with 16 actions
+  Best strategy for OnlyLast: astar
+
+=== Processing level: PIAF ===
+[76/132 - 57% complete] Running PIAF with astar (est. remaining: 26m 8s)
+  ✗ FAILED: PIAF with astar (timeout or unsolvable)
+[77/132 - 58% complete] Running PIAF with hybrid (est. remaining: 25m 40s)
+  ✗ FAILED: PIAF with hybrid (timeout or unsolvable)
+[78/132 - 59% complete] Running PIAF with eecbs (est. remaining: 25m 12s)
+  ✗ FAILED: PIAF with eecbs (timeout or unsolvable)
+  No successful strategy found for PIAF
+
+=== Processing level: PandorAI ===
+[79/132 - 59% complete] Running PandorAI with astar (est. remaining: 24m 44s)
+  ✗ FAILED: PandorAI with astar (timeout or unsolvable)
+[80/132 - 60% complete] Running PandorAI with hybrid (est. remaining: 24m 16s)
+  ✗ FAILED: PandorAI with hybrid (timeout or unsolvable)
+[81/132 - 61% complete] Running PandorAI with eecbs (est. remaining: 23m 48s)
+  ✗ FAILED: PandorAI with eecbs (timeout or unsolvable)
+  No successful strategy found for PandorAI
+
+=== Processing level: Qbit ===
+[82/132 - 62% complete] Running Qbit with astar (est. remaining: 23m 20s)
+  ✗ FAILED: Qbit with astar (timeout or unsolvable)
+[83/132 - 62% complete] Running Qbit with hybrid (est. remaining: 22m 52s)
+  ✗ FAILED: Qbit with hybrid (timeout or unsolvable)
+[84/132 - 63% complete] Running Qbit with eecbs (est. remaining: 22m 24s)
+  ✗ FAILED: Qbit with eecbs (timeout or unsolvable)
+  No successful strategy found for Qbit
+
+=== Processing level: Raffaello ===
+[85/132 - 64% complete] Running Raffaello with astar (est. remaining: 21m 56s)
+  ✓ SOLVED: Raffaello with astar in 0.518s using 15.93MB with 22 actions
+[86/132 - 65% complete] Running Raffaello with hybrid (est. remaining: 21m 28s)
+  ✓ SOLVED: Raffaello with hybrid in 0.492s using 17.49MB with 22 actions
+[87/132 - 65% complete] Running Raffaello with eecbs (est. remaining: 21m 0s)
+  ✓ SOLVED: Raffaello with eecbs in 0.448s using 16.37MB with 22 actions
+  Best strategy for Raffaello: astar
+
+=== Processing level: RainyDay ===
+[88/132 - 66% complete] Running RainyDay with astar (est. remaining: 20m 32s)
+  ✗ FAILED: RainyDay with astar (timeout or unsolvable)
+[89/132 - 67% complete] Running RainyDay with hybrid (est. remaining: 20m 4s)
+  ✗ FAILED: RainyDay with hybrid (timeout or unsolvable)
+[90/132 - 68% complete] Running RainyDay with eecbs (est. remaining: 19m 36s)
+  ✗ FAILED: RainyDay with eecbs (timeout or unsolvable)
+  No successful strategy found for RainyDay
+
+=== Processing level: Roundbout ===
+[91/132 - 68% complete] Running Roundbout with astar (est. remaining: 19m 8s)
+  ✓ SOLVED: Roundbout with astar in 4.395s using 46.38
+120.92
+72.94
+142.54
+57.88
+119.26
+145.12
+177.31
+204.86
+191.17MB with 42 actions
+[92/132 - 69% complete] Running Roundbout with hybrid (est. remaining: 18m 40s)
+  ✓ SOLVED: Roundbout with hybrid in 4.358s using 44.53
+118.20
+69.77
+131.89
+46.90
+106.73
+169.75
+191.78
+214.71
+193.91MB with 42 actions
+[93/132 - 70% complete] Running Roundbout with eecbs (est. remaining: 18m 12s)
+  ✓ SOLVED: Roundbout with eecbs in 4.350s using 45.79
+119.00
+69.78
+142.99
+51.71
+115.14
+142.99
+176.75
+207.38
+195.81MB with 42 actions
+  Best strategy for Roundbout: astar
+
+=== Processing level: SALTY ===
+[94/132 - 71% complete] Running SALTY with astar (est. remaining: 17m 44s)
+  ✗ FAILED: SALTY with astar (timeout or unsolvable)
+[95/132 - 71% complete] Running SALTY with hybrid (est. remaining: 17m 16s)
+  ✗ FAILED: SALTY with hybrid (timeout or unsolvable)
+[96/132 - 72% complete] Running SALTY with eecbs (est. remaining: 16m 48s)
+  ✗ FAILED: SALTY with eecbs (timeout or unsolvable)
+  No successful strategy found for SALTY
+
+=== Processing level: SinbadAil ===
+[97/132 - 73% complete] Running SinbadAil with astar (est. remaining: 16m 20s)
+  ✗ FAILED: SinbadAil with astar (timeout or unsolvable)
+[98/132 - 74% complete] Running SinbadAil with hybrid (est. remaining: 15m 52s)
+  ✗ FAILED: SinbadAil with hybrid (timeout or unsolvable)
+[99/132 - 75% complete] Running SinbadAil with eecbs (est. remaining: 15m 24s)
+  ✗ FAILED: SinbadAil with eecbs (timeout or unsolvable)
+  No successful strategy found for SinbadAil
+
+=== Processing level: Spds ===
+[100/132 - 75% complete] Running Spds with astar (est. remaining: 14m 56s)
+  ✓ SOLVED: Spds with astar in 0.447s using 11.49MB with 14 actions
+[101/132 - 76% complete] Running Spds with hybrid (est. remaining: 14m 28s)
+  ✓ SOLVED: Spds with hybrid in 0.405s using 11.93MB with 14 actions
+[102/132 - 77% complete] Running Spds with eecbs (est. remaining: 14m 0s)
+  ✓ SOLVED: Spds with eecbs in 0.406s using 10.81MB with 14 actions
+  Best strategy for Spds: astar
+
+=== Processing level: Spiraling ===
+[103/132 - 78% complete] Running Spiraling with astar (est. remaining: 13m 32s)
+  ✗ FAILED: Spiraling with astar (timeout or unsolvable)
+[104/132 - 78% complete] Running Spiraling with hybrid (est. remaining: 13m 4s)
+  ✗ FAILED: Spiraling with hybrid (timeout or unsolvable)
+[105/132 - 79% complete] Running Spiraling with eecbs (est. remaining: 12m 36s)
+  ✗ FAILED: Spiraling with eecbs (timeout or unsolvable)
+  No successful strategy found for Spiraling
+
+=== Processing level: StarGrid ===
+[106/132 - 80% complete] Running StarGrid with astar (est. remaining: 12m 8s)
+  ✗ FAILED: StarGrid with astar (timeout or unsolvable)
+[107/132 - 81% complete] Running StarGrid with hybrid (est. remaining: 11m 40s)
+  ✗ FAILED: StarGrid with hybrid (timeout or unsolvable)
+[108/132 - 81% complete] Running StarGrid with eecbs (est. remaining: 11m 12s)
+  ✗ FAILED: StarGrid with eecbs (timeout or unsolvable)
+  No successful strategy found for StarGrid
+
+=== Processing level: TBH ===
+[109/132 - 82% complete] Running TBH with astar (est. remaining: 10m 44s)
+  ✗ FAILED: TBH with astar (timeout or unsolvable)
+[110/132 - 83% complete] Running TBH with hybrid (est. remaining: 10m 16s)
+  ✗ FAILED: TBH with hybrid (timeout or unsolvable)
+[111/132 - 84% complete] Running TBH with eecbs (est. remaining: 9m 48s)
+  ✗ FAILED: TBH with eecbs (timeout or unsolvable)
+  No successful strategy found for TBH
+
+=== Processing level: UrBlocked ===
+[112/132 - 84% complete] Running UrBlocked with astar (est. remaining: 9m 20s)
+  ✗ FAILED: UrBlocked with astar (timeout or unsolvable)
+[113/132 - 85% complete] Running UrBlocked with hybrid (est. remaining: 8m 52s)
+  ✗ FAILED: UrBlocked with hybrid (timeout or unsolvable)
+[114/132 - 86% complete] Running UrBlocked with eecbs (est. remaining: 8m 24s)
+  ✗ FAILED: UrBlocked with eecbs (timeout or unsolvable)
+  No successful strategy found for UrBlocked
+
+=== Processing level: YSERIOUS ===
+[115/132 - 87% complete] Running YSERIOUS with astar (est. remaining: 7m 56s)
+  ✗ FAILED: YSERIOUS with astar (timeout or unsolvable)
+[116/132 - 87% complete] Running YSERIOUS with hybrid (est. remaining: 7m 28s)
+  ✗ FAILED: YSERIOUS with hybrid (timeout or unsolvable)
+[117/132 - 88% complete] Running YSERIOUS with eecbs (est. remaining: 7m 0s)
+  ✗ FAILED: YSERIOUS with eecbs (timeout or unsolvable)
+  No successful strategy found for YSERIOUS
+
+=== Processing level: YummAI ===
+[118/132 - 89% complete] Running YummAI with astar (est. remaining: 6m 32s)
+  ✗ FAILED: YummAI with astar (timeout or unsolvable)
+[119/132 - 90% complete] Running YummAI with hybrid (est. remaining: 6m 4s)
+  ✗ FAILED: YummAI with hybrid (timeout or unsolvable)
+[120/132 - 90% complete] Running YummAI with eecbs (est. remaining: 5m 36s)
+  ✗ FAILED: YummAI with eecbs (timeout or unsolvable)
+  No successful strategy found for YummAI
+
+=== Processing level: aMAzing ===
+[121/132 - 91% complete] Running aMAzing with astar (est. remaining: 5m 8s)
+  ✓ SOLVED: aMAzing with astar in 1.472s using 69.26
+47.34
+33.12
+34.12MB with 69 actions
+[122/132 - 92% complete] Running aMAzing with hybrid (est. remaining: 4m 40s)
+  ✓ SOLVED: aMAzing with hybrid in 1.541s using 69.19
+47.47
+33.65
+34.65MB with 69 actions
+[123/132 - 93% complete] Running aMAzing with eecbs (est. remaining: 4m 12s)
+  ✓ SOLVED: aMAzing with eecbs in 1.719s using 69.19
+54.81
+40.80
+41.80MB with 69 actions
+  Best strategy for aMAzing: astar
+
+=== Processing level: aiJoes ===
+[124/132 - 93% complete] Running aiJoes with astar (est. remaining: 3m 44s)
+  ✗ FAILED: aiJoes with astar (timeout or unsolvable)
+[125/132 - 94% complete] Running aiJoes with hybrid (est. remaining: 3m 16s)
+  ✗ FAILED: aiJoes with hybrid (timeout or unsolvable)
+[126/132 - 95% complete] Running aiJoes with eecbs (est. remaining: 2m 48s)
+  ✗ FAILED: aiJoes with eecbs (timeout or unsolvable)
+  No successful strategy found for aiJoes
+
+=== Processing level: planB ===
+[127/132 - 96% complete] Running planB with astar (est. remaining: 2m 20s)
+  ✓ SOLVED: planB with astar in 0.572s using 21.44MB with 21 actions
+[128/132 - 96% complete] Running planB with hybrid (est. remaining: 1m 52s)
+  ✓ SOLVED: planB with hybrid in 0.590s using 20.36MB with 21 actions
+[129/132 - 97% complete] Running planB with eecbs (est. remaining: 1m 24s)
+  ✓ SOLVED: planB with eecbs in 0.583s using 19.84MB with 21 actions
+  Best strategy for planB: astar
+
+=== Processing level: sadbois ===
+[130/132 - 98% complete] Running sadbois with astar (est. remaining: 0m 56s)
+  ✓ SOLVED: sadbois with astar in 0.607s using 30.72MB with 50 actions
+[131/132 - 99% complete] Running sadbois with hybrid (est. remaining: 0m 28s)
+  ✓ SOLVED: sadbois with hybrid in 0.652s using 32.04MB with 50 actions
+[132/132 - 100% complete] Running sadbois with eecbs (est. remaining: 0m 0s)
+  ✓ SOLVED: sadbois with eecbs in 0.555s using 32.02MB with 50 actions
+  Best strategy for sadbois: astar
+-------------------------------------------------------------------------
+Benchmark complete! Total time: 1h 3m 22s
+Results saved to benchmark_results/benchmark_results.csv
+Strategy astar: Solved 18 out of 44 levels
+Strategy hybrid: Solved 17 out of 44 levels
+Strategy eecbs: Solved 17 out of 44 levels
+
+Top 10 shortest solutions (by actions):
+Spds,astar,Yes,0.447,14,11.49
+Spds,eecbs,Yes,0.406,14,10.81
+Spds,hybrid,Yes,0.405,14,11.93
+OnlyLast,astar,Yes,0.620,16,34.85
+OnlyLast,eecbs,Yes,0.668,16,34.22
+OnlyLast,hybrid,Yes,0.588,16,38.69
+planB,astar,Yes,0.572,21,21.44
+planB,eecbs,Yes,0.583,21,19.84
+planB,hybrid,Yes,0.590,21,20.36
+Raffaello,astar,Yes,0.518,22,15.93
+
+Top 10 fastest solutions (by time):
+Spds,hybrid,Yes,0.405,14,11.93
+Spds,eecbs,Yes,0.406,14,10.81
+Spds,astar,Yes,0.447,14,11.49
+Raffaello,eecbs,Yes,0.448,22,16.37
+Raffaello,hybrid,Yes,0.492,22,17.49
+Raffaello,astar,Yes,0.518,22,15.93
+sadbois,eecbs,Yes,0.555,50,32.02
+planB,astar,Yes,0.572,21,21.44
+planB,eecbs,Yes,0.583,21,19.84
+OnlyLast,hybrid,Yes,0.588,16,38.69
+
+Levels that could not be solved by any strategy:
+  - AAAFUN
+  - AGACode
+  - Bouncer
+  - CerealWif
+  - CphAirprt
+  - Eighty
+  - EulerPpl
+  - Flower
+  - Greeders
+  - MSPaint
+  - Marathon
+  - Medibots
+  - NameHere
+  - PIAF
+  - PandorAI
+  - Qbit
+  - RainyDay
+  - SALTY
+  - SinbadAil
+  - Spiraling
+  - StarGrid
+  - TBH
+  - UrBlocked
+  - YSERIOUS
+  - YummAI
+  - aiJoes
+  Total unsolved levels: 26
+
+=== Benchmark finished at Wed May  7 23:58:23 CEST 2025 ===

@@ -1,4 +1,4 @@
-Leve from Compitation solve: aMAzing
+Leve from Compitation solve:aMAzing
 AIAgents
 Cliff
 CompCheck

@@ -1,0 +1,2 @@
+Level,Strategy,Solved,Time(s),Actions
+AGACode,hybrid,No,>30,-

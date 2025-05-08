@@ -1,0 +1,20 @@
+aMAzing
+AIAgents                #Expanded:   14.129, #Frontier:   28.968, #Generated:   43.097, Time: 29,822 s
+Cliff                    #Expanded:    3.858, #Frontier:   10.628, #Generated:   14.486, Time: 1,945 s
+CompCheck            #Expanded:   33.038, #Frontier:  108.992, #Generated:  142.030, Time: 28,352 s
+Happyya                #Expanded:      211, #Frontier:   34.675, #Generated:   34.886, Time: 2,921 s
+
+Hashtag                #Expanded:      319, #Frontier:   52.782, #Generated:   53.101, Time: 1,734 s
+JarvisExe            #Expanded:   13.453, #Frontier:   29.637, #Generated:   43.090, Time: 4,863 s
+MABRY                #Expanded:   17.838, #Frontier:  128.996, #Generated:  146.834, Time: 14,624 s
+MAIzeRun            #Expanded:   34.807, #Frontier:  316.238, #Generated:  351.045, Time: 66,799 
+Monad                #Expanded:    4.953, #Frontier:  134.933, #Generated:  139.886, Time: 23,413 s
+OnlyLast                #Expanded:      181, #Frontier:   19.106, #Generated:   19.287, Time: 0,815 s
+planB                #Expanded:       43, #Frontier:   16.888, #Generated:   16.931, Time: 0,567 s
+Raffaello                #Expanded:       20, #Frontier:      817, #Generated:      837, Time: 0,086 s
+Roundbout            #Expanded:   32.067, #Frontier:   70.709, #Generated:  102.776, Time: 19,001 s
+sadbois                #Expanded:       71, #Frontier:    3.103, #Generated:    3.174, Time: 0,221 s
+Spds                #Expanded:       31, #Frontier:      667, #Generated:      698, Time: 0,046 s
+
+
+BfsFreaks            #Expanded:   53.250, #Frontier:  609.206, #Generated:  662.456, Time: 6,631 s
