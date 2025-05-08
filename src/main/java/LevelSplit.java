@@ -43,7 +43,7 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
+        List<int[]> subLevels = Util.getSubLevelSizes(3, 3);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -64,7 +64,7 @@ public class LevelSplit {
 
 
         if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(4, 4);
+            subLevels = Util.getSubLevelSizes(6, 6);
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();

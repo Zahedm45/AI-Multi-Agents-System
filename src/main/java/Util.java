@@ -103,13 +103,13 @@ public class Util {
         }
 
 
-        for (int[] level : subLevels) {
+/*        for (int[] level : subLevels) {
             int startRow = level[0];
             int startCol = level[1];
             int endRow = level[2];
             int endCol = level[3];
             Print.succeeded("Starts: (" + startRow + ", " + startCol + ") ends: (" + endRow + ", " + endCol + ")");
-        }
+        }*/
 
 
         return subLevels;
