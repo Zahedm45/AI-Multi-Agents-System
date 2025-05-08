@@ -8,7 +8,10 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 public abstract class Heuristic implements Comparator<State> {
     private static final int W_BOX_GOAL = 2;
+    private final int agentBlockPenalty = 2;
+    private final int goalBlockPenalty = 2;
     Int2ObjectMap<Int2IntMap> distances;
+    State initState;
 
     //private static final int W_BOX_GOAL = 100;
     public Heuristic(State initState) {
@@ -111,6 +114,27 @@ public abstract class Heuristic implements Comparator<State> {
 
         return h;
     }
+
+
+    public int penaltyForGettingBlocked(State state) {
+        IntOpenHashSet objPos = state.getAgentBoxPosSet();
+        int penalty = 0;
+/*        int[] agentPos = state.agentPos;
+        for (int i = 0; i < agentPos.length; i++) {
+            int agentFlatIdx = agentPos[i];
+            if (CleanLevel.isBlockingPath2(agentFlatIdx, State.cells, objPos)) penalty += agentBlockPenalty;
+        }*/
+
+        Goal[] goals = State.goals;
+        for (int i = 0; i < goals.length; i++) {
+            int goalFlatIdx = goals[i].flatIdx;
+            if (CleanLevel.isBlockingPath2(goalFlatIdx, State.cells, objPos)) penalty += goalBlockPenalty;
+        }
+
+        return penalty;
+    }
+
+
 
     public int h(State s) {
         int[] reuse = new int[State.agents.length];
@@ -255,8 +279,8 @@ class HeuristicAStarForLS extends Heuristic {
 
     @Override
     public int f(State s) {
-        return s.g() + this.heuristicForLs(s);
-        //return s.g() + this.goalCounter(s);
+        return s.g() + this.heuristicForLs(s) + penaltyForGettingBlocked(s);
+
     }
 
     @Override

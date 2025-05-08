@@ -76,7 +76,7 @@ public class LevelSplit {
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
             curState.printState("State to be solve in search method: ");
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStarForLS(curState));
             Action[][] plan = GraphSearch.search(curState, frontier);
             if (plan == null) Assert.fail("Couldn't solve");
             //State solvedSubState = applyPlan(curState, plan, State.agents);
@@ -194,6 +194,7 @@ public class LevelSplit {
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
             removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells2);
+            // TODO remove it
             if (sizeCounter >= 39) {
                 Util.printCell(dupCells2, new TreeSet<>(), new ArrayList<>());
             }
