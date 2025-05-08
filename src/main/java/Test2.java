@@ -306,18 +306,18 @@ public class Test2 {
         State state = initState;
         if (!Main.levelName.equals("TESTALS103")) return;
 
-        IntOpenHashSet set = state.getAgentBoxPosSet();
 
+        Cell[] cells = Util.makeDuplicateCell(State.cells);
+        int srcF = Util.flattenedIdx(5, 1);
+        int destF = Util.flattenedIdx(1, 1);
+        Assert.equals(FindBlocker.isReachable(srcF, destF, cells), true);
+        cells[Util.flattenedIdx(5, 5)].setWall();
+        Assert.equals(FindBlocker.isReachable(srcF, destF, cells), false);
 
-
-        for (Goal goal : State.goals) {
-            if (goal.name == '0') {
-                int boxPos = Util.flattenedIdx(5, 17);
-                IntOpenHashSet val = FindBlocker.findBlockersForGoal(goal.flatIdx, boxPos, State.cells, set);
-                Print.print("" + val);
-            }
-
-        }
+        srcF = Util.flattenedIdx(5, 17);
+        Assert.equals(FindBlocker.isReachable(srcF, destF, cells), true);
+        cells[Util.flattenedIdx(3, 15)].setWall();
+        Assert.equals(FindBlocker.isReachable(srcF, destF, cells), false);
 
         Print.succeeded("Test findingBlockingObjsTest succeeded");
 
