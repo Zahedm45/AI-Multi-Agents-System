@@ -179,6 +179,7 @@ public abstract class Heuristic implements Comparator<State> {
             }
 
             if (bestBoxArrIdx < 0) {
+                s.printState("Heuristic");
                 String msg = "No suitable box found for goal " + goal;
                 Print.warn(msg);
                 //Assert.fail(msg);

@@ -28,7 +28,7 @@ class AgentWrapper {
             set.set(awp.agent.number);
             agentsByColor.computeIfAbsent(awp.agent.color, k -> new ArrayList<>(8)).add(awp);
 
-        } else if (!isGoingToGoalCell) { Assert.fail("Duplicate agent?"); }
+        } //else if (!isGoingToGoalCell) { Assert.fail("Duplicate agent?"); }
 
         if (isGoingToGoalCell) agentsToGoToGoalCell.merge(awp.agent.color, 1, Integer::sum);
     }

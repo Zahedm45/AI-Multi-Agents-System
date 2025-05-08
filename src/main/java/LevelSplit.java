@@ -91,7 +91,11 @@ public class LevelSplit {
 
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
         givenState.printState("Given State. Level: " + sizeCounter);
-        State ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
+        State ss = null;
+
+        if (State.goals.length > 0) {
+            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
+        }
         if (ss != givenState) {
             allGoals.addAllIfAbsent(State.goals);
             givenState = ss;
@@ -187,37 +191,51 @@ public class LevelSplit {
 
                 case box -> {
                     ArrayList<BoxWithPos> boxes = boxesByName.get(goal.name);
+                    if (boxes == null || boxes.isEmpty()) Assert.fail("There is a box-goal, no box");
+                    TreeSet<AgentWithPos> agents = agentsByColor.get(boxes.get(0).box.color);
+                    if (agents == null || agents.isEmpty()) continue;
+
+                    List<AgentWithPos> agentsToAdd = getRandomAgents(agents, 2);
+                    for (AgentWithPos awp :agentsToAdd) curAgents.add(awp, false);
+
 
                     // Find the shortest box
                     Int2ObjectSortedMap<BoxWithPos> allBoxesByDist =
-                            findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances);
+                            findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals, givenHeuristic.distances, agentsByColor);
                     if (allBoxesByDist == null || allBoxesByDist.isEmpty()) {
                         Assert.fail("There is a box-goal, no box");
                     }
 
+
+
                     curGoals.add(goal);
                     int counter = 0;
-                    for (BoxWithPos bestBox : allBoxesByDist.values()) {
-                        if (bestBox == null) {
+                    for (BoxWithPos bestB : allBoxesByDist.values()) {
+                        if (bestB == null) {
                             Assert.fail("No box found for goal: " + goal);
                         }
                         if (counter == 0) {
-                            curBoxes.add(bestBox, true);
-                            assignedBoxesForGoals.add(bestBox.box.hash);
+                            curBoxes.add(bestB, true);
+                            assignedBoxesForGoals.add(bestB.box.hash);
                         }
-                        else curBoxes.add(bestBox, false);
+                        else curBoxes.add(bestB, false);
 
 
                         // Finds the agents for current box (bestBox)
-                        AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestBox, curAgents,
+/*                        AgentWithPos bestAgent = findAgentForBox(agentsByColor, bestB, curAgents,
                                 curBoxes, givenHeuristic.distances);
                         if (bestAgent != null) {
                             curAgents.add(bestAgent, false);
-                            break;
-                        }
+
+                        } else Assert.fail("No agent found for box: " + bestB);*/
+
+
                         counter++;
                         if (counter >= 2) break;
                     }
+
+
+
 
 
                 }
@@ -366,6 +384,29 @@ public class LevelSplit {
     }
 
 
+    private List<AgentWithPos> getRandomAgents(TreeSet<AgentWithPos> agents, int numberOfAgents) {
+        List<AgentWithPos> agentList = new ArrayList<>(agents);
+        Random rand = new Random();
+        List<AgentWithPos> agentsToReturn = new ArrayList<>();
+
+        if (agentList.isEmpty()) {
+            throw new IllegalArgumentException("No agents available");
+        }
+
+        // If number requested exceeds the available agents, just return all agents in random order
+        numberOfAgents = Math.min(numberOfAgents, agentList.size());
+
+        // Shuffle the list to randomize order
+        Collections.shuffle(agentList, rand);
+
+        // Pick the first 'numberOfAgents' agents
+        for (int i = 0; i < numberOfAgents; i++) {
+            agentsToReturn.add(agentList.get(i));
+        }
+
+        return agentsToReturn;
+    }
+
 
 
     private AgentWithPos findAgentForBox(EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor,
@@ -442,17 +483,25 @@ public class LevelSplit {
             Goal goal,
             ArrayList<BoxWithPos> boxes,
             IntOpenHashSet assignedBoxesForGoalsSet,
-            Int2ObjectMap<Int2IntMap> distances
-    ) {
+            Int2ObjectMap<Int2IntMap> distances,
+            EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor) {
 
         Int2ObjectSortedMap<BoxWithPos> map = new Int2ObjectAVLTreeMap<>();
+
+        //Int2ObjectSortedMap<BoxAgent> map = new Int2ObjectAVLTreeMap<>();
+
         Int2IntMap outerDist = distances.get(goal.flatIdx);
 
         for (BoxWithPos bwp : boxes) {
             if (completedGoals.containsFlatIdx(bwp.flatIdx) ||
                     assignedBoxesForGoalsSet.contains(bwp.box.hash)) continue;
 
+            TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+            if (agents == null || agents.isEmpty()) continue;
+
+
             int dist = outerDist.get(bwp.flatIdx);
+
 
             // If multiple boxes have the same distance, we need to avoid overwriting.
             while (map.containsKey(dist)) {
