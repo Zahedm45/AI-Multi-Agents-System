@@ -67,6 +67,10 @@ public class CleanLevel {
             dupCells[bestPos].setWall();
             if (Main.DEBUG) {
                 Print.print("Made goal: " + bwp);
+                if (bwp.box.name == 'G') {
+                    Print.succeeded("Here");
+                }
+
             }
         }
 

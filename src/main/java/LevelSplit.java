@@ -152,10 +152,17 @@ public class LevelSplit {
         //if (isLast) curGoals.addAll(goalsToBeSolved);
 
         Cell[] dupCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
-        setWallsForCompletedGoals(dupCells, completedGoals.goals);
-        //ArrayList<Goal> nonPathBlockingGoals = new ArrayList<>(gaolsInRegion.size());
-        GoalWrapper nonPathBlockingGoals = new GoalWrapper();
+        if (sizeCounter >= 27) {
+            Util.printCell(dupCells, new TreeSet<>(), new ArrayList<>());
+        }
 
+        setWallsForCompletedGoals(dupCells, completedGoals.goals);
+        if (sizeCounter >= 27) {
+            Util.printCell(dupCells, new TreeSet<>(), new ArrayList<>());
+        }
+
+
+        GoalWrapper nonPathBlockingGoals = new GoalWrapper();
         // Filters goals that do not block paths
         for (Goal goal : goalsInRegion.goals) {
             if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells)) continue;
@@ -171,17 +178,16 @@ public class LevelSplit {
         removeWallsForCurABG(curAgents, curBoxes, goalsInRegion, dupCells);
         Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);*/
 
-        dupCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
-        setWallsForAllAB(givenState, dupCells);
-        removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells);
-        Util.printCell(dupCells, new TreeSet<>(), new ArrayList<>());
-
+        Cell[] dupCells2 = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
+        setWallsForAllAB(givenState, dupCells2);
+        removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells2);
+        Util.printCell(dupCells2, new TreeSet<>(), new ArrayList<>());
         //Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(dupCells, Main.numRows, Main.numCols);
         IntOpenHashSet assignedBoxesForGoals = new IntOpenHashSet();
 
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
-
+            removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells2);
             switch (goal.type) {
 
                 case box -> {
@@ -197,7 +203,7 @@ public class LevelSplit {
                     // Find the shortest box
                     Int2ObjectSortedMap<BoxWithPos> allBoxesByDist =
                             findAllBoxesByDistance(goal, boxes, assignedBoxesForGoals,
-                                    givenHeuristic.distances, agentsByColor, dupCells);
+                                    givenHeuristic.distances, agentsByColor, dupCells2);
                     if (allBoxesByDist.isEmpty()) {
                         // There is no box, or not reachable from the goal cell.
                         continue;
@@ -241,7 +247,7 @@ public class LevelSplit {
                 case agent -> {
 
                     AgentWithPos awp = agentByName.get(goal.name);
-                    if (!isReachable(dupCells, goal.flatIdx, awp.flatIdx)) continue;
+                    if (!isReachable(dupCells2, goal.flatIdx, awp.flatIdx)) continue;
 
 
                     ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
@@ -282,13 +288,30 @@ public class LevelSplit {
 
         }
 
-        // TODO for each box in region, there must be at least one agent of the same color
+        // Check if filtering out goals causes any blocking
+        if (curGoals.goals.size() < nonPathBlockingGoals.goals.size()) {
+            Cell[] dupCells3 = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
+            setWallsForCompletedGoals(dupCells3, curGoals.goals);
+            GoalWrapper finalGoalList = new GoalWrapper();
+            for (Goal goal : curGoals.goals) {
+                boolean isBlocking = false;
+                dupCells3[goal.flatIdx].removeWall();
+                if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells3)) isBlocking = true;
+                dupCells3[goal.flatIdx].setWall();
+                if (!isBlocking) finalGoalList.add(goal);
+            }
+            curGoals = finalGoalList;
+        }
 
+        // TODO for each box in region, there must be at least one agent of the same color
         if (curGoals.goals.isEmpty()) {
             Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
             State.setStaticValues(givenStaticVal);
             return givenState;
         }
+
+
+
 
         Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
         setWallsForAllAB(givenState, newCells);
