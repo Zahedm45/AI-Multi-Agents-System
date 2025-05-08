@@ -343,6 +343,11 @@ public class State {
 
 
     public boolean betterThan(State other, Heuristic heuristic) {
+        Assert.fail("Don't use it");
+        for (Goal goal :State.goals) {
+
+        }
+
         int myGoals = this.completedGoals();
         int otherGoals = other.completedGoals();
         if (myGoals != otherGoals) {
@@ -721,6 +726,10 @@ public class State {
         State.goals = values.goals;
         State.boxGoals = values.boxGoals;
         State.agentGoals = values.agentGoals;
+        State.startRow = values.startRow;
+        State.startCol = values.startCol;
+        State.endRow = values.endRow;
+        State.endCol = values.endCol;
     }
 
 
@@ -948,14 +957,21 @@ class StaticValueKeeper {
     final Goal[] goals;
     final Goal[] boxGoals;
     final Goal[] agentGoals;
+    final int startRow, startCol, endRow, endCol;
 
-    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals, Goal[] agentGoals) {
+
+    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals,
+                             Goal[] agentGoals, int startRow, int startCol, int endRow, int endCol) {
         this.cells = cells;
         this.agents = agents;
         this.boxes = boxes;
         this.goals = goals;
         this.boxGoals = boxGoals;
         this.agentGoals = agentGoals;
+        this.startRow = startRow;
+        this.startCol = startCol;
+        this.endRow = endRow;
+        this.endCol = endCol;
     }
 
 
@@ -966,6 +982,10 @@ class StaticValueKeeper {
         this.goals = State.goals;
         this.boxGoals = State.boxGoals;
         this.agentGoals = State.agentGoals;
+        this.startRow = State.startRow;
+        this.startCol = State.startCol;
+        this.endRow = State.endRow;
+        this.endCol = State.endCol;
     }
 
 

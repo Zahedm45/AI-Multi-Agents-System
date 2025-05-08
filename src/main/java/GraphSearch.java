@@ -57,6 +57,48 @@ public class GraphSearch {
         }
     }
 
+    public static State searchForLS2(State state, Frontier frontier, int explorationLimit) {
+        int iterations = 0;
+        frontier.add(state);
+        IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
+
+
+        while (true) {
+
+            if (++iterations % 10000 == 0) {
+                printSearchStatus(exploredStates, frontier);
+            }
+
+            if (frontier.isEmpty()) {
+                printSearchStatus(exploredStates, frontier);
+                return null;
+            }
+
+            State currState = frontier.pop();
+            if (currState.isGoalState()) {
+                printSearchStatus(exploredStates, frontier);
+                totalExpended += exploredStates.size();
+                totalFrontier += frontier.size();
+                return currState;
+
+            } else if (iterations > explorationLimit) {
+                return null;
+            }
+
+
+            exploredStates.add(currState.hashCode());
+            ArrayList<State> states = currState.getExpandedStates();
+            for (State expandedState : states) {
+                if (!exploredStates.contains(expandedState.hashCode())) {
+                    if (!frontier.contains(expandedState)) {
+                        frontier.add(expandedState);
+                    }
+                }
+            }
+        }
+    }
+
+
     public static Action[][] search(State state, Frontier frontier) {
 
         int iterations = 0;
