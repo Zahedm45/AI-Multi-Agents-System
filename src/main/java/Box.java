@@ -117,10 +117,15 @@ class BoxAgent {
 class BoxWithPos implements Comparable<BoxWithPos>{
     final Box box;
     int flatIdx;
+    int row;
+    int col;
 
     public BoxWithPos(Box box, int flatIdx) {
         this.box = box;
         this.flatIdx = flatIdx;
+        int[] rowCol = Util.unflattenedIdx(flatIdx);
+        this.row = rowCol[0];
+        this.col = rowCol[1];
     }
 
     @Override
@@ -146,7 +151,7 @@ class BoxWithPos implements Comparable<BoxWithPos>{
 
     @Override
     public String toString() {
-        return "{" + box + ", flatIdx=" + flatIdx +
+        return "{" + "box=" + box + ", flatIdx=" + flatIdx + ", row=" + row + ", col=" + col +
                 '}';
     }
 }

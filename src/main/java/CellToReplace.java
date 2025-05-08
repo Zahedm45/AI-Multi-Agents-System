@@ -79,7 +79,7 @@ class Cell {
     }
 
     public void setGoal(Goal goal) {
-        if (goal == null) Print.warn("Should this be null?");
+        //if (goal == null) Print.warn("Should this be null?");
         this.goal = goal;
     }
 

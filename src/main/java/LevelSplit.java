@@ -186,13 +186,16 @@ public class LevelSplit {
         Cell[] dupCells2 = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
         setWallsForAllAB(givenState, dupCells2);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells2);
-        Util.printCell(dupCells2, new TreeSet<>(), new ArrayList<>());
+        //Util.printCell(dupCells2, new TreeSet<>(), new ArrayList<>());
         //Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(dupCells, Main.numRows, Main.numCols);
         IntOpenHashSet assignedBoxesForGoals = new IntOpenHashSet();
 
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
             removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells2);
+            if (sizeCounter >= 39) {
+                Util.printCell(dupCells2, new TreeSet<>(), new ArrayList<>());
+            }
             switch (goal.type) {
 
                 case box -> {
@@ -656,7 +659,7 @@ public class LevelSplit {
     private void setWallsForCompletedGoals(Cell[] cells, ArrayList<Goal> completedGoals) {
         for (Goal goal : completedGoals) {
             if (cells[goal.flatIdx].isWall()){
-                Print.warn("");
+                //Print.warn("");
             }
             cells[goal.flatIdx].setWall();
         }
