@@ -49,16 +49,16 @@ public class Assert {
 
 class Print {
     private static PrintWriter logWriter;
-    //private static final String ANSI_REGEX = "\u001B\\[[;\\d]*m";
     private static final String ANSI_REGEX = "\u001B\\[[0-9;]*[mGKHF]";
 
 
     static {
         try {
             new java.io.File("logs").mkdirs();
-            logWriter = new PrintWriter(new FileWriter("logs/client_err.log", false), true);
+            //logWriter = new PrintWriter(new FileWriter("logs/client_err3.log", false), true);
+            logWriter = new PrintWriter(new FileWriter("logs/" + Main.levelName + ".log", false), true);
 
-            /*logWriter.println("=== Log Start: " + java.time.LocalDateTime.now() + " ===");*/
+
             String timeStr = java.time.LocalDateTime.now()
                     .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
             logWriter.println("\n === Level: " + Main.levelName + " === Time: " + timeStr + "  === ");
@@ -121,9 +121,7 @@ class Print {
 
         //System.err.printf("%-20s    %-20s%n", titleLeft, titleRight);
 
-        logWriter.println("\n" + msg );
-
-        int numRows = Main.numRows;
+        logWriter.println("\n" + msg);
         int numCols = Main.numCols;
         int colWidth = numCols + 2;
         String format = "%-" + colWidth + "s    %-" + colWidth + "s    %-" + colWidth + "s%n";
@@ -134,7 +132,9 @@ class Print {
             String l = i < leveWalls.length ? leveWalls[i] : "";
             String m = i < levelAB.length ? levelAB[i] : "";
             String r = i < levelGoals.length ? levelGoals[i] : "";
-            logWriter.printf("%-15s    %-15s    %-15s%n", l, m, r);
+            //logWriter.printf("%-15s    %-15s    %-15s%n", l, m, r);
+            logWriter.printf(format, l, m, r);
+
 
 /*            if (logWriter != null) {
                 String cleanL = l.replaceAll(ANSI_REGEX, "");
@@ -150,8 +150,9 @@ class Print {
 
     public static String[] levelWalls(Cell[] cells) {
         List<String> lines = new ArrayList<>();
+        //StringBuilder header = new StringBuilder("  ");
         StringBuilder header = new StringBuilder("  ");
-        for (int col = 0; col < Main.numCols - 1; col++) {
+        for (int col = 0; col < Main.numCols; col++) {
             header.append(col % 10);
         }
         lines.add(header.toString());
@@ -169,32 +170,6 @@ class Print {
         return lines.toArray(new String[0]);
     }
 
-    public static String[] levelGoals(Cell[] cells) {
-        List<String> lines = new ArrayList<>();
-        StringBuilder header = new StringBuilder("  ");
-        for (int col = 0; col < Main.numCols -1; col++) {
-            header.append(col % 10);
-        }
-        lines.add(header.toString());
-
-        for (int row = 0; row < Main.numRows; row++) {
-            StringBuilder line = new StringBuilder();
-            line.append(row % 10).append(" ");
-
-            for (int col = 0; col < Main.numCols; col++) {
-                int idx = row * Main.numCols + col;
-                Cell cell = cells[idx];
-                if (cell.isGoal()) line.append(cell.goal().name);
-                else if (cell.isWall()) line.append("+");
-                else line.append(" ");
-            }
-            lines.add(line.toString());
-        }
-
-        return lines.toArray(new String[0]);
-    }
-
-
     public static String[] levelAgentsBoxes(State state, Cell[] cells, Agent[] agents, Box[] boxes) {
 
         Int2ObjectOpenHashMap<Agent> agentsByPos = state.agentsByPosIdx();
@@ -203,7 +178,7 @@ class Print {
 
         List<String> lines = new ArrayList<>();
         StringBuilder header = new StringBuilder("  ");
-        for (int col = 0; col < Main.numCols - 1; col++) {
+        for (int col = 0; col < Main.numCols; col++) {
             header.append(col % 10);
         }
         lines.add(header.toString());
@@ -230,6 +205,33 @@ class Print {
 
         return lines.toArray(new String[0]);
     }
+
+
+    public static String[] levelGoals(Cell[] cells) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder header = new StringBuilder("  ");
+        for (int col = 0; col < Main.numCols; col++) {
+            header.append(col % 10);
+        }
+        lines.add(header.toString());
+
+        for (int row = 0; row < Main.numRows; row++) {
+            StringBuilder line = new StringBuilder();
+            line.append(row % 10).append(" ");
+
+            for (int col = 0; col < Main.numCols; col++) {
+                int idx = row * Main.numCols + col;
+                Cell cell = cells[idx];
+                if (cell.isGoal()) line.append(cell.goal().name);
+                else if (cell.isWall()) line.append("+");
+                else line.append(" ");
+            }
+            lines.add(line.toString());
+        }
+
+        return lines.toArray(new String[0]);
+    }
+
 
 
 }

@@ -326,7 +326,7 @@ public class LevelSplit {
 
         // TODO for each box in region, there must be at least one agent of the same color
         if (curGoals.goals.isEmpty()) {
-            Print.succeeded("Level " + sizeCounter + " has no goal to be solved.");
+            Print.succeeded("Level " + sizeCounter + " has no goal.");
             State.setStaticValues(givenStaticVal);
             return givenState;
         }
@@ -339,15 +339,14 @@ public class LevelSplit {
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
         State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
-        stateToSolve.printState("Current level(" + sizeCounter + ") to be solve.");
+        stateToSolve.printState("Current level(" + sizeCounter + ") to be solved.");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
         State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 5000);
         if (solvedState == null) {
             String str = "Unsolvable Level: " +
-                    Util.levelStr(startRow, startCol, endRow, endCol) +
-                    " cannot be solved for now!";
+                    Util.levelStr(startRow, startCol, endRow, endCol);
             Print.warn(str);
             State.setStaticValues(givenStaticVal);
             givenState.printState("Sending back given state");
