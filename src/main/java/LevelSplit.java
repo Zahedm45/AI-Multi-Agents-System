@@ -46,7 +46,7 @@ public class LevelSplit {
 
     }
 
-
+/*
     public Action[][] search() {
         State curState = __initState;
         List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
@@ -84,19 +84,68 @@ public class LevelSplit {
 
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
         return extractPlan(initStaticVal);
+    }*/
+
+
+    public Action[][] search() {
+        State curState = __initState;
+        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
+        int sizeCounter = 0;
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
+        }
+
+
+        if (State.goals.length >= 6)
+            subLevels = Util.getSubLevelSizes(6, 2);
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
+        }
+
+
+        if (State.goals.length >= 6)
+            subLevels = Util.getSubLevelSizes(4, 4);
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
+        }
+
+
+        if (State.goals.length > 0) {
+            //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+            curState.printState("State to be solve in search method: ");
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] plan = GraphSearch.search(curState, frontier);
+            if (plan == null) Assert.fail("Couldn't solve");
+            //State solvedSubState = applyPlan(curState, plan, State.agents);
+            addPlan(curState, plan, State.agents);
+            Print.succeeded("Solve state in search method: ");
+            //solvedSubState.printState("");
+        }
+
+        Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
+        return extractPlan(initStaticVal);
     }
 
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
         givenState.printState("Given State. Level: " + sizeCounter);
         State ss = null;
 
-/*        if (State.goals.length > 0) {
-            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
-        }*/
-
         if (State.goals.length > 0) {
-            ss = cleanLevel.replaceBoxesWithoutAgentsWithWalls(givenState);
+            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
         }
+
+/*        if (State.goals.length > 0) {
+            ss = cleanLevel.replaceBoxesWithoutAgentsWithWalls(givenState);
+        }*/
         if (ss != null && ss != givenState) {
             allGoals.addAllIfAbsent(State.goals);
             givenState = ss;
