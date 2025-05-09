@@ -62,12 +62,23 @@ public class Main {
         ArrayList<String> levelLines = new ArrayList<>(Main.MAX_NUM_ROWS);
         line = serverMessages.readLine();
         // Reads number of columns ans rows
-        while (!line.startsWith("#")) {
+/*        while (!line.startsWith("#")) {
             levelLines.add(line);
             numCols = Math.max(numCols, line.length());
             ++numRows;
             line = serverMessages.readLine();
+        }*/
+
+
+        while (!line.startsWith("#")) {
+            String trimmed = clip(line);
+            levelLines.add(trimmed);
+            numCols = Math.max(numCols, trimmed.length());
+            ++numRows;
+            line = serverMessages.readLine();
         }
+
+
 
         Main.numberOfCells = Main.numRows * Main.numCols;
         /* ------------------------ Initialize an object of State ----------------------------- */
@@ -166,6 +177,15 @@ public class Main {
         }
 
         return new State(agentPos, boxPos, cells, agentArr, boxArr, goals, boxGoals, agentGoals);
+    }
+
+
+    public static String clip(String s) {
+        int end = s.length();
+        while (end > 0 && Character.isWhitespace(s.charAt(end - 1))) {
+            end--;
+        }
+        return s.substring(0, end);
     }
 
 
