@@ -685,7 +685,8 @@ public class State {
         }
 
         str.append("\n");
-        System.err.format(str.toString());
+        //System.err.format(str.toString());
+        Print.print(str.toString());
     }
 
 

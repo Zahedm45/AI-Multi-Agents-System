@@ -8,6 +8,7 @@ public class CleanLevel {
     static int CORNER_BONUS = 10;
 
 
+/*
     public static State setWallsForUnrequitedObjs(State state, Cell[] cells,
                                                   StaticValueKeeper initStaticVal,
                                                   GoalWrapper completedGoals
@@ -87,12 +88,13 @@ public class CleanLevel {
         //Cell[] newCells = Util.duplicateCellsWithoutGoals(cells);
         return new State(obj2.agentWithPos, obj2.boxWithPos, newGoalList, newCells);
     }
+*/
 
 
 
 
 
-    public static State setWallsForUnrequitedObjs2(State state, Cell[] cells,
+    public static State setWallsForUnrequitedObjs(State state, Cell[] cells,
                                                   StaticValueKeeper initStaticVal,
                                                   GoalWrapper completedGoals
     ) {
