@@ -89,7 +89,7 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
+        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -100,7 +100,7 @@ public class LevelSplit {
 
 
         if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(6, 2);
+            subLevels = Util.getSubLevelSizes(10, 10);
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
@@ -109,14 +109,14 @@ public class LevelSplit {
         }
 
 
-        if (State.goals.length >= 6)
+/*        if (State.goals.length >= 6)
             subLevels = Util.getSubLevelSizes(4, 4);
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
             if (State.goals.length == 0) break;
-        }
+        }*/
 
 
         if (State.goals.length > 0) {
@@ -380,8 +380,7 @@ public class LevelSplit {
             return givenState;
         }
 
-
-
+        addAgentsForBoxesInRegion(curBoxes, curAgents, curGoals, dupCells2, agentsByColor);
 
         Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
         setWallsForAllAB(givenState, newCells);
@@ -491,6 +490,58 @@ public class LevelSplit {
 
         return agentsToReturn;
     }
+
+
+    private void addAgentsForBoxesInRegion(BoxWrapper curBoxes, AgentWrapper curAgents,
+                                           GoalWrapper curGoals, Cell[] cells, EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor) {
+
+
+
+        for (Color color : curBoxes.colors) {
+            if (curAgents.colors.contains(color)) continue;
+
+            TreeSet<AgentWithPos> agentsOfThisColor = agentsByColor.get(color);
+            if (agentsOfThisColor == null || agentsOfThisColor.isEmpty()) continue;
+
+            boolean added = false;
+            outer:
+            for (AgentWithPos awp : agentsOfThisColor) {
+                for (Goal goal : curGoals.goals) {
+                    if (isReachable(cells, goal.flatIdx, awp.flatIdx)) {
+                        curAgents.add(awp, false);
+                        added = true;
+                        break outer;
+                    }
+                }
+            }
+
+            if (!added) {
+                throw new IllegalStateException("No reachable agent found for color: " + color);
+            }
+        }
+
+
+
+
+
+        /*for (Color color: curBoxes.colors) {
+            if (curAgents.colors.contains(color)) continue;
+            TreeSet<AgentWithPos> agentsOfThisColor = agentsByColor.get(color);
+            if (agentsOfThisColor == null || agentsOfThisColor.isEmpty()) continue;
+
+            middleLoop:
+            for (AgentWithPos awp: agentsOfThisColor) {
+                for (Goal goal: curGoals.goals) {
+                    if (isReachable(cells, goal.flatIdx, awp.flatIdx)) {
+                        curAgents.add(awp, false);
+                        break middleLoop;
+                    }
+                }
+            }
+        }*/
+    }
+
+
 
 
 

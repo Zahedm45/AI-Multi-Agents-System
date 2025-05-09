@@ -1,10 +1,7 @@
 import it.unimi.dsi.fastutil.chars.Char2IntMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
-import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.EnumMap;
-import java.util.TreeSet;
+import java.util.*;
 
 public class HelperClassesForLS {
 }
@@ -14,12 +11,14 @@ class AgentWrapper {
     final BitSet set;
     final EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor;
     final EnumMap<Color, Integer> agentsToGoToGoalCell;
+    final EnumSet<Color> colors;
 
     public AgentWrapper() {
         agents = new TreeSet<>();
         set = new BitSet(10);
         agentsByColor = new EnumMap<Color, ArrayList<AgentWithPos>>(Color.class);
         agentsToGoToGoalCell = new EnumMap<Color, Integer>(Color.class);
+        this.colors = EnumSet.noneOf(Color.class);
     }
 
     public void add(AgentWithPos awp, boolean isGoingToGoalCell) {
@@ -27,6 +26,7 @@ class AgentWrapper {
             agents.add(awp);
             set.set(awp.agent.number);
             agentsByColor.computeIfAbsent(awp.agent.color, k -> new ArrayList<>(8)).add(awp);
+            colors.add(awp.agent.color);
 
         } //else if (!isGoingToGoalCell) { Assert.fail("Duplicate agent?"); }
 
@@ -62,12 +62,14 @@ class BoxWrapper {
     final IntOpenHashSet set;
     final EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
     final EnumMap<Color, Integer> boxesToGoToGoalCell;
+    final EnumSet<Color> colors;
 
     public BoxWrapper() {
         this.boxes = new ArrayList<>(State.boxes.length);
         this.set = new IntOpenHashSet(State.boxes.length);
         this.boxesByColor = new EnumMap<Color, ArrayList<BoxWithPos>>(Color.class);
         this.boxesToGoToGoalCell = new EnumMap<Color, Integer>(Color.class);
+        this.colors = EnumSet.noneOf(Color.class);
     }
 
     public void add(BoxWithPos bwp, boolean isGoingToGoalCell) {
@@ -75,6 +77,7 @@ class BoxWrapper {
             boxes.add(bwp);
             set.add(bwp.box.hash);
             boxesByColor.computeIfAbsent(bwp.box.color, k -> new ArrayList<>()).add(bwp);
+            colors.add(bwp.box.color);
 
         } else if (!isGoingToGoalCell) {
             Assert.warn("Adding duplicate box? " +  bwp.box);
