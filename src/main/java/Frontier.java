@@ -1,4 +1,5 @@
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import java.util.ArrayDeque;
 import java.util.Comparator;
@@ -27,7 +28,9 @@ class FrontierBestFirst implements Frontier {
     int initCap = 100000;
     private final PriorityQueue<State> queue;
     //private final HashSet<State> set = new HashSet<>(65536);;
-    private final IntOpenHashSet set = new IntOpenHashSet(initCap);
+    //private final IntOpenHashSet set = new IntOpenHashSet(initCap);
+    ObjectOpenHashSet<State> set = new ObjectOpenHashSet<>(initCap);
+
 
     private final Heuristic heuristic;
 
@@ -46,7 +49,7 @@ class FrontierBestFirst implements Frontier {
     @Override
     public void add(State state) {
 
-        if (set.add(state.hashCode())) {
+        if (set.add(state)) {
             queue.add(state);
         }
     }
@@ -55,7 +58,7 @@ class FrontierBestFirst implements Frontier {
     public State pop() {
         State state = queue.poll();
         if (state != null) {
-            set.remove(state.hashCode());
+            set.remove(state);
         }
         return state;
     }
@@ -77,7 +80,7 @@ class FrontierBestFirst implements Frontier {
 
     @Override
     public boolean contains(State state) {
-        return set.contains(state.hashCode());
+        return set.contains(state);
     }
 
     @Override

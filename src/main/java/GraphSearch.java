@@ -1,6 +1,7 @@
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import java.util.*;
 
@@ -61,7 +62,9 @@ public class GraphSearch {
     public static State searchForLS2(State state, Frontier frontier, int explorationLimit) {
         int iterations = 0;
         frontier.add(state);
-        IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
+        //IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
+        ObjectOpenHashSet<State> exploredStates = new ObjectOpenHashSet<>(50000);
+
 
 
         while (true) {
@@ -87,10 +90,10 @@ public class GraphSearch {
             }
 
 
-            exploredStates.add(currState.hashCode());
+            exploredStates.add(currState);
             ArrayList<State> states = currState.getExpandedStates();
             for (State expandedState : states) {
-                if (!exploredStates.contains(expandedState.hashCode())) {
+                if (!exploredStates.contains(expandedState)) {
                     if (!frontier.contains(expandedState)) {
                         frontier.add(expandedState);
                     }
@@ -102,10 +105,42 @@ public class GraphSearch {
 
     public static Action[][] search(State state, Frontier frontier) {
 
+
+
+/*        return new Action[][] {
+                {Action.PullN},
+                {Action.PushSE},
+                {Action.PushE},
+                {Action.PushE},
+                {Action.PushE},
+                {Action.PushE},
+                {Action.PushE},
+
+                {Action.MoveW},
+                {Action.MoveW},
+                {Action.MoveW},
+                {Action.MoveW},
+                {Action.MoveW},
+                {Action.MoveW},
+
+                {Action.PullEN},
+                {Action.PullNE},
+                {Action.PushSE},
+                {Action.PushE},
+                {Action.PushE},
+                {Action.PushE},
+                {Action.PushE},
+                {Action.PushE},
+
+
+        };*/
+
+
         int iterations = 0;
         frontier.add(state);
         //HashSet<State> exploredStates = new HashSet<>();
-        IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
+        ObjectOpenHashSet<State> exploredStates = new ObjectOpenHashSet<>(50000);
+
 
         while (true) {
 
@@ -126,16 +161,13 @@ public class GraphSearch {
                 totalFrontier += frontier.size();
                 return currState.extractPlan();
 
-            } /*else if () {
+            }
 
-            }*/
-
-
-            exploredStates.add(currState.hashCode());
+            exploredStates.add(currState);
 
             ArrayList<State> states = currState.getExpandedStates();
             for (State expandedState : states) {
-                if (!exploredStates.contains(expandedState.hashCode())) {
+                if (!exploredStates.contains(expandedState)) {
                     if (!frontier.contains(expandedState)) {
                         frontier.add(expandedState);
                     }
@@ -147,7 +179,7 @@ public class GraphSearch {
 
 
 
-    static void printSearchStatus(HashSet<State> expanded, Frontier frontier) {
+    static void printSearchStatus(ObjectOpenHashSet<State> expanded, Frontier frontier) {
         String statusTemplate = "#Expanded: %,8d, #Frontier: %,8d, #Generated: %,8d, Time: %3.3f s\n%s\n";
         double elapsedTime = (System.nanoTime() - Main.startTime) / 1_000_000_000d;
         System.err.format(statusTemplate, expanded.size(), frontier.size(), expanded.size() + frontier.size(),
