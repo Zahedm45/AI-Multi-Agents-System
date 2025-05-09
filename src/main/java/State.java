@@ -7,7 +7,7 @@ import java.util.*;
 
 public class State {
     final int[] agentPos;   // This tells where an agent is located in cells(flattened array)
-    final int[] boxPos;     // This tells where a box is located in cells(flattened array)
+    int[] boxPos;     // This tells where a box is located in cells(flattened array)
     public final Action[] jointAction;
     public final State parent;
     private final int g;
@@ -250,6 +250,16 @@ public class State {
         }
         return null;
     }
+
+    public BitSet agentSet() {
+        BitSet agentsSet = new BitSet();
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agentPos.length; i++) {
+            agentsSet.set(agents[i].number);
+        }
+        return agentsSet;
+    }
+
 
     /**
      * index of the box currently standing on cellIdx,

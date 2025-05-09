@@ -26,8 +26,13 @@ public class LevelSplit {
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
     final int numBoxesPerGoal = 2;
 
+    CleanLevel cleanLevel;
+
 
     public LevelSplit(State initState) {
+        cleanLevel = new CleanLevel();
+        initState = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
+
         this.__initState = initState;
         //this.updatedState = initState;
         initAgentSize = initState.agentPos.length;
@@ -38,6 +43,7 @@ public class LevelSplit {
 /*        this.initGoals = new ArrayList<>(State.goals.length);
         Collections.addAll(this.initGoals, State.goals);*/
         //this.distance = Main.distances;
+
     }
 
 
@@ -73,9 +79,30 @@ public class LevelSplit {
         }
 
 
+
+        if (State.goals.length >= 6)
+            subLevels = Util.getSubLevelSizes(3, 6);
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
+        }
+
+
+        if (State.goals.length >= 6)
+            subLevels = Util.getSubLevelSizes(8, 8);
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
+        }
+
+
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
-            curState.printState("State to be solve in search method: ");
+            curState.printState("State to be solve in search method. Goals left: " + State.goals.length);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] plan = GraphSearch.search(curState, frontier);
             if (plan == null) Assert.fail("Couldn't solve");
@@ -101,7 +128,7 @@ public class LevelSplit {
             givenState = ss;
         }
 
-        givenState.printState("After turning not required objects into goals. Level: " + sizeCounter);
+        //givenState.printState("After turning not required objects into goals. Level: " + sizeCounter);
 
 
         BoxByColorAndName obj1 = State.boxesByColorAndName(givenState, State.boxes);
@@ -170,8 +197,8 @@ public class LevelSplit {
         GoalWrapper nonPathBlockingGoals = new GoalWrapper();
         // Filters goals that do not block paths
         for (Goal goal : goalsInRegion.goals) {
-            //if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells)) continue;
-            if (CleanLevel.isBlockingPath2(goal.flatIdx, dupCells, posSet)) continue;
+            if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells)) continue;
+            //if (CleanLevel.isBlockingPath2(goal.flatIdx, dupCells, posSet)) continue;
             nonPathBlockingGoals.add(goal);
             dupCells[goal.flatIdx].setWall();
         }
@@ -336,7 +363,7 @@ public class LevelSplit {
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
         State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
-        stateToSolve.printState("Current level(" + sizeCounter + ") to be solved.");
+        stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length);
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);

@@ -8,6 +8,49 @@ public class CleanLevel {
     static int CORNER_BONUS = 10;
 
 
+
+
+    public State replaceBoxesWithoutAgentsWithWalls(State state) {
+        //BitSet agentSet = state.agentSet();
+        //Box[] boxes = State.boxes;
+
+        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
+        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = State.boxesByColor(state, State.boxes);
+
+        Cell[] cells = State.cells;
+        ArrayList<BoxWithPos> newBoxList = new ArrayList<>(state.boxPos.length);
+
+        for (ArrayList<BoxWithPos> boxes : boxesByColor.values()) {
+            if (boxes.isEmpty()) continue;
+            TreeSet<AgentWithPos> agents = agentsByColor.get(boxes.get(0).box.color);
+
+            if (agents == null || agents.isEmpty()) {
+                for (BoxWithPos bwp : boxes) {
+                    cells[bwp.flatIdx].setWall();
+                }
+            }
+
+            else newBoxList.addAll(boxes);
+
+        }
+
+
+        int[] boxPos = new int[newBoxList.size()];
+        Box[] boxes = new Box[newBoxList.size()];
+
+        for (int i = 0; i < newBoxList.size(); i++) {
+            BoxWithPos bwp = newBoxList.get(i);
+            boxPos[i] = bwp.flatIdx;
+            boxes[i] = bwp.box;
+        }
+
+        state.boxPos = boxPos;
+        State.boxes = boxes;
+
+
+        return state;
+    }
+
 /*
     public static State setWallsForUnrequitedObjs(State state, Cell[] cells,
                                                   StaticValueKeeper initStaticVal,
@@ -314,47 +357,6 @@ public class CleanLevel {
         return minDist;
     }
 
-
-
-
-/*
-    static int findNearestNonBlockingPosition(int startFlatIdx, Cell[] cells) {
-        int numRows = Main.numRows;
-        int numCols = Main.numCols;
-
-        boolean[] visited = new boolean[cells.length];
-        Queue<Integer> queue = new ArrayDeque<>();
-        queue.add(startFlatIdx);
-        visited[startFlatIdx] = true;
-
-        final int[][] DIR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-
-        while (!queue.isEmpty()) {
-            int curFlatIdx = queue.poll();
-
-            if (!cells[curFlatIdx].isWall() && cells[curFlatIdx].goal() == null) {
-                if (!isBlockingPath(curFlatIdx, cells)) {
-                    return curFlatIdx; // Found a good spot!
-                }
-            }
-
-            int[] rc = Util.unflattenedIdx(curFlatIdx);
-            for (int[] d : DIR) {
-                int r = rc[0] + d[0], c = rc[1] + d[1];
-                if (r < 0 || r >= numRows || c < 0 || c >= numCols) continue;
-
-                int nextIdx = Util.flattenedIdx(r, c);
-                if (!visited[nextIdx] && !cells[nextIdx].isWall()) {
-                    visited[nextIdx] = true;
-                    queue.add(nextIdx);
-                }
-            }
-        }
-
-        return -1; // No suitable position found.
-    }
-
-*/
 
 
     static boolean isBlockingPath2(int flatIdx, Cell[] cells,  IntOpenHashSet agentBoxGoalPosSet) {
