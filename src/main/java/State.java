@@ -261,6 +261,10 @@ public class State {
     }
 
 
+    public void setHash(int hash) {
+        this.hash = hash;
+    }
+
     /**
      * index of the box currently standing on cellIdx,
      * or –1 when no box is on that cell
@@ -340,7 +344,6 @@ public class State {
 
         completedGoals = counter;
         return counter == State.goals.length;
-        //return goalCompleted == State.goals.length;
     }
 
 

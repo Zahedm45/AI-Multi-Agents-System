@@ -11,8 +11,6 @@ public class CleanLevel {
 
 
     public State replaceBoxesWithoutAgentsWithWalls(State state) {
-        //BitSet agentSet = state.agentSet();
-        //Box[] boxes = State.boxes;
 
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = State.boxesByColor(state, State.boxes);
@@ -20,19 +18,41 @@ public class CleanLevel {
         Cell[] cells = State.cells;
         ArrayList<BoxWithPos> newBoxList = new ArrayList<>(state.boxPos.length);
 
+        IntOpenHashSet goalToRemove = new IntOpenHashSet(State.goals.length);
         for (ArrayList<BoxWithPos> boxes : boxesByColor.values()) {
             if (boxes.isEmpty()) continue;
             TreeSet<AgentWithPos> agents = agentsByColor.get(boxes.get(0).box.color);
 
             if (agents == null || agents.isEmpty()) {
                 for (BoxWithPos bwp : boxes) {
-                    cells[bwp.flatIdx].setWall();
+                    Cell cell = cells[bwp.flatIdx];
+                    if (cell.isGoal()) {
+                        Assert.equals(cell.goal().name, bwp.box.name);
+                        goalToRemove.add(bwp.flatIdx);
+                    }
+
                 }
             }
 
             else newBoxList.addAll(boxes);
 
         }
+
+
+        ArrayList<Goal> newGoalList = new ArrayList<>(State.goals.length);
+        Goal[] goals = State.goals;
+        for (int i = 0; i < goals.length; i++) {
+            Goal goal = goals[i];
+            if (!goalToRemove.contains(goal.flatIdx)) {
+                newGoalList.add(goal);
+
+            } else {
+                cells[goal.flatIdx].removeGoal();
+                cells[goal.flatIdx].setWall();
+            }
+        }
+
+        State.goals = newGoalList.toArray(new Goal[0]);
 
 
         int[] boxPos = new int[newBoxList.size()];
@@ -46,7 +66,7 @@ public class CleanLevel {
 
         state.boxPos = boxPos;
         State.boxes = boxes;
-
+        state.setHash(-1);
 
         return state;
     }

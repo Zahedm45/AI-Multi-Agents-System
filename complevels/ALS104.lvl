@@ -1,0 +1,25 @@
+#domain
+hospital
+#levelname
+ALS104
+#colors
+blue: 0, 2, 4
+red: 1, 3, 5, A
+pink: B, C, D, E, F
+#initial
++++++++++++++++++++
++  0    EEEEEE D  +
++  213EEEEC D   +++
++     4      5 B A+
++DDDD FFFFFFFFE++ +
++               + +
++++++++++++++++++++
+#goal
++++++++++++++++++++
++                 +
++             4 +++
++                 +
++              ++ +
++     5         + +
++++++++++++++++++++
+#end

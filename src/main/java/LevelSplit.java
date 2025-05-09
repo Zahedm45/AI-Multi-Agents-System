@@ -49,7 +49,7 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(3, 3);
+        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -60,38 +60,7 @@ public class LevelSplit {
 
 
         if (State.goals.length >= 6)
-        subLevels = Util.getSubLevelSizes(6, 2);
-        for (int[] levelSize : subLevels) {
-            sizeCounter++;
-            boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-            if (State.goals.length == 0) break;
-        }
-
-
-        if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(6, 6);
-        for (int[] levelSize : subLevels) {
-            sizeCounter++;
-            boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-            if (State.goals.length == 0) break;
-        }
-
-
-
-        if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(3, 6);
-        for (int[] levelSize : subLevels) {
-            sizeCounter++;
-            boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-            if (State.goals.length == 0) break;
-        }
-
-
-        if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(8, 8);
+        subLevels = Util.getSubLevelSizes(6, 6);
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
@@ -104,6 +73,7 @@ public class LevelSplit {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
             curState.printState("State to be solve in search method. Goals left: " + State.goals.length);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            State.RNG.setSeed(1);
             Action[][] plan = GraphSearch.search(curState, frontier);
             if (plan == null) Assert.fail("Couldn't solve");
             //State solvedSubState = applyPlan(curState, plan, State.agents);
@@ -123,6 +93,10 @@ public class LevelSplit {
 /*        if (State.goals.length > 0) {
             ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
         }*/
+
+        if (State.goals.length > 0) {
+            ss = cleanLevel.replaceBoxesWithoutAgentsWithWalls(givenState);
+        }
         if (ss != null && ss != givenState) {
             allGoals.addAllIfAbsent(State.goals);
             givenState = ss;
@@ -226,7 +200,9 @@ public class LevelSplit {
 
                 case box -> {
                     ArrayList<BoxWithPos> boxesOfGoal = boxesByName.get(goal.name);
-                    if (boxesOfGoal == null || boxesOfGoal.isEmpty()) Assert.fail("There is a box-goal, no box");
+                    if (boxesOfGoal == null || boxesOfGoal.isEmpty()) {
+                        Assert.fail("There is a box-goal, no box. Goal: " + goal);
+                    }
                     TreeSet<AgentWithPos> agents = agentsByColor.get(boxesOfGoal.get(0).box.color);
                     if (agents == null || agents.isEmpty()) continue;
 
