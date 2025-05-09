@@ -194,10 +194,7 @@ public class LevelSplit {
         // Adds only the goals that have no dependencies.
         for (Goal goal : nonPathBlockingGoals.goals) {
             removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells2);
-            // TODO remove it
-            if (sizeCounter >= 39) {
-                Util.printCell(dupCells2, new TreeSet<>(), new ArrayList<>());
-            }
+
             switch (goal.type) {
 
                 case box -> {
@@ -357,7 +354,7 @@ public class LevelSplit {
 
         Action[][] currPlan = solvedState.extractPlan();
         addPlan(stateToSolve, currPlan, State.agents);
-        Print.succeeded("Solved level: " + sizeCounter);
+        //Print.succeeded("Solved level: " + sizeCounter);
         solvedState.printState("Solved level: " + sizeCounter);
 
         completedGoals.addIfCompleted(curGoals, solvedState);
