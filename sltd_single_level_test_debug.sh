@@ -7,6 +7,10 @@ build_path="build"
 fastutil_jar="lib/fastutil-8.5.15.jar"
 debug="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005,quiet=y,suspend=y"
 
+#level_path="levels"
+level_path="complevels"
+
+
 cleanup() {
     rm -rf "$build_path"
 }
@@ -17,5 +21,5 @@ mkdir -p "$build_path"
 javac -cp "$fastutil_jar" -d "$build_path" "$src_path"/*.java
 
 java -jar server.jar \
-    -l "levels/${level}.lvl" \
+    -l "${level_path}/${level}.lvl" \
     -c "java ${debug} -cp ${build_path}:${fastutil_jar} Main -${strategy} -test" -g

@@ -6,43 +6,35 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class LevelSplit {
     int initAgentSize;
-    final State __initState;
-    //State updatedState;
-    State solvedFinalState;
-    StaticValueKeeper updatedStaticVal;
-    //Cell[] initCells;
-    StaticValueKeeper initStaticVal;
-    //ArrayList<Goal> completedGoals = new ArrayList<>();
+    final State __initState;             // should only be used for extracting plan
+    StaticValueKeeper __initStaticVal; // should only be used for extracting plan
+
     GoalWrapper completedGoals = new GoalWrapper();
     GoalWrapper allGoals = new GoalWrapper();
-    ArrayList<AgentWithPos> removedAgents = new ArrayList<>();
-    ArrayList<BoxWithPos> removedBoxes = new ArrayList<>();
-
-    ArrayList<Goal> goalsToBeSolved = new ArrayList<>();
-    //IntOpenHashSet completedGoalFlatIdxSet = new IntOpenHashSet(State.goals.length);
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
-    //ArrayList<Goal> initGoals;
 
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
     final int numBoxesPerGoal = 2;
 
     CleanLevel cleanLevel;
+    State stateAfterCleanup;
+    StaticValueKeeper staticValAfterCleanup;
 
 
     public LevelSplit(State initState) {
-        cleanLevel = new CleanLevel();
-        initState = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
-
         this.__initState = initState;
-        //this.updatedState = initState;
         initAgentSize = initState.agentPos.length;
-        //this.initCells = State.cells;
-        initStaticVal = new StaticValueKeeper();
+        __initStaticVal = new StaticValueKeeper();
+
+        cleanLevel = new CleanLevel();
+        stateAfterCleanup = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
+        staticValAfterCleanup = new StaticValueKeeper();
+
+/*        stateAfterCleanup = __initState;
+        staticValAfterCleanup = __initStaticVal;*/
+
+
         allGoals.addAllIfAbsent(State.goals);
-        this.updatedStaticVal = new StaticValueKeeper();
-/*        this.initGoals = new ArrayList<>(State.goals.length);
-        Collections.addAll(this.initGoals, State.goals);*/
-        //this.distance = Main.distances;
 
     }
 
@@ -88,8 +80,8 @@ public class LevelSplit {
 
 
     public Action[][] search() {
-        State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
+        State curState = stateAfterCleanup;
+        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -100,7 +92,7 @@ public class LevelSplit {
 
 
         if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(10, 10);
+            subLevels = Util.getSubLevelSizes(8, 8);
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
@@ -132,7 +124,7 @@ public class LevelSplit {
         }
 
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
-        return extractPlan(initStaticVal);
+        return extractPlan();
     }
 
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
@@ -140,7 +132,7 @@ public class LevelSplit {
         State ss = null;
 
         if (State.goals.length > 0) {
-            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, initStaticVal, completedGoals);
+            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals);
         }
 
 /*        if (State.goals.length > 0) {
@@ -447,7 +439,7 @@ public class LevelSplit {
         }
 
 
-        newCells = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
+        newCells = Util.duplicateCellsWithoutGoals(staticValAfterCleanup.cells);
         ArrayList<Goal> goalList = new ArrayList<>(givenStaticVal.goals.length);
 
         //Goal[] oldGoals = initStaticVal.goals;
@@ -516,7 +508,7 @@ public class LevelSplit {
             }
 
             if (!added) {
-                throw new IllegalStateException("No reachable agent found for color: " + color);
+                Print.warn("No reachable agent found for color: " + color);
             }
         }
 
@@ -730,7 +722,7 @@ public class LevelSplit {
     }
 
 
-    Action[][] extractPlan(StaticValueKeeper initValues) {
+    Action[][] extractPlan() {
 
         Action[][] plan = new Action[jointActions.size()][];
 
@@ -745,13 +737,13 @@ public class LevelSplit {
         }
 
         State finalState = __initState;
-        State.setStaticValues(initValues);
+        State.setStaticValues(__initStaticVal);
 
         for (int i = 0; i < plan.length; i++) {
             finalState = new State(finalState, plan[i]);
         }
 
-        solvedFinalState = finalState;
+        //solvedFinalState = finalState;
         return plan;
     }
 

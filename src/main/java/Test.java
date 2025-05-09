@@ -5,10 +5,10 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.TreeSet;
 
-public class Test2 {
+public class Test {
     State initState;
 
-    public Test2(State initState) {
+    public Test(State initState) {
         this.initState = initState;
     }
 
@@ -35,6 +35,9 @@ public class Test2 {
 
         for (int i = 0; i < boxPos.length; i++) {
             int flatIdx = boxPos[i];
+            if (set.contains(flatIdx)) {
+                Print.logState(state, "Datasync check");
+            }
             Assert.equals(!set.contains(flatIdx));  // agent box on the same cell
             Assert.equals(!cells[flatIdx].isWall());
 
@@ -399,6 +402,16 @@ public class Test2 {
 
         Print.succeeded("Test findingBlockingObjsTest succeeded");
 
+    }
+
+
+
+    void aaafunTest() {
+        State state = initState;
+        if (!Main.levelName.equals("AAAFUN")) return;
+
+        ArrayList<State> states = state.getExpandedStates();
+        state.printState("Test");
     }
 
 }

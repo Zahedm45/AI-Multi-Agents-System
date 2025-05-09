@@ -172,7 +172,7 @@ public class State {
         }
 
         if (Main.DEBUG) {
-            Test2.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
+            Test.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
             //Test2.agentBlockingTest(this, State.cells);
         }
     }
@@ -340,6 +340,13 @@ public class State {
                     counter++;
                 }
             }
+        }
+        if (counter == State.goals.length) {
+            Print.warn("IsGoal state?");
+            if (counter == 12) {
+                Print.logState(this, "IsGoalState method");
+            }
+
         }
 
         completedGoals = counter;
@@ -732,7 +739,7 @@ public class State {
         if (hash != -1) {
             return hash;
         }
-        int result = 17;
+        int result = 31;
         for (int i = 0; i < agentPos.length; i++) {
             result = 31 * result + agentPos[i];
         }
@@ -842,6 +849,7 @@ public class State {
         return agentsByColor;
     }
 
+
     public static AgentsAndBoxesWithoutGoal boxesWithoutGoal(State state, Box[] boxes, Agent[] agents, Goal[] goals) {
         Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = new Int2ObjectOpenHashMap<>(boxes.length);
 
@@ -883,12 +891,17 @@ public class State {
         return new AgentsAndBoxesWithoutGoal(boxesWithoutGoal, agentsWithoutGoal, agentByName, agentsByFlatIdx, boxesByFlatIdx, agentWithPosList, boxWithPos);
     }
 
-    public static CurrentWorldCell[] currentWorld() {
-        //return State.currentWorld;
-        Assert.fail("Not implemented");
-        return null;
-    }
 
+
+
+    public static TreeSet<AgentWithPos> agentsWithPos(int[] agentPos, Agent[] agents) {
+        TreeSet<AgentWithPos> agentWithPos = new TreeSet<>();
+        for (int i = 0; i < agentPos.length; i++) {
+            agentWithPos.add(new AgentWithPos(agents[i], agentPos[i]));
+        }
+
+        return agentWithPos;
+    }
 
 }
 

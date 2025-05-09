@@ -15,26 +15,30 @@ public class CleanLevel {
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = State.boxesByColor(state, State.boxes);
 
-        Cell[] cells = State.cells;
+        Cell[] newCells = Util.makeDuplicateCell(State.cells);
         ArrayList<BoxWithPos> newBoxList = new ArrayList<>(state.boxPos.length);
 
         IntOpenHashSet goalToRemove = new IntOpenHashSet(State.goals.length);
+
         for (ArrayList<BoxWithPos> boxes : boxesByColor.values()) {
             if (boxes.isEmpty()) continue;
             TreeSet<AgentWithPos> agents = agentsByColor.get(boxes.get(0).box.color);
 
             if (agents == null || agents.isEmpty()) {
                 for (BoxWithPos bwp : boxes) {
-                    Cell cell = cells[bwp.flatIdx];
+                    int flatIdx = bwp.flatIdx;
+                    Cell cell = newCells[flatIdx];
                     if (cell.isGoal()) {
                         Assert.equals(cell.goal().name, bwp.box.name);
-                        goalToRemove.add(bwp.flatIdx);
+                        goalToRemove.add(flatIdx);
+
+                    } else {
+                        newCells[flatIdx].setWall();
                     }
 
                 }
-            }
 
-            else newBoxList.addAll(boxes);
+            } else newBoxList.addAll(boxes);
 
         }
 
@@ -47,28 +51,15 @@ public class CleanLevel {
                 newGoalList.add(goal);
 
             } else {
-                cells[goal.flatIdx].removeGoal();
-                cells[goal.flatIdx].setWall();
+                newCells[goal.flatIdx].removeGoal();
+                newCells[goal.flatIdx].setWall();
             }
         }
 
-        State.goals = newGoalList.toArray(new Goal[0]);
 
+        TreeSet<AgentWithPos> agents = State.agentsWithPos(state.agentPos, State.agents);
+        return new State(agents, newBoxList, newGoalList, newCells);
 
-        int[] boxPos = new int[newBoxList.size()];
-        Box[] boxes = new Box[newBoxList.size()];
-
-        for (int i = 0; i < newBoxList.size(); i++) {
-            BoxWithPos bwp = newBoxList.get(i);
-            boxPos[i] = bwp.flatIdx;
-            boxes[i] = bwp.box;
-        }
-
-        state.boxPos = boxPos;
-        State.boxes = boxes;
-        state.setHash(-1);
-
-        return state;
     }
 
 /*

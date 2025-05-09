@@ -1,6 +1,3 @@
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -230,12 +227,13 @@ public class Main {
         }
 
         if (isTest) {
-            Test2 test2 = new Test2(state);
-            test2.blockingPathTest();
-            test2.findNearestNoBlockingPathTest();
-            test2.cleanStateTest();
-            test2.findingBlockingObjsTest();
-            test2.blockingPathTest2();
+            Test test = new Test(state);
+            test.blockingPathTest();
+            test.findNearestNoBlockingPathTest();
+            test.cleanStateTest();
+            test.findingBlockingObjsTest();
+            test.blockingPathTest2();
+            test.aaafunTest();
             return;
         }
 
