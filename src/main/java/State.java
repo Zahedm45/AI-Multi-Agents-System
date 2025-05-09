@@ -341,13 +341,6 @@ public class State {
                 }
             }
         }
-        if (counter == State.goals.length) {
-            Print.warn("IsGoal state?");
-            if (counter == 12) {
-                Print.logState(this, "IsGoalState method");
-            }
-
-        }
 
         completedGoals = counter;
         return counter == State.goals.length;

@@ -195,6 +195,9 @@ public class CleanLevel {
         for (BoxWithPos bwp : boxesWithoutGoal.values()) {
             TreeSet<AgentWithPos> val = agentsByColor.get(bwp.box.color);
             if (val == null || val.isEmpty()) continue;
+            // TODO is this box reachable for agents?
+
+
             int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
             if (bestPos == -1) continue;
             if (Main.DEBUG) {
