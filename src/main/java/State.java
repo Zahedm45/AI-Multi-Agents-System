@@ -626,7 +626,30 @@ public class State {
     }
 
 
+
+    public Int2ObjectOpenHashMap<Agent> agentsByPosIdx() {
+        Int2ObjectOpenHashMap<Agent> agentsToReturn = new Int2ObjectOpenHashMap<>(agentPos.length);
+        Agent[] agents = State.agents;
+        for (int i = 0; i < agentPos.length; i++) {
+            agentsToReturn.put(agentPos[i], agents[i]);
+        }
+        return agentsToReturn;
+    }
+
+
+    public Int2ObjectOpenHashMap<Box> boxesPosByIdx() {
+        Int2ObjectOpenHashMap<Box> boxesToReturn = new Int2ObjectOpenHashMap<>(boxPos.length);
+        Box[] boxes = State.boxes;
+        for (int i = 0; i < boxPos.length; i++) {
+            boxesToReturn.put(boxPos[i], boxes[i]);
+        }
+        return boxesToReturn;
+    }
+
+
+
     public void printState(String msg) {
+        if (!Main.DEBUG) return;
         Print.logState(this, msg);
        /* StringBuilder str = new StringBuilder();
         str.append("\n");
