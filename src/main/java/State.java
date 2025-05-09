@@ -627,7 +627,8 @@ public class State {
 
 
     public void printState(String msg) {
-        StringBuilder str = new StringBuilder();
+        Print.logState(this, msg);
+       /* StringBuilder str = new StringBuilder();
         str.append("\n");
         if (!msg.isEmpty() && !msg.isBlank()) {
             str.append(msg).append("\n  ");
@@ -686,7 +687,7 @@ public class State {
 
         str.append("\n");
         //System.err.format(str.toString());
-        Print.print(str.toString());
+        Print.print(str.toString());*/
     }
 
 

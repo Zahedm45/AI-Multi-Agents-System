@@ -81,7 +81,7 @@ public class LevelSplit {
             if (plan == null) Assert.fail("Couldn't solve");
             //State solvedSubState = applyPlan(curState, plan, State.agents);
             addPlan(curState, plan, State.agents);
-            Print.succeeded("Solve state in search method: ");
+            Print.succeeded("Solved level in search method: ");
             //solvedSubState.printState("");
         }
 
@@ -345,11 +345,10 @@ public class LevelSplit {
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
         State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 5000);
         if (solvedState == null) {
-            String str = "Level: " +
+            String str = "Unsolvable Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol) +
                     " cannot be solved for now!";
             Print.warn(str);
-
             State.setStaticValues(givenStaticVal);
             givenState.printState("Sending back given state");
             return givenState;
@@ -360,7 +359,7 @@ public class LevelSplit {
         Action[][] currPlan = solvedState.extractPlan();
         addPlan(stateToSolve, currPlan, State.agents);
         Print.succeeded("Solved level: " + sizeCounter);
-        solvedState.printState("");
+        solvedState.printState("Solved level: " + sizeCounter);
 
         completedGoals.addIfCompleted(curGoals, solvedState);
 
