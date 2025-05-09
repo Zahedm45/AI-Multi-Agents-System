@@ -201,6 +201,12 @@ public class LevelSplit {
         }
 
 
+        if (goalsInRegion.goals.isEmpty()) {
+            Print.succeeded("Level " + sizeCounter + " has no goal.");
+            State.setStaticValues(givenStaticVal);
+            return givenState;
+        }
+
         // TODO
         //if (isLast) curGoals.addAll(goalsToBeSolved);
 
