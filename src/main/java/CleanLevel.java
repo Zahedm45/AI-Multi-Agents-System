@@ -27,14 +27,16 @@ public class CleanLevel {
 
         ArrayList<AgentWithPos> agentsWithoutGoalAndBoxes = new ArrayList<>(10);
 
-        for (AgentWithPos awp1 : agentsWithoutGoal) {
+    // If an agent has no personal goal and there are at least 3 other agents of the same colour that can
+    // already cooperate, convert this agent’s square (or a nearby safe square) into a permanent goal.
+        /*for (AgentWithPos awp1 : agentsWithoutGoal) {
             ArrayList<BoxWithPos> boxes = boxesByColor.get(awp1.agent.color);
             if (boxes == null || boxes.isEmpty()) {
                 agentsWithoutGoalAndBoxes.add(awp1);
 
             } else {
                 // TODO
-/*                TreeSet<AgentWithPos> agentsOfSameColor = agentsByColor.get(awp1.agent.color);
+                TreeSet<AgentWithPos> agentsOfSameColor = agentsByColor.get(awp1.agent.color);
                 if (agentsOfSameColor.size() >= 3) {
 
                     for (AgentWithPos awp2 :agentsOfSameColor) {
@@ -45,10 +47,47 @@ public class CleanLevel {
                         }
                     }
 
+                }
+            }
+        }*/
 
-                }*/
+        // Collect agents that we want to replace by static ‘parking goals’.
+        for (AgentWithPos awp : agentsWithoutGoal) {
+            // Boxes of the same colour
+            ArrayList<BoxWithPos> boxesOfAgentColor =
+                    boxesByColor.getOrDefault(awp.agent.color, new ArrayList<BoxWithPos>(0));
+
+
+            // Team‑mates of the same colour (may be null in an exotic single‑agent level)
+            TreeSet<AgentWithPos> team =
+                    agentsByColor.getOrDefault(awp.agent.color, new TreeSet<>());
+
+       //Rule 1 ‑ no boxes of that color anywhere: the color is useless.
+
+            if (boxesOfAgentColor.isEmpty()) {
+                agentsWithoutGoalAndBoxes.add(awp);
+                continue;
+            }
+
+/*
+            Rule 2 ‑ there are ≥ 4 agents of this colour in total ( at least 3 *other* team‑mates remain after
+            we park this one ) and at least one of those team‑mates is reachable.
+*/
+            if (team.size() >= 4) {                 // ≥ 4 including this agent
+                boolean reachableMate = false;
+                for (AgentWithPos mate : team) {
+                    if (mate.agent.number == awp.agent.number) continue; // skip self
+                    if (LevelSplit.isReachable2(dupCells, awp.flatIdx, mate.flatIdx)) {
+                        reachableMate = true;
+                        break;
+                    }
+                }
+                if (reachableMate) {
+                    agentsWithoutGoalAndBoxes.add(awp);
+                }
             }
         }
+
 
 
         if (boxesWithoutGoal.isEmpty() && agentsWithoutGoalAndBoxes.isEmpty()) return state;
