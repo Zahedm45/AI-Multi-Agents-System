@@ -9,7 +9,7 @@ public class CleanLevel {
     static int CORNER_BONUS = 10;
 
 
-    public static State setWallsForUnrequitedObjs(State state, Cell[] cells,
+    public static State setWallsForUnrequitedObjs(State state, Cell[] cellss,
                                                   StaticValueKeeper initStaticVal,
                                                   GoalWrapper completedGoals,
                                                   IntOpenHashSet removedItems) {
@@ -23,7 +23,7 @@ public class CleanLevel {
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
 
 
-        Cell[] dupCells = Util.makeDuplicateCell(cells);
+        Cell[] dupCells = Util.makeDuplicateCell(cellss);
 
         ArrayList<AgentWithPos> agentsWithoutGoalAndBoxes = new ArrayList<>(10);
 
@@ -33,7 +33,8 @@ public class CleanLevel {
                 agentsWithoutGoalAndBoxes.add(awp1);
 
             } else {
-                TreeSet<AgentWithPos> agentsOfSameColor = agentsByColor.get(awp1.agent.color);
+                // TODO
+/*                TreeSet<AgentWithPos> agentsOfSameColor = agentsByColor.get(awp1.agent.color);
                 if (agentsOfSameColor.size() >= 3) {
 
                     for (AgentWithPos awp2 :agentsOfSameColor) {
@@ -45,7 +46,7 @@ public class CleanLevel {
                     }
 
 
-                }
+                }*/
             }
         }
 
@@ -140,7 +141,7 @@ public class CleanLevel {
 
 
             if (!isReachable) {
-                if (!isBlockingPath(bwp.flatIdx, cells)) {
+                if (!isBlockingPath(bwp.flatIdx, dupCells)) {
                     boxesToRemove.add(bwp);
                     cell.setWall();
                 }
@@ -323,7 +324,10 @@ public class CleanLevel {
     }
 
 
-
+    /**
+     Returns true if setting an unmovable object on the flattened index cell blocks any path. It
+     does not consider weather there are objects in blocking region.
+     */
     static boolean isBlockingPath(int flatIdx, Cell[] cells) {
         int numRows = Main.numRows;
         int numCols = Main.numCols;
