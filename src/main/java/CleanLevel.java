@@ -29,27 +29,6 @@ public class CleanLevel {
 
     // If an agent has no personal goal and there are at least 3 other agents of the same colour that can
     // already cooperate, convert this agent’s square (or a nearby safe square) into a permanent goal.
-        /*for (AgentWithPos awp1 : agentsWithoutGoal) {
-            ArrayList<BoxWithPos> boxes = boxesByColor.get(awp1.agent.color);
-            if (boxes == null || boxes.isEmpty()) {
-                agentsWithoutGoalAndBoxes.add(awp1);
-
-            } else {
-                // TODO
-                TreeSet<AgentWithPos> agentsOfSameColor = agentsByColor.get(awp1.agent.color);
-                if (agentsOfSameColor.size() >= 3) {
-
-                    for (AgentWithPos awp2 :agentsOfSameColor) {
-                        if (awp2.agent.number == awp1.agent.number) continue;
-                        if (LevelSplit.isReachable2(dupCells, awp1.flatIdx, awp2.flatIdx)) {
-                            agentsWithoutGoalAndBoxes.add(awp1);
-                            break;
-                        }
-                    }
-
-                }
-            }
-        }*/
 
         // Collect agents that we want to replace by static ‘parking goals’.
         for (AgentWithPos awp : agentsWithoutGoal) {
