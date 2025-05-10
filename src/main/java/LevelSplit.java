@@ -447,9 +447,10 @@ public class LevelSplit {
             }
         }
 
-        Assert.fail("TODO: cells of staticValAfterCleanup cannot be used as some boxes are replaced by walls in cleanup");
+        //Assert.fail("TODO: cells of staticValAfterCleanup cannot be used as some boxes are replaced by walls in cleanup");
 
-        newCells = Util.duplicateCellsWithoutGoals(staticValAfterCleanup.cells);
+        //newCells = Util.duplicateCellsWithoutGoals(staticValAfterCleanup.cells);
+        newCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
         ArrayList<Goal> goalList = new ArrayList<>(givenStaticVal.goals.length);
 
         //Goal[] oldGoals = initStaticVal.goals;
