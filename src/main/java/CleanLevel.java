@@ -8,12 +8,14 @@ import java.util.*;
 public class CleanLevel {
     static int CORNER_BONUS = 10;
     static int allowNumAgentWithSameColor = 3;
-
+    static State lastState;
 
     public static State setWallsForUnrequitedObjs(State state, Cell[] cellss,
                                                   StaticValueKeeper initStaticVal,
                                                   GoalWrapper completedGoals,
                                                   IntOpenHashSet removedItems) {
+        if (lastState == state) return state;
+
         BoxByColorAndName obj1 = State.boxesByColorAndName(state, State.boxes);
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
 
@@ -184,7 +186,8 @@ public class CleanLevel {
             cell.setWall();
         }
 
-        return new State(obj2.agentWithPos, newBoxList, newGoalList, dupCells);
+        lastState = new State(obj2.agentWithPos, newBoxList, newGoalList, dupCells);
+        return lastState;
     }
 
 

@@ -118,7 +118,10 @@ public class LevelSplit {
             curState.printState("State to be solve in search method: ");
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] plan = GraphSearch.search(curState, frontier);
-            if (plan == null) Assert.fail("Couldn't solve");
+            if (plan == null) {
+                Assert.warn("Couldn't solve");
+                return null;
+            }
             //State solvedSubState = applyPlan(curState, plan, State.agents);
             addPlan(curState, plan, State.agents);
             Print.succeeded("Solve state in search method: ");
