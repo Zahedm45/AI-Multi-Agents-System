@@ -10,6 +10,7 @@ public class LevelSplit {
     StaticValueKeeper __initStaticVal; // should only be used for extracting plan
 
     GoalWrapper completedGoals = new GoalWrapper();
+    IntOpenHashSet removedItems = new IntOpenHashSet();
     GoalWrapper allGoals = new GoalWrapper();
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
 
@@ -27,7 +28,8 @@ public class LevelSplit {
         __initStaticVal = new StaticValueKeeper();
 
         cleanLevel = new CleanLevel();
-        stateAfterCleanup = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
+        //stateAfterCleanup = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
+        stateAfterCleanup = __initState;
         staticValAfterCleanup = new StaticValueKeeper();
 
 /*        stateAfterCleanup = __initState;
@@ -132,7 +134,7 @@ public class LevelSplit {
         State ss = null;
 
         if (State.goals.length > 0) {
-            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals);
+            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
         }
 
 /*        if (State.goals.length > 0) {
@@ -408,6 +410,7 @@ public class LevelSplit {
 
         completedGoals.addIfCompleted(curGoals, solvedState);
 
+        // TODO creating new instances is overdoing. Instead create a contructor in State that matches.
         // Takes the leftover agents from the solved state
         TreeSet<AgentWithPos> agentList = new TreeSet<>();
         int[] agentPos = solvedState.agentPos;
@@ -444,6 +447,7 @@ public class LevelSplit {
             }
         }
 
+        Assert.fail("TODO: cells of staticValAfterCleanup cannot be used as some boxes are replaced by walls in cleanup");
 
         newCells = Util.duplicateCellsWithoutGoals(staticValAfterCleanup.cells);
         ArrayList<Goal> goalList = new ArrayList<>(givenStaticVal.goals.length);

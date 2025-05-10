@@ -2,7 +2,6 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.BitSet;
 import java.util.TreeSet;
 
 public class Test {
@@ -56,7 +55,7 @@ public class Test {
         Assert.equals(State.goals.length, 5);
 
         initState.printState("State before turning unrequired objects into goals: ");
-        State newState = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, initStaticVal, new GoalWrapper());
+        State newState = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, initStaticVal, new GoalWrapper(), removedItems);
         initState.printState("After before turning unrequired objects into goals: ");
 
         Assert.equals(State.goals.length, 9);

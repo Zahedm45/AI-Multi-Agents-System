@@ -88,7 +88,7 @@ class BoxWithPos implements Comparable<BoxWithPos>{
 
     @Override
     public int hashCode() {
-        return java.util.Objects.hash(box, flatIdx);
+        return box.hash;
     }
 
     @Override
