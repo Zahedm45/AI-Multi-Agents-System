@@ -7,6 +7,7 @@ import java.util.*;
 
 public class CleanLevel {
     static int CORNER_BONUS = 10;
+    static int allowNumAgentWithSameColor = 3;
 
 
     public static State setWallsForUnrequitedObjs(State state, Cell[] cellss,
@@ -52,7 +53,7 @@ public class CleanLevel {
             Rule 2 ‑ there are ≥ 4 agents of this colour in total ( at least 3 *other* team‑mates remain after
             we park this one ) and at least one of those team‑mates is reachable.
 */
-            if (team.size() >= 4) {                 // ≥ 4 including this agent
+            if (team.size() - 1 >= allowNumAgentWithSameColor) {
                 boolean reachableMate = false;
                 for (AgentWithPos mate : team) {
                     if (mate.agent.number == awp.agent.number) continue; // skip self
