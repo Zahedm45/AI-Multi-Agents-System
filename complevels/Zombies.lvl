@@ -1,0 +1,58 @@
+#domain
+hospital
+#levelname
+Zombies
+#colors
+grey: 0, D, A, F
+red: B, C, E, G, H
+#initial
++++++++++++++++++++++++++++++++++++++++++++++
++  D                  +                     +
++                     +                     +
++FFFFFFFFFFFFFFFFFFFFFFFFF                  +
++                     +                     +
++FFFFFFFFFFFFFFFFFFFFFFFFF                  +
++                     +                     +
++          0          +      F F F F F      +
++FFFFFFFFFFFFFFFFFFFFFFFFF                  +
++                 +   +   +                 +
++                 +   +   +                 +
++                 +   +   +FFFFFFFFFFFFFFFFF+
++                 + + + + +AAAAAAAAAAAAAAAAA+
++                 + + + + +                 +
++                 + + + + +                 +
++                   +   +                   +
++                     +                     +
++                     +                     +
++                 +++++++++                 +
++                  FFFFFFFFFFFFFFFFFFFFFFFFF+
++  ABCEGH         +++++++++                 +
++                     +                     +
++                     +                     +
++++++++++++++++++++++++++++++++++++++++++++++
+#goal
++++++++++++++++++++++++++++++++++++++++++++++
++                     +                     +
++                     +                     +
++                                           +
++                     +                     +
++                                           +
++                     +                     +
++                     +                     +
++                                           +
++                 +   +   +                 +
++                 +   +   +                 +
++                 +   +   +                 +
++                 + + + + +                 +
++                 + + + + +                 +
++                 + + + + +                 +
++                   +   +                   +
++                     +                     +
++                     +                     +
++                 +++++++++                 +
++                                           +
++                 +++++++++                 +
++                     +                     +
++   D                 +                     +
++++++++++++++++++++++++++++++++++++++++++++++
+#end
