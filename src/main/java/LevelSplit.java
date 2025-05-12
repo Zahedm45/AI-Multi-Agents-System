@@ -430,7 +430,7 @@ public class LevelSplit {
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
-        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 100000);
+        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 50000);
         if (solvedState == null) {
             String str = "Unsolvable Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol);
