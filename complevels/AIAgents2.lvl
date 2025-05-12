@@ -8,15 +8,16 @@ blue: 1, B
 cyan: 2, C
 green: 3, D
 lightblue: W
-orange: 4, E
+orange: 4
+pink: 5
 #initial
      +++++
      +WWW+
      +W2W+
 ++++++WCW++++++
 +WWWWWW WWWWWW+
-+W0A   4E  B1W+
-+WWWWWW WWWWWW+
++W0A   4   B1W+
++WWWWWW5WWWWWW+
 ++++++WDW++++++
      +W3W+
      +WWW+

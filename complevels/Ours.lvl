@@ -9,6 +9,7 @@ cyan: 2, C
 green: 3, D, 5, 6, H, S, X, R, O, U, P
 lightblue: W
 orange: 4, G, I
+grey: 7, Z
 #initial
 +++++++++++++++++++++++++++++++++++++++++++++++
 +      4              +                       +
@@ -20,8 +21,8 @@ orange: 4, G, I
 +       +        6   W2W                +     +
 +       +            WCW                +     +
 +       +       WWWWWW WWWWWW           +     +
-+       +       W0A       B1W           +     +
-+  G            WWWWWW WWWWWW                 +
++       +       W0A   7   B1W           +     +
++  G            WWWWWWZWWWWWW                 +
 +                    WDW                      +
 +                    W3W           P          +
 +                 WWWWWWWWW           GROUP   +
