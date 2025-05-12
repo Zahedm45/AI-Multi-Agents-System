@@ -260,7 +260,7 @@ public class LevelSplit {
                 case box -> {
                     ArrayList<BoxWithPos> boxesOfGoal = boxesByName.get(goal.name);
                     if (boxesOfGoal == null || boxesOfGoal.isEmpty()) {
-                        Assert.fail("There is a box-goal, no box. Goal: " + goal);
+                        Assert.fail("There is a box-goal, but no box. Goal: " + goal);
                     }
                     TreeSet<AgentWithPos> agents = agentsByColor.get(boxesOfGoal.get(0).box.color);
                     if (agents == null || agents.isEmpty()) continue;
@@ -429,7 +429,7 @@ public class LevelSplit {
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
-        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 50000);
+        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 200000);
         if (solvedState == null) {
             String str = "Unsolvable Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol);

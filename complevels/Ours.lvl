@@ -3,44 +3,52 @@ hospital
 #levelname
 Ours
 #colors
-red: 0, A, 8, F
+red: 0, A, F
 blue: 1, B
 cyan: 2, C
-green: 3, D, 5, 6, 7, G, H
+green: 3, D, 5, 6, H, S, X, R, O, U, P
 lightblue: W
-orange: 4, E
+orange: 4, G, I
 #initial
-+++++++++++++++++++++++++++++++++++++++++++++
-+                                           +
-+       5                        67         +
-+                   WWW                     +
-+     8             W2W              F      +
-+                   WCW                     +
-+              WWWWWW WWWWWW                +
-+              W0A   4E  B1W                +
-+              WWWWWW WWWWWW                +
-+                   WDW                     +
-+                   W3W                     +
-+                   WWW                     +
-+                    +G                     +
-+                    +H                     +
-+                    +                      +
-+++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++
++      4              +                       +
++       +        +    +    +            +     +
++       +        +    +    +            +     +
++       +        +    +    +            +     +
++       +        +   ROU   +            +     +
++     +++++      +WWWWWWWWW+          +++++   +
++       +        6   W2W                +     +
++       +            WCW                +     +
++       +       WWWWWW WWWWWW           +     +
++       +       W0A       B1W           +     +
++  G            WWWWWW WWWWWW                 +
++                    WDW                      +
++                    W3W           P          +
++                 WWWWWWWWW           GROUP   +
++     SIX             +      SIX              +
++                     +                       +
++                     +                       +
++                     +  5                    +
++++++++++++++++++++++++++++++++++++++++++++++++
 #goal
-+++++++++++++++++++++++++++++++++++++++++++++
-+                                           +
-+                                           +
-+                   WWW                     +
-+                   WDW                     +
-+                   W W                     +
-+              WWWWWW WWWWWW                +
-+              WB         AW                +
-+              WWWWWW WWWWWW                +
-+                   W W                     +
-+                   WCW                     +
-+                   WWW                     +
-+                    +                      +
-+                    +                   6 8+
-+G H                 +                5 7  F+
-+++++++++++++++++++++++++++++++++++++++++++++
++++++++++++++++++++++++++++++++++++++++++++++++
++                     +                       +
++       +        +    +    +            +     +
++       +        +    +    +            +     +
++       +        +    +    +            +     +
++       +        +         +            +     +
++GROUP+++++SIX   +WWWWWWWWW+     GROUP+++++SIX+
++       +            WDW                +     +
++       +            W W                +     +
++       +       WWWWWW WWWWWW           +     +
++       +       WB         AW           +     +
++               WWWWWW WWWWWW                 +
++                    W W                      +
++                    WCW                      +
++                 WWWWWWWWW                   +
++                     +                 4     +
++                     +                       +
++                     +                       +
++      5              +  6                    +
++++++++++++++++++++++++++++++++++++++++++++++++
 #end
