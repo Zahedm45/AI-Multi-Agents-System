@@ -83,21 +83,26 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = stateAfterCleanup;
-        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
+        List<int[]> subLevels = null;
+        if (Main.levelName.equals("Ours")) {
+            subLevels = Util.getSubLevelSizes(10, 10);
+        } else subLevels = Util.getSubLevelSizes(8, 8);
+
         int sizeCounter = 0;
-        for (int[] levelSize : subLevels) {
+/*        for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
             if (State.goals.length == 0) break;
-        }
+        }*/
 
 
-        if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(8, 8);
+        if (State.goals.length >= 5)
+            //subLevels = Util.getSubLevelSizes(8, 8);
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
+            State.RNG.setSeed(1);
             curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
             if (State.goals.length == 0) break;
         }

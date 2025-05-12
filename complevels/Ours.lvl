@@ -3,10 +3,10 @@ hospital
 #levelname
 Ours
 #colors
-red: 0, A
+red: 0, A, 8, F
 blue: 1, B
 cyan: 2, C
-green: 3, D, 5, 6, 7
+green: 3, D, 5, 6, 7, G, H
 lightblue: W
 orange: 4, E
 #initial
@@ -14,7 +14,7 @@ orange: 4, E
 +                                           +
 +       5                        67         +
 +                   WWW                     +
-+                   W2W                     +
++     8             W2W              F      +
 +                   WCW                     +
 +              WWWWWW WWWWWW                +
 +              W0A   4E  B1W                +
@@ -22,9 +22,9 @@ orange: 4, E
 +                   WDW                     +
 +                   W3W                     +
 +                   WWW                     +
-+                                           +
-+                                           +
-+                                           +
++                    +G                     +
++                    +H                     +
++                    +                      +
 +++++++++++++++++++++++++++++++++++++++++++++
 #goal
 +++++++++++++++++++++++++++++++++++++++++++++
@@ -39,8 +39,8 @@ orange: 4, E
 +                   W W                     +
 +                   WCW                     +
 +                   WWW                     +
-+                    6                      +
-+                    5                      +
-+                    7                      +
++                    +                      +
++                    +                   6 8+
++G H                 +                  75 F+
 +++++++++++++++++++++++++++++++++++++++++++++
 #end
