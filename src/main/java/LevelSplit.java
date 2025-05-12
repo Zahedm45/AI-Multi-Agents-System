@@ -84,10 +84,11 @@ public class LevelSplit {
     public Action[][] search() {
         State curState = stateAfterCleanup;
         List<int[]> subLevels = null;
-        if (Main.levelName.equals("Ours")) {
+/*        if (Main.levelName.equals("Ours")) {
             subLevels = Util.getSubLevelSizes(10, 10);
-        } else subLevels = Util.getSubLevelSizes(8, 8);
+        } else subLevels = Util.getSubLevelSizes(8, 8);*/
 
+        subLevels = Util.getSubLevelSizes(8, 8);
         int sizeCounter = 0;
 /*        for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -349,8 +350,36 @@ public class LevelSplit {
                             continue;
                         }
 
-                        int totalNumAgents = agentsByColor.get(awp.agent.color).size(); // All agents of the same color
 
+/*                        int goalReachableAgentCount = 0;
+                        int unsolvedGoal = 0;
+                        TreeSet<AgentWithPos> allAgents = agentsByColor.get(awp.agent.color); // All agents of the same color
+
+                        for (int i = 0; i < goals.length; i++) {
+                            Goal goal1 = goals[i];
+
+
+
+                            if (goal1.flatIdx == goal.flatIdx) continue;
+                            if (curGoals.contains(goal1)) continue;
+                            unsolvedGoal++;
+
+                            for (AgentWithPos a: allAgents) {
+
+                                if (curAgents.isGoingToGoalCell.get(a.agent.number)) continue;
+                                if (a.agent.number == awp.agent.number) continue;
+                                if (isReachable(dupCells2, goal1.flatIdx, a.flatIdx)) {
+                                    goalReachableAgentCount++;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (goalReachableAgentCount == unsolvedGoal) {
+                            curAgents.add(awp, true);
+                            curGoals.add(goal);
+                        }*/
+                        int totalNumAgents = agentsByColor.get(awp.agent.color).size();
                         // Number of agents that are not going to their goal cells. Note: There are unassigned boxes
                         int numUnAssignedAgents = totalNumAgents - curAgents.numAssignedAgent(awp.agent.color);
                         if (numUnAssignedAgents == 0) continue;
@@ -384,7 +413,7 @@ public class LevelSplit {
 
         // TODO for each box in region, there must be at least one agent of the same color
         if (curGoals.goals.isEmpty()) {
-            Print.succeeded("Level " + sizeCounter + " has no goal.");
+            Print.succeeded("Level " + sizeCounter + " has no goal. " + Arrays.toString(levelSize));
             State.setStaticValues(givenStaticVal);
             return givenState;
         }
@@ -396,11 +425,11 @@ public class LevelSplit {
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
         State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
-        stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length);
+        stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length + ",  "+ Arrays.toString(levelSize));
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
-        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 5000);
+        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 50000);
         if (solvedState == null) {
             String str = "Unsolvable Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol);

@@ -11,6 +11,7 @@ class AgentWrapper {
     final BitSet set;
     final EnumMap<Color, ArrayList<AgentWithPos>> agentsByColor;
     final EnumMap<Color, Integer> agentsToGoToGoalCell;
+    final BitSet isGoingToGoalCell;
     final EnumSet<Color> colors;
 
     public AgentWrapper() {
@@ -18,6 +19,7 @@ class AgentWrapper {
         set = new BitSet(10);
         agentsByColor = new EnumMap<Color, ArrayList<AgentWithPos>>(Color.class);
         agentsToGoToGoalCell = new EnumMap<Color, Integer>(Color.class);
+        isGoingToGoalCell = new BitSet();
         this.colors = EnumSet.noneOf(Color.class);
     }
 
@@ -30,7 +32,10 @@ class AgentWrapper {
 
         } //else if (!isGoingToGoalCell) { Assert.fail("Duplicate agent?"); }
 
-        if (isGoingToGoalCell) agentsToGoToGoalCell.merge(awp.agent.color, 1, Integer::sum);
+        if (isGoingToGoalCell) {
+            agentsToGoToGoalCell.merge(awp.agent.color, 1, Integer::sum);
+            this.isGoingToGoalCell.set(awp.agent.number);
+        }
     }
 
 
@@ -54,6 +59,7 @@ class AgentWrapper {
         if (val == null) return 0;
         return val;
     }
+
 
 }
 
