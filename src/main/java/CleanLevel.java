@@ -24,6 +24,7 @@ public class CleanLevel {
         TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
         Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
         EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(state, State.agents);
+        TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
 
 
         Cell[] dupCells = Util.makeDuplicateCell(cellss);
@@ -73,6 +74,7 @@ public class CleanLevel {
 
 
         if (boxesWithoutGoal.isEmpty() && agentsWithoutGoalAndBoxes.isEmpty()) return state;
+        BitSet agentsToRemove = new BitSet();
 
     // Above, just finds the the agents that have no goals and boxes.
 
@@ -90,9 +92,24 @@ public class CleanLevel {
                 Assert.equals(dupCells[bestPos].isGoal(), false);
             }
 
-            Goal newGoal = new Goal(bestPos, awp.agent.numChar, GoalType.agent);
-            newGoalList.add(newGoal);
-            dupCells[bestPos].setGoal(newGoal);
+            if (bestPos == awp.flatIdx) {
+                dupCells[awp.flatIdx].setWall();
+                agentsToRemove.set(awp.agent.number);
+
+            } else {
+                Goal newGoal = new Goal(bestPos, awp.agent.numChar, GoalType.agent);
+                newGoalList.add(newGoal);
+                dupCells[bestPos].setGoal(newGoal);
+            }
+
+
+        }
+
+        TreeSet<AgentWithPos> newAgentList = new TreeSet<>();
+        for (AgentWithPos awp : agentsWithPos) {
+            if (!agentsToRemove.get(awp.agent.number)) {
+                newAgentList.add(awp);
+            }
         }
 
 
@@ -186,7 +203,7 @@ public class CleanLevel {
             cell.setWall();
         }
 
-        lastState = new State(obj2.agentWithPos, newBoxList, newGoalList, dupCells);
+        lastState = new State(newAgentList, newBoxList, newGoalList, dupCells);
         return lastState;
     }
 
