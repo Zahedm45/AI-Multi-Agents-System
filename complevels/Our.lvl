@@ -6,38 +6,41 @@ Ours
 red: 0, A
 blue: 1, B
 cyan: 2, C
-green: 3, D
+green: 3, D, 5, 6, 7
 lightblue: W
+orange: 4, E
 #initial
 +++++++++++++++++++++++++++++++++++++++++++++
 +                                           +
-+                  +WWW+                    +
-+                  +W2W+                    +
-+             ++++++WCW++++++               +
-+             +WWWWWW WWWWWW+               +
-+             +W0A       B1W+               +
-+             +WWWWWW WWWWWW+               +
-+             ++++++WDW++++++               +
-+                  +W3W+                    +
-+                  +WWW+                    +
-+                  +++++                    +
-+                    +                      +
-+                    +                      +
++       5                        67         +
++                   WWW                     +
++                   W2W                     +
++                   WCW                     +
++              WWWWWW WWWWWW                +
++              W0A   4E  B1W                +
++              WWWWWW WWWWWW                +
++                   WDW                     +
++                   W3W                     +
++                   WWW                     +
++                                           +
++                                           +
++                                           +
 +++++++++++++++++++++++++++++++++++++++++++++
 #goal
 +++++++++++++++++++++++++++++++++++++++++++++
 +                                           +
-+                  +WWW+                    +
-+                  +WDW+                    +
-+             ++++++W W++++++               +
-+             +WWWWWW WWWWWW+               +
-+             +WB         AW+               +
-+             +WWWWWW WWWWWW+               +
-+             ++++++W W++++++               +
-+                  +WCW+                    +
-+                  +WWW+                    +
-+                  +++++                    +
-+                    +                      +
-+                    +                      +
++                                           +
++                   WWW                     +
++                   WDW                     +
++                   W W                     +
++              WWWWWW WWWWWW                +
++              WB         AW                +
++              WWWWWW WWWWWW                +
++                   W W                     +
++                   WCW                     +
++                   WWW                     +
++                    6                      +
++                    5                      +
++                    7                      +
 +++++++++++++++++++++++++++++++++++++++++++++
 #end

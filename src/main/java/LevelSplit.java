@@ -116,6 +116,7 @@ public class LevelSplit {
         if (State.goals.length > 0) {
             //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
             curState.printState("State to be solve in search method: ");
+            State.RNG.setSeed(1);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             Action[][] plan = GraphSearch.search(curState, frontier);
             if (plan == null) {
@@ -136,9 +137,9 @@ public class LevelSplit {
         givenState.printState("Given State. Level: " + sizeCounter);
         State ss = null;
 
-        if (State.goals.length > 0) {
+/*        if (State.goals.length > 0) {
             ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
-        }
+        }*/
 
 /*        if (State.goals.length > 0) {
             ss = cleanLevel.replaceBoxesWithoutAgentsWithWalls(givenState);
