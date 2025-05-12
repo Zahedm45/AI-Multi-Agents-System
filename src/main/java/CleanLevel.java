@@ -99,7 +99,7 @@ public class CleanLevel {
     //  Handle boxes that have no goals.
 
         ObjectOpenHashSet<BoxWithPos> boxesToRemove = new ObjectOpenHashSet<>(boxesWithoutGoal.size());
-        for (BoxWithPos bwp : boxesWithoutGoal.values()) {
+        /*for (BoxWithPos bwp : boxesWithoutGoal.values()) {
             TreeSet<AgentWithPos> agentsOfBoxColor = agentsByColor.get(bwp.box.color);
             Cell cell = dupCells[bwp.flatIdx];
 
@@ -168,7 +168,7 @@ public class CleanLevel {
                 }
             }
 
-        }
+        }*/
 
         ArrayList<BoxWithPos> newBoxList = new ArrayList<>(obj2.boxWithPos.size());
         for (BoxWithPos bwp: obj2.boxWithPos) {

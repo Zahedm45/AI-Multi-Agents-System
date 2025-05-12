@@ -143,10 +143,11 @@ public class LevelSplit {
         givenState.printState("Given State. Level: " + sizeCounter);
         State ss = null;
 
-/*        if (State.goals.length > 0) {
+        if (State.goals.length > 0) {
             ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
-        }*/
 
+        }
+        State.RNG.setSeed(1);
 /*        if (State.goals.length > 0) {
             ss = cleanLevel.replaceBoxesWithoutAgentsWithWalls(givenState);
         }*/
