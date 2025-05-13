@@ -32,62 +32,13 @@ public class LevelSplit {
         stateAfterCleanup = __initState;
         staticValAfterCleanup = new StaticValueKeeper();
 
-/*        stateAfterCleanup = __initState;
-        staticValAfterCleanup = __initStaticVal;*/
-
-
         allGoals.addAllIfAbsent(State.goals);
 
     }
 
-/*
-    public Action[][] search() {
-        State curState = __initState;
-        List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
-        int sizeCounter = 0;
-        for (int[] levelSize : subLevels) {
-            sizeCounter++;
-            boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-            if (State.goals.length == 0) break;
-        }
-
-
-        if (State.goals.length >= 6)
-        subLevels = Util.getSubLevelSizes(6, 6);
-        for (int[] levelSize : subLevels) {
-            sizeCounter++;
-            boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-            if (State.goals.length == 0) break;
-        }
-
-
-        if (State.goals.length > 0) {
-            //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
-            curState.printState("State to be solve in search method. Goals left: " + State.goals.length);
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            State.RNG.setSeed(1);
-            Action[][] plan = GraphSearch.search(curState, frontier);
-            if (plan == null) Assert.fail("Couldn't solve");
-            //State solvedSubState = applyPlan(curState, plan, State.agents);
-            addPlan(curState, plan, State.agents);
-            Print.succeeded("Solved level in search method: ");
-            //solvedSubState.printState("");
-        }
-
-        Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
-        return extractPlan(initStaticVal);
-    }*/
 
 
     public Action[][] search() {
-
-
-
-
-
-
         State curState = stateAfterCleanup;
         List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
         int sizeCounter = 0;
