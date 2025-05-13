@@ -6,11 +6,11 @@ Ours
 red: 0, A, F
 blue: 1, B
 cyan: 2, C
-green: 3, D, 6, H, S, X, R, O, U, P
+green: 3, D, 6, H, S, X, R, O, U, P, 5
 lightblue: W
 orange: 4, G, I
 grey: 7, Z
-purple: 8, 9, 5
+purple: 8, 9, E
 #initial
 +++++++++++++++++++++++++++++++++++++++++++++++
 +      4           +++++++                    +
@@ -30,12 +30,26 @@ purple: 8, 9, 5
 +     SIX             +      SIX              +
 +                     +                       +
 +                     +                       +
-+8                   9+  5                    +
++                    9+                       +
++                     +                       +
++                     +                       +
++                     +                       +
++                     +                       +
++ +WWWWWWWWW+         +                       +
++     W5W             +                       +
++     WDW             +                       +
++WWWWWW WWWWWW        +                       +
++W8         EW        +                       +
++WWWWWW WWWWWW        +                       +
++     W W             +                       +
++     W W             +                       +
++  WWWWWWWWW          +                       +
++                     +                       +
 +++++++++++++++++++++++++++++++++++++++++++++++
 #goal
 +++++++++++++++++++++++++++++++++++++++++++++++
 +                  +++++++                    +
-+  5    +        +    +    +            +     +
++       +        +    +    +            +     +
 +       +        +    +    +            +     +
 +       +        +    +    +            +     +
 +       +        +         +            +     +
@@ -52,5 +66,19 @@ purple: 8, 9, 5
 +                     +                       +
 +                     +                       +
 +                     +  6                    +
++                     +                       +
++                     +                       +
++                     +                       +
++                     +                       +
++ +WWWWWWWWW+         +                       +
++     W W             +                       +
++     W W             +                       +
++WWWWWW WWWWWW        +                       +
++W         8EW        +                       +
++WWWWWW WWWWWW        +                       +
++     WDW             +                       +
++     W5W             +                       +
++  WWWWWWWWW          +                       +
++                     +                       +
 +++++++++++++++++++++++++++++++++++++++++++++++
 #end
