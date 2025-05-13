@@ -80,43 +80,58 @@ public class LevelSplit {
         return extractPlan();
     }
 
+
+    State lastGivenState = null;
+    BoxByColorAndName obj1;
+    Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
+    EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
+    EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor;
+    AgentsAndBoxesWithoutGoal obj2;
+    Char2ObjectOpenHashMap<AgentWithPos> agentByName;
+    Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal;
+    TreeSet<AgentWithPos> agentsWithoutGoal;
+    Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
+    Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
+    TreeSet<AgentWithPos> agentsWithPos;
+    ArrayList<BoxWithPos> boxesWithPos;
+    StaticValueKeeper givenStaticVal;
+    Heuristic givenHeuristic;
+
+
+
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
         givenState.printState("Given State. Level: " + sizeCounter);
-        State ss = null;
 
-        if (State.goals.length > 0) {
-            ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
+        if (lastGivenState != givenState) {
+
+            State ss = null;
+
+            if (State.goals.length > 0) {
+                ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
+
+            }
+            State.RNG.setSeed(1);
+            if (ss != null && ss != givenState) {
+                allGoals.addAllIfAbsent(State.goals);
+                givenState = ss;
+            }
+
+            obj1 = State.boxesByColorAndName(givenState, State.boxes);
+            boxesByName = obj1.boxesByName;
+            boxesByColor = obj1.boxesByColor;
+            agentsByColor = State.agentsByColor(givenState, State.agents);
+            obj2 = State.boxesWithoutGoal(givenState, State.boxes, State.agents, State.goals);
+            agentByName = obj2.agentByName;
+            boxesWithoutGoal = obj2.boxesWithoutGoal;
+            agentsWithoutGoal = obj2.agentsWithoutGoal;
+            agentsByFlatIdx = obj2.agentsByFlatIdx;
+            boxesByFlatIdx = obj2.boxesByFlatIdx;
+            agentsWithPos = obj2.agentWithPos;
+            boxesWithPos = obj2.boxWithPos;
+            givenStaticVal = new StaticValueKeeper();
+            givenHeuristic = new HeuristicAStar(givenState);
 
         }
-        State.RNG.setSeed(1);
-/*        if (State.goals.length > 0) {
-            ss = cleanLevel.replaceBoxesWithoutAgentsWithWalls(givenState);
-        }*/
-        if (ss != null && ss != givenState) {
-            allGoals.addAllIfAbsent(State.goals);
-            givenState = ss;
-        }
-
-        //givenState.printState("After turning not required objects into goals. Level: " + sizeCounter);
-
-
-        BoxByColorAndName obj1 = State.boxesByColorAndName(givenState, State.boxes);
-        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
-        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
-        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(givenState, State.agents);
-        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(givenState, State.boxes, State.agents, State.goals);
-        Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
-        Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
-        TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
-        Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = obj2.agentsByFlatIdx;
-        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
-        Goal[] goals = State.goals;
-        TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
-        ArrayList<BoxWithPos> boxesWithPos = obj2.boxWithPos;
-        StaticValueKeeper givenStaticVal = new StaticValueKeeper();
-        Heuristic givenHeuristic = new HeuristicAStar(givenState);
-
-        //givenState.printState("Given State. Level: " + sizeCounter);
 
 
 
