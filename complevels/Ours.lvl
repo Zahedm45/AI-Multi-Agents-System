@@ -1,0 +1,56 @@
+#domain
+hospital
+#levelname
+Ours
+#colors
+red: 0, A, F
+blue: 1, B
+cyan: 2, C
+green: 3, D, 5, 6, H, S, X, R, O, U, P
+lightblue: W
+orange: 4, G, I
+grey: 7, Z
+purple: 8, 9
+#initial
++++++++++++++++++++++++++++++++++++++++++++++++
++      4              +                       +
++       +        +    +    +         WWW+WWW  +
++       +        +    +    +            +     +
++       +        +    +    +            +     +
++       +        +   ROU   +            +     +
++     +++++      +WWWWWWWWW+          +++++   +
++       +        6   W2W                +     +
++       +            WCW                +     +
++       +       WWWWWW WWWWWW           +     +
++       +       W0A   7   B1W        WWW+WWW  +
++  G            WWWWWWZWWWWWW                 +
++                    WDW                      +
++                    W3W           P          +
++                 WWWWWWWWW           GROUP   +
++     SIX             +      SIX              +
++                     +                       +
++                     +                       +
++8                   9+  5                    +
++++++++++++++++++++++++++++++++++++++++++++++++
+#goal
++++++++++++++++++++++++++++++++++++++++++++++++
++                     +                       +
++       +        +    +    +            +     +
++       +        +    +    +            +     +
++       +        +    +    +            +     +
++       +        +         +            +     +
++GROUP+++++SIX   +WWWWWWWWW+     GROUP+++++SIX+
++       +            WDW                +     +
++       +            W W                +     +
++       +       WWWWWW WWWWWW           +     +
++       +       WB         AW           +     +
++               WWWWWW WWWWWW                 +
++                    W W                      +
++                    WCW                      +
++                 WWWWWWWWW                   +
++                     +                 4     +
++                     +                       +
++                     +                       +
++      5              +  6                    +
++++++++++++++++++++++++++++++++++++++++++++++++
+#end
