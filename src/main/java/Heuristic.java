@@ -73,7 +73,7 @@ public abstract class Heuristic implements Comparator<State> {
                 }
 
                 if (nearestAgentIdx < 0) continue;  // no agent of that colour
-                reuse[nearestAgentIdx]++;
+                reuse[nearestAgentIdx] += 4 ;
 
                 int cost = W_BOX_GOAL * boxGoal + nearestAgentDist;
 

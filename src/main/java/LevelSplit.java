@@ -53,7 +53,7 @@ public class LevelSplit {
 
         } else {
 
-            List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
+            List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
             int sizeCounter = 0;
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
@@ -64,7 +64,7 @@ public class LevelSplit {
 
 
             if (State.goals.length >= 6)
-                subLevels = Util.getSubLevelSizes(8, 8);
+                subLevels = Util.getSubLevelSizes(10, 10);
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
                 boolean isLast = sizeCounter == subLevels.size();
