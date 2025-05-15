@@ -258,7 +258,8 @@ public class LevelSplit {
 
             switch (goal.type) {
 
-                case box -> {
+                case box:
+                {
                     ArrayList<BoxWithPos> boxesOfGoal = boxesByName.get(goal.name);
                     if (boxesOfGoal == null || boxesOfGoal.isEmpty()) {
                         Assert.fail("There is a box-goal, but no box. Goal: " + goal);
@@ -324,9 +325,10 @@ public class LevelSplit {
                     for (AgentWithPos awp :agentsToAdd) curAgents.add(awp, false);*/
 
                 }
+                break;
 
-                case agent -> {
-
+                case agent:
+                {
                     AgentWithPos awp = agentByName.get(goal.name);
                     if (!isReachable(dupCells2, goal.flatIdx, awp.flatIdx)) continue;
 
@@ -393,6 +395,7 @@ public class LevelSplit {
                         }
                     }
                 }
+                break;
             }
 
         }
