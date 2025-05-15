@@ -25,15 +25,18 @@ public class CBS {
 
     }
 
-    private void initState() {
+    private ArrayList<State> initState() {
+        ArrayList<State> states = new ArrayList<>(stateVal.boxesByColor.size());
         for (Color color : Color.values()) {
             TreeSet<AgentWithPos> agents = stateVal.agentsByColor.get(color);
             if (agents == null || agents.size() == 0) continue;
             ArrayList<BoxWithPos> boxes = stateVal.boxesByColor.get(color);
             ArrayList<Goal> goals = stateVal.goalsByColor.get(color);
-            State state = new State()
-
+            Cell[] cells = Util.makeDuplicateCell(__initStaticVal.cells);
+            State state = new State(agents, boxes, goals, cells);
+            states.add(state);
         }
+        return states;
     }
 
 
