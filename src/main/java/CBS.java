@@ -1,40 +1,23 @@
-import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.ints.*;
-
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.TreeSet;
+import java.util.*;
 
 public class CBS {
     State __initState;
     StaticValueKeeper __initStaticVal;
     int initAgentSize;
+    StateVal stateVal;
 
     public CBS(State initState) {
-        this.__initState = initState;
+        this.__initState = setWallsForBoxesWithoutAgents(State.cells, new StateVal(initState));
         initAgentSize = initState.agentPos.length;
         __initStaticVal = new StaticValueKeeper();
+        this.stateVal = new StateVal(initState);
+
     }
 
 
 
 
     public Action[][] search() {
-        State givenState = __initState;
-        BoxByColorAndName obj1 = State.boxesByColorAndName(givenState, State.boxes);
-        Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
-        EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
-        EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor = State.agentsByColor(givenState, State.agents);
-        AgentsAndBoxesWithoutGoal obj2 = State.boxesWithoutGoal(givenState, State.boxes, State.agents, State.goals);
-        Char2ObjectOpenHashMap<AgentWithPos> agentByName = obj2.agentByName;
-        Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal = obj2.boxesWithoutGoal;
-        TreeSet<AgentWithPos> agentsWithoutGoal = obj2.agentsWithoutGoal;
-        Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx = obj2.agentsByFlatIdx;
-        Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx = obj2.boxesByFlatIdx;
-        Goal[] goals = State.goals;
-        TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
-        ArrayList<BoxWithPos> boxesWithPos = obj2.boxWithPos;
-        Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
 
 
 
@@ -42,57 +25,59 @@ public class CBS {
 
     }
 
+    private void initState() {
+        for (Color color : Color.values()) {
+            TreeSet<AgentWithPos> agents = stateVal.agentsByColor.get(color);
+            if (agents == null || agents.size() == 0) continue;
+            ArrayList<BoxWithPos> boxes = stateVal.boxesByColor.get(color);
+            ArrayList<Goal> goals = stateVal.goalsByColor.get(color);
+            State state = new State()
 
-    private AssignedAgent findShortesBoxAgent(int flatIdx, ArrayList<BoxWithPos> boxesOfGoal,
-                                              TreeSet<AgentWithPos> agentsOfBoxes,
-                                              Int2ObjectOpenHashMap<AssignedAgent> curAssigned,
-                                              Int2ObjectMap<Int2IntMap> distances) {
-        int dist = Integer.MAX_VALUE;
-        BoxWithPos bestBox;
-        AgentWithPos bestAgent;
-
-        Int2IntMap mapFromGoal = distances.get(flatIdx);
-        for (BoxWithPos bwp: boxesOfGoal) {
-            int distFromGoToBox = mapFromGoal.get(bwp.flatIdx);
-            //if (distFromGoToBox == 0)  already on it
-            if (distFromGoToBox == Integer.MAX_VALUE) continue;
-
-            Int2IntMap mapFromBox = distances.get(bwp.flatIdx);
-            for (AgentWithPos awp: agentsOfBoxes) {
-                int curDist = dist;
-
-                AssignedAgent assignedAgent = curAssigned.get(awp.agent.number);
-                if (assignedAgent != null) curDist = mapFromBox.get(assignedAgent.curPosFlatIdx);
-                else curDist = mapFromBox.get(awp.flatIdx);
-
-                curDist = curDist + distFromGoToBox;
-                if (curDist < dist) {
-                    dist = curDist;
-                    bestBox = bwp;
-                    bestAgent = awp;
-                }
-
-
-            }
         }
-        return null;
     }
+
 
     private void solve(State state) {
 
     }
 
+    private State setWallsForBoxesWithoutAgents(Cell[] cells, StateVal stateVal) {
+        EnumSet<Color> colorSet = EnumSet.noneOf(Color.class);
+        ArrayList<BoxWithPos> boxesWithoutAgents = stateVal.boxesWithoutAgents;
+        for (BoxWithPos bwp: boxesWithoutAgents) {
+            Cell cell = cells[bwp.flatIdx];
+            if (Main.DEBUG) Assert.equals(cell.isGoal(), false);
+            cell.setWall();
+            colorSet.add(bwp.box.color);
+        }
+
+        int size = stateVal.boxesWithPos.size() - stateVal.boxesWithoutAgents.size();
+                ArrayList<BoxWithPos> newBoxList = new ArrayList<>(size);
+        for (BoxWithPos bwp : stateVal.boxesWithPos) {
+            if (colorSet.contains(bwp.box.color)) continue;
+            newBoxList.add(bwp);
+        }
+
+        ArrayList<Goal> goals = new ArrayList<>(Arrays.asList(State.goals));
+        return new State(stateVal.agentsWithPos, newBoxList, goals, cells);
+    }
 
 }
 
 
 
-class AssignedAgent {
-    final AgentWithPos agentWithPos;
-    int curPosFlatIdx;
+class ColorWiseState {
+    final Color color;
+    final TreeSet<AgentWithPos> agents;
+    final ArrayList<BoxWithPos> boxes;
+    final ArrayList<Goal> goals;
+    State state;
 
-    public AssignedAgent(AgentWithPos agentWithPos, int curPosFlatIdx) {
-        this.agentWithPos = agentWithPos;
-        this.curPosFlatIdx = curPosFlatIdx;
+
+    public ColorWiseState(Color color, TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
+        this.color = color;
+        this.agents = agents;
+        this.boxes = boxes;
+        this.goals = goals;
     }
 }

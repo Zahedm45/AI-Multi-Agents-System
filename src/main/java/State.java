@@ -885,6 +885,26 @@ public class State {
     }
 
 
+    public static EnumMap<Color, ArrayList<Goal>> goalsByColor(Goal[] goals, Agent[] agents, Box[] boxes) {
+        Char2ObjectOpenHashMap<Color> colorMap = new Char2ObjectOpenHashMap<>(Color.values().length);
+        for (Agent agent: agents) {
+            colorMap.put(agent.numChar, agent.color);
+        }
+
+        for (Box box: boxes) { colorMap.put(box.name, box.color); }
+
+
+        EnumMap<Color, ArrayList<Goal>> goalsByColor = new EnumMap<>(Color.class);
+        for (int i = 0; i < goals.length; i++) {
+            Goal goal = goals[i];
+            Color color = colorMap.get(goal.name);
+            if (Main.DEBUG) Assert.equals(color != null);
+            goalsByColor.computeIfAbsent(color, k -> new ArrayList<>()).add(goal);
+        }
+
+        return goalsByColor;
+    }
+
 
 
     public static TreeSet<AgentWithPos> agentsWithPos(int[] agentPos, Agent[] agents) {
@@ -953,6 +973,8 @@ class StateVal {
     final Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
     final TreeSet<AgentWithPos> agentsWithPos;
     final ArrayList<BoxWithPos> boxesWithPos;
+    final EnumMap<Color, ArrayList<Goal>> goalsByColor;
+    final ArrayList<BoxWithPos> boxesWithoutAgents;
 
     public StateVal(State state) {
         obj1 = State.boxesByColorAndName(state, State.boxes);
@@ -967,5 +989,20 @@ class StateVal {
         boxesByFlatIdx = obj2.boxesByFlatIdx;
         agentsWithPos = obj2.agentWithPos;
         boxesWithPos = obj2.boxWithPos;
+        this.goalsByColor = State.goalsByColor(State.goals, State.agents, State.boxes);
+
+
+        this.boxesWithoutAgents = new ArrayList<>();
+        boxesByColor.forEach((color, boxes) -> {
+            TreeSet<AgentWithPos> agents = agentsByColor.get(color);
+            if (agents == null || agents.isEmpty()) {
+                boxesWithoutAgents.addAll(boxes);
+            }
+        });
     }
+
+
+
+
+
 }
