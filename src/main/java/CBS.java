@@ -20,7 +20,7 @@ public class CBS {
 
 
     public Action[][] search() {
-        State givenState = __initState
+        State givenState = __initState;
         BoxByColorAndName obj1 = State.boxesByColorAndName(givenState, State.boxes);
         Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName = obj1.boxesByName;
         EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor = obj1.boxesByColor;
@@ -37,36 +37,11 @@ public class CBS {
         Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
 
 
-        //sortGoalsByDist(State.boxGoals, distances);
 
-        Int2ObjectOpenHashMap<AssignedAgent> curAssigned = new Int2ObjectOpenHashMap<>();
-
-
-        Goal[] boxGoals = State.boxGoals;
-        for (int i = 0; i < boxGoals.length; i++) {
-            Goal goal = boxGoals[i];
-            ArrayList<BoxWithPos> boxesOfGoal = boxesByName.get(goal.name);
-            TreeSet<AgentWithPos> agentsOfBoxes = agentsByColor.get(boxesOfGoal.get(0).box.color);
-            if (boxesOfGoal.size() > 2) {
-
-                AssignedAgent boxAgent = findShortesBoxAgent(goal.flatIdx, boxesOfGoal, agentsOfBoxes, curAssigned, distances);
-            }
-        }
-
+        return null;
 
     }
 
-/*    private void sortGoalsByDist(Goal[] goals, Int2ObjectMap<Int2IntMap> distances) {
-        Int2ObjectSortedMap<Goal> map = new Int2ObjectAVLTreeMap<>();
-        Int2IntMap outer = distances.get(0);
-
-        for (int i = 0; i < goals.length; i++) {
-            Goal goal = goals[i];
-            int dist = outer.get(goal.flatIdx);
-            if ()
-
-        }
-    }*/
 
     private AssignedAgent findShortesBoxAgent(int flatIdx, ArrayList<BoxWithPos> boxesOfGoal,
                                               TreeSet<AgentWithPos> agentsOfBoxes,

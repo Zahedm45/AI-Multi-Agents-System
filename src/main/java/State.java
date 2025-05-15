@@ -938,3 +938,34 @@ class StaticValueKeeper {
 
 
 }
+
+
+class StateVal {
+    final BoxByColorAndName obj1;
+    final Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
+    final EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
+    final EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor;
+    final AgentsAndBoxesWithoutGoal obj2;
+    final Char2ObjectOpenHashMap<AgentWithPos> agentByName;
+    final Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal;
+    final TreeSet<AgentWithPos> agentsWithoutGoal;
+    final Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
+    final Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
+    final TreeSet<AgentWithPos> agentsWithPos;
+    final ArrayList<BoxWithPos> boxesWithPos;
+
+    public StateVal(State state) {
+        obj1 = State.boxesByColorAndName(state, State.boxes);
+        boxesByName = obj1.boxesByName;
+        boxesByColor = obj1.boxesByColor;
+        agentsByColor = State.agentsByColor(state, State.agents);
+        obj2 = State.boxesWithoutGoal(state, State.boxes, State.agents, State.goals);
+        agentByName = obj2.agentByName;
+        boxesWithoutGoal = obj2.boxesWithoutGoal;
+        agentsWithoutGoal = obj2.agentsWithoutGoal;
+        agentsByFlatIdx = obj2.agentsByFlatIdx;
+        boxesByFlatIdx = obj2.boxesByFlatIdx;
+        agentsWithPos = obj2.agentWithPos;
+        boxesWithPos = obj2.boxWithPos;
+    }
+}
