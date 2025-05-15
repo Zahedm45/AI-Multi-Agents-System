@@ -7,7 +7,10 @@ public class CBS {
     StateVal stateVal;
 
     public CBS(State initState) {
+        initState.printState("Before turning boxes without agents into wall: ");
         this.__initState = setWallsForBoxesWithoutAgents(State.cells, new StateVal(initState));
+        __initState.printState("After turning boxes without agents into wall: ");
+
         initAgentSize = initState.agentPos.length;
         __initStaticVal = new StaticValueKeeper();
         this.stateVal = new StateVal(initState);
