@@ -195,6 +195,8 @@ public class Main {
                 return new SerialOrdering(state).search();
             case "-ls":
                 return new LevelSplit(state).search();
+            case "-cbs":
+                return new CBS(state).search();
             default:
                 System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
                         "-greedy to set the search strategy.");

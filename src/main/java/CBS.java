@@ -19,7 +19,18 @@ public class CBS {
 
     public Action[][] search() {
 
+        ArrayList<State> states = initState();
 
+        for (State curState: states) {
+
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Action[][] plan = GraphSearch.search(curState, frontier);
+            if (plan == null) {
+                Assert.warn("Couldn't solve");
+                return null;
+            }
+
+        }
 
         return null;
 
