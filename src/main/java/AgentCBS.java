@@ -25,6 +25,7 @@ public class AgentCBS {
     private Simulation lastSim;
 
     private Int2ObjectMap<IntOpenHashSet> posSet = null;
+    LinkedList linkedList = new LinkedList();
 
 
 
@@ -122,6 +123,21 @@ public class AgentCBS {
         if (Main.DEBUG) Assert.equals(s == rootState);
     }
 
+    public void initLinkedList() {
+        State s = solvedState;
+        while (true) {
+            linkedList.prepend(s);
+
+            if (s.parent == null) break;
+            s = s.parent;
+        }
+
+        if (Main.DEBUG) {
+            Assert.equals(linkedList.tail().state == solvedState);
+            Assert.equals(linkedList.head().state == rootState);
+        }
+    }
+
 
 }
 
@@ -141,3 +157,6 @@ class Simulation {
         this.rootState = rootState;
     }
 }
+
+
+
