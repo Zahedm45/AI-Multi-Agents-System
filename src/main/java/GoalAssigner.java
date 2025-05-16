@@ -47,12 +47,7 @@ public class GoalAssigner {
         ArrayList<BoxWithPos> boxesOfGoal = stateVal.boxesByName.get(goal.name);
         Assert.equals(boxesOfGoal != null && !boxesOfGoal.isEmpty());
 
-        State bestState;
-        AgentCBS bestAgent;
-
-
         Int2ObjectSortedMap<AgentCBS> map = new Int2ObjectAVLTreeMap<>();
-
 
         for (AgentCBS acbs: agentsCBS) {
             Color goalColor = boxesOfGoal.get(0).box.color;
@@ -63,16 +58,11 @@ public class GoalAssigner {
                 // Selected agent can't reach to goal
                 continue;
             }
-            int newTotalCost = state.g();
-            //int costForThisGoal = newTotalCost - oldTotalCost;
-            //Print.print(cost + "");
-            map.put(newTotalCost, acbs);
+            map.put(state.g(), acbs);
         }
 
         AgentCBS agentCBS = map.get(0);
         agentCBS.addLastGoal();
-
-
 
     }
 

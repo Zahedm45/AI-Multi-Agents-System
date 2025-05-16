@@ -5,9 +5,10 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.ArrayList;
 import java.util.TreeSet;
 
+
 public class AgentCBS {
-    //private final AgentWithPos agentWithPos;
-    private final TreeSet<AgentWithPos> agents;  // This list contains only  one agent
+    private final AgentWithPos agentWithPos;
+    private final TreeSet<AgentWithPos> agentAsAList;  // This list contains only  one agent
     final Int2ObjectMap<Int2IntMap> distances;
     final Cell[] cells;
 
@@ -26,8 +27,9 @@ public class AgentCBS {
 
 
     public AgentCBS(AgentWithPos agentWithPos, Cell[] initCellsWithoutGoals, Int2ObjectMap<Int2IntMap> distances) {
-        this.agents = new TreeSet<>();
-        this.agents.add(agentWithPos);
+        this.agentAsAList = new TreeSet<>();
+        this.agentAsAList.add(agentWithPos);
+        this.agentWithPos = agentWithPos;
         this.distances = distances;
 
 
@@ -55,7 +57,7 @@ public class AgentCBS {
         newBoxList.addAll(this.boxes);
         newBoxList.addAll(boxes);
 
-        State newState = new State(this.agents, newBoxList, newGoalList, this.cells);
+        State newState = new State(this.agentAsAList, newBoxList, newGoalList, this.cells);
         newState.printState("ToBeSolve: Agent "+ agent().agent.number +". State for goal: " + goal);
 
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(newState, distances));
@@ -87,7 +89,7 @@ public class AgentCBS {
     }
 
     public AgentWithPos agent() {
-        return this.agents.getFirst();
+        return this.agentWithPos;
     }
 
     public int totalCost() {return totalCost;}
