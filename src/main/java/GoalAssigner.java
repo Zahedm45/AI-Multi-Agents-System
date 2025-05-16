@@ -33,7 +33,7 @@ public class GoalAssigner {
     }
 
 
-    public void assignGoals() {
+    public ArrayList<AgentCBS> assignGoals() {
         for (Goal goal : staticVal.boxGoals) {
             assignBoxGoal(goal);
         }
@@ -47,6 +47,8 @@ public class GoalAssigner {
             String msg = "Agent: " + acbs.agent().agent.number;
             Print.logState(acbs.state, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
         }
+
+        return agentsCBS;
     }
 
 

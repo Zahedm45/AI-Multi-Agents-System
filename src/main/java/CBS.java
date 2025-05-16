@@ -55,7 +55,7 @@ public class CBS {
 
 
         GoalAssigner goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
-        goalAssigner.assignGoals();
+        ArrayList<AgentCBS> tasks = goalAssigner.assignGoals();
 
 
 
