@@ -47,6 +47,9 @@ public class CBS {
 
     private void solveConflicts(AgentCBS taskToSolve, ArrayList<AgentCBS> allTasks, int largestCost) {
 
+
+
+
 /*
         State rootState = taskToSolve.rootState;
         Int2ObjectMap<IntOpenHashSet> posSet = new Int2ObjectOpenHashMap<>();

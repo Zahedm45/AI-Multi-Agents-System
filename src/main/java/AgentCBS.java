@@ -24,7 +24,7 @@ public class AgentCBS {
     private Simulation lastSim;
 
     private Int2ObjectMap<IntOpenHashSet> posSet = null;
-    LinkedList linkedList = new LinkedList();
+    LinkedList linkedList = null;
 
     boolean[] occupied = null;
 
@@ -186,6 +186,7 @@ public class AgentCBS {
     }
 
     public void initLinkedList() {
+        linkedList = new LinkedList();
         State s = solvedState;
         while (true) {
             linkedList.prepend(s);
