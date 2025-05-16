@@ -34,7 +34,7 @@ public class AgentCBS {
         goals = new ArrayList<>();
         goalSet = new IntOpenHashSet();
         boxes = new ArrayList<>();
-        totalCost = Integer.MAX_VALUE;
+        totalCost = 0;
 
         cells = Util.duplicateCellsWithoutGoals(initCellsWithoutGoals);
 
@@ -67,10 +67,7 @@ public class AgentCBS {
         solvedState.printState("Solved: Agent "+ agent().agent.number +". State for goal: " + goal);
 
 
-        for (Goal g: newGoalList) {
-            cells[g.flatIdx].removeGoal();
-        }
-
+        cells[goal.flatIdx].removeGoal();
         lastSolvedState = new AgentCbsWrapper(newBoxList, newGoalList, solvedState, new StaticValueKeeper());
         return solvedState;
     }
