@@ -1,5 +1,4 @@
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.*;
 
 import java.util.*;
 
@@ -56,8 +55,28 @@ public class CBS {
 
         GoalAssigner goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
         ArrayList<AgentCBS> tasks = goalAssigner.assignGoals();
+        tasks.sort((a, b) -> Integer.compare(b.solvedState.g(), a.solvedState.g()));
 
+        //Int2IntMap constraints = new Int2IntOpenHashMap();
 
+        Int2ObjectMap<IntOpenHashSet> constraints = new Int2ObjectOpenHashMap<>();
+
+        for (AgentCBS task : tasks) {
+            State solvedState = task.solvedState;
+            State roorState = task.rootState;
+            StaticValueKeeper staticVal = task.staticVal;
+            Print.logState(roorState, task.cells, staticVal.agents, staticVal.boxes, "Root-state -> Agent: " + task.agent().agent.number);
+            Print.logState(solvedState, task.cells, staticVal.agents, staticVal.boxes, "Solved-state: -> Agent: " + task.agent().agent.number);
+/*            int counter = 0;
+            while (true) {
+                State state = task.solvedState;
+                IntOpenHashSet posSet = state.getAgentBoxPosSet();
+                constraints.put(state.g(), posSet);
+
+            }*/
+        }
+
+        constraints.get(2);
 
 
         return states;

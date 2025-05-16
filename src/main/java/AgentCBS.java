@@ -16,10 +16,12 @@ public class AgentCBS {
     IntOpenHashSet goalSet;
     private ArrayList<BoxWithPos> boxes;
 
-    State state = null;
+    State rootState = null;
+    State solvedState = null;
     StaticValueKeeper staticVal = null;
 
-    Simulation lastSim;
+
+    private Simulation lastSim;
 
 
 
@@ -48,8 +50,7 @@ public class AgentCBS {
 
         this.goals.add(goal);
         int bestTotalCost = Integer.MAX_VALUE;
-/*        BoxWithPos bestBox = null;
-        State bestSolvedState = null;*/
+
         Simulation bestSim = null;
         for (BoxWithPos bwp: boxes) {
             this.boxes.add(bwp);
@@ -66,7 +67,7 @@ public class AgentCBS {
 
             if (solvedState.g() < bestTotalCost) {
                 bestTotalCost = solvedState.g();
-                bestSim = new Simulation(bwp, goal, solvedState, new StaticValueKeeper());
+                bestSim = new Simulation(bwp, goal, solvedState, newState, new StaticValueKeeper());
             }
 
             this.boxes.removeLast();
@@ -77,7 +78,7 @@ public class AgentCBS {
         this.goals.removeLast();
         cells[goal.flatIdx].removeGoal();
 
-        return bestSim.state;
+        return this.lastSim.state;
     }
 
 
@@ -87,7 +88,8 @@ public class AgentCBS {
         Goal lastSimGoal = lastSim.goal;
         this.goals.add(lastSimGoal);
         this.cells[lastSimGoal.flatIdx].setGoal(lastSimGoal);
-        this.state = lastSim.state;
+        this.solvedState = lastSim.state;
+        this.rootState = lastSim.rootState;
         this.staticVal = lastSim.staticVal;
     }
 
@@ -104,11 +106,13 @@ class Simulation {
     final Goal goal;
     final State state;
     final StaticValueKeeper staticVal;
+    final State rootState;
 
-    public Simulation(BoxWithPos box, Goal goal, State state, StaticValueKeeper staticVal) {
+    public Simulation(BoxWithPos box, Goal goal, State state, State rootState, StaticValueKeeper staticVal) {
         this.box = box;
         this.goal = goal;
         this.state = state;
         this.staticVal = staticVal;
+        this.rootState = rootState;
     }
 }

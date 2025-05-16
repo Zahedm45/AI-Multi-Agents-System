@@ -44,12 +44,12 @@ public class GoalAssigner {
 
         Print.print("Largest cost: " + largestCost);
         for (AgentCBS acbs: agentsCBS) {
-            if (acbs.state == null) {
+            if (acbs.solvedState == null) {
                 Print.print("No goal for agent: " + acbs.agent().agent.number);
                 continue;
             }
             String msg = "Agent: " + acbs.agent().agent.number;
-            Print.logState(acbs.state, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
+            Print.logState(acbs.solvedState, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
         }
 
         return agentsCBS;
@@ -60,7 +60,6 @@ public class GoalAssigner {
     public void assignBoxGoal(Goal goal) {
         ArrayList<BoxWithPos> boxesOfGoal = stateVal.boxesByName.get(goal.name);
         Assert.equals(boxesOfGoal != null && !boxesOfGoal.isEmpty());
-
         Int2ObjectSortedMap<AgentCBS> map = new Int2ObjectAVLTreeMap<>();
 
         for (AgentCBS acbs: agentsCBS) {
@@ -76,8 +75,8 @@ public class GoalAssigner {
 
         AgentCBS agentCBS = map.firstEntry().getValue();
         agentCBS.addLastGoal();
-        if (agentCBS.state.g() > largestCost) {
-            largestCost = agentCBS.state.g();
+        if (agentCBS.solvedState.g() > largestCost) {
+            largestCost = agentCBS.solvedState.g();
         }
 
     }
