@@ -53,13 +53,18 @@ public class GoalAssigner {
             Print.logState(acbs.solvedState, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
         }
 
+        if (assignedBoxes.size() == stateVal.boxesWithPos.size()) {
+            return agentsCBS;
+        }
+
+        // TODO
         ArrayList<BoxWithPos> boxToDistribute = new ArrayList<>();
         for (BoxWithPos bwp: stateVal.boxesWithPos) {
             if (!assignedBoxes.contains(bwp)) {
                 if (isRequiredToMove(bwp)) {
                     boxToDistribute.add(bwp);
                 } else {
-                      return
+                      // TODO
                 }
             }
         }
