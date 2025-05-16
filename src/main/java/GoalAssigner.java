@@ -39,6 +39,15 @@ public class GoalAssigner {
         for (Goal goal : staticVal.boxGoals) {
             assignBoxGoal(goal);
         }
+
+        for (AgentCBS acbs: agentsCBS) {
+            if (acbs.state == null) {
+                Print.print("No goal for agent: " + acbs.agent().agent.number);
+                continue;
+            }
+            String msg = "Agent: " + acbs.agent().agent.number;
+            Print.logState(acbs.state, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
+        }
     }
 
 
@@ -61,7 +70,7 @@ public class GoalAssigner {
             map.put(state.g(), acbs);
         }
 
-        AgentCBS agentCBS = map.get(0);
+        AgentCBS agentCBS = map.firstEntry().getValue();
         agentCBS.addLastGoal();
 
     }

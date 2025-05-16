@@ -35,7 +35,7 @@ public class Test {
         for (int i = 0; i < boxPos.length; i++) {
             int flatIdx = boxPos[i];
             if (set.contains(flatIdx)) {
-                Print.logState(state, "Datasync check");
+                //Print.logState(state, "Datasync check");
             }
             Assert.equals(!set.contains(flatIdx));  // agent box on the same cell
             Assert.equals(!cells[flatIdx].isWall());

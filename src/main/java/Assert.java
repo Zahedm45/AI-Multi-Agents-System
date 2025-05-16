@@ -70,8 +70,8 @@ class Print {
         }
     }
 
-    private static void log(String msg) {
-        System.err.println(msg);
+    static void log(String msg) {
+        //System.err.println(msg);
 
         if (logWriter != null) {
             String cleaned = msg.replaceAll(ANSI_REGEX, "");
@@ -83,6 +83,7 @@ class Print {
 
     public static void print(String msg) {
         log(msg);
+        System.err.format(msg + "\n");
     }
 
     public static void printConsole(Object object) {
@@ -92,13 +93,17 @@ class Print {
     public static void warn(String msg) {
         String ANSI_RED = "\u001B[31m";
         String ANSI_RESET = "\u001B[0m";
-        log(ANSI_RED + msg + ANSI_RESET);
+        String str = ANSI_RED + msg + ANSI_RESET;
+        log(str);
+        System.err.format(str + "\n");
     }
 
     public static void succeeded(String msg) {
         String ANSI_GREEN = "\u001B[32m";
         String ANSI_RESET = "\u001B[0m";
-        log(ANSI_GREEN + msg + ANSI_RESET);
+        String str = ANSI_GREEN + msg + ANSI_RESET;
+        log(str);
+        System.err.format(str + "\n");
     }
 
     static void printSearchStatus(int expandedSize, int frontierSize) {
@@ -109,11 +114,11 @@ class Print {
         log(status);
     }
 
-    public static void logState(State state, String msg) {
+    public static void logState(State state, Cell[] cells, Agent[] agents, Box[] boxes, String msg) {
         if (!Main.DEBUG) return;
-        String[] walls = levelWalls(State.cells);
-        String[] agentsBoxes = levelAgentsBoxes(state, State.cells, State.agents, State.boxes);
-        String[] goals = levelGoals(State.cells);
+        String[] walls = levelWalls(cells);
+        String[] agentsBoxes = levelAgentsBoxes(state, cells, agents, boxes);
+        String[] goals = levelGoals(cells);
         Print.logLevel(walls, agentsBoxes, goals, msg);
 
     }

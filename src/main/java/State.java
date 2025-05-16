@@ -668,7 +668,7 @@ public class State {
 
     public void printState(String msg) {
         if (!Main.DEBUG) return;
-        Print.logState(this, msg);
+        Print.logState(this, State.cells, State.agents, State.boxes, msg);
        /* StringBuilder str = new StringBuilder();
         str.append("\n");
         if (!msg.isEmpty() && !msg.isBlank()) {
