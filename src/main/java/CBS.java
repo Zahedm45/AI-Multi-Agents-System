@@ -12,6 +12,7 @@ public class CBS {
     public CBS(State initState) {
         initState.printState("Before turning boxes without agents into wall: ");
         this.__initState = CleanLevel.setWallsForBoxesWithoutAgents(State.cells, new StateVal(initState));
+        // TODO If there too many boxes for one or a few goals, then turn the boxes into walls
         __initState.printState("After turning boxes without agents into wall: ");
 
         initAgentSize = __initState.agentPos.length;
@@ -54,6 +55,7 @@ public class CBS {
 
 
         GoalAssigner goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
+        goalAssigner.assignGoals();
 
 
 
