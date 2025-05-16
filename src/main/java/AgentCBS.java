@@ -86,7 +86,11 @@ public class AgentCBS {
     }
 
 
-    public void addLastGoal() {
+    /**
+     *
+     * @return Box that was chosen for the corresponding goal
+     */
+    public BoxWithPos addLastGoal() {
         this.boxes.add(lastSim.box);
 
         Goal lastSimGoal = lastSim.goal;
@@ -95,6 +99,7 @@ public class AgentCBS {
         this.solvedState = lastSim.state;
         this.rootState = lastSim.rootState;
         this.staticVal = lastSim.staticVal;
+        return lastSim.box;
     }
 
     public AgentWithPos agent() {

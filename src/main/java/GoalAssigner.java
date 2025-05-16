@@ -74,7 +74,8 @@ public class GoalAssigner {
         }
 
         AgentCBS agentCBS = map.firstEntry().getValue();
-        agentCBS.addLastGoal();
+        BoxWithPos bwp = agentCBS.addLastGoal();
+        assignedBoxes.add(bwp);
         if (agentCBS.solvedState.g() > largestCost) {
             largestCost = agentCBS.solvedState.g();
         }
