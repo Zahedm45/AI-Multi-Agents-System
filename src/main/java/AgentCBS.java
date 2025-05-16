@@ -95,12 +95,6 @@ public class AgentCBS {
 
     public int totalCost() {return totalCost;}
 
-
-/*    public void addGoal(Goal goal) {
-        if (Main.DEBUG) Assert.equals(goalSet.contains(goal.flatIdx), false);
-        goals.add(goal);
-
-    }*/
 }
 
 
