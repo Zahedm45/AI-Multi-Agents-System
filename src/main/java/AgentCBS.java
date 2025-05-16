@@ -1,5 +1,6 @@
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
@@ -22,6 +23,8 @@ public class AgentCBS {
 
 
     private Simulation lastSim;
+
+    private Int2ObjectMap<IntOpenHashSet> posSet = null;
 
 
 
@@ -95,6 +98,24 @@ public class AgentCBS {
 
     public AgentWithPos agent() {
         return this.agentWithPos;
+    }
+
+
+    public Int2ObjectMap<IntOpenHashSet> posSet() {
+        if (this.posSet == null) {
+            this.posSet = new Int2ObjectOpenHashMap<>(solvedState.g());
+            State s = rootState;
+            while (true) {
+                posSet.put(s.g(), s.getAgentBoxPosSet());
+                if (s.child == null) break;
+                s = s.child;
+            }
+
+            if (Main.DEBUG) Assert.equals(s == solvedState);
+        }
+
+        if (Main.DEBUG) Assert.equals(posSet.size(), solvedState.g());
+        return posSet;
     }
 
 

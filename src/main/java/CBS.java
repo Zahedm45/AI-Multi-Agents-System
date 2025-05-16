@@ -50,6 +50,11 @@ public class CBS {
 
         }
 
+        rootState = taskToSolve.rootState;
+
+
+
+
 
         Print.printConsole(posSet.toString());
 
