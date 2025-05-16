@@ -413,4 +413,22 @@ public class Test {
         state.printState("Test");
     }
 
+
+
+
+    void goalPermutatorTest() {
+        ArrayList<Goal> myGoals = new ArrayList<>();
+        myGoals.add(new Goal(0, 'A', GoalType.box));
+        myGoals.add(new Goal(1, 'B', GoalType.box));
+        myGoals.add(new Goal(2, '0', GoalType.agent));
+
+        ArrayList<ArrayList<Goal>> permutations = GoalPermutator.getAllPermutations(myGoals);
+
+        for (ArrayList<Goal> perm : permutations) {
+            Print.printConsole(perm);
+            //System.out.println(perm);
+        }
+
+    }
+
 }

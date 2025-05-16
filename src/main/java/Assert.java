@@ -85,6 +85,10 @@ class Print {
         log(msg);
     }
 
+    public static void printConsole(Object object) {
+        System.err.format(object.toString() + "\n");
+    }
+
     public static void warn(String msg) {
         String ANSI_RED = "\u001B[31m";
         String ANSI_RESET = "\u001B[0m";

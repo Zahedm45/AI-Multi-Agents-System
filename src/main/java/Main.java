@@ -236,6 +236,7 @@ public class Main {
             test.findingBlockingObjsTest();
             test.blockingPathTest2();
             test.aaafunTest();
+            test.goalPermutatorTest();
             return;
         }
 
