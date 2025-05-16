@@ -106,7 +106,7 @@ public class AgentCBS {
             initPosSet();
         }
 
-        if (Main.DEBUG) Assert.equals(posSet.size(), solvedState.g());
+        if (Main.DEBUG) Assert.equals(posSet.size() -1, solvedState.g());
         return posSet;
     }
 

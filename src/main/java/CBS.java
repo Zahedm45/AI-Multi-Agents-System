@@ -26,6 +26,8 @@ public class CBS {
         ArrayList<AgentCBS> tasks = initTasks();
         for (AgentCBS task: tasks) {
             task.initPosSet();
+            Int2ObjectMap<IntOpenHashSet> val = task.posSet();
+            Print.printConsole(val);
         }
 
         solve(tasks);
@@ -44,6 +46,7 @@ public class CBS {
 
     private void solveConflicts(AgentCBS taskToSolve, ArrayList<AgentCBS> allTasks, int largestCost) {
 
+/*
         State rootState = taskToSolve.rootState;
         Int2ObjectMap<IntOpenHashSet> posSet = new Int2ObjectOpenHashMap<>();
 
@@ -63,6 +66,7 @@ public class CBS {
         Print.printConsole(posSet.toString());
 
 
+*/
 
 
 
