@@ -393,4 +393,29 @@ public class CleanLevel {
         return false;
     }
 
+
+
+
+
+    static State setWallsForBoxesWithoutAgents(Cell[] cells, StateVal stateVal) {
+        EnumSet<Color> colorSet = EnumSet.noneOf(Color.class);
+        ArrayList<BoxWithPos> boxesWithoutAgents = stateVal.boxesWithoutAgents;
+        for (BoxWithPos bwp: boxesWithoutAgents) {
+            Cell cell = cells[bwp.flatIdx];
+            if (Main.DEBUG) Assert.equals(cell.isGoal(), false);
+            cell.setWall();
+            colorSet.add(bwp.box.color);
+        }
+
+        int size = stateVal.boxesWithPos.size() - stateVal.boxesWithoutAgents.size();
+        ArrayList<BoxWithPos> newBoxList = new ArrayList<>(size);
+        for (BoxWithPos bwp : stateVal.boxesWithPos) {
+            if (colorSet.contains(bwp.box.color)) continue;
+            newBoxList.add(bwp);
+        }
+
+        ArrayList<Goal> goals = new ArrayList<>(Arrays.asList(State.goals));
+        return new State(stateVal.agentsWithPos, newBoxList, goals, cells);
+    }
+
 }

@@ -8,7 +8,7 @@ public class CBS {
 
     public CBS(State initState) {
         initState.printState("Before turning boxes without agents into wall: ");
-        this.__initState = setWallsForBoxesWithoutAgents(State.cells, new StateVal(initState));
+        this.__initState = CleanLevel.setWallsForBoxesWithoutAgents(State.cells, new StateVal(initState));
         __initState.printState("After turning boxes without agents into wall: ");
 
         initAgentSize = __initState.agentPos.length;
@@ -18,16 +18,13 @@ public class CBS {
     }
 
 
-
-
     public Action[][] search() {
 
         ArrayList<ColorWiseState> colorWiseStates = initState();
 
-        for (ColorWiseState cs: colorWiseStates) {
+        for (ColorWiseState cs : colorWiseStates) {
             State curState = cs.state;
             State.setStaticValues(cs.staticVal);
-
             curState.printState("Current state to be solved. Color: " + cs.color);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
             State solvedState = GraphSearch.search2(curState, frontier);
@@ -54,7 +51,7 @@ public class CBS {
             ArrayList<BoxWithPos> boxes = stateVal.boxesByColor.get(color);
             ArrayList<Goal> goals = stateVal.goalsByColor.get(color);
             Cell[] cells = Util.duplicateCellsWithoutGoals(__initStaticVal.cells);
-            for (Goal goal: goals) {
+            for (Goal goal : goals) {
                 cells[goal.flatIdx].setGoal(goal);
             }
 
@@ -71,28 +68,6 @@ public class CBS {
     private void solve(State state) {
 
     }
-
-    private State setWallsForBoxesWithoutAgents(Cell[] cells, StateVal stateVal) {
-        EnumSet<Color> colorSet = EnumSet.noneOf(Color.class);
-        ArrayList<BoxWithPos> boxesWithoutAgents = stateVal.boxesWithoutAgents;
-        for (BoxWithPos bwp: boxesWithoutAgents) {
-            Cell cell = cells[bwp.flatIdx];
-            if (Main.DEBUG) Assert.equals(cell.isGoal(), false);
-            cell.setWall();
-            colorSet.add(bwp.box.color);
-        }
-
-        int size = stateVal.boxesWithPos.size() - stateVal.boxesWithoutAgents.size();
-                ArrayList<BoxWithPos> newBoxList = new ArrayList<>(size);
-        for (BoxWithPos bwp : stateVal.boxesWithPos) {
-            if (colorSet.contains(bwp.box.color)) continue;
-            newBoxList.add(bwp);
-        }
-
-        ArrayList<Goal> goals = new ArrayList<>(Arrays.asList(State.goals));
-        return new State(stateVal.agentsWithPos, newBoxList, goals, cells);
-    }
-
 }
 
 
