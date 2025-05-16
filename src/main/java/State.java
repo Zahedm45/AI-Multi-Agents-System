@@ -10,7 +10,6 @@ public class State {
     int[] boxPos;     // This tells where a box is located in cells(flattened array)
     public final Action[] jointAction;
     public final State parent;
-    State child;
     private final int g;
     private int hash = -1;
     private int completedGoals = -1;
@@ -113,7 +112,6 @@ public class State {
         this.jointAction = Arrays.copyOf(jointAction, jointAction.length);
         this.parent = parent;
         this.g = parent.g + 1;
-        parent.child = this;
 
         int agentCurrPosFlatIdx;
         int[] unflattenedIdx;

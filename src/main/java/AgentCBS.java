@@ -112,14 +112,14 @@ public class AgentCBS {
 
     public void initPosSet() {
         this.posSet = new Int2ObjectOpenHashMap<>(solvedState.g());
-        State s = rootState;
+        State s = solvedState;
         while (true) {
             posSet.put(s.g(), s.getAgentBoxPosSet());
-            if (s.child == null) break;
-            s = s.child;
+            if (s.parent == null) break;
+            s = s.parent;
         }
 
-        if (Main.DEBUG) Assert.equals(s == solvedState);
+        if (Main.DEBUG) Assert.equals(s == rootState);
     }
 
 
