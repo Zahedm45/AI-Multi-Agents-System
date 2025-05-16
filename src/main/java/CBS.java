@@ -23,69 +23,76 @@ public class CBS {
 
     public Action[][] search() {
 
-        ArrayList<ColorWiseState> colorWiseStates = initState();
-
-/*
-        for (ColorWiseState cs : colorWiseStates) {
-            State curState = cs.state;
-            State.setStaticValues(cs.staticVal);
-            curState.printState("Current state to be solved. Color: " + cs.color);
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            State solvedState = GraphSearch.search2(curState, frontier);
-            if (solvedState == null) {
-                Assert.warn("Couldn't solve");
-                return null;
-            }
-
-            solvedState.printState("Solved state. Color: " + cs.color);
-            Action[][] plan = solvedState.extractPlan();
-
-
-        }
-*/
-
+        ArrayList<AgentCBS> tasks = initTasks();
+        solve(tasks);
         return null;
 
     }
 
-    private ArrayList<ColorWiseState> initState() {
+    private void solve(ArrayList<AgentCBS> tasks) {
+
+        Int2ObjectMap<IntOpenHashSet> constraints = new Int2ObjectOpenHashMap<>();
+        int largestCost = tasks.getLast().solvedState.g();
+        for (AgentCBS task1 : tasks) {
+            solveConflicts(task1, tasks, largestCost);
+        }
+    }
+
+    private void solveConflicts(AgentCBS taskToSolve, ArrayList<AgentCBS> allTasks, int largestCost) {
+
+        State rootState = taskToSolve.rootState;
+        Int2ObjectMap<IntOpenHashSet> posSet = new Int2ObjectOpenHashMap<>();
+
+        while (rootState != null && rootState.g() <= taskToSolve.solvedState.g()) {
+            IntOpenHashSet posSetInCurrState = rootState.getAgentBoxPosSet();
+            posSet.put(rootState.g(), posSetInCurrState);
+            rootState = rootState.child;
+
+        }
+
+
+        Print.printConsole(posSet.toString());
+
+
+
+
+
+
+/*        for (AgentCBS task: allTasks) {
+            State state2 = task.rootState;
+
+        }
+
+
+
+        State state1 = task1.rootState;
+        IntOpenHashSet posSet = state1.getAgentBoxPosSet();
+        int counter = 0;
+        for (AgentCBS task2: tasks) {
+            if (task2 == task1) continue;
+            State state2 = task2.rootState;
+
+            // Find the first conflict
+
+
+        }*/
+    }
+
+    private ArrayList<AgentCBS> initTasks() {
         ArrayList<ColorWiseState> states = new ArrayList<>(__stateVal.boxesByColor.size());
         Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
 
-
         GoalAssigner goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
         ArrayList<AgentCBS> tasks = goalAssigner.assignGoals();
-        tasks.sort((a, b) -> Integer.compare(b.solvedState.g(), a.solvedState.g()));
-
-        //Int2IntMap constraints = new Int2IntOpenHashMap();
-
-        Int2ObjectMap<IntOpenHashSet> constraints = new Int2ObjectOpenHashMap<>();
-
-        for (AgentCBS task : tasks) {
-            State solvedState = task.solvedState;
-            State roorState = task.rootState;
-            StaticValueKeeper staticVal = task.staticVal;
-            Print.logState(roorState, task.cells, staticVal.agents, staticVal.boxes, "Root-state -> Agent: " + task.agent().agent.number);
-            Print.logState(solvedState, task.cells, staticVal.agents, staticVal.boxes, "Solved-state: -> Agent: " + task.agent().agent.number);
-/*            int counter = 0;
-            while (true) {
-                State state = task.solvedState;
-                IntOpenHashSet posSet = state.getAgentBoxPosSet();
-                constraints.put(state.g(), posSet);
-
-            }*/
-        }
-
-        constraints.get(2);
+        //tasks.sort((a, b) -> Integer.compare(b.solvedState.g(), a.solvedState.g()));
+        tasks.sort(Comparator.comparingInt(a -> a.solvedState.g()));
 
 
-        return states;
+        return tasks;
     }
 
 
-    private void solve(State state) {
 
-    }
 }
 
 
