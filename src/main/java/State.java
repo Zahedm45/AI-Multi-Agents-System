@@ -645,26 +645,6 @@ public class State {
 
 
 
-    public Int2ObjectOpenHashMap<Agent> agentsByPosIdx() {
-        Int2ObjectOpenHashMap<Agent> agentsToReturn = new Int2ObjectOpenHashMap<>(agentPos.length);
-        Agent[] agents = State.agents;
-        for (int i = 0; i < agentPos.length; i++) {
-            agentsToReturn.put(agentPos[i], agents[i]);
-        }
-        return agentsToReturn;
-    }
-
-
-    public Int2ObjectOpenHashMap<Box> boxesPosByIdx() {
-        Int2ObjectOpenHashMap<Box> boxesToReturn = new Int2ObjectOpenHashMap<>(boxPos.length);
-        Box[] boxes = State.boxes;
-        for (int i = 0; i < boxPos.length; i++) {
-            boxesToReturn.put(boxPos[i], boxes[i]);
-        }
-        return boxesToReturn;
-    }
-
-
 
     public void printState(String msg) {
         if (!Main.DEBUG) return;
@@ -920,6 +900,28 @@ public class State {
 
         return agentWithPos;
     }
+
+
+
+    public static Int2ObjectOpenHashMap<Agent> agentsByPosIdx(State state, Agent[] agents) {
+        int[] agentPos = state.agentPos;
+        Int2ObjectOpenHashMap<Agent> agentsToReturn = new Int2ObjectOpenHashMap<>(agentPos.length);
+        for (int i = 0; i < agentPos.length; i++) {
+            agentsToReturn.put(agentPos[i], agents[i]);
+        }
+        return agentsToReturn;
+    }
+
+
+    public static Int2ObjectOpenHashMap<Box> boxesPosByIdx(State state, Box[] boxes) {
+        int[] boxPos = state.boxPos;
+        Int2ObjectOpenHashMap<Box> boxesToReturn = new Int2ObjectOpenHashMap<>(boxPos.length);
+        for (int i = 0; i < boxPos.length; i++) {
+            boxesToReturn.put(boxPos[i], boxes[i]);
+        }
+        return boxesToReturn;
+    }
+
 
 }
 

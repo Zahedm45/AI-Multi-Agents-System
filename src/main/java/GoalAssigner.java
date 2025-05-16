@@ -9,9 +9,7 @@ public class GoalAssigner {
     final StateVal stateVal;
     final Int2ObjectMap<Int2IntMap> distances;
     final Cell[] initCellsWithoutGoals;
-
-    //ObjectOpenHashSet<BoxWithPos> assignedBoxes = new ObjectOpenHashSet<>();
-
+    int largestCost = 0;
 
 
 
@@ -40,6 +38,7 @@ public class GoalAssigner {
             assignBoxGoal(goal);
         }
 
+        Print.print("Largest cost: " + largestCost);
         for (AgentCBS acbs: agentsCBS) {
             if (acbs.state == null) {
                 Print.print("No goal for agent: " + acbs.agent().agent.number);
@@ -61,7 +60,6 @@ public class GoalAssigner {
         for (AgentCBS acbs: agentsCBS) {
             Color goalColor = boxesOfGoal.get(0).box.color;
             if (acbs.agent().agent.color != goalColor) continue;
-            int oldTotalCost = acbs.totalCost();
             State state = acbs.calculateTotalCost(goal, boxesOfGoal);
             if (state == null) {
                 // Selected agent can't reach to goal
@@ -72,6 +70,9 @@ public class GoalAssigner {
 
         AgentCBS agentCBS = map.firstEntry().getValue();
         agentCBS.addLastGoal();
+        if (agentCBS.state.g() > largestCost) {
+            largestCost = agentCBS.state.g();
+        }
 
     }
 

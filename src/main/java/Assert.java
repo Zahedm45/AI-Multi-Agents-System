@@ -181,8 +181,8 @@ class Print {
 
     public static String[] levelAgentsBoxes(State state, Cell[] cells, Agent[] agents, Box[] boxes) {
 
-        Int2ObjectOpenHashMap<Agent> agentsByPos = state.agentsByPosIdx();
-        Int2ObjectOpenHashMap<Box> boxesByPos = state.boxesPosByIdx();
+        Int2ObjectOpenHashMap<Agent> agentsByPos = state.agentsByPosIdx(state, agents);
+        Int2ObjectOpenHashMap<Box> boxesByPos = state.boxesPosByIdx(state, boxes);
 
 
         List<String> lines = new ArrayList<>();
