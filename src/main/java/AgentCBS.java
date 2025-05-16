@@ -99,6 +99,9 @@ public class AgentCBS {
         this.solvedState = lastSim.state;
         this.rootState = lastSim.rootState;
         this.staticVal = lastSim.staticVal;
+
+        linkedList = null;
+        posSet = null;
         return lastSim.box;
     }
 
@@ -173,10 +176,11 @@ public class AgentCBS {
         }
         solvedState.printState("Solved: Agent "+ agent().agent.number +"");
 
-
-        this.solvedState = solvedState;
         this.rootState = stateToBeSolved;
+        this.solvedState = solvedState;
         this.staticVal = new StaticValueKeeper();
+        linkedList = null;
+        posSet = null;
 
         return solvedState;
     }

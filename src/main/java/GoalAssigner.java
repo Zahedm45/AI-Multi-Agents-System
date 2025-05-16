@@ -99,11 +99,23 @@ public class GoalAssigner {
 
         for (AgentCBS task: this.agentsCBS) {
             if (task.occupied[bwp.flatIdx]) {
+                Cell cell = task.cells[bwp.flatIdx];
+                cell.setWall();
+                int oldCost = task.solvedState.g();
+                State state = task.solve();
+                cell.removeWall();
 
+                if (state == null) return true;
+                if (Main.DEBUG) Assert.equals(state == task.solvedState);
+                int newCost = task.solvedState.g();
+
+                if (newCost >= oldCost + 4) {
+                    return true; // Cost increased too much
+                }
             }
         }
 
-        return occupied[bwp.flatIdx];
+        return false;
     }
 
 
