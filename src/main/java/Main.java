@@ -1,3 +1,6 @@
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -189,7 +192,8 @@ public class Main {
     public static Action[][] search(State state, String strategy) {
         switch (strategy) {
             case "-astar":
-                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
+                Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state, distances));
                 return GraphSearch.search(state, frontier);
             case "-cso":
                 return new SerialOrdering(state).search();

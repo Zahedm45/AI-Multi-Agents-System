@@ -114,9 +114,9 @@ public class LevelSplit {
 
 
         if (State.goals.length > 0) {
-            //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+            Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
             curState.printState("State to be solve in search method: ");
-            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState, distances));
             Action[][] plan = GraphSearch.search(curState, frontier);
             if (plan == null) {
                 Assert.warn("Couldn't solve");
@@ -165,7 +165,9 @@ public class LevelSplit {
         TreeSet<AgentWithPos> agentsWithPos = obj2.agentWithPos;
         ArrayList<BoxWithPos> boxesWithPos = obj2.boxWithPos;
         StaticValueKeeper givenStaticVal = new StaticValueKeeper();
-        Heuristic givenHeuristic = new HeuristicAStar(givenState);
+
+        Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(givenStaticVal.cells, Main.numRows, Main.numCols);
+        Heuristic givenHeuristic = new HeuristicAStar(givenState, distances);
 
         //givenState.printState("Given State. Level: " + sizeCounter);
 
@@ -390,8 +392,11 @@ public class LevelSplit {
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
         State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
+        distances = DistFlat.computeShortestPath(newCells, Main.numRows, Main.numCols);
+
+
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length);
-        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
+        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve, distances));
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
         State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 5000);

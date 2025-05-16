@@ -12,6 +12,7 @@ public class GoalAssigner {
     State state;
     StateVal stateVal;
     Int2ObjectMap<Int2IntMap> distances;
+    static Cell[] initCellsWithoutGoals;
 
     ObjectOpenHashSet<BoxWithPos> assignedBoxes = new ObjectOpenHashSet<>();
 
@@ -20,12 +21,12 @@ public class GoalAssigner {
 
 
 
-    public GoalAssigner(State state, StateVal stateVal, Int2ObjectMap<Int2IntMap> distances) {
-        this.state = state;
-        this.stateVal = stateVal;
-        this.agents = new ArrayList<>(state.agentPos.length);
-        //Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+    public GoalAssigner(State initState, StaticValueKeeper initStaticVal, StateVal initStateVal, Int2ObjectMap<Int2IntMap> distances) {
+        this.state = initState;
+        this.stateVal = initStateVal;
+        this.agents = new ArrayList<>(initState.agentPos.length);
         this.distances = distances;
+        initCellsWithoutGoals = Util.duplicateCellsWithoutGoals(State.cells);
 
 
     }
@@ -43,6 +44,10 @@ public class GoalAssigner {
 }
 
 
+
+
+
+
 class AgentCBS {
     AgentWithPos agentWithPos;
     private ArrayList<Goal> goals;
@@ -52,7 +57,8 @@ class AgentCBS {
     Int2ObjectMap<Int2IntMap> distances;
     private int totalCost;
 
-    State state;
+    State state = null;
+    StaticValueKeeper staticVal = null;
 
 
     public AgentCBS(AgentWithPos agentWithPos, Int2ObjectMap<Int2IntMap> distances) {
@@ -61,15 +67,23 @@ class AgentCBS {
         goalSet = new IntOpenHashSet();
         boxes = new ArrayList<>();
         this.distances = distances;
+        totalCost = Integer.MAX_VALUE;
+
+
+
 
 
     }
 
     public int calculateTotalCost(Goal goal, Int2IntMap disFromGoal, ArrayList<BoxWithPos> boxes) {
-
-        for (BoxWithPos bwp: boxes) {
+        if (state == null) {
+            TreeSet<AgentWithPos> agentList = new TreeSet<>();
+            agentList.add(agentWithPos);
+            //State state = new State(agentList, boxes, goals, cells);
 
         }
+
+
 
         return 0;
     }

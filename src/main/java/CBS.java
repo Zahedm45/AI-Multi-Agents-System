@@ -1,10 +1,13 @@
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+
 import java.util.*;
 
 public class CBS {
     State __initState;
     StaticValueKeeper __initStaticVal;
     int initAgentSize;
-    StateVal stateVal;
+    StateVal __stateVal;
 
     public CBS(State initState) {
         initState.printState("Before turning boxes without agents into wall: ");
@@ -13,7 +16,7 @@ public class CBS {
 
         initAgentSize = __initState.agentPos.length;
         __initStaticVal = new StaticValueKeeper();
-        this.stateVal = new StateVal(__initState);
+        this.__stateVal = new StateVal(__initState);
 
     }
 
@@ -22,6 +25,7 @@ public class CBS {
 
         ArrayList<ColorWiseState> colorWiseStates = initState();
 
+/*
         for (ColorWiseState cs : colorWiseStates) {
             State curState = cs.state;
             State.setStaticValues(cs.staticVal);
@@ -38,29 +42,22 @@ public class CBS {
 
 
         }
+*/
 
         return null;
 
     }
 
     private ArrayList<ColorWiseState> initState() {
-        ArrayList<ColorWiseState> states = new ArrayList<>(stateVal.boxesByColor.size());
-        for (Color color : Color.values()) {
-            TreeSet<AgentWithPos> agents = stateVal.agentsByColor.get(color);
-            if (agents == null || agents.size() == 0) continue;
-            ArrayList<BoxWithPos> boxes = stateVal.boxesByColor.get(color);
-            ArrayList<Goal> goals = stateVal.goalsByColor.get(color);
-            Cell[] cells = Util.duplicateCellsWithoutGoals(__initStaticVal.cells);
-            for (Goal goal : goals) {
-                cells[goal.flatIdx].setGoal(goal);
-            }
+        ArrayList<ColorWiseState> states = new ArrayList<>(__stateVal.boxesByColor.size());
+        Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
 
-            State state = new State(agents, boxes, goals, cells);
-            ColorWiseState colorWiseState = new ColorWiseState(
-                    color, agents, boxes, goals, state, new StaticValueKeeper()
-            );
-            states.add(colorWiseState);
-        }
+
+        GoalAssigner goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
+
+
+
+
         return states;
     }
 

@@ -14,8 +14,9 @@ public abstract class Heuristic implements Comparator<State> {
     State initState;
 
     //private static final int W_BOX_GOAL = 100;
-    public Heuristic(State initState) {
-        distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+    public Heuristic(State initState, Int2ObjectMap<Int2IntMap> distances) {
+        //distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+        this.distances = distances;
     }
 
     public int heuristicForLs(State s) {
@@ -249,8 +250,8 @@ public abstract class Heuristic implements Comparator<State> {
 
 class HeuristicAStar extends Heuristic {
 
-    public HeuristicAStar(State state) {
-        super(state);
+    public HeuristicAStar(State state, Int2ObjectMap<Int2IntMap> distances) {
+        super(state, distances);
     }
 
     @Override
@@ -260,68 +261,8 @@ class HeuristicAStar extends Heuristic {
     }
 
 
-
-
     @Override
     public String toString() {
         return "A* evaluation";
-    }
-}
-
-
-
-class HeuristicAStarForLS extends Heuristic {
-
-    public HeuristicAStarForLS(State state) {
-        super(state);
-    }
-
-    @Override
-    public int f(State s) {
-        return s.g() + this.heuristicForLs(s) + penaltyForGettingBlocked(s);
-
-    }
-
-    @Override
-    public String toString() {
-        return "A* evaluation";
-    }
-}
-
-class HeuristicWeightedAStar extends Heuristic {
-    private int w;
-
-    public HeuristicWeightedAStar(State state, int w) {
-        super(state);
-        this.w = w;
-    }
-
-    @Override
-    public int f(State s) {
-        return s.g() + this.w * this.h(s);
-    }
-
-    @Override
-    public String toString() {
-        return String.format("WA*(%d) evaluation", this.w);
-    }
-}
-
-
-class HeuristicGreedy extends Heuristic {
-
-
-    public HeuristicGreedy(State state) {
-        super(state);
-    }
-
-    @Override
-    public int f(State s) {
-        return this.h(s);
-    }
-
-    @Override
-    public String toString() {
-        return "greedy evaluation";
     }
 }
