@@ -24,6 +24,10 @@ public class CBS {
     public Action[][] search() {
 
         ArrayList<AgentCBS> tasks = initTasks();
+        for (AgentCBS task: tasks) {
+            task.initPosSet();
+        }
+
         solve(tasks);
         return null;
 

@@ -103,19 +103,23 @@ public class AgentCBS {
 
     public Int2ObjectMap<IntOpenHashSet> posSet() {
         if (this.posSet == null) {
-            this.posSet = new Int2ObjectOpenHashMap<>(solvedState.g());
-            State s = rootState;
-            while (true) {
-                posSet.put(s.g(), s.getAgentBoxPosSet());
-                if (s.child == null) break;
-                s = s.child;
-            }
-
-            if (Main.DEBUG) Assert.equals(s == solvedState);
+            initPosSet();
         }
 
         if (Main.DEBUG) Assert.equals(posSet.size(), solvedState.g());
         return posSet;
+    }
+
+    public void initPosSet() {
+        this.posSet = new Int2ObjectOpenHashMap<>(solvedState.g());
+        State s = rootState;
+        while (true) {
+            posSet.put(s.g(), s.getAgentBoxPosSet());
+            if (s.child == null) break;
+            s = s.child;
+        }
+
+        if (Main.DEBUG) Assert.equals(s == solvedState);
     }
 
 
