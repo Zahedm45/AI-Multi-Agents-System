@@ -11,9 +11,9 @@ public class CBS {
         this.__initState = setWallsForBoxesWithoutAgents(State.cells, new StateVal(initState));
         __initState.printState("After turning boxes without agents into wall: ");
 
-        initAgentSize = initState.agentPos.length;
+        initAgentSize = __initState.agentPos.length;
         __initStaticVal = new StaticValueKeeper();
-        this.stateVal = new StateVal(initState);
+        this.stateVal = new StateVal(__initState);
 
     }
 
@@ -22,16 +22,23 @@ public class CBS {
 
     public Action[][] search() {
 
-        ArrayList<State> states = initState();
+        ArrayList<ColorWiseState> colorWiseStates = initState();
 
-        for (State curState: states) {
+        for (ColorWiseState cs: colorWiseStates) {
+            State curState = cs.state;
+            State.setStaticValues(cs.staticVal);
 
+            curState.printState("Current state to be solved. Color: " + cs.color);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
-            Action[][] plan = GraphSearch.search(curState, frontier);
-            if (plan == null) {
+            State solvedState = GraphSearch.search2(curState, frontier);
+            if (solvedState == null) {
                 Assert.warn("Couldn't solve");
                 return null;
             }
+
+            solvedState.printState("Solved state. Color: " + cs.color);
+            Action[][] plan = solvedState.extractPlan();
+
 
         }
 
@@ -39,16 +46,23 @@ public class CBS {
 
     }
 
-    private ArrayList<State> initState() {
-        ArrayList<State> states = new ArrayList<>(stateVal.boxesByColor.size());
+    private ArrayList<ColorWiseState> initState() {
+        ArrayList<ColorWiseState> states = new ArrayList<>(stateVal.boxesByColor.size());
         for (Color color : Color.values()) {
             TreeSet<AgentWithPos> agents = stateVal.agentsByColor.get(color);
             if (agents == null || agents.size() == 0) continue;
             ArrayList<BoxWithPos> boxes = stateVal.boxesByColor.get(color);
             ArrayList<Goal> goals = stateVal.goalsByColor.get(color);
-            Cell[] cells = Util.makeDuplicateCell(__initStaticVal.cells);
+            Cell[] cells = Util.duplicateCellsWithoutGoals(__initStaticVal.cells);
+            for (Goal goal: goals) {
+                cells[goal.flatIdx].setGoal(goal);
+            }
+
             State state = new State(agents, boxes, goals, cells);
-            states.add(state);
+            ColorWiseState colorWiseState = new ColorWiseState(
+                    color, agents, boxes, goals, state, new StaticValueKeeper()
+            );
+            states.add(colorWiseState);
         }
         return states;
     }
@@ -89,12 +103,17 @@ class ColorWiseState {
     final ArrayList<BoxWithPos> boxes;
     final ArrayList<Goal> goals;
     State state;
+    StaticValueKeeper staticVal;
 
 
-    public ColorWiseState(Color color, TreeSet<AgentWithPos> agents, ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals) {
+    public ColorWiseState(Color color, TreeSet<AgentWithPos> agents,
+                          ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals,
+                          State state, StaticValueKeeper staticVal) {
         this.color = color;
         this.agents = agents;
         this.boxes = boxes;
         this.goals = goals;
+        this.state = state;
+        this.staticVal = staticVal;
     }
 }
