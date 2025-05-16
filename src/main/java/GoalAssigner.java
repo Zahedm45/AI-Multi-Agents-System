@@ -123,7 +123,19 @@ public class GoalAssigner {
         return false;
     }
 
+    private void distributeBoxes(ArrayList<BoxWithPos> boxToDistribute) {
+        agentsCBS.sort(Comparator.comparingInt(a -> a.solvedState.g()));
 
+        for (BoxWithPos bwp: boxToDistribute) {
+            Int2IntMap distFromBwp = distances.get(bwp.flatIdx);
+            for (AgentCBS task: agentsCBS) {
+                if (distFromBwp.get(task.agent().flatIdx) == Integer.MAX_VALUE) continue;
+
+            }
+        }
+
+
+    }
 
 
 }
