@@ -179,7 +179,8 @@ public class State {
 
 
     /**
-     * Static values will not need to be set separately
+     * Only walls are required to sat in the cells.
+     * Static values is not needed to be sat separately.
      * @param agentsWithPos
      * @param boxesWithPos
      * @param goalList
@@ -189,10 +190,11 @@ public class State {
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
         int i = 0;
-        for (AgentWithPos agentWithPos : agentsWithPos) {
-            agents[i] = agentWithPos.agent;
-            agentPos[i] = agentWithPos.flatIdx;
+        for (AgentWithPos awp : agentsWithPos) {
+            agents[i] = awp.agent;
+            agentPos[i] = awp.flatIdx;
             i++;
+            if (Main.DEBUG) Assert.equals(cells[awp.flatIdx].isWall(), false);
         }
         this.agentPos = agentPos;
 
@@ -200,10 +202,11 @@ public class State {
         i = 0;
         int[] boxPos = new int[boxesWithPos.size()];
         Box[] boxes = new Box[boxesWithPos.size()];
-        for (BoxWithPos boxWithPos : boxesWithPos) {
-            boxes[i] = boxWithPos.box;
-            boxPos[i] = boxWithPos.flatIdx;
+        for (BoxWithPos bwp : boxesWithPos) {
+            boxes[i] = bwp.box;
+            boxPos[i] = bwp.flatIdx;
             i++;
+            if (Main.DEBUG) Assert.equals(cells[bwp.flatIdx].isWall(), false);
         }
         this.boxPos = boxPos;
 
@@ -214,7 +217,9 @@ public class State {
         ArrayList<Goal> boxGoals = new ArrayList<>(goalList.size());
         Goal[] goals = new Goal[goalList.size()];
         for (Goal goal : goalList) {
-            cells[goal.flatIdx].setGoal(goal);
+            Cell cell = cells[goal.flatIdx];
+            if (Main.DEBUG) Assert.equals(cell.isWall(), false);
+            cell.setGoal(goal);
             goals[i] = goal;
             if (goal.type == GoalType.agent) agentGoals.add(goal);
             else if (goal.type == GoalType.box) boxGoals.add(goal);

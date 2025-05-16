@@ -79,7 +79,9 @@ class AgentCBS {
         if (state == null) {
             TreeSet<AgentWithPos> agentList = new TreeSet<>();
             agentList.add(agentWithPos);
-            //State state = new State(agentList, boxes, goals, cells);
+            Cell[] cells = Util.duplicateCellsWithoutGoals(GoalAssigner.initCellsWithoutGoals);
+
+            State state = new State(agentList, boxes, goals, cells);
 
         }
 
