@@ -12,16 +12,14 @@ public class AgentCBS {
     final Int2ObjectMap<Int2IntMap> distances;
     final Cell[] cells;
 
-
     private ArrayList<Goal> goals;
     IntOpenHashSet goalSet;
     private ArrayList<BoxWithPos> boxes;
-    private int totalCost;
 
     State state = null;
     StaticValueKeeper staticVal = null;
 
-    AgentCbsWrapper lastSolvedState;
+    Simulation lastSim;
 
 
 
@@ -36,7 +34,6 @@ public class AgentCBS {
         goals = new ArrayList<>();
         goalSet = new IntOpenHashSet();
         boxes = new ArrayList<>();
-        totalCost = 0;
 
         cells = Util.duplicateCellsWithoutGoals(initCellsWithoutGoals);
 
@@ -49,65 +46,68 @@ public class AgentCBS {
             return null;
         }
 
-        ArrayList<Goal> newGoalList = new ArrayList<>(this.goals.size() + 1);
-        newGoalList.addAll(this.goals);
-        newGoalList.add(goal);
+        this.goals.add(goal);
+        int bestTotalCost = Integer.MAX_VALUE;
+/*        BoxWithPos bestBox = null;
+        State bestSolvedState = null;*/
+        Simulation bestSim = null;
+        for (BoxWithPos bwp: boxes) {
+            this.boxes.add(bwp);
+            State newState = new State(this.agentAsAList, this.boxes, this.goals, this.cells);
+            newState.printState("ToBeSolve: Agent "+ agent().agent.number +". State for goal: " + goal);
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(newState, distances));
+            State solvedState = GraphSearch.search2(newState, frontier);
 
-        ArrayList<BoxWithPos> newBoxList = new ArrayList<>(this.boxes.size() + boxes.size());
-        newBoxList.addAll(this.boxes);
-        newBoxList.addAll(boxes);
+            if (solvedState == null) {
+                Assert.warn("Couldn't solve");
+                return null;
+            }
+            solvedState.printState("Solved: Agent "+ agent().agent.number +". State for goal: " + goal);
 
-        State newState = new State(this.agentAsAList, newBoxList, newGoalList, this.cells);
-        newState.printState("ToBeSolve: Agent "+ agent().agent.number +". State for goal: " + goal);
+            if (solvedState.g() < bestTotalCost) {
+                bestTotalCost = solvedState.g();
+                bestSim = new Simulation(bwp, goal, solvedState, new StaticValueKeeper());
+            }
 
-        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(newState, distances));
-        State solvedState = GraphSearch.search2(newState, frontier);
-        if (solvedState == null) {
-            Assert.warn("Couldn't solve");
-            return null;
+            this.boxes.removeLast();
         }
-        solvedState.printState("Solved: Agent "+ agent().agent.number +". State for goal: " + goal);
 
+        this.lastSim = bestSim;
 
+        this.goals.removeLast();
         cells[goal.flatIdx].removeGoal();
-        lastSolvedState = new AgentCbsWrapper(newBoxList, newGoalList, solvedState, new StaticValueKeeper());
-        return solvedState;
+
+        return bestSim.state;
     }
 
 
     public void addLastGoal() {
-        for (Goal goal : lastSolvedState.goals) {
-            cells[goal.flatIdx].setGoal(goal);
-            goalSet.add(goal.flatIdx);
-        }
-        this.goals = lastSolvedState.goals;
-        this.boxes = lastSolvedState.boxes;
-        this.state = lastSolvedState.state;
-        this.staticVal = lastSolvedState.staticVal;
-        this.totalCost = lastSolvedState.state.g();
+        this.boxes.add(lastSim.box);
 
+        Goal lastSimGoal = lastSim.goal;
+        this.goals.add(lastSimGoal);
+        this.cells[lastSimGoal.flatIdx].setGoal(lastSimGoal);
+        this.state = lastSim.state;
+        this.staticVal = lastSim.staticVal;
     }
 
     public AgentWithPos agent() {
         return this.agentWithPos;
     }
 
-    public int totalCost() {return totalCost;}
 
 }
 
 
-class AgentCbsWrapper {
-    final ArrayList<BoxWithPos> boxes;
-    final ArrayList<Goal> goals;
+class Simulation {
+    final BoxWithPos box;
+    final Goal goal;
     final State state;
     final StaticValueKeeper staticVal;
 
-    public AgentCbsWrapper(ArrayList<BoxWithPos> boxes, ArrayList<Goal> goals,
-                           State state, StaticValueKeeper staticVal) {
-
-        this.boxes = boxes;
-        this.goals = goals;
+    public Simulation(BoxWithPos box, Goal goal, State state, StaticValueKeeper staticVal) {
+        this.box = box;
+        this.goal = goal;
         this.state = state;
         this.staticVal = staticVal;
     }

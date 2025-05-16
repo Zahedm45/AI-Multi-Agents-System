@@ -1,4 +1,5 @@
 import it.unimi.dsi.fastutil.ints.*;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import java.util.*;
 
@@ -11,6 +12,8 @@ public class GoalAssigner {
     final Cell[] initCellsWithoutGoals;
     int largestCost = 0;
 
+    ObjectOpenHashSet<BoxWithPos> assignedBoxes;
+
 
 
     public GoalAssigner(State initState, StaticValueKeeper initStaticVal, StateVal initStateVal, Int2ObjectMap<Int2IntMap> distances) {
@@ -18,6 +21,7 @@ public class GoalAssigner {
         this.stateVal = initStateVal;
         this.distances = distances;
         this.staticVal = initStaticVal;
+        this.assignedBoxes = new ObjectOpenHashSet<>(initState.boxPos.length);
 
 
         initCellsWithoutGoals = Util.duplicateCellsWithoutGoals(initStaticVal.cells);
