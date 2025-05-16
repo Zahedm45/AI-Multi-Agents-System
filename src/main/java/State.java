@@ -291,7 +291,7 @@ public class State {
 
 
     public IntOpenHashSet getAgentBoxPosSet() {
-        IntOpenHashSet set = new IntOpenHashSet(agents.length + boxPos.length);
+        IntOpenHashSet set = new IntOpenHashSet(agentPos.length + boxPos.length);
         for (int i = 0; i < boxPos.length; i++) {
             set.add(boxPos[i]);
         }

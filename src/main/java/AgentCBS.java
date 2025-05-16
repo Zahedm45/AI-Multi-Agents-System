@@ -21,12 +21,12 @@ public class AgentCBS {
     State solvedState = null;
     StaticValueKeeper staticVal = null;
 
-
     private Simulation lastSim;
 
     private Int2ObjectMap<IntOpenHashSet> posSet = null;
     LinkedList linkedList = new LinkedList();
 
+    boolean[] occupied = null;
 
 
 
@@ -116,7 +116,39 @@ public class AgentCBS {
         return posSet;
     }
 
-    public void initPosSet() {
+
+    private void initPosSet() {
+        if (occupied == null) occupied = new boolean[cells.length];
+
+        this.posSet = new Int2ObjectOpenHashMap<>(solvedState.g() + 2);
+        State s = solvedState;
+        while (true) {
+            int[] agentPos = s.agentPos;
+            int[] boxPos = s.boxPos;
+            IntOpenHashSet set = new IntOpenHashSet(agentPos.length + boxPos.length);
+
+            for (int i = 0; i < boxPos.length; i++) {
+                int flatIdx = boxPos[i];
+                set.add(flatIdx);
+                occupied[flatIdx] = true;
+            }
+
+            for (int i = 0; i < agentPos.length; i++) {
+                int flatIdx = agentPos[i];
+                set.add(flatIdx);
+                occupied[flatIdx] = true;
+            }
+
+            posSet.put(s.g(), set);
+            if (s.parent == null) break;
+            s = s.parent;
+        }
+
+        if (Main.DEBUG) Assert.equals(s == rootState);
+    }
+
+
+    /*private void initPosSet() {
         this.posSet = new Int2ObjectOpenHashMap<>(solvedState.g());
         State s = solvedState;
         while (true) {
@@ -126,6 +158,27 @@ public class AgentCBS {
         }
 
         if (Main.DEBUG) Assert.equals(s == rootState);
+    }*/
+
+
+
+    public State solve() {
+        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells);
+        stateToBeSolved.printState("ToBeSolve: Agent "+ agent().agent.number +"");
+        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToBeSolved, distances));
+        State solvedState = GraphSearch.search2(stateToBeSolved, frontier);
+        if (solvedState == null) {
+            Assert.warn("Couldn't solve");
+            return null;
+        }
+        solvedState.printState("Solved: Agent "+ agent().agent.number +"");
+
+
+        this.solvedState = solvedState;
+        this.rootState = stateToBeSolved;
+        this.staticVal = new StaticValueKeeper();
+
+        return solvedState;
     }
 
     public void initLinkedList() {

@@ -25,7 +25,7 @@ public class CBS {
 
         ArrayList<AgentCBS> tasks = initTasks();
         for (AgentCBS task: tasks) {
-            task.initPosSet();
+            task.posSet();
             task.initLinkedList();
             Int2ObjectMap<IntOpenHashSet> val = task.posSet();
             Print.printConsole(val);

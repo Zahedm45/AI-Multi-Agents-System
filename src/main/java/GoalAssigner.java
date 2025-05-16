@@ -13,6 +13,7 @@ public class GoalAssigner {
     int largestCost = 0;
 
     ObjectOpenHashSet<BoxWithPos> assignedBoxes;
+    //boolean[] occupied = null;
 
 
 
@@ -52,6 +53,17 @@ public class GoalAssigner {
             Print.logState(acbs.solvedState, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
         }
 
+        ArrayList<BoxWithPos> boxToDistribute = new ArrayList<>();
+        for (BoxWithPos bwp: stateVal.boxesWithPos) {
+            if (!assignedBoxes.contains(bwp)) {
+                if (isRequiredToMove(bwp)) {
+                    boxToDistribute.add(bwp);
+                } else {
+                      return
+                }
+            }
+        }
+
         return agentsCBS;
     }
 
@@ -80,6 +92,18 @@ public class GoalAssigner {
             largestCost = agentCBS.solvedState.g();
         }
 
+    }
+
+
+    public boolean isRequiredToMove(BoxWithPos bwp) {
+
+        for (AgentCBS task: this.agentsCBS) {
+            if (task.occupied[bwp.flatIdx]) {
+
+            }
+        }
+
+        return occupied[bwp.flatIdx];
     }
 
 
