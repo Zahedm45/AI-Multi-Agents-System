@@ -11,7 +11,6 @@ public class CBS {
     GoalAssigner goalAssigner;
 
 
-
     public CBS(State initState) {
         initState.printState("Before turning boxes without agents into wall: ");
         this.__initState = CleanLevel.setWallsForBoxesWithoutAgents(State.cells, new StateVal(initState));
@@ -28,7 +27,7 @@ public class CBS {
     public Action[][] search() {
 
         ArrayList<AgentCBS> tasks = initTasks();
-        for (AgentCBS task: tasks) {
+        for (AgentCBS task : tasks) {
             task.posSet();
             task.initLinkedList();
             Int2ObjectMap<IntOpenHashSet> val = task.posSet();
@@ -54,17 +53,81 @@ public class CBS {
 
         while (!frontier.isEmpty()) {
             AgentCBS curTask = frontier.poll();
+            if (finalized.contains(curTask)) continue;
+
+            boolean hasConflict = false;
+
+            for (AgentCBS otherTask : tasks) {
+                if (otherTask == curTask || finalized.contains(otherTask)) continue;
+                //hasConflict = true;
+
+                boolean hasConflictWithOtherTask = true;
+
+                for (int i = 1; i <= 3; i++) {
+
+                    ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
+                    if (conflictResult == null) {
+                        // No (more) conflicts with this otherTask
+                        hasConflictWithOtherTask = false;
+                        break;
+                    }
+
+                    curTask.addConstraints(conflictResult);
+                    State node1 = curTask.solve();
+
+                    if (node1 == null) {
+                        // choose node2
+                        otherTask.addConstraints(conflictResult);
+                        State node2 = otherTask.solve();
+                        if (node2 == null) {
+                            //Assert.fail("Can't be solved");
+                            Print.warn("Can't be solved");
+                            break;
+                        }
+                    }
+
+                }
+
+
+                if (hasConflictWithOtherTask) {
+                    hasConflict = true;
+                    // curTask has more than 3 conflicts with otherTask
+                    // TODO Merge them and solve together. Once solved, set hasConflict = false. Breack when it is solved
+
+                }
+
+            }
+
+
+
+            if (!hasConflict) {
+                finalized.add(curTask);
+                addToReservationTable(curTask);
+            } else {
+                frontier.add(curTask);
+            }
+        }
+
+    }
+
+
+
+    /* while (!frontier.isEmpty()) {
+            AgentCBS curTask = frontier.poll();
             if (Main.DEBUG) Assert.equals(curTask.solvedState.g() + 1, curTask.posSet().size());
             if (finalized.contains(curTask)) continue;
 
             State solvedState = null;
             for (AgentCBS otherTask: tasks) {
-                //if (curTask == task2) continue;
+                if (otherTask == curTask || finalized.contains(otherTask)) continue;
 
                 int conflictCount = 0;
 
                 while (conflictCount < 3) {
                     ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
+                    if (conflictResult == null) {
+                        // No conflicts
+                    }
 
                     curTask.addConstraints(conflictResult);
                     State node1 = curTask.solve();
@@ -98,10 +161,7 @@ public class CBS {
             } else {
                 //TODO curTask and otherTask have more than 3 conflicts, so we need to merge them and solve together.
             }
-
-        }
-
-    }
+*/
 
 
     private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
@@ -121,7 +181,6 @@ public class CBS {
                 counter++;
                 continue;
             }
-
 
             int[] agentPos = thisState.agentPos;
             int[] boxPos = thisState.boxPos;
@@ -159,11 +218,8 @@ public class CBS {
             counter++;
         }
 
-      return null;
+        return null;
     }
-
-
-
 
 
     private ArrayList<AgentCBS> initTasks() {
@@ -177,9 +233,7 @@ public class CBS {
     }
 
 
-
 }
-
 
 
 class ConflictResult {
@@ -191,9 +245,6 @@ class ConflictResult {
         this.conflictingCells = conflictingCells;
     }
 }
-
-
-
 
 
 class ColorWiseState {
