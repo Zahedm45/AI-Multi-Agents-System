@@ -186,7 +186,7 @@ public class CleanLevel {
             cell.setWall();
         }
 
-        lastState = new State(obj2.agentWithPos, newBoxList, newGoalList, dupCells);
+        lastState = new State(obj2.agentWithPos, newBoxList, newGoalList, dupCells, null);
         return lastState;
     }
 
@@ -415,7 +415,7 @@ public class CleanLevel {
         }
 
         ArrayList<Goal> goals = new ArrayList<>(Arrays.asList(State.goals));
-        return new State(stateVal.agentsWithPos, newBoxList, goals, cells);
+        return new State(stateVal.agentsWithPos, newBoxList, goals, cells, null);
     }
 
 }

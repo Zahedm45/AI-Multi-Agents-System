@@ -58,7 +58,7 @@ public class AgentCBS {
         Simulation bestSim = null;
         for (BoxWithPos bwp: boxes) {
             this.boxes.add(bwp);
-            State newState = new State(this.agentAsAList, this.boxes, this.goals, this.cells);
+            State newState = new State(this.agentAsAList, this.boxes, this.goals, this.cells, null);
             newState.printState("ToBeSolve: Agent "+ agent().agent.number +". State for goal: " + goal);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(newState, distances));
             State solvedState = GraphSearch.search2(newState, frontier);
@@ -167,7 +167,10 @@ public class AgentCBS {
 
 
     public State solve() {
-        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells, con);
+ /*       Int2ObjectMap<IntOpenHashSet> constraints = null;
+        if (staticVal != null) constraints = staticVal.constraints;*/
+
+        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells, staticVal.constraints);
         stateToBeSolved.printState("ToBeSolve: Agent "+ agent().agent.number +"");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToBeSolved, distances));
         State solvedState = GraphSearch.search2(stateToBeSolved, frontier);

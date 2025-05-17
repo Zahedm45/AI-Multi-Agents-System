@@ -186,7 +186,9 @@ public class State {
      * @param goalList
      * @param cells
      */
-    public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos, ArrayList<Goal> goalList, Cell[] cells) {
+    public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos,
+                 ArrayList<Goal> goalList, Cell[] cells, Int2ObjectMap<IntOpenHashSet> constraints) {
+
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
         int i = 0;
@@ -234,7 +236,8 @@ public class State {
         State.boxGoals = boxGoals.toArray(new Goal[0]);
         State.cells = cells;
         State.RNG.setSeed(1);
-        State.constrains = new Int2ObjectOpenHashMap<>();
+        //State.constrains = new Int2ObjectOpenHashMap<>();
+        State.constrains = constraints;
 
         this.jointAction = null;
         this.parent = null;

@@ -175,10 +175,10 @@ public class LevelSplit {
 
 
 
-        int startRow = State.startRow = levelSize[0];
-        int startCol = State.startCol = levelSize[1];
-        int endRow = State.endRow = levelSize[2];
-        int endCol = State.endCol = levelSize[3];
+        int startRow = levelSize[0];
+        int startCol = levelSize[1];
+        int endRow = levelSize[2];
+        int endCol = levelSize[3];
 
         // Adds goals, and their boxes and agents, and all agents and boxes in the region
         AgentWrapper curAgents = new AgentWrapper();
@@ -390,7 +390,7 @@ public class LevelSplit {
         Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
         setWallsForAllAB(givenState, newCells);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
-        State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
+        State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells, null);
 
         distances = DistFlat.computeShortestPath(newCells, Main.numRows, Main.numCols);
 
@@ -472,7 +472,7 @@ public class LevelSplit {
 
 
 
-        State newState = new State(agentList, boxList, goalList, newCells);
+        State newState = new State(agentList, boxList, goalList, newCells, null);
         newState.printState("Updated State");
 
         return newState;

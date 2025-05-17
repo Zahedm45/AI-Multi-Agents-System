@@ -54,7 +54,7 @@ public class CBS {
 
         while (!frontier.isEmpty()) {
             AgentCBS curTask = frontier.poll();
-            if (Main.DEBUG) Assert.equals(curTask.solvedState.g(), curTask.posSet().size());
+            if (Main.DEBUG) Assert.equals(curTask.solvedState.g() + 1, curTask.posSet().size());
             if (finalized.contains(curTask)) continue;
 
             State solvedState = null;
