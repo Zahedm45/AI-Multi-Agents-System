@@ -219,7 +219,7 @@ public class AgentCBS {
         set.addAll(conflictResult.conflictingCells);
     }
 
-    public void reConstraints(ConflictResult conflictResult) {
+    public void removeConstraints(ConflictResult conflictResult) {
         IntOpenHashSet set = staticVal.constraints.get(conflictResult.g);
         if (set != null) {
             set.removeAll(conflictResult.conflictingCells);

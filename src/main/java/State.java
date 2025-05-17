@@ -24,7 +24,7 @@ public class State {
     static Goal[] boxGoals;
     static Goal[] agentGoals;
     static final Random RNG = new Random(1);
-    static Int2ObjectMap<IntOpenHashSet> constrains = null;
+    static Int2ObjectMap<IntOpenHashSet> constraints = null;
 
 
     /**
@@ -57,7 +57,7 @@ public class State {
         State.goals = goals;
         State.boxGoals = boxGoals;
         State.agentGoals = agentGoals;
-        State.constrains = new Int2ObjectOpenHashMap<>();
+        State.constraints = new Int2ObjectOpenHashMap<>();
 
 
         // TODO double check if boxes in variables 'boxes' and boxPos are in the same order.
@@ -237,7 +237,7 @@ public class State {
         State.cells = cells;
         State.RNG.setSeed(1);
         //State.constrains = new Int2ObjectOpenHashMap<>();
-        State.constrains = constraints;
+        State.constraints = constraints;
 
         this.jointAction = null;
         this.parent = null;
@@ -512,6 +512,10 @@ public class State {
         return expandedStates;
     }
 
+
+
+
+
     public Boolean isApplicable(int agentIdx,
                                 Action action,
                                 BitSet agentBoxPosSet,
@@ -530,9 +534,10 @@ public class State {
         int boxCurrCol;
         int boxDestRow;
         int boxDestCol;
+        int nextTime = g + 1;
+
         if (action.type == ActionType.NoOp) {
-            // TODO
-            return true;
+            return isAllowedCellInConstraints(agentFlattenedIdx, nextTime);
         }
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
@@ -542,7 +547,7 @@ public class State {
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
-                return true;
+                return isAllowedCellInConstraints(agentDestFlatIdx, nextTime);
             }
         }
 
@@ -561,7 +566,10 @@ public class State {
             boxDestCol = boxCurrCol + action.boxColDelta;
             int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
             if (State.cells[boxDestFlatIdx].isWall()) return false;
-            if (!agentBoxPosSet.get(boxDestFlatIdx)) return true;
+            if (!agentBoxPosSet.get(boxDestFlatIdx)) {
+                return isAllowedCellInConstraints(boxDestFlatIdx, nextTime) &&
+                        isAllowedCellInConstraints(agentDestFlatIdx, nextTime);
+            }
 
         }
 
@@ -577,12 +585,17 @@ public class State {
             Box box = boxMap.get(boxCurrFlattenedIdx);
 
             if (box != null) {
-                if (box.color == agent.color) return true;
+                if (box.color == agent.color) {
+                    return isAllowedCellInConstraints(boxCurrFlattenedIdx,  nextTime) &&
+                            isAllowedCellInConstraints(agentDestFlatIdx, nextTime);
+                }
             }
 
         }
         return false;
     }
+
+
 
 
     private boolean isConflicting(Action[] jointAction) {
@@ -652,6 +665,14 @@ public class State {
     }
 
 
+
+    private boolean isAllowedCellInConstraints(int flatIdx, int time) {
+        Int2ObjectMap<IntOpenHashSet> constraints = State.constraints;
+        if (constraints == null || constraints.isEmpty()) return true;
+        IntOpenHashSet inner = constraints.get(time);
+        if (inner == null || inner.isEmpty()) return true;
+        return !inner.contains(flatIdx);
+    }
 
 
     public void printState(String msg) {
@@ -757,7 +778,7 @@ public class State {
         State.goals = values.goals;
         State.boxGoals = values.boxGoals;
         State.agentGoals = values.agentGoals;
-        State.constrains = values.constraints;
+        State.constraints = values.constraints;
     }
 
 
@@ -958,7 +979,7 @@ class StaticValueKeeper {
         this.goals = State.goals;
         this.boxGoals = State.boxGoals;
         this.agentGoals = State.agentGoals;
-        this.constraints = State.constrains;
+        this.constraints = State.constraints;
 
     }
 

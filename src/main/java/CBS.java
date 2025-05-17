@@ -76,6 +76,7 @@ public class CBS {
                     State node1 = curTask.solve(goalAssigner);
 
                     if (node1 == null) {
+                        curTask.removeConstraints(conflictResult);
                         // choose node2
                         otherTask.addConstraints(conflictResult);
                         State node2 = otherTask.solve(goalAssigner);
