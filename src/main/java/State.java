@@ -754,7 +754,7 @@ public class State {
         State.goals = values.goals;
         State.boxGoals = values.boxGoals;
         State.agentGoals = values.agentGoals;
-        State.constrains = values.constrains;
+        State.constrains = values.constraints;
     }
 
 
@@ -934,7 +934,7 @@ class StaticValueKeeper {
     final Goal[] goals;
     final Goal[] boxGoals;
     final Goal[] agentGoals;
-    final Int2ObjectMap<IntOpenHashSet> constrains;
+    final Int2ObjectMap<IntOpenHashSet> constraints;
 
 /*    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals,
                              Goal[] agentGoals, ) {
@@ -955,7 +955,7 @@ class StaticValueKeeper {
         this.goals = State.goals;
         this.boxGoals = State.boxGoals;
         this.agentGoals = State.agentGoals;
-        this.constrains = State.constrains;
+        this.constraints = State.constrains;
 
     }
 

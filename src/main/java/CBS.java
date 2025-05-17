@@ -66,10 +66,10 @@ public class CBS {
                 while (conflictCount < 3) {
                     ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
 
-                    curTask.addConstrains(conflictResult);
+                    curTask.addConstraints(conflictResult);
                     State node1 = curTask.solve();
 
-                    otherTask.addConstrains(conflictResult);
+                    otherTask.addConstraints(conflictResult);
                     State node2 = otherTask.solve();
 
                     if (node1 == null) {

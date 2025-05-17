@@ -4,12 +4,11 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.TreeSet;
 
 
 public class AgentCBS {
-    private final AgentWithPos agentWithPos;
+    //private final AgentWithPos agentWithPos;
     private final TreeSet<AgentWithPos> agentAsAList;  // This list contains only  one agent
     final Int2ObjectMap<Int2IntMap> distances;
     final Cell[] cells;
@@ -34,7 +33,7 @@ public class AgentCBS {
     public AgentCBS(AgentWithPos agentWithPos, Cell[] initCellsWithoutGoals, Int2ObjectMap<Int2IntMap> distances) {
         this.agentAsAList = new TreeSet<>();
         this.agentAsAList.add(agentWithPos);
-        this.agentWithPos = agentWithPos;
+        //this.agentWithPos = agentWithPos;
         this.distances = distances;
 
 
@@ -107,7 +106,8 @@ public class AgentCBS {
     }
 
     public AgentWithPos agent() {
-        return this.agentWithPos;
+        //return this.agentWithPos;
+        return this.agentAsAList.getFirst();
     }
 
 
@@ -203,10 +203,22 @@ public class AgentCBS {
     }
 
 
-
-    public void addConstrains(ConflictResult conflictResult) {
-
+    public void addConstraints(ConflictResult conflictResult) {
+        IntOpenHashSet set = staticVal.constraints.get(conflictResult.g);
+        if (set == null) {
+            set = new IntOpenHashSet();
+            staticVal.constraints.put(conflictResult.g, set);
+        }
+        set.addAll(conflictResult.conflictingCells);
     }
+
+    public void reConstraints(ConflictResult conflictResult) {
+        IntOpenHashSet set = staticVal.constraints.get(conflictResult.g);
+        if (set != null) {
+            set.removeAll(conflictResult.conflictingCells);
+        }
+    }
+
 
     @Override
     public boolean equals(Object other) {
@@ -214,13 +226,13 @@ public class AgentCBS {
         if (this == other) return true;
         if (other == null || getClass() != other.getClass()) return false;
         AgentCBS otherAcbs = (AgentCBS) other;
-        return otherAcbs.agentWithPos.agent.number == this.agentWithPos.agent.number;
+        return otherAcbs.agent().agent.number == this.agent().agent.number;
 
     }
 
     @Override
     public int hashCode() {
-        return agentWithPos.hashCode();
+        return agent().hashCode();
     }
 }
 
