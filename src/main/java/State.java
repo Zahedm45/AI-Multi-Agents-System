@@ -24,7 +24,7 @@ public class State {
     static Goal[] boxGoals;
     static Goal[] agentGoals;
     static final Random RNG = new Random(1);
-    static int startRow, startCol, endRow, endCol;
+    static Int2ObjectMap<IntOpenHashSet> constrains = null;
 
 
     /**
@@ -238,6 +238,10 @@ public class State {
         this.parent = null;
         this.g = 0;
     }
+
+
+
+
 
     public Box boxByCellIdx(int index) {
         for (int i = 0; i < boxPos.length; i++) {
@@ -748,10 +752,6 @@ public class State {
         State.goals = values.goals;
         State.boxGoals = values.boxGoals;
         State.agentGoals = values.agentGoals;
-        State.startRow = values.startRow;
-        State.startCol = values.startCol;
-        State.endRow = values.endRow;
-        State.endCol = values.endCol;
     }
 
 
@@ -931,22 +931,18 @@ class StaticValueKeeper {
     final Goal[] goals;
     final Goal[] boxGoals;
     final Goal[] agentGoals;
-    final int startRow, startCol, endRow, endCol;
+    final Int2ObjectMap<IntOpenHashSet> constrains;
 
-
-    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals,
-                             Goal[] agentGoals, int startRow, int startCol, int endRow, int endCol) {
+/*    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals,
+                             Goal[] agentGoals, ) {
         this.cells = cells;
         this.agents = agents;
         this.boxes = boxes;
         this.goals = goals;
         this.boxGoals = boxGoals;
         this.agentGoals = agentGoals;
-        this.startRow = startRow;
-        this.startCol = startCol;
-        this.endRow = endRow;
-        this.endCol = endCol;
-    }
+
+    }*/
 
 
     public StaticValueKeeper() {
@@ -956,10 +952,8 @@ class StaticValueKeeper {
         this.goals = State.goals;
         this.boxGoals = State.boxGoals;
         this.agentGoals = State.agentGoals;
-        this.startRow = State.startRow;
-        this.startCol = State.startCol;
-        this.endRow = State.endRow;
-        this.endCol = State.endCol;
+        this.constrains = State.constrains;
+
     }
 
 
