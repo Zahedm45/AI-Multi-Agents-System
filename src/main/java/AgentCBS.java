@@ -229,10 +229,14 @@ public class AgentCBS {
 
     @Override
     public boolean equals(Object other) {
-        Assert.fail("Should never be called as no two agent have the same number");
         if (this == other) return true;
         if (other == null || getClass() != other.getClass()) return false;
         AgentCBS otherAcbs = (AgentCBS) other;
+
+        Assert.fail(this.agent().agent.number+ ", other agent: " +
+                otherAcbs.agent().agent.number  +
+                " Should never be called as no two agent have the same number");
+
         return otherAcbs.agent().agent.number == this.agent().agent.number;
 
     }

@@ -107,7 +107,7 @@ public class GoalAssigner {
                 Cell cell = task.cells[bwp.flatIdx];
                 cell.setWall();
                 int oldCost = task.solvedState.g();
-                State state = task.solve();
+                State state = task.solve(this);
                 cell.removeWall();
 
                 if (state == null) return true;

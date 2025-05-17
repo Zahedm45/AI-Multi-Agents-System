@@ -35,7 +35,7 @@ public class CBS {
         }
 
         solve(tasks);
-        return null;
+        return extractPlan();
 
     }
 
@@ -101,7 +101,7 @@ public class CBS {
 
             if (!hasConflict) {
                 finalized.add(curTask);
-                addToReservationTable(curTask);
+                //addToReservationTable(curTask);
             } else {
                 frontier.add(curTask);
             }
@@ -253,7 +253,7 @@ public class CBS {
 
                 for (int i = 0; i < agents.length; i++) {
                     int agentNum = agents[i].number;
-                    plan[time][agentNum] = state.jointAction[agentNum];
+                    plan[time][agentNum] = state.jointAction[i];
                 }
 
 
