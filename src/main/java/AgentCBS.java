@@ -111,6 +111,7 @@ public class AgentCBS {
     }
 
 
+
     public Int2ObjectMap<IntOpenHashSet> posSet() {
         if (this.posSet == null) {
             initPosSet();
@@ -166,7 +167,7 @@ public class AgentCBS {
 
 
 
-    public State solve() {
+    public State solve(GoalAssigner goalAssigner) {
  /*       Int2ObjectMap<IntOpenHashSet> constraints = null;
         if (staticVal != null) constraints = staticVal.constraints;*/
 
@@ -186,6 +187,9 @@ public class AgentCBS {
         linkedList = null;
         posSet = null;
 
+        if (solvedState.g() > goalAssigner.largestCost) {
+            goalAssigner.largestCost = solvedState.g();
+        }
         return solvedState;
     }
 

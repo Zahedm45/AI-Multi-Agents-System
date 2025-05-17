@@ -73,12 +73,12 @@ public class CBS {
                     }
 
                     curTask.addConstraints(conflictResult);
-                    State node1 = curTask.solve();
+                    State node1 = curTask.solve(goalAssigner);
 
                     if (node1 == null) {
                         // choose node2
                         otherTask.addConstraints(conflictResult);
-                        State node2 = otherTask.solve();
+                        State node2 = otherTask.solve(goalAssigner);
                         if (node2 == null) {
                             //Assert.fail("Can't be solved");
                             Print.warn("Can't be solved");
@@ -97,7 +97,6 @@ public class CBS {
                 }
 
             }
-
 
 
             if (!hasConflict) {
@@ -233,7 +232,58 @@ public class CBS {
     }
 
 
+    private Action[][] extractPlan() {
+        ArrayList<AgentCBS> tasks = goalAssigner.agentsCBS;
+        int numAgents = __initState.agentPos.length;
+        int totalSteps = goalAssigner.largestCost;
+
+        Action[][] plan = new Action[totalSteps][];
+        for (int t = 0; t < totalSteps; t++) {
+            plan[t] = new Action[numAgents];
+        }
+
+
+        for (AgentCBS task : tasks) {
+            Agent[] agents = task.staticVal.agents;
+            State state = task.solvedState;
+
+            while (state.jointAction != null) {
+
+                int time = state.g() - 1;
+
+                for (int i = 0; i < agents.length; i++) {
+                    int agentNum = agents[i].number;
+                    plan[time][agentNum] = state.jointAction[agentNum];
+                }
+
+
+                state = state.parent;
+            }
+
+            for (int i = task.solvedState.g(); i < totalSteps; i++) {
+                for (int j = 0; j < agents.length; j++) {
+                    int agentNum = agents[j].number;
+                    if (Main.DEBUG) {
+                        Assert.equals(plan[i][agentNum], null);
+                    }
+                    plan[i][agentNum] = Action.NoOp;
+                }
+            }
+
+        }
+
+        return plan;
+    }
+
+
+
+
 }
+
+
+
+
+
 
 
 class ConflictResult {
