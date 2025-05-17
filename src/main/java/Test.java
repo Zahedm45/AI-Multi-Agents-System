@@ -1,3 +1,6 @@
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
@@ -414,6 +417,60 @@ public class Test {
     }
 
 
+
+    void constraintsCheck() {
+        State state = initState;
+        if (!Main.levelName.equals("TESTACBS2")) return;
+/*        Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+        GoalAssigner goalAssigner = new GoalAssigner();*/
+
+        ArrayList<State> states = state.getExpandedStates();
+        Assert.equals(states.size(), 3);
+
+        IntOpenHashSet innerCons = new IntOpenHashSet();
+        innerCons.add(Util.flattenedIdx(1, 2));
+        innerCons.add(Util.flattenedIdx(2, 1));
+
+        Int2ObjectOpenHashMap<IntOpenHashSet> constraints = new Int2ObjectOpenHashMap<>();
+        constraints.put(1, innerCons);
+        State.constraints = constraints;
+        states = state.getExpandedStates();
+        Assert.equals(states.size(), 1);
+
+        State state2 = states.getFirst();
+        states = state2.getExpandedStates();
+        Assert.equals(states.size(), 3);
+
+
+
+        constraints = new Int2ObjectOpenHashMap<>();
+        constraints.put(2, innerCons);
+        State.constraints = constraints;
+        states = state2.getExpandedStates();
+        Assert.equals(states.size(), 1);
+
+        states = state2.getExpandedStates();
+        Assert.equals(states.size(), 1);
+
+
+    }
+
+
+
+    void constraintsCheck2() {
+        State state = initState;
+        if (!Main.levelName.equals("TESTACBS3")) return;
+        Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
+        StaticValueKeeper staticVal = new StaticValueKeeper();
+        StateVal stateVal = new StateVal(state);
+        GoalAssigner goalAssigner = new GoalAssigner(state, staticVal, stateVal, distances);
+
+
+
+
+
+
+    }
 
 
     void goalPermutatorTest() {

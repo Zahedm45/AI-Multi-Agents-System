@@ -26,7 +26,6 @@ public class AgentCBS {
 
     private Int2ObjectMap<IntOpenHashSet> posSet = null;
     LinkedList linkedList = null;
-
     boolean[] occupied = null;
 
 
@@ -187,6 +186,9 @@ public class AgentCBS {
         this.staticVal = new StaticValueKeeper();
         linkedList = null;
         posSet = null;
+        occupied = null;
+
+
 
         if (solvedState.g() > goalAssigner.largestCost) {
             goalAssigner.largestCost = solvedState.g();

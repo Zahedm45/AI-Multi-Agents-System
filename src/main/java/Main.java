@@ -241,6 +241,7 @@ public class Main {
             test.blockingPathTest2();
             test.aaafunTest();
             test.goalPermutatorTest();
+            test.constraintsCheck();
             return;
         }
 

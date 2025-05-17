@@ -7,8 +7,8 @@ build_path="build"
 fastutil_jar="lib/fastutil-8.5.15.jar"
 debug="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005,quiet=y,suspend=y"
 
-#level_path="levels"
-level_path="complevels"
+level_path="levels"
+#level_path="complevels"
 
 
 cleanup() {

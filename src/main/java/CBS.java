@@ -62,7 +62,7 @@ public class CBS {
 
                 boolean hasConflictWithOtherTask = true;
 
-                for (int i = 1; i <= 10; i++) {
+                for (int i = 1; i <= 4; i++) {
 
                     ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {
@@ -71,11 +71,14 @@ public class CBS {
                         break;
                     }
 
+                    Print.printConsole("Conflicts found: " + conflictResult.toString());
                     curTask.addConstraints(conflictResult);
                     State node1 = curTask.solve(goalAssigner);
                     Print.logState(node1, curTask.cells, curTask.staticVal.agents,
                             curTask.staticVal.boxes,
                             "After solving conflict with agent " + otherTask.agent().agent.number);
+
+                    Print.printConsole("New actions: " + Arrays.toString(node1.jointAction));
 
                     if (node1 == null) {
                         curTask.removeConstraints(conflictResult);
@@ -297,6 +300,14 @@ class ConflictResult {
     public ConflictResult(int g, IntOpenHashSet conflictingCells) {
         this.g = g;
         this.conflictingCells = conflictingCells;
+    }
+
+    @Override
+    public String toString() {
+        return "ConflictResult{" +
+                "g=" + g +
+                ", conflictingCells=" + conflictingCells.toString() +
+                '}';
     }
 }
 
