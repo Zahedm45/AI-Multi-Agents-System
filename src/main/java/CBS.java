@@ -23,7 +23,7 @@ public class CBS {
 
     public Action[][] search() {
 
-        PriorityQueue<AgentCBS> tasks = initTasks();
+        ArrayList<AgentCBS> tasks = initTasks();
         for (AgentCBS task: tasks) {
             task.posSet();
             task.initLinkedList();
@@ -36,27 +36,39 @@ public class CBS {
 
     }
 
-    private void solve(PriorityQueue<AgentCBS> tasks) {
-        while (!tasks.isEmpty()) {
-            AgentCBS curTask = tasks.poll();
+    private void solve(ArrayList<AgentCBS> taskssss) {
+        PriorityQueue<AgentCBS> frontier = new PriorityQueue<>(
+                tasks.size(),
+                Comparator.comparingInt(a -> a.solvedState.g())
+        );
+        frontier.addAll(tasks);
+
+
+
+        while (!frontier.isEmpty()) {
+            AgentCBS curTask = frontier.poll();
             if (Main.DEBUG) Assert.equals(curTask.solvedState.g(), curTask.posSet().size());
 
+            State solvedState = null;
             for (AgentCBS otherTask: tasks) {
                 //if (curTask == task2) continue;
+
                 int conflictCount = 0;
-                State solvedState = null;
+
                 while (isConflicting(curTask, otherTask) && conflictCount < 3) {
                     conflictCount++;
                     solvedState = curTask.solve();
                 }
-                if (solvedState == null) {
-                    //TODO curTask and otherTask have more than 3 conflicts, so we need to merge them and solve together.
+                if (solvedState != null) {
 
                 } else {
-                    tasks.add(curTask);
+                    //TODO curTask and otherTask have more than 3 conflicts, so we need to merge them and solve together.
+
                 }
 
             }
+
+            frontier.add(curTask);
         }
 
     }
@@ -110,19 +122,15 @@ public class CBS {
 
 
 
-    private PriorityQueue<AgentCBS> initTasks() {
+    private ArrayList<AgentCBS> initTasks() {
         Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
         GoalAssigner goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
         ArrayList<AgentCBS> tasks = goalAssigner.assignGoals();
         //tasks.sort((a, b) -> Integer.compare(b.solvedState.g(), a.solvedState.g()));
         //tasks.sort(Comparator.comparingInt(a -> a.solvedState.g()));
-        PriorityQueue<AgentCBS> queue = new PriorityQueue<>(
-                tasks.size(),
-                Comparator.comparingInt(a -> a.solvedState.g())
-        );
-        queue.addAll(tasks);
 
-        return queue;
+
+        return tasks;
     }
 
 
