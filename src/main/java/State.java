@@ -477,7 +477,7 @@ public class State {
         // Iterate over joint actions, check conflict and generate child states.
         Action[] jointAction = new Action[agentLen];
         int[] actionsPermutation = new int[agentLen];
-        ArrayList<State> expandedStates = new ArrayList<>(16);
+        ArrayList<State> expandedStates = new ArrayList<>();
 
         while (true) {
             for (int i = 0; i < agentLen; ++i) {
@@ -665,6 +665,9 @@ public class State {
     }
 
 
+    private boolean isAllowedInConstraints(State state) {
+        throw new NotImplementedException();
+    }
 
     private boolean isAllowedCellInConstraints(int flatIdx, int time) {
         Int2ObjectMap<IntOpenHashSet> constraints = State.constraints;
