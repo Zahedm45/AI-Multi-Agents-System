@@ -50,6 +50,7 @@ public class Assert {
 class Print {
     private static PrintWriter logWriter;
     private static final String ANSI_REGEX = "\u001B\\[[0-9;]*[mGKHF]";
+    static boolean printConsole = true;
 
 
     static {
@@ -128,30 +129,22 @@ class Print {
         if (logWriter == null) Assert.fail("Initialize logWriter");
         int rows = Math.max(leveWalls.length, levelGoals.length);
 
-        //System.err.printf("%-20s    %-20s%n", titleLeft, titleRight);
-
+        if (printConsole) System.err.format("\n" + msg + "\n");
         logWriter.println("\n" + msg);
         int numCols = Main.numCols;
         int colWidth = numCols + 2;
         String format = "%-" + colWidth + "s    %-" + colWidth + "s    %-" + colWidth + "s%n";
         logWriter.printf(format, "Walls", "Agents & Boxes", "Goals");
+        if (printConsole) System.err.format(format, "Walls", "Agents & Boxes", "Goals");
 
 
         for (int i = 0; i < rows; i++) {
             String l = i < leveWalls.length ? leveWalls[i] : "";
             String m = i < levelAB.length ? levelAB[i] : "";
             String r = i < levelGoals.length ? levelGoals[i] : "";
-            //logWriter.printf("%-15s    %-15s    %-15s%n", l, m, r);
             logWriter.printf(format, l, m, r);
+            if (printConsole) System.err.format(format, l, m, r);
 
-
-/*            if (logWriter != null) {
-                String cleanL = l.replaceAll(ANSI_REGEX, "");
-                String cleanM = m.replaceAll(ANSI_REGEX, "");
-                String cleanR = r.replaceAll(ANSI_REGEX, "");
-                logWriter.printf("%-15s    %-15s    %-15s%n", cleanL, cleanM, cleanR);
-                logWriter.printf("%-15s    %-15s    %-15s%n", l, m, r);
-            }*/
         }
     }
 

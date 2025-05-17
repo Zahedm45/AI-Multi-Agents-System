@@ -57,8 +57,8 @@ public class CBS {
 
             for (AgentCBS otherTask : tasks) {
                 // TODO should otherTask be checked if it contains in the finalized list?
-                if (otherTask == curTask || finalized.contains(otherTask)) continue;
-                //hasConflict = true;
+                //if (otherTask == curTask || finalized.contains(otherTask)) continue;
+                if (otherTask == curTask) continue;
 
                 boolean hasConflictWithOtherTask = true;
 

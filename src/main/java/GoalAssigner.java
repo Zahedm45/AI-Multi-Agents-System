@@ -99,10 +99,19 @@ public class GoalAssigner {
         }
 
 
+        Print.log("\n\nAfter initial solving part: ");
         for (AgentCBS task: agentsCBS) {
             if (task.solvedState == null) {
                 task.solve(this);
             }
+            int agentNum = task.agent().agent.number;
+
+            Print.logState(task.rootState, task.staticVal.cells, task.staticVal.agents,
+                    task.staticVal.boxes, "ToBeSolve: Agent "+ agentNum+"");
+
+            Print.logState(task.solvedState, task.staticVal.cells, task.staticVal.agents,
+                    task.staticVal.boxes, "Solved: Agent "+ agentNum +"");
+
         }
     }
 
