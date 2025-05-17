@@ -169,10 +169,10 @@ public class AgentCBS {
 
 
     public State solve(GoalAssigner goalAssigner) {
- /*       Int2ObjectMap<IntOpenHashSet> constraints = null;
-        if (staticVal != null) constraints = staticVal.constraints;*/
+        Int2ObjectMap<IntOpenHashSet> constraints = null;
+        if (staticVal != null) constraints = staticVal.constraints;
 
-        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells, staticVal.constraints);
+        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells, constraints);
         stateToBeSolved.printState("ToBeSolve: Agent "+ agent().agent.number +"");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToBeSolved, distances));
         State solvedState = GraphSearch.search2(stateToBeSolved, frontier);

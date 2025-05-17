@@ -85,6 +85,7 @@ public class GoalAssigner {
             State state = acbs.calculateTotalCost(goal, boxesOfGoal);
             if (state == null) {
                 // Selected agent can't reach to goal
+                Assert.fail("Selected agent can't reach to goal");
                 continue;
             }
             map.put(state.g(), acbs);
@@ -97,6 +98,12 @@ public class GoalAssigner {
             largestCost = agentCBS.solvedState.g();
         }
 
+
+        for (AgentCBS task: agentsCBS) {
+            if (task.solvedState == null) {
+                task.solve(this);
+            }
+        }
     }
 
 
