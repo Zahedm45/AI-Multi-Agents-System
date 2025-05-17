@@ -57,6 +57,7 @@ public class State {
         State.goals = goals;
         State.boxGoals = boxGoals;
         State.agentGoals = agentGoals;
+        State.constrains = new Int2ObjectOpenHashMap<>();
 
 
         // TODO double check if boxes in variables 'boxes' and boxPos are in the same order.
@@ -233,6 +234,7 @@ public class State {
         State.boxGoals = boxGoals.toArray(new Goal[0]);
         State.cells = cells;
         State.RNG.setSeed(1);
+        State.constrains = new Int2ObjectOpenHashMap<>();
 
         this.jointAction = null;
         this.parent = null;
@@ -752,6 +754,7 @@ public class State {
         State.goals = values.goals;
         State.boxGoals = values.boxGoals;
         State.agentGoals = values.agentGoals;
+        State.constrains = values.constrains;
     }
 
 

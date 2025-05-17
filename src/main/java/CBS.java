@@ -38,62 +38,72 @@ public class CBS {
 
     private void solve(ArrayList<AgentCBS> tasks) {
 
-        Int2ObjectMap<IntOpenHashSet> constraints = new Int2ObjectOpenHashMap<>();
+        //Int2ObjectMap<IntOpenHashSet> constraints = new Int2ObjectOpenHashMap<>();
         int largestCost = tasks.getLast().solvedState.g();
         for (AgentCBS task1 : tasks) {
-            solveConflicts(task1, tasks, largestCost);
+            if (Main.DEBUG) Assert.equals(task1.solvedState.g(), task1.posSet().size());
+
+            for (AgentCBS task2: tasks) {
+                if (task1 == task2) continue;
+                int conflictCount = 0;
+                while (isConflicting(task1, task2) && conflictCount <= 2) {
+                    conflictCount++;
+                    task1.solve();
+                }
+
+                // TODO merge them and solve it together.
+            }
+
         }
     }
 
-    private void solveConflicts(AgentCBS taskToSolve, ArrayList<AgentCBS> allTasks, int largestCost) {
+    private boolean isConflicting(AgentCBS taskToSolve, AgentCBS taskToCheckAgainst) {
 
+        Int2ObjectMap<IntOpenHashSet> constrains = taskToSolve.staticVal.constrains;
 
+        Node head = taskToSolve.linkedList.head();
+        Int2ObjectMap<IntOpenHashSet> otherPosSet = taskToCheckAgainst.posSet();
 
-
-/*
-        State rootState = taskToSolve.rootState;
-        Int2ObjectMap<IntOpenHashSet> posSet = new Int2ObjectOpenHashMap<>();
-
-        while (rootState != null && rootState.g() <= taskToSolve.solvedState.g()) {
-            IntOpenHashSet posSetInCurrState = rootState.getAgentBoxPosSet();
-            posSet.put(rootState.g(), posSetInCurrState);
-            rootState = rootState.child;
-
-        }
-
-        rootState = taskToSolve.rootState;
-
-
-
-
-
-        Print.printConsole(posSet.toString());
-
-*/
-
-
-
-
-
-/*        for (AgentCBS task: allTasks) {
-            State state2 = task.rootState;
-
-        }
-
-
-
-        State state1 = task1.rootState;
-        IntOpenHashSet posSet = state1.getAgentBoxPosSet();
+        int otherG = taskToCheckAgainst.solvedState.g();
         int counter = 0;
-        for (AgentCBS task2: tasks) {
-            if (task2 == task1) continue;
-            State state2 = task2.rootState;
+        while (counter < otherG) {
+            State thisState = head.state;
+            int g = thisState.g();
+            IntOpenHashSet otherInnerPosSet = otherPosSet.get(g);
+            //if (otherInnerPosSet == null) return false;
+            if (otherInnerPosSet == null) {
+                counter++;
+                continue;
+            }
 
-            // Find the first conflict
+
+            int[] agentPos = thisState.agentPos;
+            for (int i = 0; i < agentPos.length; i++) {
+                if (otherInnerPosSet.contains(agentPos[i])) {
+                    constrains.computeIfAbsent(g, k -> new IntOpenHashSet()).add(agentPos[i]);
+                    return true;
+                }
+            }
+
+            int[] boxPos = thisState.boxPos;
+            for (int i = 0; i < boxPos.length; i++) {
+                if (otherInnerPosSet.contains(boxPos[i])) {
+                    constrains.computeIfAbsent(g, k -> new IntOpenHashSet()).add(boxPos[i]);
+                    return true;
+                }
+            }
 
 
-        }*/
+            if (head.next != null) head = head.next;
+            counter++;
+        }
+
+      return false;
     }
+
+
+
+
 
     private ArrayList<AgentCBS> initTasks() {
         ArrayList<ColorWiseState> states = new ArrayList<>(__stateVal.boxesByColor.size());
