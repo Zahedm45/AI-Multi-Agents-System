@@ -48,8 +48,6 @@ public class CBS {
         );
         frontier.addAll(tasks);
 
-        int largestCost = goalAssigner.largestCost;
-
 
         while (!frontier.isEmpty()) {
             AgentCBS curTask = frontier.poll();
@@ -58,6 +56,7 @@ public class CBS {
             boolean hasConflict = false;
 
             for (AgentCBS otherTask : tasks) {
+                // TODO should otherTask be checked if it contains in the finalized list?
                 if (otherTask == curTask || finalized.contains(otherTask)) continue;
                 //hasConflict = true;
 
@@ -167,7 +166,7 @@ public class CBS {
     private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
 
         IntOpenHashSet conflictingCells = null;
-
+        taskToSolve.initLinkedList();
         Node head = taskToSolve.linkedList.head();
         Int2ObjectMap<IntOpenHashSet> otherPosSet = otherTask.posSet();
 

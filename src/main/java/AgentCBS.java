@@ -2,6 +2,7 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import java.util.ArrayList;
 import java.util.TreeSet;
@@ -194,6 +195,10 @@ public class AgentCBS {
     }
 
     public void initLinkedList() {
+        if (linkedList != null) {
+            //Print.warn("Linked list cannot be initialized because head is not null");
+            return;
+        }
         linkedList = new LinkedList();
         State s = solvedState;
         while (true) {
@@ -211,6 +216,10 @@ public class AgentCBS {
 
 
     public void addConstraints(ConflictResult conflictResult) {
+        if (staticVal.constraints == null) {
+            staticVal.constraints = new Int2ObjectOpenHashMap<>();
+        }
+
         IntOpenHashSet set = staticVal.constraints.get(conflictResult.g);
         if (set == null) {
             set = new IntOpenHashSet();
@@ -218,6 +227,8 @@ public class AgentCBS {
         }
         set.addAll(conflictResult.conflictingCells);
     }
+
+
 
     public void removeConstraints(ConflictResult conflictResult) {
         IntOpenHashSet set = staticVal.constraints.get(conflictResult.g);

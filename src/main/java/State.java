@@ -24,7 +24,7 @@ public class State {
     static Goal[] boxGoals;
     static Goal[] agentGoals;
     static final Random RNG = new Random(1);
-    static Int2ObjectMap<IntOpenHashSet> constraints = null;
+    static Int2ObjectMap<IntOpenHashSet> constraints;
 
 
     /**
@@ -961,7 +961,7 @@ class StaticValueKeeper {
     final Goal[] goals;
     final Goal[] boxGoals;
     final Goal[] agentGoals;
-    final Int2ObjectMap<IntOpenHashSet> constraints;
+    Int2ObjectMap<IntOpenHashSet> constraints;
 
 /*    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals,
                              Goal[] agentGoals, ) {
