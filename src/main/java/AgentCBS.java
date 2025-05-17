@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.TreeSet;
 
 
@@ -166,7 +167,7 @@ public class AgentCBS {
 
 
     public State solve() {
-        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells);
+        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells, con);
         stateToBeSolved.printState("ToBeSolve: Agent "+ agent().agent.number +"");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToBeSolved, distances));
         State solvedState = GraphSearch.search2(stateToBeSolved, frontier);
@@ -202,6 +203,25 @@ public class AgentCBS {
     }
 
 
+
+    public void addConstrains(ConflictResult conflictResult) {
+
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        Assert.fail("Should never be called as no two agent have the same number");
+        if (this == other) return true;
+        if (other == null || getClass() != other.getClass()) return false;
+        AgentCBS otherAcbs = (AgentCBS) other;
+        return otherAcbs.agentWithPos.agent.number == this.agentWithPos.agent.number;
+
+    }
+
+    @Override
+    public int hashCode() {
+        return agentWithPos.hashCode();
+    }
 }
 
 

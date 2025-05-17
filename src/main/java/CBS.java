@@ -1,4 +1,5 @@
 import it.unimi.dsi.fastutil.ints.*;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import java.util.*;
 
@@ -7,6 +8,9 @@ public class CBS {
     StaticValueKeeper __initStaticVal;
     int initAgentSize;
     StateVal __stateVal;
+    GoalAssigner goalAssigner;
+
+
 
     public CBS(State initState) {
         initState.printState("Before turning boxes without agents into wall: ");
@@ -36,18 +40,22 @@ public class CBS {
 
     }
 
-    private void solve(ArrayList<AgentCBS> taskssss) {
+    private void solve(ArrayList<AgentCBS> tasks) {
+        ObjectOpenHashSet<AgentCBS> finalized = new ObjectOpenHashSet<>();
+
         PriorityQueue<AgentCBS> frontier = new PriorityQueue<>(
                 tasks.size(),
                 Comparator.comparingInt(a -> a.solvedState.g())
         );
         frontier.addAll(tasks);
 
+        int largestCost = goalAssigner.largestCost;
 
 
         while (!frontier.isEmpty()) {
             AgentCBS curTask = frontier.poll();
             if (Main.DEBUG) Assert.equals(curTask.solvedState.g(), curTask.posSet().size());
+            if (finalized.contains(curTask)) continue;
 
             State solvedState = null;
             for (AgentCBS otherTask: tasks) {
@@ -55,39 +63,60 @@ public class CBS {
 
                 int conflictCount = 0;
 
-                while (isConflicting(curTask, otherTask) && conflictCount < 3) {
+                while (conflictCount < 3) {
+                    ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
+
+                    curTask.addConstrains(conflictResult);
+                    State node1 = curTask.solve();
+
+                    otherTask.addConstrains(conflictResult);
+                    State node2 = otherTask.solve();
+
+                    if (node1 == null) {
+                        // choose node2
+                    } else if (node2 == null) {
+
+                        // choose node1
+                    } else if (node1.g() < largestCost && node2.g() < largestCost) {
+                        // Min(node1, node2)
+                    } else if (node1.g() < largestCost && node2.g() >= largestCost){
+                        // choose node1
+                    } else if (node1.g() >= largestCost && node2.g() < largestCost) {
+                        // choose node2
+                    }
+
+                    // TODO remove the constrains from not chosen node.
                     conflictCount++;
-                    solvedState = curTask.solve();
                 }
-                if (solvedState != null) {
-
-                } else {
-                    //TODO curTask and otherTask have more than 3 conflicts, so we need to merge them and solve together.
-
-                }
-
             }
 
-            frontier.add(curTask);
+
+
+            if (solvedState != null) {
+                frontier.add(curTask);
+
+            } else {
+                //TODO curTask and otherTask have more than 3 conflicts, so we need to merge them and solve together.
+            }
+
         }
 
     }
 
 
-    private boolean isConflicting(AgentCBS taskToSolve, AgentCBS taskToCheckAgainst) {
+    private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
 
-        Int2ObjectMap<IntOpenHashSet> constrains = taskToSolve.staticVal.constrains;
+        IntOpenHashSet conflictingCells = null;
 
         Node head = taskToSolve.linkedList.head();
-        Int2ObjectMap<IntOpenHashSet> otherPosSet = taskToCheckAgainst.posSet();
+        Int2ObjectMap<IntOpenHashSet> otherPosSet = otherTask.posSet();
 
-        int otherG = taskToCheckAgainst.solvedState.g();
+        int otherG = otherTask.solvedState.g();
         int counter = 0;
         while (counter < otherG) {
             State thisState = head.state;
             int g = thisState.g();
             IntOpenHashSet otherInnerPosSet = otherPosSet.get(g);
-            //if (otherInnerPosSet == null) return false;
             if (otherInnerPosSet == null) {
                 counter++;
                 continue;
@@ -95,27 +124,42 @@ public class CBS {
 
 
             int[] agentPos = thisState.agentPos;
+            int[] boxPos = thisState.boxPos;
+
             for (int i = 0; i < agentPos.length; i++) {
                 if (otherInnerPosSet.contains(agentPos[i])) {
-                    constrains.computeIfAbsent(g, k -> new IntOpenHashSet()).add(agentPos[i]);
-                    return true;
+                    if (conflictingCells == null) {
+                        int otherObjSize = otherTask.solvedState.agentPos.length + otherTask.solvedState.boxPos.length;
+                        int objSize = Math.min(agentPos.length + boxPos.length, otherObjSize);
+                        conflictingCells = new IntOpenHashSet(objSize);
+                    }
+
+                    conflictingCells.add(agentPos[i]);
                 }
             }
 
-            int[] boxPos = thisState.boxPos;
+
             for (int i = 0; i < boxPos.length; i++) {
                 if (otherInnerPosSet.contains(boxPos[i])) {
-                    constrains.computeIfAbsent(g, k -> new IntOpenHashSet()).add(boxPos[i]);
-                    return true;
+                    if (conflictingCells == null) {
+                        int otherObjSize = otherTask.solvedState.agentPos.length + otherTask.solvedState.boxPos.length;
+                        int objSize = Math.min(agentPos.length + boxPos.length, otherObjSize);
+                        conflictingCells = new IntOpenHashSet(objSize);
+                    }
+
+                    conflictingCells.add(boxPos[i]);
                 }
             }
 
+            if (conflictingCells != null) {
+                return new ConflictResult(g, conflictingCells);
+            }
 
             if (head.next != null) head = head.next;
             counter++;
         }
 
-      return false;
+      return null;
     }
 
 
@@ -124,18 +168,31 @@ public class CBS {
 
     private ArrayList<AgentCBS> initTasks() {
         Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
-        GoalAssigner goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
-        ArrayList<AgentCBS> tasks = goalAssigner.assignGoals();
+        goalAssigner = new GoalAssigner(__initState, __initStaticVal, __stateVal, distances);
         //tasks.sort((a, b) -> Integer.compare(b.solvedState.g(), a.solvedState.g()));
         //tasks.sort(Comparator.comparingInt(a -> a.solvedState.g()));
 
 
-        return tasks;
+        return goalAssigner.assignGoals();
     }
 
 
 
 }
+
+
+
+class ConflictResult {
+    final int g;
+    final IntOpenHashSet conflictingCells;
+
+    public ConflictResult(int g, IntOpenHashSet conflictingCells) {
+        this.g = g;
+        this.conflictingCells = conflictingCells;
+    }
+}
+
+
 
 
 
