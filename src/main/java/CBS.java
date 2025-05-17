@@ -62,7 +62,7 @@ public class CBS {
 
                 boolean hasConflictWithOtherTask = true;
 
-                for (int i = 1; i <= 3; i++) {
+                for (int i = 1; i <= 10; i++) {
 
                     ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {
@@ -73,6 +73,9 @@ public class CBS {
 
                     curTask.addConstraints(conflictResult);
                     State node1 = curTask.solve(goalAssigner);
+                    Print.logState(node1, curTask.cells, curTask.staticVal.agents,
+                            curTask.staticVal.boxes,
+                            "After solving conflict with agent " + otherTask.agent().agent.number);
 
                     if (node1 == null) {
                         curTask.removeConstraints(conflictResult);
@@ -93,6 +96,7 @@ public class CBS {
                     hasConflict = true;
                     // curTask has more than 3 conflicts with otherTask
                     // TODO Merge them and solve together. Once solved, set hasConflict = false. Breack when it is solved
+                    throw  new NotImplementedException();
 
                 }
 

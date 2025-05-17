@@ -53,6 +53,8 @@ public class GoalAssigner {
             Print.logState(acbs.solvedState, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
         }
 
+        initGoalLessTasks();
+
         if (assignedBoxes.size() == stateVal.boxesWithPos.size()) {
             return agentsCBS;
         }
@@ -97,22 +99,6 @@ public class GoalAssigner {
         if (agentCBS.solvedState.g() > largestCost) {
             largestCost = agentCBS.solvedState.g();
         }
-
-
-        Print.log("\n\nAfter initial solving part: ");
-        for (AgentCBS task: agentsCBS) {
-            if (task.solvedState == null) {
-                task.solve(this);
-            }
-            int agentNum = task.agent().agent.number;
-
-            Print.logState(task.rootState, task.staticVal.cells, task.staticVal.agents,
-                    task.staticVal.boxes, "ToBeSolve: Agent "+ agentNum+"");
-
-            Print.logState(task.solvedState, task.staticVal.cells, task.staticVal.agents,
-                    task.staticVal.boxes, "Solved: Agent "+ agentNum +"");
-
-        }
     }
 
 
@@ -138,6 +124,28 @@ public class GoalAssigner {
 
         return false;
     }
+
+
+
+
+    private void initGoalLessTasks() {
+        Print.log("\n\nAfter initial solving part: ");
+        for (AgentCBS task: agentsCBS) {
+            if (task.solvedState == null) {
+                task.solve(this);
+            }
+            int agentNum = task.agent().agent.number;
+
+            Print.logState(task.rootState, task.staticVal.cells, task.staticVal.agents,
+                    task.staticVal.boxes, "ToBeSolve: Agent "+ agentNum+"");
+
+            Print.logState(task.solvedState, task.staticVal.cells, task.staticVal.agents,
+                    task.staticVal.boxes, "Solved: Agent "+ agentNum +"");
+
+        }
+    }
+
+
 
     private void distributeBoxes(ArrayList<BoxWithPos> boxToDistribute) {
         agentsCBS.sort(Comparator.comparingInt(a -> a.solvedState.g()));

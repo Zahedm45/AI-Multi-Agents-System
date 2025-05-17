@@ -544,6 +544,7 @@ public class State {
         agentDestCol = agentCurrCol + action.agentColDelta;
         int agentDestFlatIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
 
+        System.err.format("");
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
