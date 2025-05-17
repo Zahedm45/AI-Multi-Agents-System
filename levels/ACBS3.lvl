@@ -3,16 +3,16 @@ hospital
 #levelname
 ACBS3
 #colors
-blue: 0, A, C
+blue: 0, A, C, I, J
 red: 1, B, 3, 4, E, F
 pink: 2, D, 5, 6, G, H
 #initial
 ++++++++++++++++++++++++++
-+                        +
++  F                     +
 +       3        D    ++++
 +                        +
-+            2           +
-+ E            G         +
++      I     2           +
++ E            G        J+
 +           H           0+
 +      4          C   ++A+
 +B 1                   + +
@@ -22,10 +22,10 @@ pink: 2, D, 5, 6, G, H
 +                        +
 +                     ++++
 +              H       E +
-+                        +
-+           D            +
++    F                   +
++           D           J+
 +                  G     +
-+                     ++ +
++         I           ++ +
 +  B              C    +A+
 ++++++++++++++++++++++++++
 #end
