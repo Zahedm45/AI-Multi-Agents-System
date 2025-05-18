@@ -58,69 +58,49 @@ public class CBS {
             boolean hasConflict = false;
 
             for (AgentCBS otherTask : tasks) {
-                // TODO should otherTask be checked if it contains in the finalized list?
-                //if (otherTask == curTask || finalized.contains(otherTask)) continue;
-                if (otherTask == curTask) continue;
+                if (otherTask == curTask || finalized.contains(otherTask)) continue;
 
-                boolean hasConflictWithOtherTask = true;
+                //boolean hasConflictWithOtherTask = true;
 
-                curTask.solvedState.printPos("Current task. Agent: " + curTask.agent().agent.number);
+/*                curTask.solvedState.printPos("Current task. Agent: " + curTask.agent().agent.number);
                 Print.printConsole(curTask.posSet().toString());
 
                 otherTask.solvedState.printPos("Other task. Agent: " + otherTask.agent().agent.number);
-                Print.printConsole(otherTask.posSet().toString());
+                Print.printConsole(otherTask.posSet().toString());*/
 
+                boolean resolved = false;
                 for (int i = 1; i <= 4; i++) {
 
                      ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {
                         // No (more) conflicts with this otherTaskk
-                        hasConflictWithOtherTask = false;
+                        resolved = true;
                         break;
                     }
-
-
 
                     Print.printConsole("Conflicts found: " + conflictResult.toString());
                     if (conflictResult.atCurrentG != null) curTask.addConstraints(conflictResult.atCurrentG);
                     if (conflictResult.atPrevG != null) curTask.addConstraints(conflictResult.atPrevG);
 
                     State node1 = curTask.solve(goalAssigner);
-
                     if (node1 == null) {
-                        //Assert.fail("Can't be solved");
                         Print.warn("Can't be solved");
                         Assert.fail("Both failed to solve");
                         break;
                     }
 
-                    Print.logState(node1, curTask.cells, curTask.staticVal.agents,
+                    Print.printConsole(curTask.posSet().toString());
+
+/*                    Print.logState(node1, curTask.cells, curTask.staticVal.agents,
                             curTask.staticVal.boxes,
                             "After solving conflict with agent " + otherTask.agent().agent.number);
 
-                    Print.printConsole("New actions: " + Arrays.toString(node1.jointAction));
-
-                    /*if (node1 == null) {
-                        curTask.removeConstraints(conflictResult.atCurrentG);
-                        curTask.removeConstraints(conflictResult.atPrevG);
-
-                        // choose node2
-                        otherTask.addConstraints(conflictResult.atCurrentG);
-                        otherTask.addConstraints(conflictResult.atPrevG);
-
-                        State node2 = otherTask.solve(goalAssigner);
-                        if (node2 == null) {
-                            //Assert.fail("Can't be solved");
-                            Print.warn("Can't be solved");
-                            Assert.fail("Both failed to solve");
-                            break;
-                        }
-                    }*/
+                    Print.printConsole("New actions: " + Arrays.toString(node1.jointAction));*/
 
                 }
 
 
-                if (hasConflictWithOtherTask) {
+                if (!resolved) {
                     hasConflict = true;
                     // curTask has more than 3 conflicts with otherTask
                     // TODO Merge them and solve together. Once solved, set hasConflict = false. Breack when it is solved
@@ -140,6 +120,29 @@ public class CBS {
         }
 
     }
+
+
+
+
+
+
+                        /*if (node1 == null) {
+                        curTask.removeConstraints(conflictResult.atCurrentG);
+                        curTask.removeConstraints(conflictResult.atPrevG);
+
+                        // choose node2
+                        otherTask.addConstraints(conflictResult.atCurrentG);
+                        otherTask.addConstraints(conflictResult.atPrevG);
+
+                        State node2 = otherTask.solve(goalAssigner);
+                        if (node2 == null) {
+                            //Assert.fail("Can't be solved");
+                            Print.warn("Can't be solved");
+                            Assert.fail("Both failed to solve");
+                            break;
+                        }
+                    }*/
+
 
 
 
@@ -198,6 +201,10 @@ public class CBS {
 
 
     private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
+
+        Print.printConsole(" MyTask: " + taskToSolve.posSet().toString());
+        Print.printConsole(" OtherTask: " + otherTask.posSet().toString());
+
 
         IntOpenHashSet conflictingCellsAtCurrG = null;
         IntOpenHashSet conflictingCellsAtPrevG = null;
@@ -443,6 +450,14 @@ class ConflictResult {
         this.atCurrentG = atCurrentG;
         this.atPrevG = atPrevG;
     }
+
+    @Override
+    public String toString() {
+        return "ConR{" +
+                "atCurrentG=" + atCurrentG +
+                ", atPrevG=" + atPrevG +
+                '}';
+    }
 }
 
 class ConflictCells {
@@ -458,7 +473,7 @@ class ConflictCells {
     public String toString() {
         return "ConflictResult{" +
                 "g=" + g +
-                ", conflictingCells=" + conflictingCells.toString() +
+                ", conCells=" + conflictingCells.toString() +
                 '}';
     }
 }
