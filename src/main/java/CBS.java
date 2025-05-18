@@ -182,18 +182,27 @@ public class CBS {
 
     private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
 
+
         IntOpenHashSet conflictingCells = null;
         taskToSolve.initLinkedList();
         Node head = taskToSolve.linkedList.head();
         Int2ObjectMap<IntOpenHashSet> otherPosSet = otherTask.posSet();
+        int posSize = Math.min(
+                taskToSolve.rootState.agentPos.length +
+                taskToSolve.rootState.boxPos.length,
+                otherPosSet.get(0).size()
+        );
+
 
         int otherG = otherTask.solvedState.g();
+        IntOpenHashSet prevOtherInnerPosSet = null;
         int counter = 0;
-        while (counter < otherG) {
+        while (counter <= otherG) {
             State thisState = head.state;
             int g = thisState.g();
             IntOpenHashSet otherInnerPosSet = otherPosSet.get(g);
             if (otherInnerPosSet == null) {
+                Assert.fail("It should never be null");
                 counter++;
                 continue;
             }
@@ -201,35 +210,49 @@ public class CBS {
             int[] agentPos = thisState.agentPos;
             int[] boxPos = thisState.boxPos;
 
+
             for (int i = 0; i < agentPos.length; i++) {
-                if (otherInnerPosSet.contains(agentPos[i])) {
-                    if (conflictingCells == null) {
-                        int otherObjSize = otherTask.solvedState.agentPos.length + otherTask.solvedState.boxPos.length;
-                        int objSize = Math.min(agentPos.length + boxPos.length, otherObjSize);
-                        conflictingCells = new IntOpenHashSet(objSize);
-                    }
+                int flatIdx = agentPos[i];
+                // Bump into each other?
+                if (otherInnerPosSet.contains(flatIdx)) {
+                    if (conflictingCells == null) conflictingCells = new IntOpenHashSet(posSize);
 
-                    conflictingCells.add(agentPos[i]);
+                    conflictingCells.add(flatIdx);
                 }
-            }
 
+                // Swapping cells?
+                if (prevOtherInnerPosSet == null) continue;
+
+                if (prevOtherInnerPosSet.contains(flatIdx)) {
+                    if (conflictingCells == null) conflictingCells = new IntOpenHashSet(posSize);
+                    conflictingCells.add(flatIdx);
+                }
+
+            }
 
             for (int i = 0; i < boxPos.length; i++) {
-                if (otherInnerPosSet.contains(boxPos[i])) {
-                    if (conflictingCells == null) {
-                        int otherObjSize = otherTask.solvedState.agentPos.length + otherTask.solvedState.boxPos.length;
-                        int objSize = Math.min(agentPos.length + boxPos.length, otherObjSize);
-                        conflictingCells = new IntOpenHashSet(objSize);
-                    }
 
-                    conflictingCells.add(boxPos[i]);
+                int flatIdx = boxPos[i];
+                if (otherInnerPosSet.contains(flatIdx)) {
+                    if (conflictingCells == null) conflictingCells = new IntOpenHashSet(posSize);
+                    conflictingCells.add(flatIdx);
+                }
+
+                if (prevOtherInnerPosSet == null) continue;
+
+                if (prevOtherInnerPosSet.contains(flatIdx)) {
+                    if (conflictingCells == null) conflictingCells = new IntOpenHashSet(posSize);
+                    conflictingCells.add(flatIdx);
                 }
             }
+
 
             if (conflictingCells != null) {
                 return new ConflictResult(g, conflictingCells);
             }
 
+
+            prevOtherInnerPosSet = otherInnerPosSet;
             if (head.next != null) head = head.next;
             counter++;
         }
