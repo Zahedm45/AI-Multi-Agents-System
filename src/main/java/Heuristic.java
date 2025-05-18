@@ -141,22 +141,22 @@ public abstract class Heuristic implements Comparator<State> {
         int h = 0;
         IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
         BitSet usedAgents = new BitSet(State.agents.length);
-        //Int2ObjectMap<Int2IntMap> distances = Main.distances;
 
         for (Goal goal : State.boxGoals) {
             final int goalIdx = goal.flatIdx;  // flattened cell index
             Int2IntMap distFromGoal = distances.get(goalIdx);  // outer row once
             if (distFromGoal == null) Assert.fail("Isn't a wall or unreachable?");
-            //distFromGoal.defaultReturnValue(Integer.MAX_VALUE);
 
             int bestCost = Integer.MAX_VALUE;
             int bestBoxArrIdx = -1;   // index into State.boxes / State.boxPos
             int bestAgentArrIdx = -1;   // index into State.agents / State.agentPos
+            boolean foundMatchingBox = false;
 
             //iterate over every box with the right letter
             for (int b = 0; b < State.boxes.length; b++) {
                 Box box = State.boxes[b];
                 if (box.name != goal.name) continue;
+                foundMatchingBox = true;
                 if (assignedBoxes.contains(b)) continue;  // box already tied to another goal
 
                 int boxIdx = s.boxPos[b];                       // where the box is now
@@ -166,6 +166,10 @@ public abstract class Heuristic implements Comparator<State> {
                     bestBoxArrIdx = b;
                     break;                                      // cannot improve
                 }
+                
+                // Even if unreachable, keep track of the box for this goal
+                if (bestBoxArrIdx == -1) bestBoxArrIdx = b;
+                
                 if (boxGoal == Integer.MAX_VALUE) continue;     // unreachable
 
                 /* ----- find the closest agent of matching colour --------------- */
@@ -181,7 +185,6 @@ public abstract class Heuristic implements Comparator<State> {
                     if (row == null) continue;
                     int d = row.get(boxIdx);
                     if (d == Integer.MAX_VALUE) continue;
-                    // TODO for reusing agent for multiple boxes, we should add the distance from the previous box
                     d = d + reuse[a];
 
                     if (d < nearestAgentDist) {
@@ -202,16 +205,20 @@ public abstract class Heuristic implements Comparator<State> {
                 }
             }
 
-            if (bestBoxArrIdx < 0) {
+            if (bestBoxArrIdx < 0 && !foundMatchingBox) {
                 String msg = "No suitable box found for goal " + goal;
                 Print.warn(msg);
-                //Assert.fail(msg);
+                System.exit(1);
             }
 
             /* commit best assignment for this goal */
-            assignedBoxes.add(bestBoxArrIdx);
-            if (bestAgentArrIdx >= 0) usedAgents.set(bestAgentArrIdx);
-            h += bestCost;
+            if (bestBoxArrIdx >= 0) {
+                assignedBoxes.add(bestBoxArrIdx);
+                if (bestAgentArrIdx >= 0) usedAgents.set(bestAgentArrIdx);
+                h += bestCost;
+            } else {
+                h += 1000; // Penalty for unreachable box
+            }
         }
 
 

@@ -1,0 +1,40 @@
+
+- ClosedAI
+- DECrunchy
+```
+No suitable box found for goal Goal{name=G, row=8, col=29, flatIdx=285, type=box}
+No suitable box found for goal Goal{name=F, row=11, col=28, flatIdx=380, type=box}
+```
+
+- DASH 
+- BigSplit
+- help
+- ISO
+- LiteralAI
+- mosAIc
+- ZOOM
+- QRscammer
+- Lily
+```
+Need communicate
+```
+
+
+
+- DatzCrazy
+```
+convert unused to walls
+```
+
+
+- Minchia
+- MArtians
+- PokeNOM
+- TBSTANS1
+```
+Need to fix the way to optimize the map
+```
+
+- GroupEZ
+```
+Need to split into small map

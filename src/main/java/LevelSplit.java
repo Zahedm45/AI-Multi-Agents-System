@@ -28,7 +28,6 @@ public class LevelSplit {
         __initStaticVal = new StaticValueKeeper();
 
         cleanLevel = new CleanLevel();
-        //stateAfterCleanup = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
         stateAfterCleanup = __initState;
         staticValAfterCleanup = new StaticValueKeeper();
 
@@ -39,7 +38,12 @@ public class LevelSplit {
 
 
     public Action[][] search() {
+        // Use CleanLevel to optimize the initial state
+        stateAfterCleanup = CleanLevel.setWallsForUnrequitedObjs(__initState, State.cells, __initStaticVal, completedGoals, removedItems);
+        staticValAfterCleanup = new StaticValueKeeper();
+        
         State curState = stateAfterCleanup;
+        allGoals.addAllIfAbsent(State.goals);
 
         if (Main.levelName.equals("thegate")) {
             List<int[]> subLevels = Util.getSubLevelSizes(8, 8);
@@ -50,9 +54,7 @@ public class LevelSplit {
                 curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
                 if (State.goals.length == 0) break;
             }
-
         } else {
-
             List<int[]> subLevels = Util.getSubLevelSizes(4, 4);
             int sizeCounter = 0;
             for (int[] levelSize : subLevels) {
@@ -62,7 +64,6 @@ public class LevelSplit {
                 if (State.goals.length == 0) break;
             }
 
-
             if (State.goals.length >= 6)
                 subLevels = Util.getSubLevelSizes(8, 8);
             for (int[] levelSize : subLevels) {
@@ -71,12 +72,9 @@ public class LevelSplit {
                 curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
                 if (State.goals.length == 0) break;
             }
-
         }
 
-
         if (State.goals.length > 0) {
-            //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
             curState.printState("State to be solve in search method: ");
             State.RNG.setSeed(1);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
@@ -85,10 +83,8 @@ public class LevelSplit {
                 Assert.warn("Couldn't solve");
                 return null;
             }
-            //State solvedSubState = applyPlan(curState, plan, State.agents);
             addPlan(curState, plan, State.agents);
             Print.succeeded("Solve state in search method: ");
-            //solvedSubState.printState("");
         }
 
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
@@ -257,11 +253,13 @@ public class LevelSplit {
                     for (BoxWithPos bestB : boxesOfGoalByDist.values()) {
                         if (bestB == null) {
                             Assert.fail("No box found for goal: " + goal);
+                            
                         }
 
                         for (AgentWithPos awp: ranAgentList) {
                             if (set.get(awp.agent.number)) continue;
-                            if (!isReachable2(dupCells2, awp.flatIdx, bestB.flatIdx)) continue;
+                            if (!isReachable(dupCells2, awp.flatIdx, bestB.flatIdx)) continue;
+                            
                             agentsToAdd.add(awp);
                             boxesToAdd.add(bestB);
                             counter++;
@@ -640,31 +638,42 @@ public class LevelSplit {
             EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor, Cell[] cells) {
 
         Int2ObjectSortedMap<BoxWithPos> map = new Int2ObjectAVLTreeMap<>();
-
-        //Int2ObjectSortedMap<BoxAgent> map = new Int2ObjectAVLTreeMap<>();
-
         Int2IntMap outerDist = distances.get(goal.flatIdx);
 
+        // First try with strict conditions
         for (BoxWithPos bwp : boxes) {
             if (completedGoals.containsFlatIdx(bwp.flatIdx) ||
                     assignedBoxesForGoalsSet.contains(bwp.box.hash)) continue;
 
             TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
             if (agents == null || agents.isEmpty()) continue;
-            // Checks if the box can reach to the goal cell.
-            if (!isReachable(cells, goal.flatIdx, bwp.flatIdx)) continue;
-
-            int dist = outerDist.get(bwp.flatIdx);
-
-            // If multiple boxes have the same distance, we need to avoid overwriting.
-            while (map.containsKey(dist)) {
-                dist++;  // Tiny trick to ensure uniqueness
+            
+            // Check reachability
+            if (isReachable(cells, goal.flatIdx, bwp.flatIdx)) {
+                int dist = outerDist.get(bwp.flatIdx);
+                while (map.containsKey(dist)) dist++; // Ensure uniqueness
+                map.put(dist, bwp);
             }
-
-            map.put(dist, bwp);
         }
 
-        return map;  // Keys are distances, values are boxes, ordered by distance
+        // If no boxes found with strict conditions, try again with relaxed conditions
+        if (map.isEmpty()) {
+            for (BoxWithPos bwp : boxes) {
+                // Only check if it's not in a completed goal
+                if (completedGoals.containsFlatIdx(bwp.flatIdx)) continue;
+                
+                TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+                if (agents == null || agents.isEmpty()) continue;
+
+                int dist = outerDist.get(bwp.flatIdx);
+                if (dist == Integer.MAX_VALUE) continue; // Skip only if completely unreachable
+                
+                while (map.containsKey(dist)) dist++; // Ensure uniqueness
+                map.put(dist, bwp);
+            }
+        }
+
+        return map;
     }
 
 
