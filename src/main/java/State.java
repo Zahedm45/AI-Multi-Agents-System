@@ -299,6 +299,21 @@ public class State {
     }
 
 
+    public void  printPos(String msg) {
+        System.err.format(msg + "\n");
+        State state = this;
+        while (state != null) {
+            System.err.format("G: " + state.g + " ");
+            System.err.format("Ag: " + Arrays.toString(state.agentPos) +" ");
+            System.err.format("Bo: " + Arrays.toString(state.boxPos) + "\n");
+
+
+            state = state.parent;
+        }
+        System.err.format("\n");
+    }
+
+
     public IntOpenHashSet getAgentBoxPosSet() {
         IntOpenHashSet set = new IntOpenHashSet(agentPos.length + boxPos.length);
         for (int i = 0; i < boxPos.length; i++) {

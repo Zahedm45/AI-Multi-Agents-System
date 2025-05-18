@@ -258,7 +258,15 @@ public class AgentCBS {
     public int hashCode() {
         return agent().hashCode();
     }
+
+
+
+
 }
+
+
+
+
 
 
 class Simulation {

@@ -62,6 +62,9 @@ public class CBS {
 
                 boolean hasConflictWithOtherTask = true;
 
+                curTask.solvedState.printPos("Current task. Agent: " + curTask.agent().agent.number);
+                otherTask.solvedState.printPos("Other task. Agent: " + otherTask.agent().agent.number);
+
                 for (int i = 1; i <= 4; i++) {
 
                     ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
@@ -70,6 +73,8 @@ public class CBS {
                         hasConflictWithOtherTask = false;
                         break;
                     }
+
+
 
                     Print.printConsole("Conflicts found: " + conflictResult.toString());
                     curTask.addConstraints(conflictResult);
