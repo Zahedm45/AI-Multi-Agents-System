@@ -546,8 +546,9 @@ public class State {
                                 Int2ObjectOpenHashMap<Box> boxMap
     ) {
 
-        int agentFlattenedIdx = agentPos[agentIdx];
-        int[] unflattenedIdx = Util.unflattenedIdx(agentFlattenedIdx);
+        int agentCurFlatIdx = agentPos[agentIdx];
+        //int agentPrevPos = parent.agentPos[agentIdx];
+        int[] unflattenedIdx = Util.unflattenedIdx(agentCurFlatIdx);
         int agentCurrRow = unflattenedIdx[0];
         int agentCurrCol = unflattenedIdx[1];
         Agent agent = State.agents[agentIdx];
@@ -560,7 +561,7 @@ public class State {
         int nextTime = g + 1;
 
         if (action.type == ActionType.NoOp) {
-            return isAllowedCellInConstraints(agentFlattenedIdx, nextTime);
+            return isAllowedCellInConstraints(agentCurFlatIdx, nextTime, agentCurFlatIdx);
         }
 
         agentDestRow = agentCurrRow + action.agentRowDelta;
@@ -571,7 +572,7 @@ public class State {
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
-                return isAllowedCellInConstraints(agentDestFlatIdx, nextTime);
+                return isAllowedCellInConstraints(agentDestFlatIdx, nextTime, agentCurFlatIdx);
             }
         }
 
@@ -591,8 +592,8 @@ public class State {
             int boxDestFlatIdx = Util.flattenedIdx(boxDestRow, boxDestCol);
             if (State.cells[boxDestFlatIdx].isWall()) return false;
             if (!agentBoxPosSet.get(boxDestFlatIdx)) {
-                return isAllowedCellInConstraints(boxDestFlatIdx, nextTime) &&
-                        isAllowedCellInConstraints(agentDestFlatIdx, nextTime);
+                return isAllowedCellInConstraints(boxDestFlatIdx, nextTime, boxCurrFlatIdx) &&
+                        isAllowedCellInConstraints(agentDestFlatIdx, nextTime, agentCurFlatIdx);
             }
 
         }
@@ -610,8 +611,8 @@ public class State {
 
             if (box != null) {
                 if (box.color == agent.color) {
-                    return isAllowedCellInConstraints(boxCurrFlattenedIdx,  nextTime) &&
-                            isAllowedCellInConstraints(agentDestFlatIdx, nextTime);
+                    return isAllowedCellInConstraints(agentCurFlatIdx, nextTime, boxCurrFlattenedIdx) &&
+                            isAllowedCellInConstraints(agentDestFlatIdx, nextTime, agentCurFlatIdx);
                 }
             }
 
@@ -694,7 +695,7 @@ public class State {
     }
 
 
-    private boolean isAllowedInGlobalCons(int flatIdx, int time) {
+/*    private boolean isAllowedInGlobalCons(int flatIdx, int time) {
         Int2ObjectMap<IntOpenHashSet> constraints = State.globalConstraints;
         if (constraints.isEmpty()) return true;
 
@@ -703,11 +704,39 @@ public class State {
 
         IntOpenHashSet inner = constraints.get(time);
         if (inner == null || inner.isEmpty()) return true;
+
+
         return !inner.contains(flatIdx);
+    }*/
+
+    private boolean isAllowedInGlobalCons(int flatIdx, int prevIdx, int time) {
+        Int2ObjectMap<IntOpenHashSet> constraints = State.globalConstraints;
+        if (constraints.isEmpty()) return true;
+
+        // Terminal position constraints (e.g., agent's goal cell stays reserved)
+        IntOpenHashSet finalPosSet = constraints.get(-1);
+        if (finalPosSet != null && finalPosSet.contains(flatIdx)) return false;
+
+        // Vertex conflict: someone is in the same cell at the same time
+        IntOpenHashSet inner = constraints.get(time);
+        if (inner != null && inner.contains(flatIdx)) return false;
+
+        // Edge conflict: someone moves from flatIdx to prevIdx at this time
+        IntOpenHashSet prevTimeSet = constraints.get(time - 1);
+        if (prevTimeSet != null && prevTimeSet.contains(flatIdx)) {
+            IntOpenHashSet currTimeSet = constraints.get(time);
+            if (currTimeSet != null && currTimeSet.contains(prevIdx)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    private boolean isAllowedCellInConstraints(int flatIdx, int time) {
-        if (!isAllowedInGlobalCons(flatIdx, time)) return false;
+
+
+    private boolean isAllowedCellInConstraints(int flatIdx, int time, int prevFlatIdx) {
+        if (!isAllowedInGlobalCons(flatIdx, time, prevFlatIdx)) return false;
 
         Int2ObjectMap<IntOpenHashSet> constraints = State.constraints;
         if (constraints == null || constraints.isEmpty()) return true;
