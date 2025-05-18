@@ -57,7 +57,7 @@ public class AgentCBS {
         Simulation bestSim = null;
         for (BoxWithPos bwp: boxes) {
             this.boxes.add(bwp);
-            State newState = new State(this.agentAsAList, this.boxes, this.goals, this.cells, null);
+            State newState = new State(this.agentAsAList, this.boxes, this.goals, this.cells, null, 0);
             newState.printState("ToBeSolve: Agent "+ agent().agent.number +". State for goal: " + goal);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(newState, distances));
             State solvedState = GraphSearch.search2(newState, frontier);
@@ -178,9 +178,13 @@ public class AgentCBS {
 
     public State solve(GoalAssigner goalAssigner) {
         Int2ObjectMap<IntOpenHashSet> constraints = null;
-        if (staticVal != null) constraints = staticVal.constraints;
+        int largestKey = 0;
+        if (staticVal != null) {
+            constraints = staticVal.constraints;
+            largestKey = staticVal.largestKeyInConstraints;
+        }
 
-        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells, constraints);
+        State stateToBeSolved = new State(this.agentAsAList, this.boxes, this.goals, this.cells, constraints, largestKey);
         stateToBeSolved.printState("ToBeSolve: Agent "+ agent().agent.number +"");
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToBeSolved, distances));
         State solvedState = GraphSearch.search2(stateToBeSolved, frontier);
@@ -231,10 +235,13 @@ public class AgentCBS {
             staticVal.constraints = new Int2ObjectOpenHashMap<>();
         }
 
-        IntOpenHashSet set = staticVal.constraints.get(conflictResult.g);
+        int g = conflictResult.g;
+        if (g > staticVal.largestKeyInConstraints) staticVal.largestKeyInConstraints = g;
+
+        IntOpenHashSet set = staticVal.constraints.get(g);
         if (set == null) {
             set = new IntOpenHashSet();
-            staticVal.constraints.put(conflictResult.g, set);
+            staticVal.constraints.put(g, set);
         }
         set.addAll(conflictResult.conflictingCells);
     }

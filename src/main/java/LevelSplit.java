@@ -390,7 +390,7 @@ public class LevelSplit {
         Cell[] newCells = Util.duplicateCellsWithoutGoals(State.cells);
         setWallsForAllAB(givenState, newCells);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, newCells);
-        State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells, null);
+        State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells, null, 0);
 
         distances = DistFlat.computeShortestPath(newCells, Main.numRows, Main.numCols);
 
@@ -472,7 +472,7 @@ public class LevelSplit {
 
 
 
-        State newState = new State(agentList, boxList, goalList, newCells, null);
+        State newState = new State(agentList, boxList, goalList, newCells, null, 0);
         newState.printState("Updated State");
 
         return newState;

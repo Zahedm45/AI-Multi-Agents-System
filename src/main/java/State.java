@@ -16,6 +16,7 @@ public class State {
     private int heuristicVal = -1;
 
 
+
     /* Nothing in these variables changes except references */
     static Cell[] cells;
     static Agent[] agents;   // To access the Agent object, use the same index as agentPos
@@ -25,7 +26,7 @@ public class State {
     static Goal[] agentGoals;
     static final Random RNG = new Random(1);
     static Int2ObjectMap<IntOpenHashSet> constraints;
-
+    static int largestKeyInConstraints;
     static Int2ObjectMap<IntOpenHashSet> globalConstraints = new Int2ObjectOpenHashMap<>();
 
 
@@ -189,7 +190,9 @@ public class State {
      * @param cells
      */
     public State(TreeSet<AgentWithPos> agentsWithPos, ArrayList<BoxWithPos> boxesWithPos,
-                 ArrayList<Goal> goalList, Cell[] cells, Int2ObjectMap<IntOpenHashSet> constraints) {
+                 ArrayList<Goal> goalList, Cell[] cells, Int2ObjectMap<IntOpenHashSet> constraints,
+                 int largestKey
+                 ) {
 
         int[] agentPos = new int[agentsWithPos.size()];
         Agent[] agents = new Agent[agentsWithPos.size()];
@@ -240,6 +243,7 @@ public class State {
         State.RNG.setSeed(1);
         //State.constrains = new Int2ObjectOpenHashMap<>();
         State.constraints = constraints;
+        State.largestKeyInConstraints = largestKey;
 
         this.jointAction = null;
         this.parent = null;
@@ -353,6 +357,8 @@ public class State {
 
 
     public boolean isGoalState() {
+        if (g < State.largestKeyInConstraints) return false;
+
         int counter = 0;
         for (int i = 0; i < this.agentPos.length; i++) {
             Goal goal = State.cells[this.agentPos[i]].goal();
@@ -822,6 +828,7 @@ public class State {
         State.boxGoals = values.boxGoals;
         State.agentGoals = values.agentGoals;
         State.constraints = values.constraints;
+        State.largestKeyInConstraints = values.largestKeyInConstraints;
     }
 
 
@@ -1002,6 +1009,7 @@ class StaticValueKeeper {
     final Goal[] boxGoals;
     final Goal[] agentGoals;
     Int2ObjectMap<IntOpenHashSet> constraints;
+    int largestKeyInConstraints;
 
 /*    public StaticValueKeeper(Cell[] cells, Agent[] agents, Box[] boxes, Goal[] goals, Goal[] boxGoals,
                              Goal[] agentGoals, ) {
@@ -1023,6 +1031,7 @@ class StaticValueKeeper {
         this.boxGoals = State.boxGoals;
         this.agentGoals = State.agentGoals;
         this.constraints = State.constraints;
+        this.largestKeyInConstraints = State.largestKeyInConstraints;
 
     }
 

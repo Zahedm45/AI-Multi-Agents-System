@@ -61,7 +61,8 @@ public class CBS {
                 if (otherTask == curTask || finalized.contains(otherTask)) continue;
                 boolean resolved = false;
                 int otherAgentNum = otherTask.agent().agent.number;
-                for (int i = 1; i <= 100; i++) {
+                for (int i = 1; i <= 200; i++) {
+                    Print.print("Iteration: " + i);
 
                      ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {
@@ -69,7 +70,7 @@ public class CBS {
                         break; // No (more) conflicts with this otherTaskk
                     }
 
-                    Print.printConsole("Conflicts found: " + conflictResult.toString());
+                    Print.print("Conflicts found: " + conflictResult.toString());
                     if (conflictResult.atCurrentG != null) curTask.addConstraints(conflictResult.atCurrentG);
                     if (conflictResult.atPrevG != null) curTask.addConstraints(conflictResult.atPrevG);
 
@@ -80,24 +81,25 @@ public class CBS {
                         break;
                     }
 
-                    Print.printConsole(curTask.posSet().toString());
+                    Print.print(curTask.posSet().toString());
 
                 }
 
 
                 if (!resolved) {
                     hasConflict = true;
-                    Print.printConsole("Agent " + curAgentNum + " cannot be solved without agent " + otherAgentNum);
+                    Print.print("Agent " + curAgentNum + " cannot be solved without agent " + otherAgentNum);
 
                     // curTask has more than 3 conflicts with otherTask
                     // TODO Merge them and solve together. Once solved, set hasConflict = false. Breack when it is solved
 
 
 
+
                     throw  new NotImplementedException();
 
                 } else {
-                    Print.printConsole("Resolved agent " + curAgentNum);
+                    Print.print("Resolved agent " + curAgentNum);
                 }
 
             }
@@ -106,7 +108,7 @@ public class CBS {
             if (!hasConflict) {
                 finalized.add(curTask);
                 addToGlobalConstraints(curTask);
-                Print.printConsole(" Global constraints: " + State.globalConstraints.toString());
+                Print.print(" Global constraints: " + State.globalConstraints.toString());
             } else {
                 frontier.add(curTask);
             }

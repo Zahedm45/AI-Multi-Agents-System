@@ -82,9 +82,9 @@ class Print {
     }
 
 
-    public static void print(String msg) {
-        log(msg);
-        System.err.format(msg + "\n");
+    public static void print(Object obj) {
+        log(obj.toString());
+        System.err.format(obj + "\n");
     }
 
     public static void printConsole(Object object) {
