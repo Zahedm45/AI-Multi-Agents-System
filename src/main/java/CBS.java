@@ -74,7 +74,7 @@ public class CBS {
 
                      ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {
-                        // No (more) conflicts with this otherTask
+                        // No (more) conflicts with this otherTaskk
                         hasConflictWithOtherTask = false;
                         break;
                     }
@@ -202,34 +202,37 @@ public class CBS {
         IntOpenHashSet conflictingCellsAtCurrG = null;
         IntOpenHashSet conflictingCellsAtPrevG = null;
 
-        taskToSolve.initLinkedList();
-        Node myNode = taskToSolve.linkedList.head();
+        //taskToSolve.initLinkedList();
+        //Node myNode = taskToSolve.linkedList.head();
         Int2ObjectMap<IntOpenHashSet> myPosSet = taskToSolve.posSet();
         Int2ObjectMap<IntOpenHashSet> otherPosSet = otherTask.posSet();
 
-        int posSize = Math.max(
-                taskToSolve.rootState.agentPos.length +
-                        taskToSolve.rootState.boxPos.length,
-                otherPosSet.get(0).size()
-        );
-
-        int otherG = otherTask.solvedState.g();
+        int posSize = Math.max(myPosSet.get(0).size(), otherPosSet.get(0).size());
 
         IntOpenHashSet prevMyInnerPosSet = null;
         IntOpenHashSet prevOtherInnerPosSet = null;
+        int myLargestG = taskToSolve.solvedState.g();
+        int otherLargestG = otherTask.solvedState.g();
 
-        int counter = 0;
-        while (counter <= otherG) {
-            State thisState = myNode.state;
-            int g = thisState.g();
+        int horizon = Math.max(myLargestG, otherLargestG);
 
-            IntOpenHashSet myInnerPosSet = myPosSet.get(g);
-            IntOpenHashSet otherInnerPosSet = otherPosSet.get(g);
-            if (otherInnerPosSet == null || myInnerPosSet == null) {
-                Assert.fail("It should never be null");
-                counter++;
-                continue;
+        IntOpenHashSet myInnerPosSet;
+        IntOpenHashSet otherInnerPosSet;
+
+        for (int i = 0; i <= horizon; i++) {
+
+            myInnerPosSet = myPosSet.get(i);
+            if (myInnerPosSet == null) {
+                if (i > myLargestG) myInnerPosSet = myPosSet.get(myLargestG);
+                else Assert.fail("Why there is no position map for g " + 1 + "?");
             }
+
+            otherInnerPosSet = otherPosSet.get(i);
+            if (otherInnerPosSet == null) {
+                if (i > otherLargestG) otherInnerPosSet = otherPosSet.get(otherLargestG);
+                else Assert.fail("Why there is no position map for g " + 1 + "?");
+            }
+
 
 
             for (int flatIdx :myInnerPosSet) {
@@ -265,18 +268,18 @@ public class CBS {
             if (conflictingCellsAtCurrG != null || conflictingCellsAtPrevG != null) {
 
                 ConflictCells curG = null;
-                if (conflictingCellsAtCurrG != null) curG = new ConflictCells(g, conflictingCellsAtCurrG);
+                if (conflictingCellsAtCurrG != null) curG = new ConflictCells(i, conflictingCellsAtCurrG);
 
                 ConflictCells prevG = null;
-                if (conflictingCellsAtPrevG != null) prevG = new ConflictCells(g - 1, conflictingCellsAtPrevG);
+                if (conflictingCellsAtPrevG != null) prevG = new ConflictCells(i - 1, conflictingCellsAtPrevG);
 
                 return new ConflictResult(curG, prevG);
             }
 
+
             prevMyInnerPosSet = myInnerPosSet;
             prevOtherInnerPosSet = otherInnerPosSet;
-            if (myNode.next != null) myNode = myNode.next;
-            counter++;
+
         }
 
         return null;
