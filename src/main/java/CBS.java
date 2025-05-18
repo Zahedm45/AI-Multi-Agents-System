@@ -185,8 +185,8 @@ public class CBS {
 
     private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
 
-        Print.printConsole(" MyTask: " + taskToSolve.posSet().toString());
-        Print.printConsole(" OtherTask: " + otherTask.posSet().toString());
+        Print.printConsole( taskToSolve.agent().agent.number+" MyTask: " + taskToSolve.posSet().toString());
+        Print.printConsole( otherTask.agent().agent.number+" OtherTask: " + otherTask.posSet().toString());
 
 
         IntOpenHashSet conflictingCellsAtCurrG = null;
