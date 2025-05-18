@@ -69,7 +69,7 @@ public class CBS {
                 Print.printConsole(otherTask.posSet().toString());*/
 
                 boolean resolved = false;
-                for (int i = 1; i <= 4; i++) {
+                for (int i = 1; i <= 30; i++) {
 
                      ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {

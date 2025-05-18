@@ -765,6 +765,7 @@ public class State {
         if (hash != -1) {
             return hash;
         }
+
         int result = 31;
         for (int i = 0; i < agentPos.length; i++) {
             result = 31 * result + agentPos[i];
@@ -773,6 +774,11 @@ public class State {
         for (int i = 0; i < boxPos.length; i++) {
             result = 31 * result + boxPos[i];
         }
+
+        if (State.constraints != null) {
+           result = 31 * result + g;
+        }
+
         return hash = result;
     }
 
@@ -781,7 +787,8 @@ public class State {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         State other = (State) obj;
-        return Arrays.equals(agentPos, other.agentPos) &&
+        return this.g == other.g &&
+                Arrays.equals(agentPos, other.agentPos) &&
                 Arrays.equals(boxPos, other.boxPos);
     }
 
