@@ -2,10 +2,8 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.TreeSet;
 
 
@@ -228,7 +226,7 @@ public class AgentCBS {
     }
 
 
-    public void addConstraints(ConflictResult conflictResult) {
+    public void addConstraints(ConflictCells conflictResult) {
         if (staticVal.constraints == null) {
             staticVal.constraints = new Int2ObjectOpenHashMap<>();
         }
@@ -243,7 +241,7 @@ public class AgentCBS {
 
 
 
-    public void removeConstraints(ConflictResult conflictResult) {
+    public void removeConstraints(ConflictCells conflictResult) {
         IntOpenHashSet set = staticVal.constraints.get(conflictResult.g);
         if (set != null) {
             set.removeAll(conflictResult.conflictingCells);

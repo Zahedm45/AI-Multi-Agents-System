@@ -72,7 +72,7 @@ public class CBS {
 
                 for (int i = 1; i <= 4; i++) {
 
-                    ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
+                     ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {
                         // No (more) conflicts with this otherTask
                         hasConflictWithOtherTask = false;
@@ -82,25 +82,40 @@ public class CBS {
 
 
                     Print.printConsole("Conflicts found: " + conflictResult.toString());
-                    curTask.addConstraints(conflictResult);
+                    if (conflictResult.atCurrentG != null) curTask.addConstraints(conflictResult.atCurrentG);
+                    if (conflictResult.atPrevG != null) curTask.addConstraints(conflictResult.atPrevG);
+
                     State node1 = curTask.solve(goalAssigner);
+
+                    if (node1 == null) {
+                        //Assert.fail("Can't be solved");
+                        Print.warn("Can't be solved");
+                        Assert.fail("Both failed to solve");
+                        break;
+                    }
+
                     Print.logState(node1, curTask.cells, curTask.staticVal.agents,
                             curTask.staticVal.boxes,
                             "After solving conflict with agent " + otherTask.agent().agent.number);
 
                     Print.printConsole("New actions: " + Arrays.toString(node1.jointAction));
 
-                    if (node1 == null) {
-                        curTask.removeConstraints(conflictResult);
+                    /*if (node1 == null) {
+                        curTask.removeConstraints(conflictResult.atCurrentG);
+                        curTask.removeConstraints(conflictResult.atPrevG);
+
                         // choose node2
-                        otherTask.addConstraints(conflictResult);
+                        otherTask.addConstraints(conflictResult.atCurrentG);
+                        otherTask.addConstraints(conflictResult.atPrevG);
+
                         State node2 = otherTask.solve(goalAssigner);
                         if (node2 == null) {
                             //Assert.fail("Can't be solved");
                             Print.warn("Can't be solved");
+                            Assert.fail("Both failed to solve");
                             break;
                         }
-                    }
+                    }*/
 
                 }
 
@@ -180,7 +195,97 @@ public class CBS {
 */
 
 
+
+
     private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
+
+        IntOpenHashSet conflictingCellsAtCurrG = null;
+        IntOpenHashSet conflictingCellsAtPrevG = null;
+
+        taskToSolve.initLinkedList();
+        Node myNode = taskToSolve.linkedList.head();
+        Int2ObjectMap<IntOpenHashSet> myPosSet = taskToSolve.posSet();
+        Int2ObjectMap<IntOpenHashSet> otherPosSet = otherTask.posSet();
+
+        int posSize = Math.max(
+                taskToSolve.rootState.agentPos.length +
+                        taskToSolve.rootState.boxPos.length,
+                otherPosSet.get(0).size()
+        );
+
+        int otherG = otherTask.solvedState.g();
+
+        IntOpenHashSet prevMyInnerPosSet = null;
+        IntOpenHashSet prevOtherInnerPosSet = null;
+
+        int counter = 0;
+        while (counter <= otherG) {
+            State thisState = myNode.state;
+            int g = thisState.g();
+
+            IntOpenHashSet myInnerPosSet = myPosSet.get(g);
+            IntOpenHashSet otherInnerPosSet = otherPosSet.get(g);
+            if (otherInnerPosSet == null || myInnerPosSet == null) {
+                Assert.fail("It should never be null");
+                counter++;
+                continue;
+            }
+
+
+            for (int flatIdx :myInnerPosSet) {
+                if (otherInnerPosSet.contains(flatIdx)) {
+                    if (conflictingCellsAtCurrG == null) conflictingCellsAtCurrG = new IntOpenHashSet(posSize);
+                    conflictingCellsAtCurrG.add(flatIdx);
+                }
+
+                if (prevOtherInnerPosSet == null) continue;
+
+                if (prevOtherInnerPosSet.contains(flatIdx)) {
+                    if (!otherInnerPosSet.contains(flatIdx)) {
+                        if (conflictingCellsAtCurrG == null) conflictingCellsAtCurrG = new IntOpenHashSet(posSize);
+                        conflictingCellsAtCurrG.add(flatIdx);
+                    }
+                }
+            }
+
+
+            if (prevMyInnerPosSet != null) {
+
+                for (int flatIdx: otherInnerPosSet) {
+                    if (prevMyInnerPosSet.contains(flatIdx)) {
+                        if (!myInnerPosSet.contains(flatIdx)) {
+                            if (conflictingCellsAtPrevG == null) conflictingCellsAtPrevG = new IntOpenHashSet(posSize);
+                            conflictingCellsAtPrevG.add(flatIdx);
+                        }
+                    }
+                }
+            }
+
+
+            if (conflictingCellsAtCurrG != null || conflictingCellsAtPrevG != null) {
+
+                ConflictCells curG = null;
+                if (conflictingCellsAtCurrG != null) curG = new ConflictCells(g, conflictingCellsAtCurrG);
+
+                ConflictCells prevG = null;
+                if (conflictingCellsAtPrevG != null) prevG = new ConflictCells(g - 1, conflictingCellsAtPrevG);
+
+                return new ConflictResult(curG, prevG);
+            }
+
+            prevMyInnerPosSet = myInnerPosSet;
+            prevOtherInnerPosSet = otherInnerPosSet;
+            if (myNode.next != null) myNode = myNode.next;
+            counter++;
+        }
+
+        return null;
+    }
+
+
+
+
+    private ConflictCells getConflictingResult2(AgentCBS taskToSolve, AgentCBS otherTask) {
 
 
         IntOpenHashSet conflictingCells = null;
@@ -248,7 +353,7 @@ public class CBS {
 
 
             if (conflictingCells != null) {
-                return new ConflictResult(g, conflictingCells);
+                return new ConflictCells(g, conflictingCells);
             }
 
 
@@ -259,6 +364,8 @@ public class CBS {
 
         return null;
     }
+
+
 
 
     private ArrayList<AgentCBS> initTasks() {
@@ -325,12 +432,21 @@ public class CBS {
 
 
 
-
 class ConflictResult {
+    final ConflictCells atCurrentG;
+    final ConflictCells atPrevG;
+
+    public ConflictResult(ConflictCells atCurrentG, ConflictCells atPrevG) {
+        this.atCurrentG = atCurrentG;
+        this.atPrevG = atPrevG;
+    }
+}
+
+class ConflictCells {
     final int g;
     final IntOpenHashSet conflictingCells;
 
-    public ConflictResult(int g, IntOpenHashSet conflictingCells) {
+    public ConflictCells(int g, IntOpenHashSet conflictingCells) {
         this.g = g;
         this.conflictingCells = conflictingCells;
     }
