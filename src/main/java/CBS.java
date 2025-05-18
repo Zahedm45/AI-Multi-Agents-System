@@ -53,12 +53,14 @@ public class CBS {
         while (!frontier.isEmpty()) {
             AgentCBS curTask = frontier.poll();
             if (finalized.contains(curTask)) continue;
+            int curAgentNum = curTask.agent().agent.number;
 
             boolean hasConflict = false;
 
             for (AgentCBS otherTask : tasks) {
                 if (otherTask == curTask || finalized.contains(otherTask)) continue;
                 boolean resolved = false;
+                int otherAgentNum = otherTask.agent().agent.number;
                 for (int i = 1; i <= 100; i++) {
 
                      ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
@@ -85,10 +87,17 @@ public class CBS {
 
                 if (!resolved) {
                     hasConflict = true;
+                    Print.printConsole("Agent " + curAgentNum + " cannot be solved without agent " + otherAgentNum);
+
                     // curTask has more than 3 conflicts with otherTask
                     // TODO Merge them and solve together. Once solved, set hasConflict = false. Breack when it is solved
+
+
+
                     throw  new NotImplementedException();
 
+                } else {
+                    Print.printConsole("Resolved agent " + curAgentNum);
                 }
 
             }
@@ -420,18 +429,14 @@ public class CBS {
     private void addToGlobalConstraints(AgentCBS task) {
         task.posSet().forEach((g, innerSet) -> {
 
-            IntOpenHashSet inner = State.globalConstraints.get(g);
-            if (inner == null) {
-                inner = new IntOpenHashSet();
-                State.globalConstraints.put(g, inner);
-            }
-
             for (int flatIdx: innerSet) {
 
-                if (Main.DEBUG) Assert.equals(inner.contains(flatIdx), false);
-                inner.add(flatIdx);
+                boolean added = State.globalConstraints.computeIfAbsent(g, k -> new IntOpenHashSet()).add(flatIdx);
+                if (Main.DEBUG) Assert.equals(added, true);
+            }
 
-                //State.globalConstraints.computeIfAbsent(g, k -> new IntOpenHashSet()).add(flatIdx);
+            if (g == task.solvedState.g()) {
+                State.globalConstraints.computeIfAbsent(-1, k -> new IntOpenHashSet()).addAll(innerSet);
             }
         });
 

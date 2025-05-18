@@ -691,10 +691,13 @@ public class State {
     private boolean isAllowedInGlobalCons(int flatIdx, int time) {
         Int2ObjectMap<IntOpenHashSet> constraints = State.globalConstraints;
         if (constraints.isEmpty()) return true;
+
+        IntOpenHashSet finalPosSet = constraints.get(-1);
+        if (finalPosSet != null && finalPosSet.contains(flatIdx)) return false;
+
         IntOpenHashSet inner = constraints.get(time);
         if (inner == null || inner.isEmpty()) return true;
         return !inner.contains(flatIdx);
-
     }
 
     private boolean isAllowedCellInConstraints(int flatIdx, int time) {
