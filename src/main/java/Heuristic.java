@@ -325,3 +325,136 @@ class HeuristicGreedy extends Heuristic {
         return "greedy evaluation";
     }
 }
+
+class ImprovedHeuristic extends Heuristic {
+    private static final int W_BOX_GOAL = 2;
+    private static final int W_AGENT_BOX = 1;
+    private static final int W_BOX_BOX = 1;
+    private static final int W_AGENT_AGENT = 1;
+    private static final int W_AGENT_GOAL = 1;
+    private static final int W_BOX_GOAL_DISTANCE = 2;
+
+    public ImprovedHeuristic(State state) {
+        super(state);
+    }
+
+    @Override
+    public int f(State s) {
+        int h = 0;
+        IntOpenHashSet assignedBoxes = new IntOpenHashSet(State.boxes.length);
+        BitSet usedAgents = new BitSet(State.agents.length);
+
+        // Handle box goals
+        for (Goal goal : State.boxGoals) {
+            final int goalIdx = goal.flatIdx;
+            Int2IntMap distFromGoal = distances.get(goalIdx);
+            if (distFromGoal == null) continue;
+
+            int bestCost = Integer.MAX_VALUE;
+            int bestBoxArrIdx = -1;
+            int bestAgentArrIdx = -1;
+
+            // Find best box and agent for this goal
+            for (int b = 0; b < State.boxes.length; b++) {
+                Box box = State.boxes[b];
+                if (box.name != goal.name || assignedBoxes.contains(b)) continue;
+
+                int boxIdx = s.boxPos[b];
+                int boxGoal = distFromGoal.get(boxIdx);
+                if (boxGoal == 0) {
+                    bestCost = 0;
+                    bestBoxArrIdx = b;
+                    break;
+                }
+                if (boxGoal == Integer.MAX_VALUE) continue;
+
+                // Find closest agent of matching color
+                int nearestAgentIdx = -1;
+                int nearestAgentDist = Integer.MAX_VALUE;
+
+                for (int a = 0; a < State.agents.length; a++) {
+                    Agent agent = State.agents[a];
+                    if (agent.color != box.color) continue;
+
+                    int agentIdx = s.agentPos[a];
+                    Int2IntMap row = distances.get(agentIdx);
+                    if (row == null) continue;
+                    int d = row.get(boxIdx);
+                    if (d == Integer.MAX_VALUE) continue;
+
+                    if (d < nearestAgentDist) {
+                        nearestAgentDist = d;
+                        nearestAgentIdx = a;
+                    }
+                }
+
+                if (nearestAgentIdx < 0) continue;
+
+                // Calculate total cost including box-box and agent-agent interactions
+                int cost = W_BOX_GOAL_DISTANCE * boxGoal + W_AGENT_BOX * nearestAgentDist;
+                
+                // Add box-box interaction cost
+                for (int b2 = 0; b2 < State.boxes.length; b2++) {
+                    if (b2 == b || assignedBoxes.contains(b2)) continue;
+                    int box2Idx = s.boxPos[b2];
+                    Int2IntMap row = distances.get(boxIdx);
+                    if (row != null) {
+                        int d = row.get(box2Idx);
+                        if (d != Integer.MAX_VALUE) {
+                            cost += W_BOX_BOX * d;
+                        }
+                    }
+                }
+
+                // Add agent-agent interaction cost
+                for (int a2 = 0; a2 < State.agents.length; a2++) {
+                    if (a2 == nearestAgentIdx || usedAgents.get(a2)) continue;
+                    int agent2Idx = s.agentPos[a2];
+                    Int2IntMap row = distances.get(s.agentPos[nearestAgentIdx]);
+                    if (row != null) {
+                        int d = row.get(agent2Idx);
+                        if (d != Integer.MAX_VALUE) {
+                            cost += W_AGENT_AGENT * d;
+                        }
+                    }
+                }
+
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    bestBoxArrIdx = b;
+                    bestAgentArrIdx = nearestAgentIdx;
+                }
+            }
+
+            if (bestBoxArrIdx >= 0) {
+                assignedBoxes.add(bestBoxArrIdx);
+                if (bestAgentArrIdx >= 0) usedAgents.set(bestAgentArrIdx);
+                h += bestCost;
+            }
+        }
+
+        // Handle agent goals
+        for (Goal goal : State.agentGoals) {
+            for (int i = 0; i < s.agentPos.length; i++) {
+                Agent agent = State.agents[i];
+                if (agent.numChar == goal.name) {
+                    int flatIdx = s.agentPos[i];
+                    int goalCell = goal.flatIdx;
+                    h += W_AGENT_GOAL * distances.get(flatIdx).get(goalCell);
+                    usedAgents.set(i);
+                    break;
+                }
+            }
+        }
+
+        // Penalty for unused agents
+        h += (State.agents.length - usedAgents.cardinality());
+
+        return h;
+    }
+
+    @Override
+    public String toString() {
+        return "ImprovedHeuristic";
+    }
+}
