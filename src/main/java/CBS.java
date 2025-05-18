@@ -50,7 +50,6 @@ public class CBS {
         );
         frontier.addAll(tasks);
 
-
         while (!frontier.isEmpty()) {
             AgentCBS curTask = frontier.poll();
             if (finalized.contains(curTask)) continue;
@@ -59,23 +58,13 @@ public class CBS {
 
             for (AgentCBS otherTask : tasks) {
                 if (otherTask == curTask || finalized.contains(otherTask)) continue;
-
-                //boolean hasConflictWithOtherTask = true;
-
-/*                curTask.solvedState.printPos("Current task. Agent: " + curTask.agent().agent.number);
-                Print.printConsole(curTask.posSet().toString());
-
-                otherTask.solvedState.printPos("Other task. Agent: " + otherTask.agent().agent.number);
-                Print.printConsole(otherTask.posSet().toString());*/
-
                 boolean resolved = false;
-                for (int i = 1; i <= 30; i++) {
+                for (int i = 1; i <= 100; i++) {
 
                      ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
                     if (conflictResult == null) {
-                        // No (more) conflicts with this otherTaskk
                         resolved = true;
-                        break;
+                        break; // No (more) conflicts with this otherTaskk
                     }
 
                     Print.printConsole("Conflicts found: " + conflictResult.toString());
@@ -90,12 +79,6 @@ public class CBS {
                     }
 
                     Print.printConsole(curTask.posSet().toString());
-
-/*                    Print.logState(node1, curTask.cells, curTask.staticVal.agents,
-                            curTask.staticVal.boxes,
-                            "After solving conflict with agent " + otherTask.agent().agent.number);
-
-                    Print.printConsole("New actions: " + Arrays.toString(node1.jointAction));*/
 
                 }
 
