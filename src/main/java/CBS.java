@@ -70,7 +70,18 @@ public class CBS {
                         break; // No (more) conflicts with this otherTaskk
                     }
 
-                    Print.print("Conflicts found: " + conflictResult.toString());
+                    Int2ObjectSortedMap<IntOpenHashSet> sortedMap1 = new Int2ObjectAVLTreeMap<>();
+                    sortedMap1.putAll(curTask.posSet());
+                    Print.print("Agent(current): " + curAgentNum + " path: "+ sortedMap1.toString());
+
+
+                    Int2ObjectSortedMap<IntOpenHashSet> sortedMap2 = new Int2ObjectAVLTreeMap<>();
+                    sortedMap2.putAll(otherTask.posSet());
+                    Print.print("Agent(other): " + otherAgentNum + " path: "+ sortedMap2.toString());
+
+
+                    Print.print("Agent: " + curAgentNum + " is conflicting with agent " +
+                            otherAgentNum +" on " + conflictResult.toString());
                     if (conflictResult.atCurrentG != null) curTask.addConstraints(conflictResult.atCurrentG);
                     if (conflictResult.atPrevG != null) curTask.addConstraints(conflictResult.atPrevG);
 
@@ -81,7 +92,10 @@ public class CBS {
                         break;
                     }
 
-                    Print.print(curTask.posSet().toString());
+
+                    Int2ObjectSortedMap<IntOpenHashSet> sortedMap3 = new Int2ObjectAVLTreeMap<>();
+                    sortedMap3.putAll(curTask.posSet());
+                    Print.print("Agent: " + curAgentNum + " new path: "+ sortedMap3.toString());
 
                 }
 
@@ -108,7 +122,14 @@ public class CBS {
             if (!hasConflict) {
                 finalized.add(curTask);
                 addToGlobalConstraints(curTask);
-                Print.print(" Global constraints: " + State.globalConstraints.toString());
+                Print.print("Completely resolved agent " + curAgentNum);
+                Int2ObjectSortedMap<IntOpenHashSet> sortedMap = new Int2ObjectAVLTreeMap<>();
+                sortedMap.putAll(curTask.posSet());
+                Print.print(" Final positions : " + sortedMap.toString());
+                sortedMap.clear();
+                sortedMap.putAll(State.globalConstraints);
+                Print.print("Global constraints: " + sortedMap);
+
             } else {
                 frontier.add(curTask);
             }
@@ -195,8 +216,8 @@ public class CBS {
 
     private ConflictResult getConflictingResult(AgentCBS taskToSolve, AgentCBS otherTask) {
 
-        Print.printConsole( taskToSolve.agent().agent.number+" MyTask: " + taskToSolve.posSet().toString());
-        Print.printConsole( otherTask.agent().agent.number+" OtherTask: " + otherTask.posSet().toString());
+/*        Print.printConsole( taskToSolve.agent().agent.number+" MyTask: " + taskToSolve.posSet().toString());
+        Print.printConsole( otherTask.agent().agent.number+" OtherTask: " + otherTask.posSet().toString());*/
 
 
         IntOpenHashSet conflictingCellsAtCurrG = null;
@@ -462,10 +483,10 @@ class ConflictResult {
 
     @Override
     public String toString() {
-        return "ConR{" +
-                "atCurrentG=" + atCurrentG +
-                ", atPrevG=" + atPrevG +
-                '}';
+        return "{ " +
+                "atCuG=" + atCurrentG +
+                ", atPreG=" + atPrevG +
+                " }";
     }
 }
 
@@ -480,10 +501,10 @@ class ConflictCells {
 
     @Override
     public String toString() {
-        return "ConflictResult{" +
+        return "{ " +
                 "g=" + g +
-                ", conCells=" + conflictingCells.toString() +
-                '}';
+                ", cells=" + conflictingCells.toString() +
+                " }";
     }
 
 
