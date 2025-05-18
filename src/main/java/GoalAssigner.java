@@ -39,16 +39,29 @@ public class GoalAssigner {
 
 
     public ArrayList<AgentCBS> assignGoals() {
+        for (Goal goal: staticVal.agentGoals) {
+            for (AgentCBS task: agentsCBS) {
+                if (task.agent().agent.numChar == goal.name) {
+                    task.addAgentGoal(goal);
+                }
+            }
+        }
+
+
         for (Goal goal : staticVal.boxGoals) {
             assignBoxGoal(goal);
         }
 
+
         Print.print("Largest cost: " + largestCost);
         for (AgentCBS acbs: agentsCBS) {
-            if (acbs.solvedState == null) {
+            if (acbs.goalSet == null || acbs.goalSet.isEmpty()) {
                 Print.print("No goal for agent: " + acbs.agent().agent.number);
                 continue;
             }
+
+            // TODO only solve again if needed
+            acbs.solve(this);
             String msg = "Agent: " + acbs.agent().agent.number;
             Print.logState(acbs.solvedState, acbs.cells,  acbs.staticVal.agents, acbs.staticVal.boxes, msg);
         }
@@ -101,6 +114,10 @@ public class GoalAssigner {
         }
     }
 
+/*    public void assignAgentGoal(Goal goal ) {
+
+    }*/
+
 
     public boolean isRequiredToMove(BoxWithPos bwp) {
 
@@ -134,13 +151,15 @@ public class GoalAssigner {
             if (task.solvedState == null) {
                 task.solve(this);
             }
-            int agentNum = task.agent().agent.number;
+/*            int agentNum = task.agent().agent.number;
 
             Print.logState(task.rootState, task.staticVal.cells, task.staticVal.agents,
                     task.staticVal.boxes, "ToBeSolve: Agent "+ agentNum+"");
 
             Print.logState(task.solvedState, task.staticVal.cells, task.staticVal.agents,
                     task.staticVal.boxes, "Solved: Agent "+ agentNum +"");
+            Int2ObjectMap<IntOpenHashSet> val = task.posSet();
+            Print.printConsole(val);*/
 
         }
     }

@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.TreeSet;
 
 
@@ -95,6 +96,7 @@ public class AgentCBS {
 
         Goal lastSimGoal = lastSim.goal;
         this.goals.add(lastSimGoal);
+        this.goalSet.add(lastSimGoal.flatIdx);
         this.cells[lastSimGoal.flatIdx].setGoal(lastSimGoal);
         this.solvedState = lastSim.state;
         this.rootState = lastSim.rootState;
@@ -104,6 +106,15 @@ public class AgentCBS {
         posSet = null;
         return lastSim.box;
     }
+
+
+
+    public void addAgentGoal(Goal goal) {
+        Assert.equals(goal.type, GoalType.agent);
+        this.goals.add(goal);
+        this.goalSet.add(goal.flatIdx);
+    }
+
 
     public AgentWithPos agent() {
         //return this.agentWithPos;
@@ -261,7 +272,21 @@ public class AgentCBS {
 
 
 
+    /*public void printPos() {
+        System.err.format(msg + "\n");
 
+        Node head = linkedList.head();
+        State state = solvedState;
+        while (head != null) {
+            System.err.format("G: " + state.g + " ");
+            System.err.format("Ag: " + Arrays.toString(state.agentPos) +" ");
+            System.err.format("Bo: " + Arrays.toString(state.boxPos) + "\n");
+
+
+         head = head.next;
+        }
+        System.err.format("\n");
+    }*/
 }
 
 

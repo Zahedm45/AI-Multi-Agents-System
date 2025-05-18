@@ -30,6 +30,8 @@ public class CBS {
         for (AgentCBS task : tasks) {
             task.posSet();
             task.initLinkedList();
+
+            task.solvedState.printPos("Agent: " + task.agent().agent.number);
             Int2ObjectMap<IntOpenHashSet> val = task.posSet();
             Print.printConsole(val);
         }
@@ -63,7 +65,10 @@ public class CBS {
                 boolean hasConflictWithOtherTask = true;
 
                 curTask.solvedState.printPos("Current task. Agent: " + curTask.agent().agent.number);
+                Print.printConsole(curTask.posSet().toString());
+
                 otherTask.solvedState.printPos("Other task. Agent: " + otherTask.agent().agent.number);
+                Print.printConsole(otherTask.posSet().toString());
 
                 for (int i = 1; i <= 4; i++) {
 
