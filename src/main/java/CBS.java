@@ -96,15 +96,14 @@ public class CBS {
 
             if (!hasConflict) {
                 finalized.add(curTask);
-                //addToReservationTable(curTask);
+                addToGlobalConstraints(curTask);
+                Print.printConsole(" Global constraints: " + State.globalConstraints.toString());
             } else {
                 frontier.add(curTask);
             }
         }
 
     }
-
-
 
 
 
@@ -418,6 +417,26 @@ public class CBS {
 
 
 
+    private void addToGlobalConstraints(AgentCBS task) {
+        task.posSet().forEach((g, innerSet) -> {
+
+            IntOpenHashSet inner = State.globalConstraints.get(g);
+            if (inner == null) {
+                inner = new IntOpenHashSet();
+                State.globalConstraints.put(g, inner);
+            }
+
+            for (int flatIdx: innerSet) {
+
+                if (Main.DEBUG) Assert.equals(inner.contains(flatIdx), false);
+                inner.add(flatIdx);
+
+                //State.globalConstraints.computeIfAbsent(g, k -> new IntOpenHashSet()).add(flatIdx);
+            }
+        });
+
+    }
+
 }
 
 
@@ -459,6 +478,9 @@ class ConflictCells {
                 ", conCells=" + conflictingCells.toString() +
                 '}';
     }
+
+
+
 }
 
 

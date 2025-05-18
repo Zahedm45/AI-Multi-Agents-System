@@ -26,6 +26,8 @@ public class State {
     static final Random RNG = new Random(1);
     static Int2ObjectMap<IntOpenHashSet> constraints;
 
+    static Int2ObjectMap<IntOpenHashSet> globalConstraints = new Int2ObjectOpenHashMap<>();
+
 
     /**
      * This is mainly for creating an initial state in Main.
@@ -685,7 +687,19 @@ public class State {
         throw new NotImplementedException();
     }
 
+
+    private boolean isAllowedInGlobalCons(int flatIdx, int time) {
+        Int2ObjectMap<IntOpenHashSet> constraints = State.globalConstraints;
+        if (constraints.isEmpty()) return true;
+        IntOpenHashSet inner = constraints.get(time);
+        if (inner == null || inner.isEmpty()) return true;
+        return !inner.contains(flatIdx);
+
+    }
+
     private boolean isAllowedCellInConstraints(int flatIdx, int time) {
+        if (!isAllowedInGlobalCons(flatIdx, time)) return false;
+
         Int2ObjectMap<IntOpenHashSet> constraints = State.constraints;
         if (constraints == null || constraints.isEmpty()) return true;
         IntOpenHashSet inner = constraints.get(time);
