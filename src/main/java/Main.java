@@ -178,12 +178,6 @@ public class Main {
                 "sigmas", "teamagent", "vnn"
         ));
 
-/*        Set<String> astarBetterLevels = new HashSet<>(Arrays.asList(
-                "Ccropper", "EpicfAIl", "MAchoupo2", "MADS", "MAGiC",
-                "MAybetwo", "MAzonakis", "noone", "PFarthing", "pooh",
-                "sigMAS", "TeamAgent", "VNN"
-        ));*/
-
         // If level is in A* better list, use A*
         if (astarBetterLevels.contains(levelName)) {
             System.err.format("Running astar \n");
