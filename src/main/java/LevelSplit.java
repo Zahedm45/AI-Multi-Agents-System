@@ -108,10 +108,18 @@ public class LevelSplit {
             State ss = null;
 
             String levelName = Main.levelName.toLowerCase(Locale.ROOT);
-            if (State.goals.length > 0 && !levelName.equals("thegate") && !levelName.equals("ghanddirt")) {
+            if (State.goals.length > 0 && !levelName.equals("thegate") && !levelName.equals("ghanddirt")
+                    && !levelName.equals("martians") && !levelName.equals("medibots")
+                    && !levelName.equals("minchia") && !levelName.equals("mosaic")
+                    && !levelName.equals("namehere") && !levelName.equals("qrscammer")
+                    && !levelName.equals("spiraling") && !levelName.equals("tbstans1")
+                    && !levelName.equals("bigsplit") && !levelName.equals("cphairprt")
+                    && !levelName.equals("dash") && !levelName.equals("datzcrazy")
+                    && !levelName.equals("zoom")
+            ) {
                 ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
-
             }
+
             State.RNG.setSeed(1);
             if (ss != null && ss != givenState) {
                 allGoals.addAllIfAbsent(State.goals);
