@@ -568,7 +568,6 @@ public class State {
         agentDestCol = agentCurrCol + action.agentColDelta;
         int agentDestFlatIdx = Util.flattenedIdx(agentDestRow, agentDestCol);
 
-        System.err.format("");
         if (action.type == ActionType.Move) {
             Cell destCell = State.cells[agentDestFlatIdx];
             if (!destCell.isWall() && !agentBoxPosSet.get(agentDestFlatIdx)) {
@@ -709,7 +708,8 @@ public class State {
         return !inner.contains(flatIdx);
     }*/
 
-    private boolean isAllowedInGlobalCons(int flatIdx, int prevIdx, int time) {
+    private boolean isAllowedInGlobalCons(int flatIdx, int time, int prevIdx) {
+        if (time < 0) Assert.fail("G = 0");
         Int2ObjectMap<IntOpenHashSet> constraints = State.globalConstraints;
         if (constraints.isEmpty()) return true;
 
@@ -720,6 +720,10 @@ public class State {
         // Vertex conflict: someone is in the same cell at the same time
         IntOpenHashSet inner = constraints.get(time);
         if (inner != null && inner.contains(flatIdx)) return false;
+
+
+        IntOpenHashSet prevPos = constraints.get(time - 1);
+        if (prevPos != null && prevPos.contains(flatIdx)) return false;
 
         // Edge conflict: someone moves from flatIdx to prevIdx at this time
         IntOpenHashSet prevTimeSet = constraints.get(time - 1);
