@@ -20,6 +20,7 @@ public class LevelSplit {
     CleanLevel cleanLevel;
     State stateAfterCleanup;
     StaticValueKeeper staticValAfterCleanup;
+    private boolean isFirstLevelClean = true;  // Add flag for first level cleaning
 
 
     public LevelSplit(State initState) {
@@ -29,7 +30,11 @@ public class LevelSplit {
 
         cleanLevel = new CleanLevel();
         //stateAfterCleanup = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
-        stateAfterCleanup = __initState;
+        if (Main.levelName.contains("AMC")) {
+            stateAfterCleanup = CleanFirstLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
+        } else {
+            stateAfterCleanup = cleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
+        }
         staticValAfterCleanup = new StaticValueKeeper();
 
         allGoals.addAllIfAbsent(State.goals);
@@ -229,7 +234,8 @@ public class LevelSplit {
 
             switch (goal.type) {
 
-                case box -> {
+                case box: 
+                {
                     ArrayList<BoxWithPos> boxesOfGoal = boxesByName.get(goal.name);
                     if (boxesOfGoal == null || boxesOfGoal.isEmpty()) {
                         Assert.fail("There is a box-goal, but no box. Goal: " + goal);
@@ -295,8 +301,10 @@ public class LevelSplit {
                     for (AgentWithPos awp :agentsToAdd) curAgents.add(awp, false);*/
 
                 }
+                break;
 
-                case agent -> {
+                case agent: 
+                {
 
                     AgentWithPos awp = agentByName.get(goal.name);
                     if (!isReachable(dupCells2, goal.flatIdx, awp.flatIdx)) continue;
@@ -364,6 +372,7 @@ public class LevelSplit {
                         }
                     }
                 }
+                break;
             }
 
         }

@@ -113,79 +113,8 @@ public class CleanLevel {
         }
 
 
-    //  Handle boxes that have no goals.
-
         ObjectOpenHashSet<BoxWithPos> boxesToRemove = new ObjectOpenHashSet<>(boxesWithoutGoal.size());
-        /*for (BoxWithPos bwp : boxesWithoutGoal.values()) {
-            TreeSet<AgentWithPos> agentsOfBoxColor = agentsByColor.get(bwp.box.color);
-            Cell cell = dupCells[bwp.flatIdx];
-
-            if (agentsOfBoxColor == null || agentsOfBoxColor.isEmpty()) {
-                boxesToRemove.add(bwp);
-                cell.setWall();
-                // A box without any agents of its color should never be on a goal cell.
-                if (Main.DEBUG) Assert.equals(cell.isGoal(), false);
-                continue;
-            }
-
-            // TODO is this box reachable for agents?
-            // TODO Can a agent reach to boxes without goal thats been turned into goals?
-
-    // Case 1: box's cell is a goal cell.
-        // -if box on it's goal cell, set a wall on it and remove the box from the box list.
-        // -if box is others goal cell -> if it is reachable, find a position and make it a goal cell, otherwise don't do anything.
-            Goal goal = cell.goal();
-            if (goal != null) {
-                if (goal.name == bwp.box.name) {
-                    completedGoals.add(goal);
-                    boxesToRemove.add(bwp);
-                    cell.removeGoal();
-                    cell.setWall();
-                    continue;
-                } else {
-                    for (AgentWithPos awp : agentsOfBoxColor) {
-                        if (LevelSplit.isReachable2(dupCells, bwp.flatIdx, awp.flatIdx)) {
-                            int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
-                            if (bestPos == -1) continue;
-                            Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
-                            newGoalList.add(newG);
-                            break;
-                        }
-                    }
-                }
-                continue;
-            }
-
-
-    // Case 2: box's cell is not a goal cell
-        // -if an agent can reach to it, find a appropriate pos and make it a gaol cell for the box.
-        // -if no agent can reach to it, they are just walls, so replace them with walls and remove them from box list.
-            boolean isReachable = false;
-            for (AgentWithPos awp : agentsOfBoxColor) {
-                isReachable = LevelSplit.isReachable2(dupCells, bwp.flatIdx, awp.flatIdx);
-                if (isReachable) {
-                    int bestPos = findNearestNonBlockingPosition(bwp.flatIdx, dupCells);
-                    if (bestPos == -1) continue;
-                    if (Main.DEBUG) {
-                        Assert.equals(dupCells[bestPos].isWall(), false);
-                        Assert.equals(dupCells[bestPos].isGoal(), false);
-                    }
-
-                    Goal newG = new Goal(bestPos, bwp.box.name, GoalType.box);
-                    newGoalList.add(newG);
-                    break;
-                }
-            }
-
-
-            if (!isReachable) {
-                if (!isBlockingPath(bwp.flatIdx, dupCells)) {
-                    boxesToRemove.add(bwp);
-                    cell.setWall();
-                }
-            }
-
-        }*/
+        
 
         ArrayList<BoxWithPos> newBoxList = new ArrayList<>(obj2.boxWithPos.size());
         for (BoxWithPos bwp: obj2.boxWithPos) {
@@ -411,3 +340,5 @@ public class CleanLevel {
     }
 
 }
+
+
