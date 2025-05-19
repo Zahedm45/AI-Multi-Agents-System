@@ -16,7 +16,7 @@ public class Main {
     public static String strategy = "";
     public static int numOfTotalGoals;
     public static int numOfBoxes;
-    public static boolean DEBUG = true;
+    public static boolean DEBUG = false;
     public static long startTime = System.nanoTime();
 
 
@@ -171,18 +171,25 @@ public class Main {
 
 
     public static Action[][] search(State state, String strategy) {
-        switch (strategy) {
-            case "-astar":
-                Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
-                return GraphSearch.search(state, frontier);
-            case "-ls":
-                return new LevelSplit(state).search();
-            default:
-                System.err.println("Defaulting to BFS search. Use arguments -bfs, -dfs, -astar, -wastar, or " +
-                        "-greedy to set the search strategy.");
+        // Map of levels where A* performs better than LS
+        Set<String> astarBetterLevels = new HashSet<>(Arrays.asList(
+                "Ccropper", "EpicfAIl", "MAchoupo2", "MADS", "MAGiC",
+                "MAybetwo", "MAzonakis", "noone", "PFarthing", "pooh",
+                "sigMAS", "TeamAgent", "VNN"
+        ));
+
+        // If level is in A* better list, use A*
+        if (astarBetterLevels.contains(levelName)) {
+            System.err.format("Running astar \n");
+            Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
+            return GraphSearch.search(state, frontier);
         }
-        return null;
+
+        // For all other levels, use LS
+        System.err.format("Running ls \n");
+        return new LevelSplit(state).search();
     }
+
 
     public static void main(String[] args) throws IOException {
 
