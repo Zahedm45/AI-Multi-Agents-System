@@ -175,8 +175,6 @@ public class Main {
             case "-astar":
                 Frontier frontier = new FrontierBestFirst(new HeuristicAStar(state));
                 return GraphSearch.search(state, frontier);
-            case "-cso":
-                return new SerialOrdering(state).search();
             case "-ls":
                 return new LevelSplit(state).search();
             default:
