@@ -119,12 +119,6 @@ public abstract class Heuristic implements Comparator<State> {
     public int penaltyForGettingBlocked(State state) {
         IntOpenHashSet objPos = state.getAgentBoxPosSet();
         int penalty = 0;
-/*        int[] agentPos = state.agentPos;
-        for (int i = 0; i < agentPos.length; i++) {
-            int agentFlatIdx = agentPos[i];
-            if (CleanLevel.isBlockingPath2(agentFlatIdx, State.cells, objPos)) penalty += agentBlockPenalty;
-        }*/
-
         Goal[] goals = State.goals;
         for (int i = 0; i < goals.length; i++) {
             int goalFlatIdx = goals[i].flatIdx;

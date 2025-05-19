@@ -6,17 +6,11 @@ import java.util.*;
 
 public class Main {
 
-    //public static HashMap<Coordinate, HashMap<Coordinate, Integer>> distances;
-    //public static Int2ObjectMap<Int2IntMap> distances;
-
-    public final static int MAX_NUM_AGENTS = 10;
     public final static int MAX_NUM_BOXES = 26;
-    public final static int MAX_NUM_COLOR = 10;
     public final static int MAX_NUM_ROWS = 64;
     public static int numRows;
     public static int numCols;
     public static int numberOfCells;
-    //public static int numOfWalls;
     public static boolean isTest = false;
     public static String levelName = "";
     public static String strategy = "";
@@ -52,20 +46,10 @@ public class Main {
             line = serverMessages.readLine();
         }
 
-
         // Read initial state
         // line is currently "#initial"
-
         ArrayList<String> levelLines = new ArrayList<>(Main.MAX_NUM_ROWS);
         line = serverMessages.readLine();
-        // Reads number of columns ans rows
-/*        while (!line.startsWith("#")) {
-            levelLines.add(line);
-            numCols = Math.max(numCols, line.length());
-            ++numRows;
-            line = serverMessages.readLine();
-        }*/
-
 
         while (!line.startsWith("#")) {
             String trimmed = clip(line);
@@ -203,8 +187,6 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-
-
 
         System.err.println("SearchClient initializing. I am sending this using the error output stream.");
         // Send client name to server.
