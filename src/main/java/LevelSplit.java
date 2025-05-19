@@ -21,6 +21,14 @@ public class LevelSplit {
     State stateAfterCleanup;
     StaticValueKeeper staticValAfterCleanup;
 
+    EnumMap<Color, HashSet<AgentWithPos>> convertToHashSetEnumMap(EnumMap<Color, TreeSet<AgentWithPos>> treeSetEnumMap) {
+        EnumMap<Color, HashSet<AgentWithPos>> hashSetEnumMap = new EnumMap<>(Color.class);
+        for (Color color : treeSetEnumMap.keySet()) {
+            hashSetEnumMap.put(color, new HashSet<>(treeSetEnumMap.get(color)));
+        }
+        return hashSetEnumMap;
+    }
+
 
     public LevelSplit(State initState) {
         this.__initState = initState;
@@ -95,23 +103,25 @@ public class LevelSplit {
         return extractPlan();
     }
 
+    
 
     State lastGivenState = null;
     BoxByColorAndName obj1;
     Char2ObjectOpenHashMap<ArrayList<BoxWithPos>> boxesByName;
     EnumMap<Color, ArrayList<BoxWithPos>> boxesByColor;
-    EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor;
+    EnumMap<Color, HashSet<AgentWithPos>> agentsByColor;
     AgentsAndBoxesWithoutGoal obj2;
     Char2ObjectOpenHashMap<AgentWithPos> agentByName;
     Int2ObjectOpenHashMap<BoxWithPos> boxesWithoutGoal;
-    TreeSet<AgentWithPos> agentsWithoutGoal;
+    HashSet<AgentWithPos> agentsWithoutGoal;
     Int2ObjectOpenHashMap<AgentWithPos> agentsByFlatIdx;
     Int2ObjectOpenHashMap<BoxWithPos> boxesByFlatIdx;
-    TreeSet<AgentWithPos> agentsWithPos;
+    HashSet<AgentWithPos> agentsWithPos;
     ArrayList<BoxWithPos> boxesWithPos;
     StaticValueKeeper givenStaticVal;
     Heuristic givenHeuristic;
 
+    
 
 
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
@@ -138,14 +148,17 @@ public class LevelSplit {
             obj1 = State.boxesByColorAndName(givenState, State.boxes);
             boxesByName = obj1.boxesByName;
             boxesByColor = obj1.boxesByColor;
-            agentsByColor = State.agentsByColor(givenState, State.agents);
+            agentsByColor = convertToHashSetEnumMap(State.agentsByColor(givenState, State.agents));
+            // agentsByColor = State.agentsByColor(givenState, State.agents);
             obj2 = State.boxesWithoutGoal(givenState, State.boxes, State.agents, State.goals);
             agentByName = obj2.agentByName;
             boxesWithoutGoal = obj2.boxesWithoutGoal;
-            agentsWithoutGoal = obj2.agentsWithoutGoal;
+
+            
+            agentsWithoutGoal = new HashSet<>(obj2.agentsWithoutGoal);
             agentsByFlatIdx = obj2.agentsByFlatIdx;
             boxesByFlatIdx = obj2.boxesByFlatIdx;
-            agentsWithPos = obj2.agentWithPos;
+            agentsWithPos = new HashSet<>(obj2.agentWithPos);
             boxesWithPos = obj2.boxWithPos;
             givenStaticVal = new StaticValueKeeper();
 
@@ -239,7 +252,7 @@ public class LevelSplit {
                     if (boxesOfGoal == null || boxesOfGoal.isEmpty()) {
                         Assert.fail("There is a box-goal, but no box. Goal: " + goal);
                     }
-                    TreeSet<AgentWithPos> agents = agentsByColor.get(boxesOfGoal.get(0).box.color);
+                    HashSet<AgentWithPos> agents = agentsByColor.get(boxesOfGoal.get(0).box.color);
                     if (agents == null || agents.isEmpty()) continue;
 
                     // Find the shortest box
@@ -511,14 +524,14 @@ public class LevelSplit {
 
 
     private void addAgentsForBoxesInRegion(BoxWrapper curBoxes, AgentWrapper curAgents,
-                                           GoalWrapper curGoals, Cell[] cells, EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor) {
+                                           GoalWrapper curGoals, Cell[] cells, EnumMap<Color, HashSet<AgentWithPos>> agentsByColor) {
 
 
 
         for (Color color : curBoxes.colors) {
             if (curAgents.colors.contains(color)) continue;
 
-            TreeSet<AgentWithPos> agentsOfThisColor = agentsByColor.get(color);
+            HashSet<AgentWithPos> agentsOfThisColor = agentsByColor.get(color);
             if (agentsOfThisColor == null || agentsOfThisColor.isEmpty()) continue;
 
             boolean added = false;
@@ -638,7 +651,7 @@ public class LevelSplit {
             ArrayList<BoxWithPos> boxes,
             IntOpenHashSet assignedBoxesForGoalsSet,
             Int2ObjectMap<Int2IntMap> distances,
-            EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor, Cell[] cells) {
+            EnumMap<Color, HashSet<AgentWithPos>> agentsByColor, Cell[] cells) {
 
         Int2ObjectSortedMap<BoxWithPos> map = new Int2ObjectAVLTreeMap<>();
 
@@ -650,7 +663,7 @@ public class LevelSplit {
             if (completedGoals.containsFlatIdx(bwp.flatIdx) ||
                     assignedBoxesForGoalsSet.contains(bwp.box.hash)) continue;
 
-            TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
+            HashSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
             if (agents == null || agents.isEmpty()) continue;
             // Checks if the box can reach to the goal cell.
             if (!isReachable(cells, goal.flatIdx, bwp.flatIdx)) continue;
