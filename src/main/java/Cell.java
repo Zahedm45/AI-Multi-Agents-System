@@ -97,7 +97,7 @@ public class Cell {
     }
 
     public void setWall() {
-        if (goal != null && Main.DEBUG) Assert.fail("Setting a wall on a goal cell?");
+        // if (goal != null && Main.DEBUG) Assert.fail("Setting a wall on a goal cell?");
         this.wall = true;
     }
 

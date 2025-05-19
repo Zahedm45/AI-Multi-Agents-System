@@ -209,5 +209,26 @@ public class Util {
         str.append("\n");
         System.err.format(str.toString());
     }
+
+    public static int getNextPosition(int currentPos, Action action, int numCols) {
+        if (action == null) return currentPos;
+        
+        // Convert flat index to row, col
+        int[] coords = unflattenedIdx(currentPos);
+        int row = coords[0];
+        int col = coords[1];
+        
+        // Apply the agent's movement
+        int newRow = row + action.agentRowDelta;
+        int newCol = col + action.agentColDelta;
+        
+        // Check if new position is valid
+        if (!inBounds(newRow, newCol)) {
+            return -1;
+        }
+        
+        // Convert back to flat index
+        return flattenedIdx(newRow, newCol);
+    }
 }
 

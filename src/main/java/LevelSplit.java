@@ -14,7 +14,7 @@ public class LevelSplit {
     GoalWrapper allGoals = new GoalWrapper();
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
 
-    final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
+    final double NUM_OF_AGENT_PER_BOX_IN_REGION = 2.0;
     final int numBoxesPerGoal = 2;
 
     CleanLevel cleanLevel;
@@ -65,7 +65,7 @@ public class LevelSplit {
             }
 
             if (State.goals.length >= 6)
-                subLevels = Util.getSubLevelSizes(8, 8);
+                subLevels = Util.getSubLevelSizes(6, 6);
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
                 boolean isLast = sizeCounter == subLevels.size();

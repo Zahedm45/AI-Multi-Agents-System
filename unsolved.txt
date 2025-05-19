@@ -2,8 +2,7 @@
 - ClosedAI
 - DECrunchy
 ```
-No suitable box found for goal Goal{name=G, row=8, col=29, flatIdx=285, type=box}
-No suitable box found for goal Goal{name=F, row=11, col=28, flatIdx=380, type=box}
+Need to communicate between each agent
 ```
 
 - DASH 

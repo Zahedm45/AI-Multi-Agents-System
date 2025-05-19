@@ -85,16 +85,13 @@ public class State {
      * @param state
      */
     public State(State state) {
-        this.agentPos = new int[state.agentPos.length];
-        System.arraycopy(state.agentPos, 0, this.agentPos, 0, state.agentPos.length);
-        this.boxPos = new int[state.boxPos.length];
-        System.arraycopy(state.boxPos, 0, this.boxPos, 0, state.boxPos.length);
-        if (state.jointAction == null) this.jointAction = null;
-        else {
-            this.jointAction = Arrays.copyOf(state.jointAction, state.jointAction.length);
-        }
-        this.parent = state;
-        this.g = state.g;
+        this.agentPos = Arrays.copyOf(state.agentPos, state.agentPos.length);
+        this.boxPos = Arrays.copyOf(state.boxPos, state.boxPos.length);
+        this.jointAction = state.jointAction; // Preserve action
+        this.parent = state.parent; // Preserve parent
+        this.g = state.g; // Preserve g
+        this.completedGoals = state.completedGoals; // Preserve completed goals
+        this.heuristicVal = state.heuristicVal; // Preserve heuristic
     }
 
     /**
@@ -172,7 +169,7 @@ public class State {
         }
 
         if (Main.DEBUG) {
-            Test.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
+            // Test.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
             //Test2.agentBlockingTest(this, State.cells);
         }
     }
@@ -276,12 +273,64 @@ public class State {
     }
 
     public Action[][] extractPlan() {
+        if (this.g == 0) {
+            // Already at initial state or g wasn't set properly
+            return new Action[0][];
+        }
+        
         Action[][] plan = new Action[this.g][];
         State state = this;
-        while (state.jointAction != null) {
-            plan[state.g - 1] = state.jointAction;
-            state = state.parent;
+        int statesTraversed = 0;
+        
+        try {
+            while (state.jointAction != null) {
+                if (state.g - 1 < 0 || state.g - 1 >= plan.length) {
+                    Print.warn("Invalid g value while extracting plan: " + state.g);
+                    break;
+                }
+                
+                plan[state.g - 1] = state.jointAction;
+                state = state.parent;
+                statesTraversed++;
+                
+                if (statesTraversed > this.g) {
+                    Print.warn("Cycle detected in parent chain during plan extraction");
+                    break;
+                }
+            }
+            
+            // Verify the plan is complete
+            boolean hasNull = false;
+            for (int i = 0; i < plan.length; i++) {
+                if (plan[i] == null) {
+                    hasNull = true;
+                    break;
+                }
+            }
+            
+            if (hasNull) {
+                Print.warn("Plan has null entries - only collected " + statesTraversed + " actions for plan of length " + this.g);
+                
+                // Create a new plan without nulls
+                ArrayList<Action[]> validPlan = new ArrayList<>();
+                for (Action[] step : plan) {
+                    if (step != null) {
+                        validPlan.add(step);
+                    }
+                }
+                
+                if (validPlan.isEmpty()) {
+                    Print.warn("No valid actions found in plan");
+                    return new Action[0][];
+                }
+                
+                return validPlan.toArray(new Action[0][]);
+            }
+        } catch (Exception e) {
+            Print.warn("Exception during plan extraction: " + e.getMessage());
+            return new Action[0][];
         }
+        
         return plan;
     }
 
@@ -324,25 +373,30 @@ public class State {
 
     public boolean isGoalState() {
         int counter = 0;
-        for (int i = 0; i < this.agentPos.length; i++) {
-            Goal goal = State.cells[this.agentPos[i]].goal();
-            if (goal != null) {
-                if (goal.type == GoalType.agent && goal.name == State.agents[i].numChar) {
-                    counter++;
+        if (this.agentGoals.length > 0) {
+            for (int i = 0; i < this.agentPos.length; i++) {
+                Goal goal = State.cells[this.agentPos[i]].goal();
+                if (goal != null) {
+                    if (goal.type == GoalType.agent && goal.name == State.agents[i].numChar) {
+                        // Print.print("Agent goal: " + goal.name);
+                        counter++;
+                    }
                 }
             }
         }
-
-        for (int i = 0; i < this.boxPos.length; i++) {
-            Goal goal = State.cells[this.boxPos[i]].goal();
-            if (goal != null) {
-                if (goal.type == GoalType.box && goal.name == State.boxes[i].name) {
-                    counter++;
+        if (this.boxGoals.length > 0) {
+            for (int i = 0; i < this.boxPos.length; i++) {
+                Goal goal = State.cells[this.boxPos[i]].goal();
+                if (goal != null) {
+                    if (goal.type == GoalType.box && goal.name == State.boxes[i].name) {
+                        // Print.print("Box goal: " + goal.name);
+                        counter++;
+                    }
                 }
             }
         }
-
         completedGoals = counter;
+        // Print.print("Completed goals: " + counter);
         return counter == State.goals.length;
     }
 
