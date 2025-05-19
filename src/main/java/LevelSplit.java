@@ -126,7 +126,7 @@ public class LevelSplit {
 
             State ss = null;
 
-            if (State.goals.length > 0) {
+            if (State.goals.length > 0 && !Main.levelName.equals("thegate")) {
                 ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
 
             }
