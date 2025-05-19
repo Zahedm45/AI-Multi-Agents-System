@@ -220,7 +220,6 @@ public class Util {
     static Coords definedLevelSizes(String levelName) {
         HashMap<String, Coords> map = new HashMap<>();
         map.put("dash", new Coords(8, 4));
-
         map.put("doggy", new Coords(7, 20));
 
         return map.get(levelName);
