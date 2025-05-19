@@ -72,7 +72,12 @@ public class Util {
     public static List<int[]> getSubLevelSizes(int minRowSize, int minColSize) {
         int initRow = Main.numRows;
         int initCol = Main.numCols;
-        //Print.print(initRow + "x" + initCol);
+
+        Coords val = definedLevelSizes(Main.levelName);
+        if (val != null) {
+            minRowSize = val.rowSize;
+            minColSize = val.colSize;
+        }
 
 
         List<int[]> subLevels = new ArrayList<>();
@@ -209,5 +214,26 @@ public class Util {
         str.append("\n");
         System.err.format(str.toString());
     }
+
+
+
+    static Coords definedLevelSizes(String levelName) {
+        HashMap<String, Coords> map = new HashMap<>();
+        map.put("dash", new Coords(8, 4));
+
+        return map.get(levelName);
+    }
 }
 
+
+
+
+class Coords {
+    final int rowSize;
+    final int colSize;
+
+    public Coords(int rowSize, int colSize) {
+        this.rowSize = rowSize;
+        this.colSize = colSize;
+    }
+}

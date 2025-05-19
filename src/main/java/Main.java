@@ -25,7 +25,7 @@ public class Main {
         serverMessages.readLine(); // hospital
         // Read Level name
         serverMessages.readLine(); // #levelname
-        levelName = serverMessages.readLine(); // <name>
+        levelName = serverMessages.readLine().toLowerCase(Locale.ROOT); // <name>
         // Read colors
         serverMessages.readLine(); // #colors
         Color[] agentColors = new Color[10];
@@ -173,10 +173,16 @@ public class Main {
     public static Action[][] search(State state, String strategy) {
         // Map of levels where A* performs better than LS
         Set<String> astarBetterLevels = new HashSet<>(Arrays.asList(
+                "ccropper", "epicfail", "machoupo2", "mads", "magic",
+                "maybetwo", "mazonakis", "noone", "pfarthing", "pooh",
+                "sigmas", "teamagent", "vnn"
+        ));
+
+/*        Set<String> astarBetterLevels = new HashSet<>(Arrays.asList(
                 "Ccropper", "EpicfAIl", "MAchoupo2", "MADS", "MAGiC",
                 "MAybetwo", "MAzonakis", "noone", "PFarthing", "pooh",
                 "sigMAS", "TeamAgent", "VNN"
-        ));
+        ));*/
 
         // If level is in A* better list, use A*
         if (astarBetterLevels.contains(levelName)) {
