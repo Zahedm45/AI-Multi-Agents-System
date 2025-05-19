@@ -186,36 +186,22 @@ public class LevelSplit {
             return givenState;
         }
 
-        // TODO
-        //if (isLast) curGoals.addAll(goalsToBeSolved);
-
         Cell[] dupCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
         setWallsForCompletedGoals(dupCells, completedGoals.goals);
 
-
-        IntOpenHashSet posSet = givenState.getAgentBoxPosSet();
         GoalWrapper nonPathBlockingGoals = new GoalWrapper();
         // Filters goals that do not block paths
         for (Goal goal : goalsInRegion.goals) {
             if (CleanLevel.isBlockingPath(goal.flatIdx, dupCells)) continue;
-            //if (CleanLevel.isBlockingPath2(goal.flatIdx, dupCells, posSet)) continue;
             nonPathBlockingGoals.add(goal);
             dupCells[goal.flatIdx].setWall();
         }
         // TODO Remember to unset walls for current goals. No need since method removeWallsForCurABG does anyway.
 
-
-        //ArrayList<Goal> curGoals = new ArrayList<>();
         GoalWrapper curGoals = new GoalWrapper();
-/*        setWallsForAllAB(givenState, dupCells);
-        removeWallsForCurABG(curAgents, curBoxes, goalsInRegion, dupCells);
-        Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);*/
-
         Cell[] dupCells2 = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
         setWallsForAllAB(givenState, dupCells2);
         removeWallsForCurABG(curAgents, curBoxes, curGoals, dupCells2);
-        //Util.printCell(dupCells2, new TreeSet<>(), new ArrayList<>());
-        //Int2ObjectMap<Int2IntMap> distances = DistFlat.computeShortestPath(dupCells, Main.numRows, Main.numCols);
         IntOpenHashSet assignedBoxesForGoals = new IntOpenHashSet();
 
         // Adds only the goals that have no dependencies.
@@ -286,10 +272,6 @@ public class LevelSplit {
 
 
                     }
-
-          /*          List<AgentWithPos> agentsToAdd = getRandomAgents(agents, 2);
-                    for (AgentWithPos awp :agentsToAdd) curAgents.add(awp, false);*/
-
                 }
                 break;
 
@@ -423,11 +405,9 @@ public class LevelSplit {
             }
         }
 
-        //newCells = Util.duplicateCellsWithoutGoals(staticValAfterCleanup.cells);
         newCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
         ArrayList<Goal> goalList = new ArrayList<>(givenStaticVal.goals.length);
 
-        //Goal[] oldGoals = initStaticVal.goals;
         for (Goal goal: allGoals.goals) {
             if (completedGoals.contains(goal)) {
                 newCells[goal.flatIdx].removeGoal();
@@ -471,7 +451,6 @@ public class LevelSplit {
 
     private void addAgentsForBoxesInRegion(BoxWrapper curBoxes, AgentWrapper curAgents, GoalWrapper curGoals,
                                            Cell[] cells, EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor) {
-
 
 
         for (Color color : curBoxes.colors) {
@@ -711,9 +690,6 @@ public class LevelSplit {
 
     private void setWallsForCompletedGoals(Cell[] cells, ArrayList<Goal> completedGoals) {
         for (Goal goal : completedGoals) {
-            if (cells[goal.flatIdx].isWall()){
-                //Print.warn("");
-            }
             cells[goal.flatIdx].setWall();
         }
     }
