@@ -221,7 +221,7 @@ public class Util {
         HashMap<String, Coords> map = new HashMap<>();
         map.put("dash", new Coords(8, 4));
 
-        map.put("doggy", new Coords(6, 10));
+        map.put("doggy", new Coords(6, 12));
 
         return map.get(levelName);
     }
