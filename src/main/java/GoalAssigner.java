@@ -32,7 +32,8 @@ public class GoalAssigner {
         if (Main.DEBUG) Assert.equals(allAgents.size(), staticVal.agents.length);
 
         for (AgentWithPos awp : stateVal.agentsWithPos) {
-            AgentCBS newAgentCBS = new AgentCBS(awp, initCellsWithoutGoals, distances);
+            IntOpenHashSet allPosSet = state.getAgentBoxPosSet();
+            AgentCBS newAgentCBS = new AgentCBS(awp, initCellsWithoutGoals, distances, allPosSet);
             this.agentsCBS.add(newAgentCBS);
         }
     }
@@ -53,7 +54,7 @@ public class GoalAssigner {
         }
 
 
-        Print.print("Largest cost: " + largestCost);
+        //Print.print("Largest cost: " + largestCost);
         for (AgentCBS acbs: agentsCBS) {
             if (acbs.goalSet == null || acbs.goalSet.isEmpty()) {
                 Print.print("No goal for agent: " + acbs.agent().agent.number);
@@ -73,6 +74,7 @@ public class GoalAssigner {
         }
 
         // TODO
+/*
         ArrayList<BoxWithPos> boxToDistribute = new ArrayList<>();
         for (BoxWithPos bwp: stateVal.boxesWithPos) {
             if (!assignedBoxes.contains(bwp)) {
@@ -83,6 +85,7 @@ public class GoalAssigner {
                 }
             }
         }
+*/
 
         return agentsCBS;
     }

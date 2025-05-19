@@ -23,13 +23,14 @@ public class AgentCBS {
 
     private Simulation lastSim;
 
+    IntOpenHashSet initConstraints;
     private Int2ObjectMap<IntOpenHashSet> posSet = null;
     LinkedList linkedList = null;
     boolean[] occupied = null;
 
 
 
-    public AgentCBS(AgentWithPos agentWithPos, Cell[] initCellsWithoutGoals, Int2ObjectMap<Int2IntMap> distances) {
+    public AgentCBS(AgentWithPos agentWithPos, Cell[] initCellsWithoutGoals, Int2ObjectMap<Int2IntMap> distances, IntOpenHashSet initConstraints) {
         this.agentAsAList = new TreeSet<>();
         this.agentAsAList.add(agentWithPos);
         //this.agentWithPos = agentWithPos;
@@ -42,6 +43,12 @@ public class AgentCBS {
 
         cells = Util.duplicateCellsWithoutGoals(initCellsWithoutGoals);
 
+
+        for (AgentWithPos awp: agentAsAList) {
+            initConstraints.remove(awp.flatIdx);
+        }
+
+        this.initConstraints = initConstraints;
 
     }
 
@@ -57,7 +64,12 @@ public class AgentCBS {
         Simulation bestSim = null;
         for (BoxWithPos bwp: boxes) {
             this.boxes.add(bwp);
-            State newState = new State(this.agentAsAList, this.boxes, this.goals, this.cells, null, 0);
+            initConstraints.remove(bwp.flatIdx);
+            Int2ObjectMap<IntOpenHashSet> constraints = new Int2ObjectOpenHashMap<>();
+            constraints.put(0, initConstraints);
+
+
+            State newState = new State(this.agentAsAList, this.boxes, this.goals, this.cells, constraints, 0);
             newState.printState("ToBeSolve: Agent "+ agent().agent.number +". State for goal: " + goal);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(newState, distances));
             State solvedState = GraphSearch.search2(newState, frontier);
@@ -74,6 +86,7 @@ public class AgentCBS {
             }
 
             this.boxes.removeLast();
+            initConstraints.add(bwp.flatIdx);
         }
 
         this.lastSim = bestSim;
@@ -102,6 +115,8 @@ public class AgentCBS {
 
         linkedList = null;
         posSet = null;
+        initConstraints.remove(lastSim.box.flatIdx);
+
         return lastSim.box;
     }
 
