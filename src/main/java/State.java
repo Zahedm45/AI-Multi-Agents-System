@@ -717,6 +717,13 @@ public class State {
         IntOpenHashSet finalPosSet = constraints.get(-1);
         if (finalPosSet != null && finalPosSet.contains(flatIdx)) return false;
 
+        // Is any other agent going occupy my targeted cell?
+        IntOpenHashSet nexPosSet = constraints.get(time + 1);
+        if (nexPosSet != null && nexPosSet.contains(flatIdx)) return false;
+
+
+
+
         // Vertex conflict: someone is in the same cell at the same time
         IntOpenHashSet inner = constraints.get(time);
         if (inner != null && inner.contains(flatIdx)) return false;
