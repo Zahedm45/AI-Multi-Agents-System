@@ -55,71 +55,51 @@ public class CBS {
             if (finalized.contains(curTask)) continue;
             int curAgentNum = curTask.agent().agent.number;
 
-            boolean hasConflict = false;
-
+            boolean resolvedCompletely = true;
             for (AgentCBS otherTask : tasks) {
                 if (otherTask == curTask || finalized.contains(otherTask)) continue;
-                boolean resolved = false;
                 int otherAgentNum = otherTask.agent().agent.number;
-                for (int i = 1; i <= 200; i++) {
-                    Print.print("Iteration: " + i);
-
-                     ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
-                    if (conflictResult == null) {
-                        resolved = true;
-                        break; // No (more) conflicts with this otherTaskk
-                    }
-
-                    Int2ObjectSortedMap<IntOpenHashSet> sortedMap1 = new Int2ObjectAVLTreeMap<>();
-                    sortedMap1.putAll(curTask.posSet());
-                    Print.print("Agent(current): " + curAgentNum + " path: "+ sortedMap1.toString());
 
 
-                    Int2ObjectSortedMap<IntOpenHashSet> sortedMap2 = new Int2ObjectAVLTreeMap<>();
-                    sortedMap2.putAll(otherTask.posSet());
-                    Print.print("Agent(other): " + otherAgentNum + " path: "+ sortedMap2.toString());
+                Int2ObjectSortedMap<IntOpenHashSet> sortedMap1 = new Int2ObjectAVLTreeMap<>();
+                sortedMap1.putAll(curTask.posSet());
+                Print.print("Agent(current): " + curAgentNum + " path: "+ sortedMap1.toString());
 
 
-                    Print.print("Agent: " + curAgentNum + " is conflicting with agent " +
-                            otherAgentNum +" on " + conflictResult.toString());
-                    if (conflictResult.atCurrentG != null) curTask.addConstraints(conflictResult.atCurrentG);
-                    if (conflictResult.atPrevG != null) curTask.addConstraints(conflictResult.atPrevG);
+                Int2ObjectSortedMap<IntOpenHashSet> sortedMap2 = new Int2ObjectAVLTreeMap<>();
+                sortedMap2.putAll(otherTask.posSet());
+                Print.print("Agent(other): " + otherAgentNum + " path: "+ sortedMap2.toString());
 
-                    State node1 = curTask.solve(goalAssigner);
-                    if (node1 == null) {
-                        Print.warn("Can't be solved");
-                        Assert.fail("Both failed to solve");
-                        break;
-                    }
-
-
-                    Int2ObjectSortedMap<IntOpenHashSet> sortedMap3 = new Int2ObjectAVLTreeMap<>();
-                    sortedMap3.putAll(curTask.posSet());
-                    Print.print("Agent: " + curAgentNum + " new path: "+ sortedMap3.toString());
-
+                ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
+                if (conflictResult == null) {
+                    Print.print("Agent: " + curAgentNum + " has no conflicts with agent " + otherAgentNum);
+                    continue; // No (more) conflicts with this otherTaskk
                 }
 
 
-                if (!resolved) {
-                    hasConflict = true;
-                    Print.print("Agent " + curAgentNum + " cannot be solved without agent " + otherAgentNum);
+                Print.print("Agent: " + curAgentNum + " is conflicting with agent " +
+                        otherAgentNum +" on " + conflictResult.toString());
+                if (conflictResult.atCurrentG != null) curTask.addConstraints(conflictResult.atCurrentG);
+                if (conflictResult.atPrevG != null) curTask.addConstraints(conflictResult.atPrevG);
 
-                    // curTask has more than 3 conflicts with otherTask
-                    // TODO Merge them and solve together. Once solved, set hasConflict = false. Breack when it is solved
-
-
-
-
-                    throw  new NotImplementedException();
-
-                } else {
-                    Print.print("Resolved agent " + curAgentNum);
+                State node1 = curTask.solve(goalAssigner);
+                if (node1 == null) {
+                    Print.warn("Can't be solved");
+                    Assert.fail("Both failed to solve"); // This an assertion
                 }
+
+
+                Int2ObjectSortedMap<IntOpenHashSet> sortedMap3 = new Int2ObjectAVLTreeMap<>();
+                sortedMap3.putAll(curTask.posSet());
+                Print.print("Agent: " + curAgentNum + " new path: "+ sortedMap3.toString());
+                resolvedCompletely = false;
+                frontier.add(curTask);
+                break;
 
             }
 
 
-            if (!hasConflict) {
+            if (resolvedCompletely) {
                 finalized.add(curTask);
                 addToGlobalConstraints(curTask);
                 Print.print("Completely resolved agent " + curAgentNum);
@@ -130,86 +110,10 @@ public class CBS {
                 sortedMap.putAll(State.globalConstraints);
                 Print.print("Global constraints: " + sortedMap);
 
-            } else {
-                frontier.add(curTask);
             }
         }
 
     }
-
-
-
-
-                        /*if (node1 == null) {
-                        curTask.removeConstraints(conflictResult.atCurrentG);
-                        curTask.removeConstraints(conflictResult.atPrevG);
-
-                        // choose node2
-                        otherTask.addConstraints(conflictResult.atCurrentG);
-                        otherTask.addConstraints(conflictResult.atPrevG);
-
-                        State node2 = otherTask.solve(goalAssigner);
-                        if (node2 == null) {
-                            //Assert.fail("Can't be solved");
-                            Print.warn("Can't be solved");
-                            Assert.fail("Both failed to solve");
-                            break;
-                        }
-                    }*/
-
-
-
-
-    /* while (!frontier.isEmpty()) {
-            AgentCBS curTask = frontier.poll();
-            if (Main.DEBUG) Assert.equals(curTask.solvedState.g() + 1, curTask.posSet().size());
-            if (finalized.contains(curTask)) continue;
-
-            State solvedState = null;
-            for (AgentCBS otherTask: tasks) {
-                if (otherTask == curTask || finalized.contains(otherTask)) continue;
-
-                int conflictCount = 0;
-
-                while (conflictCount < 3) {
-                    ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
-                    if (conflictResult == null) {
-                        // No conflicts
-                    }
-
-                    curTask.addConstraints(conflictResult);
-                    State node1 = curTask.solve();
-
-                    otherTask.addConstraints(conflictResult);
-                    State node2 = otherTask.solve();
-
-                    if (node1 == null) {
-                        // choose node2
-                    } else if (node2 == null) {
-
-                        // choose node1
-                    } else if (node1.g() < largestCost && node2.g() < largestCost) {
-                        // Min(node1, node2)
-                    } else if (node1.g() < largestCost && node2.g() >= largestCost){
-                        // choose node1
-                    } else if (node1.g() >= largestCost && node2.g() < largestCost) {
-                        // choose node2
-                    }
-
-                    // TODO remove the constrains from not chosen node.
-                    conflictCount++;
-                }
-            }
-
-
-
-            if (solvedState != null) {
-                frontier.add(curTask);
-
-            } else {
-                //TODO curTask and otherTask have more than 3 conflicts, so we need to merge them and solve together.
-            }
-*/
 
 
 
@@ -305,6 +209,83 @@ public class CBS {
 
         return null;
     }
+
+
+
+
+
+
+
+                        /*if (node1 == null) {
+                        curTask.removeConstraints(conflictResult.atCurrentG);
+                        curTask.removeConstraints(conflictResult.atPrevG);
+
+                        // choose node2
+                        otherTask.addConstraints(conflictResult.atCurrentG);
+                        otherTask.addConstraints(conflictResult.atPrevG);
+
+                        State node2 = otherTask.solve(goalAssigner);
+                        if (node2 == null) {
+                            //Assert.fail("Can't be solved");
+                            Print.warn("Can't be solved");
+                            Assert.fail("Both failed to solve");
+                            break;
+                        }
+                    }*/
+
+
+
+
+    /* while (!frontier.isEmpty()) {
+            AgentCBS curTask = frontier.poll();
+            if (Main.DEBUG) Assert.equals(curTask.solvedState.g() + 1, curTask.posSet().size());
+            if (finalized.contains(curTask)) continue;
+
+            State solvedState = null;
+            for (AgentCBS otherTask: tasks) {
+                if (otherTask == curTask || finalized.contains(otherTask)) continue;
+
+                int conflictCount = 0;
+
+                while (conflictCount < 3) {
+                    ConflictResult conflictResult = getConflictingResult(curTask, otherTask);
+                    if (conflictResult == null) {
+                        // No conflicts
+                    }
+
+                    curTask.addConstraints(conflictResult);
+                    State node1 = curTask.solve();
+
+                    otherTask.addConstraints(conflictResult);
+                    State node2 = otherTask.solve();
+
+                    if (node1 == null) {
+                        // choose node2
+                    } else if (node2 == null) {
+
+                        // choose node1
+                    } else if (node1.g() < largestCost && node2.g() < largestCost) {
+                        // Min(node1, node2)
+                    } else if (node1.g() < largestCost && node2.g() >= largestCost){
+                        // choose node1
+                    } else if (node1.g() >= largestCost && node2.g() < largestCost) {
+                        // choose node2
+                    }
+
+                    // TODO remove the constrains from not chosen node.
+                    conflictCount++;
+                }
+            }
+
+
+
+            if (solvedState != null) {
+                frontier.add(curTask);
+
+            } else {
+                //TODO curTask and otherTask have more than 3 conflicts, so we need to merge them and solve together.
+            }
+*/
 
 
 

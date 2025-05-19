@@ -713,13 +713,13 @@ public class State {
         Int2ObjectMap<IntOpenHashSet> constraints = State.globalConstraints;
         if (constraints.isEmpty()) return true;
 
-        // Terminal position constraints (e.g., agent's goal cell stays reserved)
+        // Terminal position constraints (agent's goal cell stays reserved)
         IntOpenHashSet finalPosSet = constraints.get(-1);
         if (finalPosSet != null && finalPosSet.contains(flatIdx)) return false;
 
-        // Is any other agent going occupy my targeted cell?
-        IntOpenHashSet nexPosSet = constraints.get(time + 1);
-        if (nexPosSet != null && nexPosSet.contains(flatIdx)) return false;
+        // Is any other finalized agent going to occupy my targeted cell?
+        IntOpenHashSet nextPosSet = constraints.get(time + 1);
+        if (nextPosSet != null && nextPosSet.contains(flatIdx)) return false;
 
 
 
