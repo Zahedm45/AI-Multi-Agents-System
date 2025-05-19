@@ -177,4 +177,9 @@ class GoalWrapper {
             }
         }
     }
+
+    public void clear() {
+        this.goals.clear();
+        this.flatIdxSet.clear();
+    }
 }

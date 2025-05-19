@@ -61,6 +61,8 @@ public class State {
 
         // TODO double check if boxes in variables 'boxes' and boxPos are in the same order.
         // TODO also do for agents and agentPos
+
+        this.hash = calculateHashCode();
     }
 
 
@@ -175,6 +177,8 @@ public class State {
             Test.agentsBoxesSyncCheck(this, agentPos, boxPos, State.agents, State.boxes, State.cells);
             //Test2.agentBlockingTest(this, State.cells);
         }
+
+        this.hash = calculateHashCode();
     }
 
 
@@ -727,31 +731,57 @@ public class State {
     }
 
 
-    @Override
-    public int hashCode() {
-        if (hash != -1) {
-            return hash;
-        }
+    // @Override
+    // public int hashCode() {
+    //     if (hash != -1) {
+    //         return hash;
+    //     }
+    //     int result = 31;
+    //     for (int i = 0; i < agentPos.length; i++) {
+    //         result = 31 * result + agentPos[i];
+    //     }
+
+    //     for (int i = 0; i < boxPos.length; i++) {
+    //         result = 31 * result + boxPos[i];
+    //     }
+    //     return hash = result;
+    // }
+
+    // @Override
+    // public boolean equals(Object obj) {
+    //     if (this == obj) return true;
+    //     if (obj == null || getClass() != obj.getClass()) return false;
+    //     State other = (State) obj;
+    //     return Arrays.equals(agentPos, other.agentPos) &&
+    //             Arrays.equals(boxPos, other.boxPos);
+    // }
+
+    private int calculateHashCode() {
         int result = 31;
         for (int i = 0; i < agentPos.length; i++) {
             result = 31 * result + agentPos[i];
         }
-
         for (int i = 0; i < boxPos.length; i++) {
             result = 31 * result + boxPos[i];
         }
-        return hash = result;
+        return result;
     }
+
+    @Override
+    public int hashCode() {
+        return hash; // Return cached value
+    }
+
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         State other = (State) obj;
-        return Arrays.equals(agentPos, other.agentPos) &&
-                Arrays.equals(boxPos, other.boxPos);
+        return this.hash == other.hash &&
+               Arrays.equals(agentPos, other.agentPos) &&
+               Arrays.equals(boxPos, other.boxPos);
     }
-
 
 
 

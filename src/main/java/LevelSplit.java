@@ -9,9 +9,9 @@ public class LevelSplit {
     final State __initState;             // should only be used for extracting plan
     StaticValueKeeper __initStaticVal; // should only be used for extracting plan
 
-    GoalWrapper completedGoals = new GoalWrapper();
-    IntOpenHashSet removedItems = new IntOpenHashSet();
-    GoalWrapper allGoals = new GoalWrapper();
+    private final GoalWrapper completedGoals = new GoalWrapper();
+    private final IntOpenHashSet removedItems = new IntOpenHashSet();
+    private final GoalWrapper allGoals = new GoalWrapper();
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
 
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
@@ -117,6 +117,10 @@ public class LevelSplit {
     private State solveCurLevel(int[] levelSize, State givenState, int sizeCounter, boolean isLast) {
         givenState.printState("Given State. Level: " + sizeCounter);
 
+        // completedGoals.clear();
+        // removedItems.clear();
+        // allGoals.clear();
+
         if (lastGivenState != givenState) {
 
             State ss = null;
@@ -144,20 +148,21 @@ public class LevelSplit {
             agentsWithPos = obj2.agentWithPos;
             boxesWithPos = obj2.boxWithPos;
             givenStaticVal = new StaticValueKeeper();
-            givenHeuristic = new HeuristicAStar(givenState);
+
 
         }
 
 
 
-
-
+        Heuristic givenHeuristic = new HeuristicAStar(givenState);
+        
         int startRow = State.startRow = levelSize[0];
         int startCol = State.startCol = levelSize[1];
         int endRow = State.endRow = levelSize[2];
         int endCol = State.endCol = levelSize[3];
 
         // Adds goals, and their boxes and agents, and all agents and boxes in the region
+
         AgentWrapper curAgents = new AgentWrapper();
         BoxWrapper curBoxes = new BoxWrapper();
         GoalWrapper goalsInRegion = new GoalWrapper();
@@ -398,7 +403,7 @@ public class LevelSplit {
         State stateToSolve = new State(curAgents.agents, curBoxes.boxes, curGoals.goals, newCells);
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length + ",  "+ Arrays.toString(levelSize));
-        Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
+        Frontier frontier = new FrontierBestFirst(givenHeuristic);
         //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
         //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
         State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 50000);
@@ -664,45 +669,81 @@ public class LevelSplit {
     }
 
 
+    // static boolean isReachable(Cell[] cells, int goalFlatIdx, int agentOrBoxFlatIdx) {
+    //     boolean isReachable = false;
+    //     Cell boxCell = cells[agentOrBoxFlatIdx];
+    //     Goal boxCellGoal = boxCell.goal();
+    //     boolean isWall = boxCell.isWall();
+    //     boxCell.removeGoal();
+    //     boxCell.removeWall();
+    //     if (FindBlocker.isReachable(goalFlatIdx, agentOrBoxFlatIdx, cells)) isReachable = true;
+    //     boxCell.setGoal(boxCellGoal);
+    //     boxCell.setWall(isWall);
+    //     return isReachable;
+    // }
+
     static boolean isReachable(Cell[] cells, int goalFlatIdx, int agentOrBoxFlatIdx) {
-        boolean isReachable = false;
-        Cell boxCell = cells[agentOrBoxFlatIdx];
-        Goal boxCellGoal = boxCell.goal();
-        boolean isWall = boxCell.isWall();
-        boxCell.removeGoal();
-        boxCell.removeWall();
-        if (FindBlocker.isReachable(goalFlatIdx, agentOrBoxFlatIdx, cells)) isReachable = true;
-        boxCell.setGoal(boxCellGoal);
-        boxCell.setWall(isWall);
+        Cell cell = cells[agentOrBoxFlatIdx];
+        boolean originalWall = cell.isWall();
+        Goal originalGoal = cell.goal();
+        cell.setWall(false);
+        cell.removeGoal();
+        boolean isReachable = FindBlocker.isReachable(goalFlatIdx, agentOrBoxFlatIdx, cells);
+        cell.setWall(originalWall);
+        cell.setGoal(originalGoal);
+    
         return isReachable;
     }
 
+
+    // static boolean isReachable2(Cell[] cells, int srcFlatIdx, int destFlatIdx) {
+    //     boolean isReachable = false;
+    //     Cell srcCell = cells[srcFlatIdx];
+    //     Goal srcGoal = srcCell.goal();
+    //     boolean srcWall = srcCell.isWall();
+
+    //     Cell destCell = cells[destFlatIdx];
+    //     Goal destGoal = destCell.goal();
+    //     boolean destWall = destCell.isWall();
+
+    //     srcCell.removeGoal();
+    //     srcCell.removeWall();
+    //     destCell.removeGoal();
+    //     destCell.removeWall();
+    //     if (FindBlocker.isReachable(srcFlatIdx, destFlatIdx, cells)) isReachable = true;
+
+    //     srcCell.setGoal(srcGoal);
+    //     srcCell.setWall(srcWall);
+
+    //     destCell.setGoal(destGoal);
+    //     destCell.setWall(destWall);
+
+    //     return isReachable;
+    // }
 
     static boolean isReachable2(Cell[] cells, int srcFlatIdx, int destFlatIdx) {
-        boolean isReachable = false;
         Cell srcCell = cells[srcFlatIdx];
-        Goal srcGoal = srcCell.goal();
-        boolean srcWall = srcCell.isWall();
-
         Cell destCell = cells[destFlatIdx];
-        Goal destGoal = destCell.goal();
-        boolean destWall = destCell.isWall();
-
+    
+        boolean srcOriginalWall = srcCell.isWall();
+        Goal srcOriginalGoal = srcCell.goal();
+        boolean destOriginalWall = destCell.isWall();
+        Goal destOriginalGoal = destCell.goal();
+    
+        srcCell.setWall(false);
         srcCell.removeGoal();
-        srcCell.removeWall();
+        destCell.setWall(false);
         destCell.removeGoal();
-        destCell.removeWall();
-        if (FindBlocker.isReachable(srcFlatIdx, destFlatIdx, cells)) isReachable = true;
+    
+        boolean isReachable = FindBlocker.isReachable(srcFlatIdx, destFlatIdx, cells);
 
-        srcCell.setGoal(srcGoal);
-        srcCell.setWall(srcWall);
-
-        destCell.setGoal(destGoal);
-        destCell.setWall(destWall);
-
+        srcCell.setWall(srcOriginalWall);
+        srcCell.setGoal(srcOriginalGoal);
+        destCell.setWall(destOriginalWall);
+        destCell.setGoal(destOriginalGoal);
+    
         return isReachable;
     }
-
 
     State applyPlan(State state, Action[][] plan, Agent[] agents) {
 
