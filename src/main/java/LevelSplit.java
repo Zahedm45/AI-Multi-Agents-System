@@ -47,7 +47,7 @@ public class LevelSplit {
         State curState = stateAfterCleanup;
 
         if (Main.levelName.equals("thegate")) {
-            List<int[]> subLevels = Util.getSubLevelSizes(8, 8);
+            List<int[]> subLevels = Util.getSubLevelSizes(9, 9);
             int sizeCounter = 0;
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
