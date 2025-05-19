@@ -41,6 +41,7 @@ public class CBS {
 
     }
 
+
     private void solve(ArrayList<AgentCBS> tasks) {
         ObjectOpenHashSet<AgentCBS> finalized = new ObjectOpenHashSet<>();
 
@@ -54,6 +55,7 @@ public class CBS {
             AgentCBS curTask = frontier.poll();
             if (finalized.contains(curTask)) continue;
             int curAgentNum = curTask.agent().agent.number;
+
 
             boolean resolvedCompletely = true;
             for (AgentCBS otherTask : tasks) {
@@ -97,6 +99,7 @@ public class CBS {
                 break;
 
             }
+
 
 
             if (resolvedCompletely) {
