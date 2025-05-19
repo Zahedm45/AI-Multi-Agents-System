@@ -27,8 +27,6 @@ public interface Frontier {
 class FrontierBestFirst implements Frontier {
     int initCap = 100000;
     private final PriorityQueue<State> queue;
-    //private final HashSet<State> set = new HashSet<>(65536);;
-    //private final IntOpenHashSet set = new IntOpenHashSet(initCap);
     ObjectOpenHashSet<State> set = new ObjectOpenHashSet<>(initCap);
 
 
@@ -36,10 +34,6 @@ class FrontierBestFirst implements Frontier {
 
     public FrontierBestFirst(Heuristic heuristic) {
         this.heuristic = heuristic;
-
-        // Priority queue ordered by heuristic value (lower is better)
-        //this.queue = new PriorityQueue<>(Comparator.comparingInt(heuristic::f));
-        //this.queue = new PriorityQueue<>(initCap, Comparator.comparingInt(heuristic::f));
         this.queue = new PriorityQueue<>(initCap, Comparator.comparingInt(state -> state.heuristicVal(heuristic)));
 
 

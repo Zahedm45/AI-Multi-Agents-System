@@ -275,12 +275,6 @@ public class CleanLevel {
             }
         }
 
-        // if any other neighbour was not reached, we split the component
-/*        for (int i = 1; i < n; i++){
-            if (!seen[nbr[i]]) return true;
-        }*/
-
-
         int counter = 0;
         for (int pos : agentBoxGoalPosSet) {
             if (seen[pos] || pos == flatIdx) counter++;

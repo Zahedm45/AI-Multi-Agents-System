@@ -10,61 +10,10 @@ public class GraphSearch {
     static int totalFrontier = 0;
 
 
- /*   public static SearchResult searchForLS(State state, Frontier frontier, int explorationLimit) {
-        int iterations = 0;
-        frontier.add(state);
-        IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
-        State bestStateSoFar = state;
-
-        while (true) {
-
-            if (++iterations % 10000 == 0) {
-                printSearchStatus(exploredStates, frontier);
-            }
-
-            if (frontier.isEmpty()) {
-                printSearchStatus(exploredStates, frontier);
-                return new SearchResult(false, bestStateSoFar, bestStateSoFar.extractPlan());
-            }
-
-            State currState = frontier.pop();
-            if (currState.isGoalState()) {
-                printSearchStatus(exploredStates, frontier);
-                totalExpended += exploredStates.size();
-                totalFrontier += frontier.size();
-                return new SearchResult(true, currState, currState.extractPlan());
-
-            } else if (iterations > explorationLimit) {
-                return new SearchResult(false, bestStateSoFar, bestStateSoFar.extractPlan());
-            }
-
-            if (currState.betterThan(bestStateSoFar, frontier.heuristic())) {
-                bestStateSoFar = currState;
-            }
-
-            exploredStates.add(currState.hashCode());
-
-            ArrayList<State> states = currState.getExpandedStates();
-            for (State expandedState : states) {
-                if (!exploredStates.contains(expandedState.hashCode())) {
-                    if (!frontier.contains(expandedState)) {
-                        frontier.add(expandedState);
-*//*                        if (expandedState.betterThan(bestStateSoFar, frontier.heuristic())) {
-                            bestStateSoFar = expandedState;
-                        }*//*
-                    }
-                }
-            }
-
-        }
-    }*/
-
     public static State searchForLS2(State state, Frontier frontier, int explorationLimit) {
         int iterations = 0;
         frontier.add(state);
-        //IntOpenHashSet exploredStates = new IntOpenHashSet(50000);
         ObjectOpenHashSet<State> exploredStates = new ObjectOpenHashSet<>(50000);
-
 
 
         while (true) {
@@ -105,40 +54,8 @@ public class GraphSearch {
 
     public static Action[][] search(State state, Frontier frontier) {
 
-
-
-/*        return new Action[][] {
-                {Action.PullN},
-                {Action.PushSE},
-                {Action.PushE},
-                {Action.PushE},
-                {Action.PushE},
-                {Action.PushE},
-                {Action.PushE},
-
-                {Action.MoveW},
-                {Action.MoveW},
-                {Action.MoveW},
-                {Action.MoveW},
-                {Action.MoveW},
-                {Action.MoveW},
-
-                {Action.PullEN},
-                {Action.PullNE},
-                {Action.PushSE},
-                {Action.PushE},
-                {Action.PushE},
-                {Action.PushE},
-                {Action.PushE},
-                {Action.PushE},
-
-
-        };*/
-
-
         int iterations = 0;
         frontier.add(state);
-        //HashSet<State> exploredStates = new HashSet<>();
         ObjectOpenHashSet<State> exploredStates = new ObjectOpenHashSet<>(50000);
 
 

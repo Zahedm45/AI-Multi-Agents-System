@@ -45,17 +45,6 @@ public class Box {
 }
 
 
-class BoxAgent {
-    final BoxWithPos bwp;
-    final AgentWithPos awp;
-
-    public BoxAgent(BoxWithPos bwp, AgentWithPos awp) {
-        this.bwp = bwp;
-        this.awp = awp;
-    }
-}
-
-
 class BoxWithPos implements Comparable<BoxWithPos>{
     final Box box;
     int flatIdx;

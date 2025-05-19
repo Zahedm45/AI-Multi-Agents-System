@@ -55,9 +55,7 @@ class Print {
     static {
         try {
             new java.io.File("logs").mkdirs();
-            //logWriter = new PrintWriter(new FileWriter("logs/client_err3.log", false), true);
             logWriter = new PrintWriter(new FileWriter("logs/" + Main.levelName + ".log", false), true);
-
 
             String timeStr = java.time.LocalDateTime.now()
                     .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
@@ -119,8 +117,6 @@ class Print {
         if (logWriter == null) Assert.fail("Initialize logWriter");
         int rows = Math.max(leveWalls.length, levelGoals.length);
 
-        //System.err.printf("%-20s    %-20s%n", titleLeft, titleRight);
-
         logWriter.println("\n" + msg);
         int numCols = Main.numCols;
         int colWidth = numCols + 2;
@@ -132,17 +128,8 @@ class Print {
             String l = i < leveWalls.length ? leveWalls[i] : "";
             String m = i < levelAB.length ? levelAB[i] : "";
             String r = i < levelGoals.length ? levelGoals[i] : "";
-            //logWriter.printf("%-15s    %-15s    %-15s%n", l, m, r);
             logWriter.printf(format, l, m, r);
 
-
-/*            if (logWriter != null) {
-                String cleanL = l.replaceAll(ANSI_REGEX, "");
-                String cleanM = m.replaceAll(ANSI_REGEX, "");
-                String cleanR = r.replaceAll(ANSI_REGEX, "");
-                logWriter.printf("%-15s    %-15s    %-15s%n", cleanL, cleanM, cleanR);
-                logWriter.printf("%-15s    %-15s    %-15s%n", l, m, r);
-            }*/
         }
     }
 
@@ -150,7 +137,6 @@ class Print {
 
     public static String[] levelWalls(Cell[] cells) {
         List<String> lines = new ArrayList<>();
-        //StringBuilder header = new StringBuilder("  ");
         StringBuilder header = new StringBuilder("  ");
         for (int col = 0; col < Main.numCols; col++) {
             header.append(col % 10);
