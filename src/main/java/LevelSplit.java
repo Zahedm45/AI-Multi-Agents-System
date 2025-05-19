@@ -29,7 +29,6 @@ public class LevelSplit {
         __initStaticVal = new StaticValueKeeper();
 
         cleanLevel = new CleanLevel();
-        //stateAfterCleanup = cleanLevel.replaceBoxesWithoutAgentsWithWalls(initState);
         if (Main.levelName.contains("AMC")) {
             stateAfterCleanup = CleanFirstLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
         } else {
@@ -46,42 +45,26 @@ public class LevelSplit {
     public Action[][] search() {
         State curState = stateAfterCleanup;
 
-        if (Main.levelName.equals("thegate")) {
-            List<int[]> subLevels = Util.getSubLevelSizes(9, 9);
-            int sizeCounter = 0;
-            for (int[] levelSize : subLevels) {
-                sizeCounter++;
-                boolean isLast = sizeCounter == subLevels.size();
-                curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-                if (State.goals.length == 0) break;
-            }
-
-        } else {
-
-            List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
-            int sizeCounter = 0;
-            for (int[] levelSize : subLevels) {
-                sizeCounter++;
-                boolean isLast = sizeCounter == subLevels.size();
-                curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-                if (State.goals.length == 0) break;
-            }
-
-
-            if (State.goals.length >= 6)
-                subLevels = Util.getSubLevelSizes(10, 10);
-            for (int[] levelSize : subLevels) {
-                sizeCounter++;
-                boolean isLast = sizeCounter == subLevels.size();
-                curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-                if (State.goals.length == 0) break;
-            }
-
+        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
+        int sizeCounter = 0;
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
         }
 
 
+        if (State.goals.length >= 6)
+            subLevels = Util.getSubLevelSizes(10, 10);
+        for (int[] levelSize : subLevels) {
+            sizeCounter++;
+            boolean isLast = sizeCounter == subLevels.size();
+            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+            if (State.goals.length == 0) break;
+        }
+
         if (State.goals.length > 0) {
-            //Main.distances = DistFlat.computeShortestPath(State.cells, Main.numRows, Main.numCols);
             curState.printState("State to be solve in search method: ");
             State.RNG.setSeed(1);
             Frontier frontier = new FrontierBestFirst(new HeuristicAStar(curState));
@@ -90,10 +73,8 @@ public class LevelSplit {
                 Assert.warn("Couldn't solve");
                 return null;
             }
-            //State solvedSubState = applyPlan(curState, plan, State.agents);
             addPlan(curState, plan, State.agents);
             Print.succeeded("Solve state in search method: ");
-            //solvedSubState.printState("");
         }
 
         Print.printSearchStatus(GraphSearch.totalExpended, GraphSearch.totalFrontier);
@@ -330,35 +311,6 @@ public class LevelSplit {
                             continue;
                         }
 
-
-/*                        int goalReachableAgentCount = 0;
-                        int unsolvedGoal = 0;
-                        TreeSet<AgentWithPos> allAgents = agentsByColor.get(awp.agent.color); // All agents of the same color
-
-                        for (int i = 0; i < goals.length; i++) {
-                            Goal goal1 = goals[i];
-
-
-
-                            if (goal1.flatIdx == goal.flatIdx) continue;
-                            if (curGoals.contains(goal1)) continue;
-                            unsolvedGoal++;
-
-                            for (AgentWithPos a: allAgents) {
-
-                                if (curAgents.isGoingToGoalCell.get(a.agent.number)) continue;
-                                if (a.agent.number == awp.agent.number) continue;
-                                if (isReachable(dupCells2, goal1.flatIdx, a.flatIdx)) {
-                                    goalReachableAgentCount++;
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (goalReachableAgentCount == unsolvedGoal) {
-                            curAgents.add(awp, true);
-                            curGoals.add(goal);
-                        }*/
                         int totalNumAgents = agentsByColor.get(awp.agent.color).size();
                         // Number of agents that are not going to their goal cells. Note: There are unassigned boxes
                         int numUnAssignedAgents = totalNumAgents - curAgents.numAssignedAgent(awp.agent.color);
@@ -408,8 +360,6 @@ public class LevelSplit {
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length + ",  "+ Arrays.toString(levelSize));
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
-        //Action[][] currPlan = GraphSearch.search(stateToSolve, frontier);
-        //SearchResult searchResult = GraphSearch.searchForLS(stateToSolve, frontier, 5000);
         State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 50000);
         if (solvedState == null) {
             String str = "Unsolvable Level: " +
@@ -418,13 +368,11 @@ public class LevelSplit {
             State.setStaticValues(givenStaticVal);
             givenState.printState("Sending back given state");
             return givenState;
-            //Assert.fail("Failed");
         }
 
 
         Action[][] currPlan = solvedState.extractPlan();
         addPlan(stateToSolve, currPlan, State.agents);
-        //Print.succeeded("Solved level: " + sizeCounter);
         solvedState.printState("Solved level: " + sizeCounter);
 
         completedGoals.addIfCompleted(curGoals, solvedState);
@@ -465,8 +413,6 @@ public class LevelSplit {
                 boxList.add(bwp);
             }
         }
-
-        //Assert.fail("TODO: cells of staticValAfterCleanup cannot be used as some boxes are replaced by walls in cleanup");
 
         //newCells = Util.duplicateCellsWithoutGoals(staticValAfterCleanup.cells);
         newCells = Util.duplicateCellsWithoutGoals(givenStaticVal.cells);
@@ -514,8 +460,8 @@ public class LevelSplit {
     }
 
 
-    private void addAgentsForBoxesInRegion(BoxWrapper curBoxes, AgentWrapper curAgents,
-                                           GoalWrapper curGoals, Cell[] cells, EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor) {
+    private void addAgentsForBoxesInRegion(BoxWrapper curBoxes, AgentWrapper curAgents, GoalWrapper curGoals,
+                                           Cell[] cells, EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor) {
 
 
 
@@ -541,26 +487,6 @@ public class LevelSplit {
                 Print.warn("No reachable agent found for color: " + color);
             }
         }
-
-
-
-
-
-        /*for (Color color: curBoxes.colors) {
-            if (curAgents.colors.contains(color)) continue;
-            TreeSet<AgentWithPos> agentsOfThisColor = agentsByColor.get(color);
-            if (agentsOfThisColor == null || agentsOfThisColor.isEmpty()) continue;
-
-            middleLoop:
-            for (AgentWithPos awp: agentsOfThisColor) {
-                for (Goal goal: curGoals.goals) {
-                    if (isReachable(cells, goal.flatIdx, awp.flatIdx)) {
-                        curAgents.add(awp, false);
-                        break middleLoop;
-                    }
-                }
-            }
-        }*/
     }
 
 
@@ -574,7 +500,6 @@ public class LevelSplit {
         // Finds the agents for current box (bestBox)
         TreeSet<AgentWithPos> agents = agentsByColor.get(bwp.box.color);
         if (agents == null) {
-            //Assert.fail("No agents for box: " + bwp);
             Print.warn("No agents for box: " + bwp);
             return null;
         }
@@ -645,9 +570,6 @@ public class LevelSplit {
             EnumMap<Color, TreeSet<AgentWithPos>> agentsByColor, Cell[] cells) {
 
         Int2ObjectSortedMap<BoxWithPos> map = new Int2ObjectAVLTreeMap<>();
-
-        //Int2ObjectSortedMap<BoxAgent> map = new Int2ObjectAVLTreeMap<>();
-
         Int2IntMap outerDist = distances.get(goal.flatIdx);
 
         for (BoxWithPos bwp : boxes) {
@@ -663,7 +585,7 @@ public class LevelSplit {
 
             // If multiple boxes have the same distance, we need to avoid overwriting.
             while (map.containsKey(dist)) {
-                dist++;  // Tiny trick to ensure uniqueness
+                dist++;
             }
 
             map.put(dist, bwp);
