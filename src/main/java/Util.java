@@ -233,6 +233,8 @@ public class Util {
         map.put("closedai", new Cw(6, 6,6,  6, lim, true));         // does not improve, it is like default
 
 
+        map.put("craycray", new Cw(0, 0,0,  0, 20000000, false, false));
+
 
 // does not work
         map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
@@ -271,13 +273,16 @@ public class Util {
 
 
 
-
-
         List<int[]> sl3 = new ArrayList<>();
         sl3.add(new int[]{9, 24, 13, col});
-
         map.put("amc", sl3);
 
+
+        List<int[]> sl4 = new ArrayList<>();
+
+        map.put("craycray", sl4);
+        sl4.add(new int[]{0, 0, 10, 4});
+        sl4.add(new int[]{0, 0, row, col});
 
         return map.get(levelName);
     }
