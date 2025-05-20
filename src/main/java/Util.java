@@ -228,13 +228,9 @@ public class Util {
         //map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10),20000));
         map.put("thegate", new Cw(0, 0,0, 0,200000, false));
         map.put("aimas7", new Cw(14, 17,0, 0, 100000, false));
-        map.put("amc", new Cw(0, 0,0, 0, 500000, false));
-
-
+        map.put("amc", new Cw(0, 0,0, 0, 500000, false, false));
         map.put("warehouse", new Cw(11, 10,10, 10, 10000, false));
-
-
-        map.put("closedai", new Cw(6, 6,6,  6, lim, true));
+        map.put("closedai", new Cw(6, 6,6,  6, lim, true));         // does not improve, it is like default
 
 
 
