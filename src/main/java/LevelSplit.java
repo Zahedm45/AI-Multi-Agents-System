@@ -2,7 +2,6 @@ import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.*;
 
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class LevelSplit {
     int initAgentSize;
@@ -35,7 +34,7 @@ public class LevelSplit {
         if (Main.levelName.contains("amc")) {
             stateAfterCleanup = CleanFirstLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
         } else {
-            stateAfterCleanup = cleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
+            stateAfterCleanup = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
         }
         staticValAfterCleanup = new StaticValueKeeper();
 
@@ -61,7 +60,7 @@ public class LevelSplit {
         }
 
 
-        if (State.goals.length >= 6 && cw.secondRound) {
+        if ((State.goals.length >= 6 || cw.sr1) && cw.sr2) {
             subLevels = Util.getSubLevelSizes(cw.cds2.rowSize, cw.cds2.colSize);
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
