@@ -231,9 +231,11 @@ public class Util {
         map.put("amc", new Cw(0, 0,0, 0, 500000, false, false));
         map.put("warehouse", new Cw(11, 10,10, 10, 10000, false));
         map.put("closedai", new Cw(6, 6,6,  6, lim, true));         // does not improve, it is like default
+        map.put("craycray", new Cw(0, 0,0,  0, 300000, false, false));
 
 
-        map.put("craycray", new Cw(0, 0,0,  0, 20000000, false, false));
+
+        map.put("donkeyK", new Cw(0, 0,0,  0, 20000000, false, false));
 
 
 // does not work
@@ -279,10 +281,16 @@ public class Util {
 
 
         List<int[]> sl4 = new ArrayList<>();
-
         map.put("craycray", sl4);
         sl4.add(new int[]{0, 0, 14, 4});
         sl4.add(new int[]{0, 0, row, col});
+
+
+        List<int[]> sl5 = new ArrayList<>();
+        map.put("donkeyK", sl5);
+        sl5.add(new int[]{7, 1, 30, 3});
+
+        //sl5.add(new int[]{0, 0, row, col});
 
         return map.get(levelName);
     }
