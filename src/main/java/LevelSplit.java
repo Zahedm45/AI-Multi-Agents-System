@@ -61,7 +61,7 @@ public class LevelSplit {
         }
 
 
-        if (State.goals.length >= 6 && cw.secondRound) {
+        if (State.goals.length >= 6 || cw.secondRound) {
             subLevels = Util.getSubLevelSizes(cw.cds2.rowSize, cw.cds2.colSize);
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
