@@ -224,6 +224,8 @@ public class Util {
         map.put("dash", new Cw(new Cds(8, 4), df2));
         map.put("doggy", new Cw(new Cds(7, 20), df2));
 
+        map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10)));
+
 
         map.put("tbstans1", new Cw(new Cds(4, 8), new Cds(4, 4), 2000000));
 
