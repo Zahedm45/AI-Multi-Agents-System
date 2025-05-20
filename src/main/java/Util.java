@@ -73,11 +73,8 @@ public class Util {
         int initRow = Main.numRows;
         int initCol = Main.numCols;
 
-/*        Cds val = definedLevelSizes(Main.levelName);
-        if (val != null) {
-            minRowSize = val.rowSize;
-            minColSize = val.colSize;
-        }*/
+        List<int[]> val = manualLevelSize(Main.levelName);
+        if (val != null) return val;
 
 
         List<int[]> subLevels = new ArrayList<>();
@@ -238,13 +235,25 @@ public class Util {
 
         map.put("help", new Cw(new Cds(6, 6), new Cds(8, 8), 4000000));
 
-        map.put("decrunchy", new Cw(new Cds(7, 7), new Cds(7, 7), 4000000));
+        map.put("decrunchy", new Cw(new Cds(7, 7), new Cds(7, 7), 4000000, false));
 
 
 
         Cw val = map.get(levelName);
         if (val == null) return new Cw(df1, df2);
         return val;
+    }
+
+
+    static private List<int[]> manualLevelSize(String levelName) {
+        HashMap<String, List<int[]>> map = new HashMap<>();
+        int col = Main.numCols;
+        List<int[]> subLevels = new ArrayList<>();
+        subLevels.add(new int[]{0, 0, 7, 7});
+        subLevels.add(new int[]{0, 7, 7, col});
+        map.put("decrunchy", subLevels);
+
+        return map.get(levelName);
     }
 }
 
@@ -254,18 +263,32 @@ class Cw {
     final Cds cds1;
     final Cds cds2;
     int expLimit;
+    final boolean secondRound;
 
     public Cw(Cds cds1, Cds cds2) {
         this.cds1 = cds1;
         this.cds2 = cds2;
         expLimit = 50000;
+        secondRound = true;
     }
+
     public Cw(Cds cds1, Cds cds2, int expLimit) {
         this.cds1 = cds1;
         this.cds2 = cds2;
         this.expLimit = expLimit;
+        this.secondRound = true;
+
     }
+    public Cw(Cds cds1, Cds cds2, int expLimit, boolean secondRound) {
+        this.cds1 = cds1;
+        this.cds2 = cds2;
+        this.expLimit = expLimit;
+        this.secondRound = secondRound;
+
+    }
+
 }
+
 
 class Cds {
     final int rowSize;

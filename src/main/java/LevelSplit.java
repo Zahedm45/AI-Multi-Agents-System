@@ -61,14 +61,16 @@ public class LevelSplit {
         }
 
 
-        if (State.goals.length >= 6)
+        if (State.goals.length >= 6 && cw.secondRound) {
             subLevels = Util.getSubLevelSizes(cw.cds2.rowSize, cw.cds2.colSize);
-        for (int[] levelSize : subLevels) {
-            sizeCounter++;
-            boolean isLast = sizeCounter == subLevels.size();
-            curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
-            if (State.goals.length == 0) break;
+            for (int[] levelSize : subLevels) {
+                sizeCounter++;
+                boolean isLast = sizeCounter == subLevels.size();
+                curState = solveCurLevel(levelSize, curState, sizeCounter, isLast);
+                if (State.goals.length == 0) break;
+            }
         }
+
 
         if (State.goals.length > 0) {
             curState.printState("State to be solve in search method: ");
