@@ -305,7 +305,7 @@ public class LevelSplit {
 
                         int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
                         int numUnAssignedBoxes = totalNumBoxes - curBoxes.numAssignedBoxes(awp.agent.color);
-                        if (numUnAssignedBoxes <= 0 || goals.length < 1 || goals.length == goalsInRegion.goals.size()) {
+                        if (numUnAssignedBoxes <= 0 || goals.length <= 1) {
                             curGoals.add(goal);
                             curAgents.add(awp, true);
                             continue;

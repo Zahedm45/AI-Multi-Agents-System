@@ -271,7 +271,6 @@ public class Util {
         sl2.add(new int[]{0, 0, 7, 7});
         sl2.add(new int[]{0, 8, 7, 15});
         sl2.add(new int[]{0, 31, 7, 39});
-        //subLevel2.add(new int[]{0, 40, 7, col});
         sl2.add(new int[]{0, 34, 18, col});
         sl2.add(new int[]{34, 0, row, col});
         map.put("thegate", sl2);
@@ -293,16 +292,12 @@ public class Util {
         map.put("donkeyk", sl5);
         sl5.add(new int[]{7, 1, 9, 3});
         sl5.add(new int[]{10, 1, 12, 3});
-
         sl5.add(new int[]{7, row - 2, 9, row});
         sl5.add(new int[]{10, row - 2, col, row});
-
         sl5.add(new int[]{29, 7, row, 11});
         sl5.add(new int[]{29, 7, row, 12});
-
         sl5.add(new int[]{8, 11, 9, 14});
-
-
+        sl5.add(new int[]{8, 11, 9, 14});
 
 
 
