@@ -105,6 +105,7 @@ public class LevelSplit {
     ArrayList<BoxWithPos> boxesWithPos;
     StaticValueKeeper givenStaticVal;
     Heuristic givenHeuristic;
+    Goal[] goals;
 
 
 
@@ -149,6 +150,7 @@ public class LevelSplit {
             boxesWithPos = obj2.boxWithPos;
             givenStaticVal = new StaticValueKeeper();
             givenHeuristic = new HeuristicAStar(givenState);
+            goals = givenStaticVal.goals;
 
         }
 
@@ -305,7 +307,7 @@ public class LevelSplit {
 
                         int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
                         int numUnAssignedBoxes = totalNumBoxes - curBoxes.numAssignedBoxes(awp.agent.color);
-                        if (numUnAssignedBoxes <= 0 || givenStaticVal.goals.length < 1) {
+                        if (numUnAssignedBoxes <= 0 || goals.length < 1 || goals.length == goalsInRegion.goals.size()) {
                             curGoals.add(goal);
                             curAgents.add(awp, true);
                             continue;

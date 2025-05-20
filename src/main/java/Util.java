@@ -232,7 +232,6 @@ public class Util {
         map.put("warehouse", new Cw(11, 10,10, 10, 10000, false));
         map.put("closedai", new Cw(6, 6,6,  6, lim, true));         // does not improve, it is like default
         map.put("craycray", new Cw(0, 0,0,  0, 300000, false, false));
-
         map.put("donkeyk", new Cw(0, 0,0,  0, 20000000, false, false));
 
 
@@ -302,7 +301,6 @@ public class Util {
         sl5.add(new int[]{29, 7, row, 12});
 
         sl5.add(new int[]{8, 11, 9, 14});
-        //sl5.add(new int[]{8, 11, 9, 14});
 
 
 
