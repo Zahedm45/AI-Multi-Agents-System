@@ -247,6 +247,8 @@ public class Util {
                 return new Cw(17, row, 0, 0, 2000000, false, false);
             case "jail":
                 return new Cw(0, row, 0, 0, 2000000, false, false);
+            case "literalai":
+                return new Cw(0, row, 0, 0, 2000000, false, false);
 
 
         /*
@@ -332,6 +334,10 @@ public class Util {
                 sl.add(new int[]{0, 0, 7, 33});
                 sl.add(new int[]{0, 33, 7, col});
                 sl.add(new int[]{0, 30, 7, col});
+                return sl;
+            case "literalai":
+                sl.add(new int[]{1, 40, 29, col});
+                sl.add(new int[]{30, 40, row, col});
                 return sl;
         }
 
