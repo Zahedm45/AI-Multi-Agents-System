@@ -233,9 +233,7 @@ public class Util {
         map.put("closedai", new Cw(6, 6,6,  6, lim, true));         // does not improve, it is like default
         map.put("craycray", new Cw(0, 0,0,  0, 300000, false, false));
 
-
-
-        map.put("donkeyK", new Cw(0, 0,0,  0, 20000000, false, false));
+        map.put("donkeyk", new Cw(0, 0,0,  0, 20000000, false, false));
 
 
 // does not work
@@ -258,6 +256,12 @@ public class Util {
         return val;
     }
 
+
+    static boolean relaxedList() {
+        HashSet<String> set = new HashSet<>();
+        set.add("donkey");
+        return set.contains(Main.levelName);
+    }
 
     static private List<int[]> manualLevelSize(String levelName) {
         HashMap<String, List<int[]>> map = new HashMap<>();
@@ -287,10 +291,21 @@ public class Util {
 
 
         List<int[]> sl5 = new ArrayList<>();
-        map.put("donkeyK", sl5);
-        sl5.add(new int[]{7, 1, 30, 3});
+        map.put("donkeyk", sl5);
+        sl5.add(new int[]{7, 1, 9, 3});
+        sl5.add(new int[]{10, 1, 12, 3});
 
-        //sl5.add(new int[]{0, 0, row, col});
+        sl5.add(new int[]{7, row - 2, 9, row});
+        sl5.add(new int[]{10, row - 2, col, row});
+
+
+        sl5.add(new int[]{29, 6, row, 10});
+
+
+        sl5.add(new int[]{8, 11, 9, 14});
+        sl5.add(new int[]{8, 11, 9, 14});
+
+
 
         return map.get(levelName);
     }

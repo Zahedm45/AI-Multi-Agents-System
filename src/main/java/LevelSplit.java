@@ -34,7 +34,8 @@ public class LevelSplit {
         if (Main.levelName.contains("amc")) {
             stateAfterCleanup = CleanFirstLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
         } else {
-            stateAfterCleanup = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
+            //stateAfterCleanup = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
+            stateAfterCleanup = initState;
         }
         staticValAfterCleanup = new StaticValueKeeper();
 
@@ -122,7 +123,7 @@ public class LevelSplit {
                     && !levelName.equals("bigsplit") && !levelName.equals("cphairprt")
                     && !levelName.equals("datzcrazy")
                     && !levelName.equals("zoom") && !levelName.equals("help")
-                    && !levelName.equals("decrunchy")
+                    && !levelName.equals("decrunchy") && !Util.relaxedList()
 
             ) {
                 ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
