@@ -128,6 +128,10 @@ public class LevelSplit {
                 ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
             }
 
+
+
+
+
             State.RNG.setSeed(1);
             if (ss != null && ss != givenState) {
                 allGoals.addAllIfAbsent(State.goals);

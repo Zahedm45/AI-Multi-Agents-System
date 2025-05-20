@@ -259,6 +259,19 @@ public class Util {
     static boolean relaxedList() {
         HashSet<String> set = new HashSet<>();
         set.add("donkeyk");
+        set.add("thegate");
+        set.add("ghanddirt");
+        set.add("martians");
+        set.add("medibots");
+        set.add("namehere");
+        set.add("qrscammer");
+        set.add("tbstans1");
+        set.add("bigsplit");
+        set.add("cphairprt");
+        set.add("datzcrazy");
+        set.add("zoom");
+        set.add("help");
+        set.add("decrunchy");
         return set.contains(Main.levelName);
     }
 
