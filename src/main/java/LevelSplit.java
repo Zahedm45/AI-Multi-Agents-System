@@ -22,8 +22,8 @@ public class LevelSplit {
     StaticValueKeeper staticValAfterCleanup;
     private boolean isFirstLevelClean = true;  // Add flag for first level cleaning
     //int expenLim = 50000;
-    int expenLim = 2000000;
-
+    //int expenLim = 2000000;
+    int expenLim;
 
 
     public LevelSplit(State initState) {
