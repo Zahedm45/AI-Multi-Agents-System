@@ -236,7 +236,7 @@ public class Util {
 
 
 // does not work
-        map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
+/*        map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
         map.put("qrscammer", new Cw(4, 4,8, 8, 100000));
 
         map.put("namehere", new Cw(4, 4,8, 8, 100000));
@@ -246,7 +246,7 @@ public class Util {
         map.put("iso", new Cw(4, 4,8, 8, 100000));
 
         map.put("help", new Cw(6, 6,8, 8, 4000000));
-        map.put("decrunchy", new Cw(7, 7,7, 7, 4000000, false));
+        map.put("decrunchy", new Cw(7, 7,7, 7, 4000000, false));*/
 
 
 
@@ -267,41 +267,36 @@ public class Util {
         int row = Main.numRows - 1;
         int col = Main.numCols - 1;
 
-        List<int[]> sl2 = new ArrayList<>();
-        sl2.add(new int[]{0, 0, 7, 7});
-        sl2.add(new int[]{0, 8, 7, 15});
-        sl2.add(new int[]{0, 31, 7, 39});
-        sl2.add(new int[]{0, 34, 18, col});
-        sl2.add(new int[]{34, 0, row, col});
-        map.put("thegate", sl2);
+        List<int[]> sl = new ArrayList<>();
 
+        switch (levelName) {
+            case "thegate":
+                sl.add(new int[]{0, 0, 7, 7});
+                sl.add(new int[]{0, 8, 7, 15});
+                sl.add(new int[]{0, 31, 7, 39});
+                sl.add(new int[]{0, 34, 18, col});
+                sl.add(new int[]{34, 0, row, col});
+                return sl;
+            case "amc":
+                sl.add(new int[]{9, 24, 13, col});
+                return sl;
+            case "craycray":
+                sl.add(new int[]{0, 0, 14, 4});
+                sl.add(new int[]{0, 0, row, col});
+                return sl;
+            case "donkeyk":
+                sl.add(new int[]{7, 1, 9, 3});
+                sl.add(new int[]{10, 1, 12, 3});
+                sl.add(new int[]{7, row - 2, 9, row});
+                sl.add(new int[]{10, row - 2, col, row});
+                sl.add(new int[]{29, 7, row, 11});
+                sl.add(new int[]{29, 7, row, 12});
+                sl.add(new int[]{8, 11, 9, 14});
+                sl.add(new int[]{8, 11, 9, 14});
+                return sl;
+        }
 
-
-        List<int[]> sl3 = new ArrayList<>();
-        sl3.add(new int[]{9, 24, 13, col});
-        map.put("amc", sl3);
-
-
-        List<int[]> sl4 = new ArrayList<>();
-        map.put("craycray", sl4);
-        sl4.add(new int[]{0, 0, 14, 4});
-        sl4.add(new int[]{0, 0, row, col});
-
-
-        List<int[]> sl5 = new ArrayList<>();
-        map.put("donkeyk", sl5);
-        sl5.add(new int[]{7, 1, 9, 3});
-        sl5.add(new int[]{10, 1, 12, 3});
-        sl5.add(new int[]{7, row - 2, 9, row});
-        sl5.add(new int[]{10, row - 2, col, row});
-        sl5.add(new int[]{29, 7, row, 11});
-        sl5.add(new int[]{29, 7, row, 12});
-        sl5.add(new int[]{8, 11, 9, 14});
-        sl5.add(new int[]{8, 11, 9, 14});
-
-
-
-        return map.get(levelName);
+        return null;
     }
 }
 
