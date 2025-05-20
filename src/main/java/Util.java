@@ -73,11 +73,11 @@ public class Util {
         int initRow = Main.numRows;
         int initCol = Main.numCols;
 
-        Coords val = definedLevelSizes(Main.levelName);
+/*        Cds val = definedLevelSizes(Main.levelName);
         if (val != null) {
             minRowSize = val.rowSize;
             minColSize = val.colSize;
-        }
+        }*/
 
 
         List<int[]> subLevels = new ArrayList<>();
@@ -217,23 +217,46 @@ public class Util {
 
 
 
-    static Coords definedLevelSizes(String levelName) {
-        HashMap<String, Coords> map = new HashMap<>();
-        map.put("dash", new Coords(8, 4));
-        map.put("doggy", new Coords(7, 20));
+    static Cw definedLevelSizes(String levelName) {
+        Cds df1 = new Cds(6, 6);
+        Cds df2 = new Cds(10, 10);
+        HashMap<String, Cw> map = new HashMap<>();
+        map.put("dash", new Cw(new Cds(8, 4), df2));
+        map.put("doggy", new Cw(new Cds(7, 20), df2));
 
-        return map.get(levelName);
+
+        map.put("tbstans1", new Cw(new Cds(4, 8), new Cds(4, 4), 2000000));
+
+        Cw val = map.get(levelName);
+        if (val == null) return new Cw(df1, df2);
+        return val;
     }
 }
 
 
 
+class Cw {
+    final Cds cds1;
+    final Cds cds2;
+    int expLimit;
 
-class Coords {
+    public Cw(Cds cds1, Cds cds2) {
+        this.cds1 = cds1;
+        this.cds2 = cds2;
+        expLimit = 50000;
+    }
+    public Cw(Cds cds1, Cds cds2, int expLimit) {
+        this.cds1 = cds1;
+        this.cds2 = cds2;
+        this.expLimit = expLimit;
+    }
+}
+
+class Cds {
     final int rowSize;
     final int colSize;
 
-    public Coords(int rowSize, int colSize) {
+    public Cds(int rowSize, int colSize) {
         this.rowSize = rowSize;
         this.colSize = colSize;
     }

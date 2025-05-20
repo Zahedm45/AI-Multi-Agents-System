@@ -21,6 +21,9 @@ public class LevelSplit {
     State stateAfterCleanup;
     StaticValueKeeper staticValAfterCleanup;
     private boolean isFirstLevelClean = true;  // Add flag for first level cleaning
+    //int expenLim = 50000;
+    int expenLim = 2000000;
+
 
 
     public LevelSplit(State initState) {
@@ -44,8 +47,11 @@ public class LevelSplit {
 
     public Action[][] search() {
         State curState = stateAfterCleanup;
+        Cw cw = Util.definedLevelSizes(Main.levelName);
+        expenLim = cw.expLimit;
 
-        List<int[]> subLevels = Util.getSubLevelSizes(6, 6);
+
+        List<int[]> subLevels = Util.getSubLevelSizes(cw.cds1.rowSize, cw.cds1.colSize);
         int sizeCounter = 0;
         for (int[] levelSize : subLevels) {
             sizeCounter++;
@@ -56,7 +62,7 @@ public class LevelSplit {
 
 
         if (State.goals.length >= 6)
-            subLevels = Util.getSubLevelSizes(10, 10);
+            subLevels = Util.getSubLevelSizes(cw.cds2.rowSize, cw.cds2.colSize);
         for (int[] levelSize : subLevels) {
             sizeCounter++;
             boolean isLast = sizeCounter == subLevels.size();
@@ -350,7 +356,7 @@ public class LevelSplit {
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length + ",  "+ Arrays.toString(levelSize));
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
-        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, 50000);
+        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, expenLim);
         if (solvedState == null) {
             String str = "Unsolvable Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol);
