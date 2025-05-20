@@ -222,13 +222,24 @@ public class Util {
         Cds df2 = new Cds(10, 10);
         HashMap<String, Cw> map = new HashMap<>();
         map.put("dash", new Cw(new Cds(8, 4), df2));
+        map.put("spiraling", new Cw(new Cds(4, 8), new Cds(8, 8), 2000000));
         map.put("doggy", new Cw(new Cds(7, 20), df2));
-
         map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10)));
 
 
-        map.put("tbstans1", new Cw(new Cds(4, 8), new Cds(4, 4), 2000000));
-        map.put("spiraling", new Cw(new Cds(4, 8), new Cds(8, 8), 2000000));
+
+        map.put("tbstans1", new Cw(new Cds(4, 8), new Cds(4, 4), 100000));
+        map.put("qrscammer", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
+        map.put("namehere", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
+        map.put("mosaic", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
+        map.put("minchia", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
+        map.put("medibots", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
+        map.put("iso", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
+
+        map.put("help", new Cw(new Cds(6, 6), new Cds(8, 8), 4000000));
+
+        map.put("decrunchy", new Cw(new Cds(7, 7), new Cds(7, 7), 4000000));
+
 
 
         Cw val = map.get(levelName);

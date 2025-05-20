@@ -115,12 +115,14 @@ public class LevelSplit {
             String levelName = Main.levelName.toLowerCase(Locale.ROOT);
             if (State.goals.length > 0 && !levelName.equals("thegate") && !levelName.equals("ghanddirt")
                     && !levelName.equals("martians") && !levelName.equals("medibots")
-                    && !levelName.equals("minchia") && !levelName.equals("mosaic")
+                    /*&& !levelName.equals("minchia")*/ /*&& !levelName.equals("mosaic")*/
                     && !levelName.equals("namehere") && !levelName.equals("qrscammer")
                     && !levelName.equals("tbstans1")
                     && !levelName.equals("bigsplit") && !levelName.equals("cphairprt")
                     && !levelName.equals("datzcrazy")
-                    && !levelName.equals("zoom")
+                    && !levelName.equals("zoom") && !levelName.equals("help")
+                    && !levelName.equals("decrunchy")
+
             ) {
                 ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
             }
