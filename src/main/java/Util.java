@@ -249,6 +249,8 @@ public class Util {
                 return new Cw(0, row, 0, 0, 2000000, false, false);
             case "literalai":
                 return new Cw(0, row, 0, 0, 2000000, false, false);
+            case "roomba":
+                return new Cw(0, row, 0, 0, 2000000, false, false);
 
 
         /*
@@ -338,6 +340,12 @@ public class Util {
             case "literalai":
                 sl.add(new int[]{1, 40, 29, col});
                 sl.add(new int[]{30, 40, row, col});
+                return sl;
+            case "roomba":
+                sl.add(new int[]{0, 0, 10, 18});
+
+                sl.add(new int[]{12, 20, row, col});
+                sl.add(new int[]{row-1, 0, row-1, 5});
                 return sl;
         }
 
