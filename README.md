@@ -13,24 +13,15 @@ This readme describes how to use the included Java `searchclient` with the serve
 
 - Java Development Kit (JDK) 11 or newer.
 - Tested with OpenJDK.
+- Fastutil library
 - **Important:** If you have the `CLASSPATH` environment variable set, the following commands may fail. You should only set `CLASSPATH` if you know what you're doing.
 
 All the following commands assume the working directory is `ProgrammingProject/src/main/java`.
 
-## Server Help
-
-You can read about the server options using the `-h` argument:
+## Installing fastutil library
 
 ```bash
-$ java -jar ../../../server.jar -h
-```
-
-## Compiling the SearchClient
-
-To compile the client:
-
-```bash
-$ javac *.java
+$ curl -L -o lib/fastutil-8.5.15.jar https://repo1.maven.org/maven2/it/unimi/dsi/fastutil/8.5.15/fastutil-8.5.15.jar
 ```
 
 ## Running the SearchClient with the Server
@@ -38,8 +29,12 @@ $ javac *.java
 Start the server using the compiled client:
 
 ```bash
-$ java -jar ../../../server.jar -l ../../../levels/SAD1.lvl -c "java searchclient.SearchClient" -g -s 150 -t 180
+$ chmod -x run.sh
+$ run.sh <level-name>
+#Example:
+$ run.sh thegate
 ```
+
 
 ## Search Strategies
 
