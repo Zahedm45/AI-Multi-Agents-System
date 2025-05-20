@@ -14,7 +14,7 @@ public class LevelSplit {
     ArrayList<Action[]> jointActions = new ArrayList<>(200);
 
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
-    final int numBoxesPerGoal = 2;
+    final int numBoxesPerGoal = 1;
 
     CleanLevel cleanLevel;
     State stateAfterCleanup;
@@ -126,7 +126,7 @@ public class LevelSplit {
                     && !levelName.equals("decrunchy") && !Util.relaxedList()
 
             ) {
-                ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
+                //ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
             }
 
             State.RNG.setSeed(1);
@@ -305,7 +305,7 @@ public class LevelSplit {
 
                         int totalNumBoxes = boxesOfAgent.size();  // number of boxes of the agent's color
                         int numUnAssignedBoxes = totalNumBoxes - curBoxes.numAssignedBoxes(awp.agent.color);
-                        if (numUnAssignedBoxes <= 0) {
+                        if (numUnAssignedBoxes <= 0 || givenStaticVal.goals.length < 1) {
                             curGoals.add(goal);
                             curAgents.add(awp, true);
                             continue;

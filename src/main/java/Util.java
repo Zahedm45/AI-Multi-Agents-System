@@ -298,12 +298,13 @@ public class Util {
         sl5.add(new int[]{7, row - 2, 9, row});
         sl5.add(new int[]{10, row - 2, col, row});
 
-
-        sl5.add(new int[]{29, 6, row, 10});
-
+        sl5.add(new int[]{29, 7, row, 11});
+        sl5.add(new int[]{29, 7, row, 12});
 
         sl5.add(new int[]{8, 11, 9, 14});
-        sl5.add(new int[]{8, 11, 9, 14});
+        //sl5.add(new int[]{8, 11, 9, 14});
+
+
 
 
 
