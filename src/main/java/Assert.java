@@ -53,22 +53,25 @@ class Print {
 
 
     static {
-        try {
-            new java.io.File("logs").mkdirs();
-            logWriter = new PrintWriter(new FileWriter("logs/" + Main.levelName + ".log", false), true);
+        if (Main.DEBUG) {
+            try {
+                new java.io.File("logs").mkdirs();
+                logWriter = new PrintWriter(new FileWriter("logs/" + Main.levelName + ".log", false), true);
 
-            String timeStr = java.time.LocalDateTime.now()
-                    .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-            logWriter.println("\n === Level: " + Main.levelName + " === Time: " + timeStr + "  === ");
+                String timeStr = java.time.LocalDateTime.now()
+                        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                logWriter.println("\n === Level: " + Main.levelName + " === Time: " + timeStr + "  === ");
 
-            logWriter.println();
-        } catch (IOException e) {
-            System.err.println("Failed to initialize logger: " + e.getMessage());
-            logWriter = null;
+                logWriter.println();
+            } catch (IOException e) {
+                System.err.println("Failed to initialize logger: " + e.getMessage());
+                logWriter = null;
+            }
         }
     }
 
     private static void log(String msg) {
+        if (!Main.DEBUG) return;
         System.err.println(msg);
 
         if (logWriter != null) {
@@ -84,12 +87,14 @@ class Print {
     }
 
     public static void warn(String msg) {
+        if (!Main.DEBUG) return;
         String ANSI_RED = "\u001B[31m";
         String ANSI_RESET = "\u001B[0m";
         log(ANSI_RED + msg + ANSI_RESET);
     }
 
     public static void succeeded(String msg) {
+        if (!Main.DEBUG) return;
         String ANSI_GREEN = "\u001B[32m";
         String ANSI_RESET = "\u001B[0m";
         log(ANSI_GREEN + msg + ANSI_RESET);
@@ -114,6 +119,7 @@ class Print {
 
 
     public static void logLevel(String[] leveWalls, String[] levelAB, String[] levelGoals, String msg) {
+        if (!Main.DEBUG) return;
         if (logWriter == null) Assert.fail("Initialize logWriter");
         int rows = Math.max(leveWalls.length, levelGoals.length);
 
