@@ -243,6 +243,8 @@ public class Util {
                 return new Cw(0, 0, 0, 0, 300000, false, false);
             case "donkeyk":
                 return new Cw(0, 0, 0, 0, 20000000, false, false);
+            case "ghanddirt":
+                return new Cw(17, row, 0, 0, 2000000, false, false);
 
         /*
         case "tbstans1":
