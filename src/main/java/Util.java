@@ -228,14 +228,11 @@ public class Util {
         map.put("thegate", new Cw(0, 0,0, 0,200000, false));
         map.put("warehouse", new Cw(11, 10,0, 0, 10000, false));
         map.put("aimas7", new Cw(14, 17,0, 0, 100000, false));
+        map.put("amc", new Cw(0, 0,0, 0, 500000, false));
 
 
 
-        map.put("amc", new Cw(6, 6,10, 10, 50000, true));
-
-
-
-
+// does not work
         map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
         map.put("qrscammer", new Cw(4, 4,8, 8, 100000));
 
@@ -261,14 +258,24 @@ public class Util {
         int row = Main.numRows - 1;
         int col = Main.numCols - 1;
 
-        List<int[]> subLevel2 = new ArrayList<>();
-        subLevel2.add(new int[]{0, 0, 7, 7});
-        subLevel2.add(new int[]{0, 8, 7, 15});
-        subLevel2.add(new int[]{0, 31, 7, 39});
+        List<int[]> sl2 = new ArrayList<>();
+        sl2.add(new int[]{0, 0, 7, 7});
+        sl2.add(new int[]{0, 8, 7, 15});
+        sl2.add(new int[]{0, 31, 7, 39});
         //subLevel2.add(new int[]{0, 40, 7, col});
-        subLevel2.add(new int[]{0, 34, 18, col});
-        subLevel2.add(new int[]{34, 0, row, col});
-        map.put("thegate", subLevel2);
+        sl2.add(new int[]{0, 34, 18, col});
+        sl2.add(new int[]{34, 0, row, col});
+        map.put("thegate", sl2);
+
+
+
+
+
+        List<int[]> sl3 = new ArrayList<>();
+        sl3.add(new int[]{9, 24, 13, col});
+
+        map.put("amc", sl3);
+
 
         return map.get(levelName);
     }
