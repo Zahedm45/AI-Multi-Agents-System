@@ -228,6 +228,8 @@ public class Util {
 
 
         map.put("tbstans1", new Cw(new Cds(4, 8), new Cds(4, 4), 2000000));
+        map.put("spiraling", new Cw(new Cds(4, 8), new Cds(8, 8), 2000000));
+
 
         Cw val = map.get(levelName);
         if (val == null) return new Cw(df1, df2);

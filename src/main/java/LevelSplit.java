@@ -117,7 +117,7 @@ public class LevelSplit {
                     && !levelName.equals("martians") && !levelName.equals("medibots")
                     && !levelName.equals("minchia") && !levelName.equals("mosaic")
                     && !levelName.equals("namehere") && !levelName.equals("qrscammer")
-                    && !levelName.equals("spiraling") && !levelName.equals("tbstans1")
+                    && !levelName.equals("tbstans1")
                     && !levelName.equals("bigsplit") && !levelName.equals("cphairprt")
                     && !levelName.equals("datzcrazy")
                     && !levelName.equals("zoom")
