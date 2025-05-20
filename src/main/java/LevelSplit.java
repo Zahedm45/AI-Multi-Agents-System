@@ -111,31 +111,15 @@ public class LevelSplit {
         givenState.printState("Given State. Level: " + sizeCounter);
 
         if (lastGivenState != givenState) {
-
-            State ss = null;
-            String levelName = Main.levelName;
-            if (State.goals.length > 0 && !levelName.equals("thegate") && !levelName.equals("ghanddirt")
-                    && !levelName.equals("martians") && !levelName.equals("medibots")
-                    /*&& !levelName.equals("minchia")*/ /*&& !levelName.equals("mosaic")*/
-                    && !levelName.equals("namehere") && !levelName.equals("qrscammer")
-                    && !levelName.equals("tbstans1")
-                    && !levelName.equals("bigsplit") && !levelName.equals("cphairprt")
-                    && !levelName.equals("datzcrazy")
-                    && !levelName.equals("zoom") && !levelName.equals("help")
-                    && !levelName.equals("decrunchy") && !Util.relaxedList()
-
-            ) {
-                ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
+            State s = null;
+            if (State.goals.length > 0 && !Util.relaxedList()) {
+                s = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
             }
 
-
-
-
-
             State.RNG.setSeed(1);
-            if (ss != null && ss != givenState) {
+            if (s != null && s != givenState) {
                 allGoals.addAllIfAbsent(State.goals);
-                givenState = ss;
+                givenState = s;
             }
 
             obj1 = State.boxesByColorAndName(givenState, State.boxes);

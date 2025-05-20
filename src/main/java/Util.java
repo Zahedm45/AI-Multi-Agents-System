@@ -257,23 +257,28 @@ public class Util {
 
 
     static boolean relaxedList() {
-        HashSet<String> set = new HashSet<>();
-        set.add("donkeyk");
-        set.add("thegate");
-        set.add("ghanddirt");
-        set.add("martians");
-        set.add("medibots");
-        set.add("namehere");
-        set.add("qrscammer");
-        set.add("tbstans1");
-        set.add("bigsplit");
-        set.add("cphairprt");
-        set.add("datzcrazy");
-        set.add("zoom");
-        set.add("help");
-        set.add("decrunchy");
-        return set.contains(Main.levelName);
+        switch (Main.levelName) {
+            case "donkeyk":
+            case "thegate":
+            case "ghanddirt":
+            case "martians":
+            case "medibots":
+            case "namehere":
+            case "qrscammer":
+            case "tbstans1":
+            case "bigsplit":
+            case "cphairprt":
+            case "datzcrazy":
+            case "zoom":
+            case "help":
+            case "decrunchy":
+                return true;
+            default:
+                return false;
+        }
     }
+
+
 
     static private List<int[]> manualLevelSize(String levelName) {
         HashMap<String, List<int[]>> map = new HashMap<>();
