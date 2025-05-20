@@ -251,6 +251,8 @@ public class Util {
                 return new Cw(0, row, 0, 0, 2000000, false, false);
             case "roomba":
                 return new Cw(0, row, 0, 0, 2000000, false, false);
+            case "cphairprt":
+                return new Cw(0, row, 0, 0, 2000000, false, false);
 
 
         /*
@@ -345,7 +347,13 @@ public class Util {
                 sl.add(new int[]{0, 0, 10, 18});
                 sl.add(new int[]{12, 20, row, col});
                 sl.add(new int[]{row-1, 0, row-1, 5});
-                //sl.add(new int[]{14, 1, 19, 18});
+                return sl;
+
+            case "cphairprt":
+                sl.add(new int[]{1, 28, 16, col});
+                sl.add(new int[]{10, 14, 27, col});
+                sl.add(new int[]{1, 1, 17, 7});
+                sl.add(new int[]{21, 1, 22, 3});
                 return sl;
         }
 
