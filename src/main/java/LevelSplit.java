@@ -16,13 +16,9 @@ public class LevelSplit {
     final double NUM_OF_AGENT_PER_BOX_IN_REGION = 3.0;
     final int numBoxesPerGoal = 1;
 
-    CleanLevel cleanLevel;
     State stateAfterCleanup;
     StaticValueKeeper staticValAfterCleanup;
-    private boolean isFirstLevelClean = true;  // Add flag for first level cleaning
-    //int expenLim = 50000;
-    //int expenLim = 2000000;
-    int expenLim;
+    int maxExpLimit;
 
 
     public LevelSplit(State initState) {
@@ -30,7 +26,6 @@ public class LevelSplit {
         initAgentSize = initState.agentPos.length;
         __initStaticVal = new StaticValueKeeper();
 
-        cleanLevel = new CleanLevel();
         if (Main.levelName.equals("amc")) {
             stateAfterCleanup = CleanFirstLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
         } else if (!Util.relaxedList()){
@@ -46,8 +41,7 @@ public class LevelSplit {
     public Action[][] search() {
         State curState = stateAfterCleanup;
         Cw cw = Util.definedLevelSizes(Main.levelName);
-        expenLim = cw.expLimit;
-
+        maxExpLimit = cw.expLimit;
 
         List<int[]> subLevels = Util.getSubLevelSizes(cw.cds1.rowSize, cw.cds1.colSize);
         int sizeCounter = 0;
@@ -139,9 +133,6 @@ public class LevelSplit {
             goals = givenStaticVal.goals;
 
         }
-
-
-
 
 
         int startRow = State.startRow = levelSize[0];
@@ -266,8 +257,6 @@ public class LevelSplit {
                         for (AgentWithPos awp : agentsToAdd) {
                             curAgents.add(awp, false);
                         }
-
-
                     }
                 }
                 break;
@@ -277,7 +266,6 @@ public class LevelSplit {
 
                     AgentWithPos awp = agentByName.get(goal.name);
                     if (!isReachable(dupCells2, goal.flatIdx, awp.flatIdx)) continue;
-
 
                     ArrayList<BoxWithPos> boxesOfAgent = boxesByColor.get(awp.agent.color);
                     // Add only the goal of agent which has no boxes.
@@ -348,7 +336,7 @@ public class LevelSplit {
 
         stateToSolve.printState("Current level(" + sizeCounter + ") to be solved. Goals in this state: " + State.goals.length + ",  "+ Arrays.toString(levelSize));
         Frontier frontier = new FrontierBestFirst(new HeuristicAStar(stateToSolve));
-        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, expenLim);
+        State solvedState = GraphSearch.searchForLS2(stateToSolve, frontier, maxExpLimit);
         if (solvedState == null) {
             String str = "Unsolvable Level: " +
                     Util.levelStr(startRow, startCol, endRow, endCol);
@@ -412,7 +400,6 @@ public class LevelSplit {
 
             } else goalList.add(goal);
         }
-
 
 
         State newState = new State(agentList, boxList, goalList, newCells);
