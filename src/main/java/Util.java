@@ -221,39 +221,50 @@ public class Util {
         int lim = 500000;
         Cds df1 = new Cds(6, 6);
         Cds df2 = new Cds(10, 10);
-        HashMap<String, Cw> map = new HashMap<>();
-        map.put("dash", new Cw(8, 4, df2));
-        map.put("spiraling", new Cw(4, 8,8, 8, 2000000));
-        map.put("doggy", new Cw(new Cds(7, 20), df2));
-        //map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10),20000));
-        map.put("thegate", new Cw(0, 0,0, 0,200000, false));
-        map.put("aimas7", new Cw(14, 17,0, 0, 100000, false));
-        map.put("amc", new Cw(0, 0,0, 0, 500000, false, false));
-        map.put("warehouse", new Cw(11, 10,10, 10, 10000, false));
-        map.put("closedai", new Cw(6, 6,6,  6, lim, true));         // does not improve, it is like default
-        map.put("craycray", new Cw(0, 0,0,  0, 300000, false, false));
-        map.put("donkeyk", new Cw(0, 0,0,  0, 20000000, false, false));
 
+        switch (levelName) {
+            case "dash":
+                return new Cw(8, 4, df2);
+            case "spiraling":
+                return new Cw(4, 8, 8, 8, 2000000);
+            case "doggy":
+                return new Cw(new Cds(7, 20), df2);
+            case "thegate":
+                return new Cw(0, 0, 0, 0, 200000, false);
+            case "aimas7":
+                return new Cw(14, 17, 0, 0, 100000, false);
+            case "amc":
+                return new Cw(0, 0, 0, 0, 500000, false, false);
+            case "warehouse":
+                return new Cw(11, 10, 10, 10, 10000, false);
+            case "closedai":
+                return new Cw(6, 6, 6, 6, lim, true);
+            case "craycray":
+                return new Cw(0, 0, 0, 0, 300000, false, false);
+            case "donkeyk":
+                return new Cw(0, 0, 0, 0, 20000000, false, false);
 
-// does not work
-/*        map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
-        map.put("qrscammer", new Cw(4, 4,8, 8, 100000));
-
-        map.put("namehere", new Cw(4, 4,8, 8, 100000));
-        map.put("mosaic", new Cw(4, 4,8, 8, 100000));
-        map.put("minchia", new Cw(4, 4,8, 8, 100000));
-        map.put("medibots", new Cw(4, 4,8, 8, 100000));
-        map.put("iso", new Cw(4, 4,8, 8, 100000));
-
-        map.put("help", new Cw(6, 6,8, 8, 4000000));
-        map.put("decrunchy", new Cw(7, 7,7, 7, 4000000, false));*/
-
-
-
-        Cw val = map.get(levelName);
-        if (val == null) return new Cw(df1, df2);
-        return val;
+        /*
+        case "tbstans1":
+        case "qrscammer":
+        case "namehere":
+        case "mosaic":
+        case "minchia":
+        case "medibots":
+        case "iso":
+            return new Cw(4, 4, 8, 8, 100000);
+        case "help":
+            return new Cw(6, 6, 8, 8, 4000000);
+        case "decrunchy":
+            return new Cw(7, 7, 7, 7, 4000000, false);
+        */
+            default:
+                return new Cw(df1, df2);
+        }
     }
+
+
+
 
 
     static boolean relaxedList() {
@@ -281,7 +292,6 @@ public class Util {
 
 
     static private List<int[]> manualLevelSize(String levelName) {
-        HashMap<String, List<int[]>> map = new HashMap<>();
         int row = Main.numRows - 1;
         int col = Main.numCols - 1;
 
@@ -371,3 +381,52 @@ class Cds {
         this.colSize = colSize;
     }
 }
+
+
+
+
+
+
+
+/*
+    static Cw definedLevelSizes(String levelName) {
+        int row = Main.numRows - 1;
+        int col = Main.numCols - 1;
+        int lim = 500000;
+        Cds df1 = new Cds(6, 6);
+        Cds df2 = new Cds(10, 10);
+        HashMap<String, Cw> map = new HashMap<>();
+        map.put("dash", new Cw(8, 4, df2));
+        map.put("spiraling", new Cw(4, 8,8, 8, 2000000));
+        map.put("doggy", new Cw(new Cds(7, 20), df2));
+        //map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10),20000));
+        map.put("thegate", new Cw(0, 0,0, 0,200000, false));
+        map.put("aimas7", new Cw(14, 17,0, 0, 100000, false));
+        map.put("amc", new Cw(0, 0,0, 0, 500000, false, false));
+        map.put("warehouse", new Cw(11, 10,10, 10, 10000, false));
+        map.put("closedai", new Cw(6, 6,6,  6, lim, true));         // does not improve, it is like default
+        map.put("craycray", new Cw(0, 0,0,  0, 300000, false, false));
+        map.put("donkeyk", new Cw(0, 0,0,  0, 20000000, false, false));
+
+
+// does not work
+*/
+/*        map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
+        map.put("qrscammer", new Cw(4, 4,8, 8, 100000));
+
+        map.put("namehere", new Cw(4, 4,8, 8, 100000));
+        map.put("mosaic", new Cw(4, 4,8, 8, 100000));
+        map.put("minchia", new Cw(4, 4,8, 8, 100000));
+        map.put("medibots", new Cw(4, 4,8, 8, 100000));
+        map.put("iso", new Cw(4, 4,8, 8, 100000));
+
+        map.put("help", new Cw(6, 6,8, 8, 4000000));
+        map.put("decrunchy", new Cw(7, 7,7, 7, 4000000, false));*//*
+
+
+
+
+        Cw val = map.get(levelName);
+        if (val == null) return new Cw(df1, df2);
+        return val;
+    }*/
