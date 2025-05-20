@@ -343,9 +343,9 @@ public class Util {
                 return sl;
             case "roomba":
                 sl.add(new int[]{0, 0, 10, 18});
-
                 sl.add(new int[]{12, 20, row, col});
                 sl.add(new int[]{row-1, 0, row-1, 5});
+                //sl.add(new int[]{14, 1, 19, 18});
                 return sl;
         }
 
