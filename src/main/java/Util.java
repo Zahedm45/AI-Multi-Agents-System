@@ -226,6 +226,12 @@ public class Util {
         map.put("thegate", new Cw(0, 0,0, 0,2000000, false));
 
 
+        map.put("warehouse", new Cw(11, 10,0, 0, 100000, false));
+
+
+
+
+
 
         map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
         map.put("qrscammer", new Cw(4, 4,8, 8, 100000));
