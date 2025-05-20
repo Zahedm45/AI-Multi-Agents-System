@@ -31,14 +31,12 @@ public class LevelSplit {
         __initStaticVal = new StaticValueKeeper();
 
         cleanLevel = new CleanLevel();
-        if (Main.levelName.contains("amc")) {
+        if (Main.levelName.equals("amc")) {
             stateAfterCleanup = CleanFirstLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
-        } else {
-            //stateAfterCleanup = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
-            stateAfterCleanup = initState;
-        }
+        } else if (!Util.relaxedList()){
+            stateAfterCleanup = CleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
+        } else stateAfterCleanup = initState;
         staticValAfterCleanup = new StaticValueKeeper();
-
         allGoals.addAllIfAbsent(State.goals);
 
     }
@@ -127,7 +125,7 @@ public class LevelSplit {
                     && !levelName.equals("decrunchy") && !Util.relaxedList()
 
             ) {
-                //ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
+                ss = CleanLevel.setWallsForUnrequitedObjs(givenState, State.cells, staticValAfterCleanup, completedGoals, removedItems);
             }
 
             State.RNG.setSeed(1);

@@ -258,7 +258,7 @@ public class Util {
 
     static boolean relaxedList() {
         HashSet<String> set = new HashSet<>();
-        set.add("donkey");
+        set.add("donkeyk");
         return set.contains(Main.levelName);
     }
 
