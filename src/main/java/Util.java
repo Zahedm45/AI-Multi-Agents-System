@@ -76,6 +76,7 @@ public class Util {
         List<int[]> val = manualLevelSize(Main.levelName);
         if (val != null) return val;
 
+        if (minRowSize == 0 || minColSize == 0) Assert.fail("Min size is 0");
 
         List<int[]> subLevels = new ArrayList<>();
 
@@ -221,7 +222,9 @@ public class Util {
         map.put("dash", new Cw(new Cds(8, 4), df2));
         map.put("spiraling", new Cw(new Cds(4, 8), new Cds(8, 8), 2000000));
         map.put("doggy", new Cw(new Cds(7, 20), df2));
-        map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10),20000));
+        //map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10),20000));
+
+        map.put("thegate", new Cw(new Cds(0, 0), new Cds(0, 0),2000000, false));
 
 
 
@@ -247,11 +250,21 @@ public class Util {
 
     static private List<int[]> manualLevelSize(String levelName) {
         HashMap<String, List<int[]>> map = new HashMap<>();
-        int col = Main.numCols;
-        List<int[]> subLevels = new ArrayList<>();
-        subLevels.add(new int[]{0, 0, 7, 7});
-        subLevels.add(new int[]{0, 7, 7, col});
-        map.put("decrunchy", subLevels);
+        int row = Main.numRows - 1;
+        int col = Main.numCols - 1;
+        List<int[]> subLevel1 = new ArrayList<>();
+/*        subLevel1.add(new int[]{0, 0, 7, 7});
+        subLevel1.add(new int[]{0, 7, 7, col});
+        map.put("decrunchy", subLevel1);*/
+
+        List<int[]> subLevel2 = new ArrayList<>();
+        subLevel2.add(new int[]{0, 0, 7, 7});
+        subLevel2.add(new int[]{0, 8, 7, 15});
+        subLevel2.add(new int[]{0, 31, 7, 39});
+        //subLevel2.add(new int[]{0, 40, 7, col});
+        subLevel2.add(new int[]{0, 34, 18, col});
+        subLevel2.add(new int[]{34, 0, row, col});
+        map.put("thegate", subLevel2);
 
         return map.get(levelName);
     }
