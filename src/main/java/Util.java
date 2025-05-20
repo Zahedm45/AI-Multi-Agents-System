@@ -231,7 +231,7 @@ public class Util {
 
 
 
-        map.put("amc", new Cw(6, 6,6, 6, 50000, true));
+        map.put("amc", new Cw(6, 6,10, 10, 50000, true));
 
 
 

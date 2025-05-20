@@ -32,7 +32,7 @@ public class LevelSplit {
         __initStaticVal = new StaticValueKeeper();
 
         cleanLevel = new CleanLevel();
-        if (Main.levelName.contains("AMC")) {
+        if (Main.levelName.contains("amc")) {
             stateAfterCleanup = CleanFirstLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
         } else {
             stateAfterCleanup = cleanLevel.setWallsForUnrequitedObjs(initState, State.cells, __initStaticVal, completedGoals, removedItems);
@@ -61,7 +61,7 @@ public class LevelSplit {
         }
 
 
-        if (State.goals.length >= 6 || cw.secondRound) {
+        if (State.goals.length >= 6 && cw.secondRound) {
             subLevels = Util.getSubLevelSizes(cw.cds2.rowSize, cw.cds2.colSize);
             for (int[] levelSize : subLevels) {
                 sizeCounter++;
@@ -114,7 +114,7 @@ public class LevelSplit {
         if (lastGivenState != givenState) {
 
             State ss = null;
-            String levelName = Main.levelName.toLowerCase(Locale.ROOT);
+            String levelName = Main.levelName;
             if (State.goals.length > 0 && !levelName.equals("thegate") && !levelName.equals("ghanddirt")
                     && !levelName.equals("martians") && !levelName.equals("medibots")
                     /*&& !levelName.equals("minchia")*/ /*&& !levelName.equals("mosaic")*/
