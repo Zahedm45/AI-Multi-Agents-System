@@ -219,26 +219,25 @@ public class Util {
         Cds df1 = new Cds(6, 6);
         Cds df2 = new Cds(10, 10);
         HashMap<String, Cw> map = new HashMap<>();
-        map.put("dash", new Cw(new Cds(8, 4), df2));
-        map.put("spiraling", new Cw(new Cds(4, 8), new Cds(8, 8), 2000000));
+        map.put("dash", new Cw(8, 4, df2));
+        map.put("spiraling", new Cw(4, 8,8, 8, 2000000));
         map.put("doggy", new Cw(new Cds(7, 20), df2));
         //map.put("thegate", new Cw(new Cds(8, 8), new Cds(10, 10),20000));
-
-        map.put("thegate", new Cw(new Cds(0, 0), new Cds(0, 0),2000000, false));
-
+        map.put("thegate", new Cw(0, 0,0, 0,2000000, false));
 
 
-        map.put("tbstans1", new Cw(new Cds(4, 8), new Cds(4, 4), 100000));
-        map.put("qrscammer", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
-        map.put("namehere", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
-        map.put("mosaic", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
-        map.put("minchia", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
-        map.put("medibots", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
-        map.put("iso", new Cw(new Cds(4, 4), new Cds(8, 8), 100000));
 
-        map.put("help", new Cw(new Cds(6, 6), new Cds(8, 8), 4000000));
+        map.put("tbstans1", new Cw(4, 8,4, 4, 100000));
+        map.put("qrscammer", new Cw(4, 4,8, 8, 100000));
 
-        map.put("decrunchy", new Cw(new Cds(7, 7), new Cds(7, 7), 4000000, false));
+        map.put("namehere", new Cw(4, 4,8, 8, 100000));
+        map.put("mosaic", new Cw(4, 4,8, 8, 100000));
+        map.put("minchia", new Cw(4, 4,8, 8, 100000));
+        map.put("medibots", new Cw(4, 4,8, 8, 100000));
+        map.put("iso", new Cw(4, 4,8, 8, 100000));
+
+        map.put("help", new Cw(6, 6,8, 8, 4000000));
+        map.put("decrunchy", new Cw(7, 7,7, 7, 4000000, false));
 
 
 
@@ -252,10 +251,6 @@ public class Util {
         HashMap<String, List<int[]>> map = new HashMap<>();
         int row = Main.numRows - 1;
         int col = Main.numCols - 1;
-        List<int[]> subLevel1 = new ArrayList<>();
-/*        subLevel1.add(new int[]{0, 0, 7, 7});
-        subLevel1.add(new int[]{0, 7, 7, col});
-        map.put("decrunchy", subLevel1);*/
 
         List<int[]> subLevel2 = new ArrayList<>();
         subLevel2.add(new int[]{0, 0, 7, 7});
@@ -275,29 +270,33 @@ public class Util {
 class Cw {
     final Cds cds1;
     final Cds cds2;
-    int expLimit;
-    final boolean secondRound;
+    int expLimit = 50000;
+    boolean secondRound = true;
 
     public Cw(Cds cds1, Cds cds2) {
         this.cds1 = cds1;
         this.cds2 = cds2;
-        expLimit = 50000;
-        secondRound = true;
     }
 
-    public Cw(Cds cds1, Cds cds2, int expLimit) {
-        this.cds1 = cds1;
-        this.cds2 = cds2;
-        this.expLimit = expLimit;
-        this.secondRound = true;
 
-    }
-    public Cw(Cds cds1, Cds cds2, int expLimit, boolean secondRound) {
-        this.cds1 = cds1;
+    public Cw(int mr1, int mc1, Cds cds2) {
+        this.cds1 = new Cds(mr1, mc1);
         this.cds2 = cds2;
+    }
+
+    public Cw(int mr1, int mc1, int mr2, int mc2) {
+        this.cds1 = new Cds(mr1, mc1);
+        this.cds2 = new Cds(mr2, mc2);
+    }
+
+    public Cw(int mr1, int mc1, int mr2, int mc2, int expLimit) {
+        this(mr1, mc1, mr2, mc2);
         this.expLimit = expLimit;
+    }
+
+    public Cw(int mr1, int mc1, int mr2, int mc2, int expLimit, boolean secondRound) {
+        this(mr1, mc1, mr2, mc2, expLimit);
         this.secondRound = secondRound;
-
     }
 
 }
