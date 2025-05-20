@@ -281,7 +281,7 @@ public class Util {
         List<int[]> sl4 = new ArrayList<>();
 
         map.put("craycray", sl4);
-        sl4.add(new int[]{0, 0, 10, 4});
+        sl4.add(new int[]{0, 0, 14, 4});
         sl4.add(new int[]{0, 0, row, col});
 
         return map.get(levelName);
