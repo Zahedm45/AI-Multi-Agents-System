@@ -12,7 +12,7 @@ Group members:
 - Fastutil library
 - Main run and tested on MacOS
 
-All the following commands assume the working directory is `ProgrammingProject/src/main/java`.
+All the following commands assume the working directory is `ProgrammingProject`.
 
 ## Adding fastutil library
 
